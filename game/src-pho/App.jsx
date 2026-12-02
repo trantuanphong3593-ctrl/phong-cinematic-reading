@@ -6,6 +6,8 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
+import Practice from './Practice.jsx';
+import { WORDS } from './words.js';
 
 /* ------------------------- Lưu trên máy (an toàn) ------------------------- */
 const store = {
@@ -827,8 +829,11 @@ function Lesson({ onIntro }) {
 }
 
 /* ========================= KHUNG CHÍNH ========================= */
+/* Phần 3 Luyện tập: các câu của bài đọc (lấy câu ví dụ và câu điền từ) */
+const PRACTICE_TEXTS = SENTENCES;
+
 function App() {
-  const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : 'intro'));
+  const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : location.hash === '#luyen-tap' ? 'practice' : 'intro'));
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
   const switchTo = m => {
@@ -838,7 +843,7 @@ function App() {
     setShown(false);
     setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
-  useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode]);
+  useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode]);
   const tab = active => `font-pixel text-xl sm:text-2xl min-h-[44px] px-3 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
   return (
     <div className="min-h-[100dvh] bg-[#07060f] text-slate-100 bg-dots">
@@ -846,8 +851,9 @@ function App() {
         <a href="../index.html" className="font-pixel text-xl min-h-[44px] min-w-[44px] px-2 grid place-items-center bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700" aria-label="Về danh sách bài">◀<span className="hidden md:inline ml-1">Danh sách bài</span></a>
         <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden sm:block">PHỞ MASTER</h1>
         <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto sm:mr-0" aria-label="Chọn phần">
-          <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>🎮 Chơi Intro</button>
-          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>📖 Vào Bài Học</button>
+          <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>🎮 <span className="hidden sm:inline">Chơi </span>Intro</button>
+          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>📖 <span className="hidden sm:inline">Vào </span>Bài Học</button>
+          <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>✏️ Luyện Tập</button>
         </nav>
         <button type="button" className="w-12 h-12 text-2xl bg-slate-800 shadow-[0_0_0_3px_#fff]" aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
@@ -855,7 +861,9 @@ function App() {
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
           ? <div className="max-w-4xl mx-auto sm:p-4"><div className="border-0 sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><Intro onLesson={() => switchTo('lesson')} /></div></div>
-          : <Lesson onIntro={() => switchTo('intro')} />}
+          : mode === 'practice'
+            ? <Practice lessonId={LESSON_ID} vocab={VOCAB} texts={PRACTICE_TEXTS} words={WORDS} Sound={Sound} onLesson={() => switchTo('lesson')} />
+            : <Lesson onIntro={() => switchTo('intro')} />}
       </main>
     </div>
   );

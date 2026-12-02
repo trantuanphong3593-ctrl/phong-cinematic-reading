@@ -9,6 +9,8 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
+import Practice from './Practice.jsx';
+import { WORDS } from './words.js';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
@@ -953,8 +955,11 @@ function useImages(assets) {
   return [imgs, errors];
 }
 
+/* Phần 3 Luyện tập: các câu của bài đọc (lấy câu ví dụ và câu điền từ) */
+const PRACTICE_TEXTS = FACTS.flatMap(f => f.s);
+
 function App() {
-  const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : 'intro'));
+  const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : location.hash === '#luyen-tap' ? 'practice' : 'intro'));
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
@@ -967,7 +972,7 @@ function App() {
     setShown(false);
     setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
-  useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode]);
+  useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
   const icon = 'font-pixel text-xl min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center whitespace-nowrap bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700';
   const closeModal = useCallback(() => setModal(false), []);
@@ -977,8 +982,9 @@ function App() {
         <a href="../index.html" className={icon} aria-label="Về danh sách bài">◀<span className="hidden md:inline ml-1">Danh sách bài</span></a>
         <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden lg:block">FOOD FACTS</h1>
         <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto lg:mr-0" aria-label="Chọn phần">
-          <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>1. Game Intro</button>
-          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>2. Game Bài Học</button>
+          <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>1. <span className="hidden sm:inline">Game </span>Intro</button>
+          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>2. <span className="hidden sm:inline">Game </span>Bài Học</button>
+          <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>3. Luyện tập</button>
         </nav>
         <button type="button" className={icon} onClick={() => { Sound.play('click'); setModal(true); }} aria-label="Cài đặt ảnh">🖼️<span className="hidden md:inline ml-1">Cài đặt ảnh</span></button>
         <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
@@ -987,7 +993,9 @@ function App() {
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
           ? <div className="max-w-4xl mx-auto sm:p-4"><div className="sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><Intro imgs={imgs} onLesson={() => switchTo('lesson')} /></div></div>
-          : <Lesson onIntro={() => switchTo('intro')} />}
+          : mode === 'practice'
+            ? <Practice lessonId={LESSON_ID} vocab={VOCAB} texts={PRACTICE_TEXTS} words={WORDS} Sound={Sound} onLesson={() => switchTo('lesson')} />
+            : <Lesson onIntro={() => switchTo('intro')} />}
       </main>
       {modal && <AssetModal assets={assets} setAssets={setAssets} errors={errors} onClose={closeModal} />}
     </div>
