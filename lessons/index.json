@@ -250,6 +250,17 @@
       "hook_vi": "Chọn ba nghề mưu sinh ở đồng bằng sông Cửu Long và vào chùa học cùng cậu bé Khmer 12 tuổi: đạo Phật, chữ Khmer, lễ phép và văn hóa dân gian!",
       "cover": "cover.png",
       "intro": "game/khmer-people.html"
+    },
+    {
+      "id": "bai-24",
+      "number": 24,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 5: Our customs and traditions (Reading · Workbook)",
+      "title": "A Longevity Celebration",
+      "hook_vi": "Mùng 5 Tết về làng Bình An: chọn quà chúc thọ, chụp ảnh gia đình cùng các cụ và giữ nút nấu 4 món tiệc mừng thọ!",
+      "cover": "cover.png",
+      "intro": "game/longevity-celebration.html"
     }
   ]
 }
