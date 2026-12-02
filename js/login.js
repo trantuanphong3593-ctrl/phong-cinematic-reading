@@ -4,6 +4,8 @@
    - Họ tên KHÔNG nằm trong mã web: lấy từ Google Sheet của thầy qua máy chủ Apps Script
      (GET apiUrl?lop=9/5 -> { ok, students: [{ stt, ten }] }), chỉ khi học sinh chọn lớp.
    - Lưu trên máy: localStorage "rq-who" = { lop, stt, ten }. Ô gửi điểm ở mọi bài tự dùng thông tin này.
+   - Đã đăng nhập: chỉ hiện bài đúng khối của lớp (ẩn nút chọn khối). Thầy cô / khách xem được mọi khối.
+     Máy chủ cũng chặn điểm nộp sai khối (thuộc tính BAI_KHOI của Apps Script).
    - Chưa có apiUrl (bản chạy thử trên claude.ai) thì không hiện phần đăng nhập, menu chạy như cũ.
    ===================================================================== */
 (function () {
@@ -38,6 +40,9 @@
     box.append(p, out);
     box.hidden = false;
     showLessons(true);
+    // Học sinh chỉ thấy bài đúng khối của lớp mình: chọn sẵn khối, ẩn nút đổi khối.
+    var g = gradeOf(w.lop);
+    if (g !== 'all') { pickGrade(g); filter.hidden = true; box.appendChild(el('p', 'login-only', '📚 Các bài dành cho lớp ' + g)); }
   }
 
   /* Bước 1: chọn lớp */
@@ -103,7 +108,6 @@
     yes.addEventListener('click', function () {
       put(WHO, { lop: lop, stt: String(s.stt), ten: s.ten });
       hello(who());
-      pickGrade(gradeOf(lop));
     });
     var no = el('button', 'chip', 'Không, chọn lại');
     no.type = 'button';

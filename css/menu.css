@@ -57,3 +57,5 @@ body.menu-page { min-height: 100%; }
 .login-hello { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; padding-bottom: 4px; }
 .login-hi { margin: 0; font-size: 18px; }
 .login-class:focus-visible, .login-name:focus-visible, .login-guest:focus-visible { outline: 3px solid var(--vocab); outline-offset: 3px; }
+
+.login-only { flex-basis: 100%; margin: 4px 0 0; font-size: 15px; opacity: .85; }

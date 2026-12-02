@@ -18,6 +18,8 @@
  * Tùy chọn (Cài đặt dự án → Thuộc tính tập lệnh, không nằm trong code):
  *   LOP_HOP_LE  danh sách mã lớp được nhận, cách nhau dấu phẩy, vd "9/5,9/12"
  *   BAI_HOP_LE  danh sách id bài được nhận, vd "bai-01,bai-02,bai-03"
+ *   BAI_KHOI    bài thuộc khối nào, vd "bai-01:9,bai-04:7". Lớp chỉ được nộp bài đúng khối
+ *               (khối của lớp = chữ số đầu của mã lớp: "7/3" → 7, "8" → 8). Bài không có trong BAI_KHOI thì không xét khối.
  *   Để trống = nhận mọi giá trị đúng định dạng.
  */
 
@@ -130,12 +132,23 @@ function validate_(d) {
   var bai = list_(props.getProperty('BAI_HOP_LE')).map(function (x) { return x.toLowerCase(); });
   if (bai.length && bai.indexOf(lessonId) < 0) return { error: 'Bài không có trong danh sách' };
 
+  // Lớp nào làm bài khối đó: bài lớp 9 không nhận điểm của lớp 7.
+  var khoiBai = khoi_(props.getProperty('BAI_KHOI'))[lessonId], khoiLop = (/^(\d)/.exec(classCode) || [])[1];
+  if (khoiBai && khoiLop && khoiBai !== khoiLop) return { error: 'Bài này dành cho lớp ' + khoiBai + ', em học lớp ' + khoiLop };
+
   // Lớp đã có danh sách ở trang "DanhSach": số thứ tự phải có trong danh sách lớp.
   var hs = roster_(classCode);
   if (hs.length && !hs.some(function (x) { return x.stt === studentNo; })) return { error: 'Số thứ tự không có trong danh sách lớp' };
 
   return { row: { classCode: classCode, studentNo: studentNo, lessonId: lessonId,
                   score: score, seconds: seconds, submissionId: submissionId } };
+}
+
+/* "bai-01:9,bai-04:7" → { 'bai-01': '9', 'bai-04': '7' } */
+function khoi_(s) {
+  var m = {};
+  list_(s).forEach(function (x) { var p = x.split(':'); if (p.length === 2 && /^\d$/.test(p[1].trim())) m[p[0].trim().toLowerCase()] = p[1].trim(); });
+  return m;
 }
 
 function list_(s) {
