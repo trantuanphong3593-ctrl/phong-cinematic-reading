@@ -1,0 +1,11 @@
+{"id": "_thu-pour", "title": "Trang thử: cảnh pour (kéo rồi giữ)", "hook_vi": "Trang thử kỹ thuật, câu chữ chỉ để thử.",
+ "story": [
+  {"type": "pour", "item": "jug.png", "target": "pot.png", "itemLabel": "jug", "targetLabel": "pot", "seconds": 3,
+   "art": "Hình tạm: bình và nồi", "en": "Pour the water into the pot.", "vi": "Rót nước vào nồi.",
+   "say": {
+     "start": {"en": "Drag the jug above the pot.", "vi": "Kéo bình lên trên nồi."},
+     "holding": {"en": "Keep holding... the water is pouring.", "vi": "Giữ tiếp... nước đang chảy."},
+     "paused": {"en": "Move the jug back above the pot and hold.", "vi": "Đưa bình lại lên nồi rồi giữ."},
+     "done": {"en": "The pot is full!", "vi": "Nồi đầy rồi!"}}},
+  {"type": "end", "art": "Hết trang thử", "en": "End of test.", "vi": "Hết phần thử."}
+ ]}

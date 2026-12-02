@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài học</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/retro.css">
+</head>
+<body>
+<main class="app">
+  <section class="stage" id="stage" aria-label="Truyện tương tác">
+    <div class="scene">
+    <div class="art" id="art">
+      <canvas class="pix" id="pix" hidden aria-hidden="true"></canvas>
+      <img class="bg" id="bg" alt="">
+      <img class="char" id="char" alt="">
+      <div class="placeholder" id="ph" hidden>
+        <span class="ph-file" id="phFile"></span>
+        <span class="ph-desc" id="phDesc"></span>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <span class="count" id="count"></span>
+      <div class="tools">
+        <button class="tool" id="btnLang" type="button" aria-pressed="true">EN-VI</button>
+        <button class="tool" id="btnMute" type="button" aria-pressed="false" aria-label="Tắt tiếng">🔊</button>
+        <button class="tool" id="btnSkip" type="button">Bỏ qua truyện</button>
+      </div>
+    </div>
+
+    <div class="interact" id="interact"></div>
+    </div>
+
+    <div class="dialog" aria-live="polite">
+      <p class="en" id="en"></p>
+      <p class="vi" id="vi"></p>
+      <div class="controls">
+        <button class="btn ghost" id="btnReplay" type="button">Nghe lại</button>
+        <button class="btn" id="btnNext" type="button">Tiếp ▶</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="start">
+      <h1 id="title">Đang tải bài...</h1>
+      <p id="hook"></p>
+      <button class="btn big" id="btnStart" type="button" disabled>Bắt đầu</button>
+      <button class="btn ghost" id="btnAgain" type="button" hidden>Chơi lại truyện</button>
+      <p class="note" id="note"></p>
+    </div>
+  </section>
+
+  <section class="view" id="vocabView" hidden aria-label="Từ vựng">
+    <div class="vb" id="vbMain" aria-live="polite"></div>
+    <div class="view-foot">
+      <button class="btn ghost" id="btnBackStory" type="button">◀ Xem lại truyện</button>
+      <button class="btn" id="btnToRead" type="button">Đọc sách ▶</button>
+    </div>
+  </section>
+
+  <section class="view" id="bookView" hidden aria-labelledby="bookTitle">
+    <header class="view-head book-head">
+      <h1 id="bookTitle">Đọc sách</h1>
+      <div class="book-tools" role="toolbar" aria-label="Công cụ đọc">
+        <button class="tool" id="bkToc" type="button">Mục lục</button>
+        <button class="tool" id="bkListen" type="button">🔊 Nghe câu</button>
+        <button class="tool" id="bkRepeat" type="button" aria-pressed="false">🔁 Lặp lại</button>
+        <button class="tool" id="bkPara" type="button" aria-pressed="false">▶ Cả đoạn</button>
+        <button class="tool" id="bkHunt" type="button" aria-pressed="false" hidden>🎯 Săn từ</button>
+        <button class="tool" id="bkSmaller" type="button" aria-label="Chữ nhỏ hơn">A−</button>
+        <button class="tool" id="bkBigger" type="button" aria-label="Chữ to hơn">A+</button>
+        <button class="tool" id="bkGloss" type="button" aria-pressed="true">Ẩn nghĩa</button>
+      </div>
+    </header>
+    <div class="book" id="book" aria-live="polite"></div>
+    <div class="bk-toast" id="bkToast" role="status" aria-live="polite" hidden></div>
+    <div class="book-foot">
+      <button class="btn ghost" id="bkPrev" type="button">◀ Câu trước</button>
+      <span class="book-pos" id="bkPos"></span>
+      <button class="btn" id="bkNext" type="button">Tiếp ▶</button>
+    </div>
+    <div class="view-foot">
+      <button class="btn ghost" id="bkToVocab" type="button">◀ Từ vựng</button>
+      <button class="btn" id="bkToQuestions" type="button">Làm câu hỏi ▶</button>
+    </div>
+  </section>
+
+  <section class="view read" id="readView" hidden aria-labelledby="readTitle">
+    <header class="view-head">
+      <h1 id="readTitle">Bài đọc</h1>
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tabPassage" role="tab" type="button" aria-selected="true" aria-controls="panePassage">Bài đọc</button>
+        <button class="tab" id="tabQuestions" role="tab" type="button" aria-selected="false" aria-controls="paneQuestions">Câu hỏi <span id="answered"></span></button>
+      </div>
+    </header>
+    <div class="panes">
+      <article class="pane" id="panePassage" role="tabpanel" aria-labelledby="tabPassage"></article>
+      <section class="pane" id="paneQuestions" role="tabpanel" aria-labelledby="tabQuestions">
+        <div id="result" class="result" hidden aria-live="polite"></div>
+        <div id="sendBox" class="send-box" hidden>
+          <p class="sb-msg" id="sbMsg" role="status" aria-live="polite"></p>
+          <form class="sb-form" id="sbForm" autocomplete="off">
+            <label>Mã lớp <input id="sbClass" type="text" inputmode="text" maxlength="12" placeholder="9/5" autocapitalize="characters" spellcheck="false"></label>
+            <label>Số thứ tự <input id="sbNo" type="number" inputmode="numeric" min="1" max="60" placeholder="12"></label>
+            <button class="btn" id="sbSend" type="submit">Gửi điểm</button>
+          </form>
+        </div>
+        <ol class="qs" id="qs"></ol>
+        <div class="confirm" id="confirm" hidden>
+          <p id="confirmText"></p>
+          <button class="btn ghost" id="btnKeep" type="button">Làm tiếp</button>
+          <button class="btn" id="btnSubmitAnyway" type="button">Vẫn nộp</button>
+        </div>
+        <div class="q-foot">
+          <button class="btn ghost" id="btnToVocab" type="button">◀ Đọc sách</button>
+          <button class="btn" id="btnSubmit" type="button">Nộp bài</button>
+          <button class="btn" id="btnRetry" type="button" hidden>Làm lại</button>
+          <button class="btn glow" id="btnToSort" type="button" hidden>Xếp thẻ ▶</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="sortView" hidden aria-labelledby="sortTitle">
+    <header class="view-head">
+      <h1 id="sortTitle">Xếp thẻ</h1>
+    </header>
+    <p class="sort-q"><b id="srtQ"></b><span id="srtQvi"></span></p>
+    <p class="sort-help">Chạm một thẻ rồi chạm cột để đặt (máy tính có thể kéo thả). Chạm thẻ đã đặt để đưa về.</p>
+    <div class="sort-pool" id="srtPool" aria-label="Thẻ chưa xếp"></div>
+    <div class="sort-cols" id="srtCols"></div>
+    <p class="sort-result" id="srtResult" aria-live="polite" hidden></p>
+    <div class="q-foot">
+      <button class="btn ghost" id="srtBack" type="button">◀ Câu hỏi</button>
+      <button class="btn" id="srtCheck" type="button" disabled>Kiểm tra</button>
+      <button class="btn ghost" id="srtRetry" type="button" hidden>Xếp lại</button>
+      <button class="btn glow" id="srtDone" type="button" hidden>Xem kết quả ▶</button>
+    </div>
+  </section>
+
+  <section class="view" id="doneView" hidden aria-labelledby="dnTitle">
+    <div class="done-card">
+      <p class="done-kicker">Hoàn thành bài đọc</p>
+      <h1 id="dnTitle"></h1>
+      <div class="big-stars" id="dnStars" role="img"></div>
+      <p class="done-msg" id="dnMsg"></p>
+      <ul class="done-parts" id="dnParts"></ul>
+      <h2>Huy hiệu</h2>
+      <ul class="badges" id="dnBadges"></ul>
+      <div class="q-foot">
+        <button class="btn ghost" id="dnRead" type="button">◀ Đọc lại bài</button>
+        <a class="btn" id="dnMenu" href="index.html">Danh sách bài ▶</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/pixel-art.js"></script>
+<script src="js/retro-art.js"></script>
+<script src="js/retro-audio.js"></script>
+<script src="js/api.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/story.js"></script>
+<script src="js/reading.js"></script>
+<script src="js/vocab.js"></script>
+<script src="js/book.js"></script>
+<script src="js/sort.js"></script>
+</body>
+</html>

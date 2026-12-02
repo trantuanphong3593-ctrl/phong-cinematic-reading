@@ -1,0 +1,6 @@
+{"id": "_thu-button", "title": "Trang thử: cảnh button (nút hành động)", "hook_vi": "Trang thử kỹ thuật, câu chữ chỉ để thử.",
+ "story": [
+  {"type": "button", "art": "Hình tạm: phòng thí nghiệm", "en": "The colour looks strange. What will you do?", "vi": "Màu trông lạ quá. Bạn sẽ làm gì?",
+   "label": "Test it on silk", "label_vi": "Thử nhuộm lên lụa"},
+  {"type": "end", "art": "Hết trang thử", "en": "You tested it on silk.", "vi": "Bạn đã thử nhuộm lên lụa."}
+ ]}

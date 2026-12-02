@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 3px solid #fde047; outline-offset: 3px; }
+}
+@layer utilities {
+  .font-pixel { font-family: 'VT323', ui-monospace, monospace; }
+  .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .bg-dots { background-image: radial-gradient(#1d1a36 1px, transparent 1.5px); background-size: 12px 12px; }
+  .hold-btn::before { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%);
+    background: repeating-linear-gradient(90deg, #f39a3c 0 8px, #ffcf7a 8px 16px); opacity: .9; }
+  .hold-btn { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+}
+@keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

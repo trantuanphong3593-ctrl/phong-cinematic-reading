@@ -1,0 +1,39 @@
+"""Giọng đọc chung cho web: tên tiếng Việt được viết lại theo cách đọc gần tiếng Việt (chữ trên màn hình giữ nguyên).
+Giọng: nữ af_heart (mặc định), nam am_puck (giáo viên chọn 1/12/2026), Elena bf_emma."""
+import re, subprocess, base64, soundfile as sf
+from kokoro_onnx import Kokoro
+RESPELL = [  # thứ tự quan trọng: cụm dài trước
+ (r'\bDinh Bang\b', 'Ding Bahng'), (r'\bBac Ninh\b', 'Bahk Ning'), (r'\b12th\b', 'twelfth'), (r'\b1860s\b', 'eighteen sixties'), (r'\b1800s\b', 'eighteen hundreds'), (r'\b1437\b', 'fourteen thirty-seven'), (r'\bTay\b', 'Tie'), (r'\bSoc Trang\b', 'Sock Chahng'), (r'\bTra Vinh\b', 'Chah Vin'), (r'\bCan Tho\b', 'Kun Tuh'), (r'\bNung\b', 'Noong'), (r'\bEde\b', 'Eh-deh'), (r'\bHolyroodhouse\b', 'Holly-rood-house'), (r'\b1900s\b', 'nineteen hundreds'), (r'\b1990s\b', 'nineteen nineties'), (r'\b19th\b', 'nineteenth'), (r'\b20th\b', 'twentieth'), (r'\bTrang An\b', 'Chahng Ahn'), (r'\bNinh Binh\b', 'Ning Bing'), (r'Churún Merú', 'Choo-roon Meh-roo'), (r'\b3,212\b', 'three thousand two hundred and twelve'), (r'\b1,000\b', 'one thousand'), (r'\b1937\b', 'nineteen thirty-seven'), (r'\bQuang Ninh\b', 'Kwahng Ninh'), (r'\bMui Ne\b', 'Moo-ee Neh'), (r'\bGanh Da Dia\b', 'Gahn Dah Dee-ah'), (r'\bHa Long Bay\b', 'Hah Long Bay'), (r'\bHa Long\b', 'Hah Long'), (r'\bTuan Chau\b', 'Twahn Chow'), (r'\bSa Pa\b', 'Sah Pah'), (r'\bHoi An\b', 'Hoy Ahn'), (r'\bChua Cau\b', 'Choo-ah Cow'), (r'\bTan Ky\b', 'Tun Kee'), (r'\bKhang\b', 'Kahng'),
+ (r'\bTrinh Cong Son\b', 'Ching Kong Sun'), (r'\bDak Lak\b', 'Duck Luck'), (r'\bSai Gon\b', 'Sigh Gone'), (r'\bHue\b', 'Hway'), (r'\bNoi vong tay lon\b', 'Noy vong tie lun'), (r'\bHa trang\b', 'Hah chahng'), (r'\bCat bui\b', 'Kut boo-ee'), (r'\bViet Nam\b', 'Vee-et Nahm'), (r'\bHa Noi\b', 'Hah Noy'), (r'\bSon Tay\b', 'Sun Tie'),
+ (r'\bSa Dec\b', 'Sah Deck'), (r'\bNhat Tan\b', 'Nyut Tun'),
+ (r'\b[Pp]ho bo\b', 'fuh baw'), (r'\b[Pp]ho ga\b', 'fuh gah'), (r'\bPho\b', 'Fuh'), (r'\bpho\b', 'fuh'),
+ (r'\b[Cc]anh chua\b', 'kahn choo-ah'), (r'\b[Bb]anh chung\b', 'bahn choong'), (r'\b[Bb]anh gai\b', 'bahn guy'), (r'\b[Bb]anh da\b', 'bahn dah'), (r'\b[Nn]em ran\b', 'nem zahn'), (r'\bmien\b', 'mee-en'), (r'\bche\b', 'cheh'), (r'\bbun \(vermicelli\)', 'boon (vermicelli)'), (r'\bbun,', 'boon,'), (r'\bBun cha\b', 'Boon chah'), (r'\bbun cha\b', 'boon chah'),
+ (r'\bPhong\b', 'Fong'), (r'\bDuong\b', 'Zuhng'), (r'\bNam\b', 'Nahm'), (r'\bLan\b', 'Lahn'),
+ (r'\bHoa\b', 'Hwah'), (r'\bMai\b', 'My'),
+]
+def respell(t):
+    for a, b in RESPELL: t = re.sub(a, b, t)
+    return t
+def has_viet(t): return any(re.search(a, t) for a, _ in RESPELL)
+_k = None
+def make(path, text, voice='af_heart', speed=0.9):
+    global _k
+    if _k is None: _k = Kokoro('/home/claude/kokoro/kokoro-v1.0.onnx', '/home/claude/kokoro/voices-v1.0.bin')
+    t = respell(re.sub(r'\*\*|\[|\]', '', text))
+    a, sr = _k.create(t, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us')
+    import os; os.makedirs(os.path.dirname(path), exist_ok=True); sf.write('/tmp/viet.wav', a, sr)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/viet.wav', '-ac', '1', '-b:a', '48k', path], check=True)
+    return t
+def data_url(path): return 'data:audio/mpeg;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+def patch_voices_js(js_path, voice_updates=None, read_updates=None):
+    """Thay data URL trong src/voices.js: voice_updates {'v2': mp3}, read_updates {index: mp3}."""
+    s = open(js_path).read()
+    for key, mp3 in (voice_updates or {}).items():
+        s, n = re.subn(r"(\n  %s: ')data:audio/mpeg;base64,[A-Za-z0-9+/=]+'" % key, lambda m: m.group(1) + data_url(mp3) + "'", s)
+        assert n == 1, (js_path, key, n)
+    if read_updates:
+        head, arr = s.split('export const READ = [', 1)
+        items = re.findall(r"'(data:audio/mpeg;base64,[A-Za-z0-9+/=]+)'", arr)
+        for i, mp3 in read_updates.items(): items[i] = data_url(mp3)
+        s = head + 'export const READ = [\n' + ''.join("  '%s',\n" % x for x in items) + '];\n'
+    open(js_path, 'w').write(s)

@@ -1,0 +1,855 @@
+{
+  "id": "bai-01",
+  "grade": 9,
+  "unit": "Unit 5: Our experiences",
+  "level": "B1",
+  "title": "Nam's First Song",
+  "hook_vi": "Lần đầu hát trên sân khấu, Nam quên sạch câu đầu tiên.",
+  "end_vi": "Giờ học 8 từ mới rồi đọc bài về đêm Nam quên lời bài hát.",
+  "story": [
+    {
+      "type": "say",
+      "bg": "school-night.png",
+      "char": "nam-uniform.png",
+      "art": "Sân trường buổi tối, băng rôn lễ hội âm nhạc; Nam mặc đồng phục",
+      "en": "This is Nam. He has never sung on a stage. Tonight is his first **experience**.",
+      "vi": "Đây là Nam. Cậu chưa từng hát trên sân khấu. Tối nay là trải nghiệm đầu tiên.",
+      "audio": "audio/s01.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "living-room.png",
+      "char": "nam-brother.png",
+      "art": "Phòng khách: Nam cầm tờ lời hát, em trai nhỏ hát theo",
+      "en": "For two weeks, he practised every evening. Now even his little brother knows the song!",
+      "vi": "Suốt hai tuần, cậu tập mỗi tối. Giờ em trai cậu cũng thuộc bài hát!",
+      "audio": "audio/s02.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "backstage.png",
+      "char": "nam-waiting.png",
+      "art": "Hậu trường tối, tấm màn đỏ, ánh đèn lọt qua khe",
+      "en": "Tonight is the school music **performance**. Nam waits behind the curtain.",
+      "vi": "Tối nay là buổi biểu diễn âm nhạc của trường. Nam đợi sau tấm màn.",
+      "labels": [
+        {
+          "word": "performance",
+          "x": 24,
+          "y": 44,
+          "from": "top"
+        }
+      ],
+      "audio": "audio/s03.mp3"
+    },
+    {
+      "type": "hold",
+      "bg": "backstage.png",
+      "char": "nam-nervous.png",
+      "seconds": 3,
+      "art": "Cận mặt Nam, tay run; thanh hít thở đầy dần khi giữ nút",
+      "en": "Nam feels **nervous**. His hands are shaking.",
+      "vi": "Nam thấy hồi hộp. Tay cậu đang run.",
+      "button": "Giữ để hít thở",
+      "prompts": {
+        "start": {
+          "en": "Hold the button to take a deep breath.",
+          "vi": "Giữ nút để hít một hơi thật sâu."
+        },
+        "holding": {
+          "en": "Breathe in... slowly.",
+          "vi": "Hít vào... thật chậm."
+        },
+        "paused": {
+          "en": "Keep holding the button.",
+          "vi": "Giữ tiếp nút nhé."
+        },
+        "done": {
+          "en": "Well done! Now walk on stage.",
+          "vi": "Tốt lắm! Giờ bước ra sân khấu.",
+          "audio": "audio/s04-done.mp3"
+        }
+      },
+      "audio": "audio/s04.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "stage-hall.png",
+      "char": "nam-mic.png",
+      "art": "Góc nhìn từ sân khấu: hội trường đầy người, đèn chiếu vào Nam",
+      "en": "Nam walks to the microphone. There are over 300 people in the **audience**.",
+      "vi": "Nam bước tới micro. Có hơn 300 người trong khán giả.",
+      "labels": [
+        {
+          "word": "audience",
+          "x": 22,
+          "y": 80,
+          "from": "top"
+        }
+      ],
+      "audio": "audio/s05.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "stage-hall.png",
+      "char": "nam-blank.png",
+      "art": "Nam đứng lặng, dấu \"...\" trên đầu; khán giả im lặng",
+      "en": "The music starts... but his mind goes blank. He forgets the first line. How **embarrassing**!",
+      "vi": "Nhạc nổi lên... nhưng đầu óc cậu trống rỗng. Cậu quên câu đầu. Ngượng quá!",
+      "audio": "audio/s06.mp3"
+    },
+    {
+      "type": "find",
+      "bg": "front-row.png",
+      "art": "Hàng ghế đầu có 5 học sinh; Lan buộc nơ vàng, áo xanh dương",
+      "en": "Who can help Nam? Find his best friend Lan. She has a yellow bow and a blue shirt.",
+      "vi": "Ai có thể giúp Nam? Hãy tìm bạn thân Lan. Bạn ấy có nơ vàng và áo xanh dương.",
+      "prompt": {
+        "en": "Tap Lan in the front row.",
+        "vi": "Chạm vào Lan ở hàng ghế đầu."
+      },
+      "targets": [
+        {
+          "label": "red cap, green shirt",
+          "colors": [
+            "#c0392b",
+            "#2e8b57"
+          ],
+          "sprite": "kid-cap"
+        },
+        {
+          "label": "glasses, white shirt",
+          "colors": [
+            "#3b3b3b",
+            "#ecebe4"
+          ],
+          "sprite": "kid-glasses"
+        },
+        {
+          "label": "yellow bow, blue shirt",
+          "colors": [
+            "#f2c230",
+            "#2f6fd6"
+          ],
+          "correct": true,
+          "sprite": "lan"
+        },
+        {
+          "label": "yellow bow, pink shirt",
+          "colors": [
+            "#f2c230",
+            "#e58fb1"
+          ],
+          "sprite": "kid-pink"
+        },
+        {
+          "label": "long hair, blue shirt",
+          "colors": [
+            "#2b1d14",
+            "#2f6fd6"
+          ],
+          "sprite": "kid-longhair"
+        }
+      ],
+      "wrong": {
+        "en": "Not her. Read again: a yellow bow AND a blue shirt.",
+        "vi": "Chưa đúng. Đọc lại: nơ vàng VÀ áo xanh dương."
+      },
+      "done": {
+        "en": "That's Lan!",
+        "vi": "Đó là Lan!",
+        "audio": "audio/s07-done.mp3"
+      },
+      "audio": "audio/s07.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "stage-hall.png",
+      "char": "nam-lan-sing.png",
+      "art": "Lan hát theo từ hàng ghế; Nam hát, khán giả vỗ tay, vài bạn đứng dậy",
+      "en": "Lan smiles and sings the line with him. Nam sings again. Everyone claps. He feels **touched**.",
+      "vi": "Lan mỉm cười và hát câu đó cùng cậu. Nam hát tiếp. Mọi người vỗ tay. Cậu thấy xúc động.",
+      "audio": "audio/s08.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "after-show.png",
+      "char": "nam-lan-flowers.png",
+      "art": "Nam và Lan sau buổi diễn, cầm hoa, cười",
+      "en": "It is his most **memorable** night. A mistake is not the end.",
+      "vi": "Đó là đêm đáng nhớ nhất của cậu. Một lần mắc lỗi không phải là kết thúc.",
+      "audio": "audio/s09.mp3"
+    },
+    {
+      "type": "end",
+      "bg": "new-stage.png",
+      "char": "nam-confident.png",
+      "art": "Nam hát trên sân khấu khác, mỉm cười",
+      "en": "Now Nam sings with **confidence**.",
+      "vi": "Giờ Nam hát với sự tự tin.",
+      "audio": "audio/s10.mp3"
+    }
+  ],
+  "vocab": [
+    {
+      "word": "experience",
+      "pos": "n",
+      "ipa": "/ɪkˈspɪəriəns/",
+      "vi": "trải nghiệm",
+      "example": "Camping in the forest was a new experience for me."
+    },
+    {
+      "word": "memorable",
+      "pos": "adj",
+      "ipa": "/ˈmemərəbl/",
+      "vi": "đáng nhớ",
+      "example": "My tenth birthday party was very memorable."
+    },
+    {
+      "word": "performance",
+      "pos": "n",
+      "ipa": "/pəˈfɔːməns/",
+      "vi": "buổi biểu diễn",
+      "example": "The dance performance lasted one hour."
+    },
+    {
+      "word": "audience",
+      "pos": "n",
+      "ipa": "/ˈɔːdiəns/",
+      "vi": "khán giả",
+      "example": "The audience laughed at the funny film."
+    },
+    {
+      "word": "nervous",
+      "pos": "adj",
+      "ipa": "/ˈnɜːvəs/",
+      "vi": "hồi hộp, lo lắng",
+      "example": "She was nervous on her first day at the new school."
+    },
+    {
+      "word": "embarrassing",
+      "pos": "adj",
+      "ipa": "/ɪmˈbærəsɪŋ/",
+      "vi": "gây ngượng ngùng",
+      "example": "Falling off my bike in front of my friends was embarrassing."
+    },
+    {
+      "word": "touched",
+      "pos": "adj",
+      "ipa": "/tʌtʃt/",
+      "vi": "xúc động",
+      "example": "I was touched when my classmates visited me in hospital."
+    },
+    {
+      "word": "confidence",
+      "pos": "n",
+      "ipa": "/ˈkɒnfɪdəns/",
+      "vi": "sự tự tin",
+      "example": "Joining the English club gave him more confidence."
+    }
+  ],
+  "drills": [
+    {
+      "sentence": "Visiting the coral reef was an amazing ______.",
+      "options": [
+        "experience",
+        "audience"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Our class trip to Đà Lạt was so ______ that we still talk about it.",
+      "options": [
+        "memorable",
+        "nervous"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "The school band's ______ started at 7 p.m.",
+      "options": [
+        "performance",
+        "confidence"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "The ______ cheered loudly when the football team scored.",
+      "options": [
+        "audience",
+        "experience"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "I always feel ______ before a big test.",
+      "options": [
+        "nervous",
+        "touched"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "I called my teacher \"Mum\" in class. It was so ______!",
+      "options": [
+        "embarrassing",
+        "memorable"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Grandma was ______ when we made her a birthday card.",
+      "options": [
+        "touched",
+        "nervous"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Practising every day can give you more ______.",
+      "options": [
+        "confidence",
+        "performance"
+      ],
+      "answer": 0
+    }
+  ],
+  "passage": {
+    "title": "The Night I Forgot My Song",
+    "paragraphs": [
+      {
+        "id": "A",
+        "sentences": [
+          {
+            "en": "I have taken part in many school activities, but I have never forgotten the night of our school music festival last year.",
+            "glosses": [
+              {
+                "phrase": "taken part in",
+                "vi": "tham gia"
+              },
+              {
+                "phrase": "music festival",
+                "vi": "lễ hội âm nhạc"
+              }
+            ],
+            "audio": "audio/p-A1.mp3"
+          },
+          {
+            "en": "It was my first experience of singing on a stage.",
+            "glosses": [
+              {
+                "phrase": "experience",
+                "vi": "trải nghiệm"
+              },
+              {
+                "phrase": "on a stage",
+                "vi": "trên sân khấu"
+              }
+            ],
+            "audio": "audio/p-A2.mp3"
+          },
+          {
+            "en": "Our music teacher, Ms Hoa, chose me because she liked my voice.",
+            "glosses": [
+              {
+                "phrase": "voice",
+                "vi": "giọng hát"
+              }
+            ],
+            "audio": "audio/p-A3.mp3"
+          },
+          {
+            "en": "Before the show, I practised the song every evening for two weeks.",
+            "glosses": [
+              {
+                "phrase": "practised",
+                "vi": "tập luyện"
+              }
+            ],
+            "audio": "audio/p-A4.mp3"
+          },
+          {
+            "en": "My family listened to me so many times that my little brother could sing it too.",
+            "glosses": [
+              {
+                "phrase": "so many times that",
+                "vi": "nhiều lần đến mức"
+              }
+            ],
+            "audio": "audio/p-A5.mp3"
+          },
+          {
+            "en": "However, when I stood behind the curtain, my hands started shaking.",
+            "glosses": [
+              {
+                "phrase": "curtain",
+                "vi": "tấm màn"
+              },
+              {
+                "phrase": "started shaking",
+                "vi": "bắt đầu run"
+              }
+            ],
+            "audio": "audio/p-A6.mp3"
+          },
+          {
+            "en": "I was more nervous than I had ever been.",
+            "glosses": [
+              {
+                "phrase": "nervous",
+                "vi": "hồi hộp"
+              },
+              {
+                "phrase": "than I had ever been",
+                "vi": "hơn bao giờ hết"
+              }
+            ],
+            "audio": "audio/p-A7.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "backstage.png",
+          "char": "nam-nervous.png",
+          "say": "My hands started shaking.",
+          "say_vi": "Tay mình bắt đầu run."
+        },
+        "check": {
+          "q": "Why was the festival night special for Nam?",
+          "options": [
+            "It was his first time singing on a stage.",
+            "He won a prize.",
+            "He sang with his little brother."
+          ],
+          "answer": 0,
+          "s": 1,
+          "explain_vi": "\"It was my first experience of singing on a stage.\""
+        }
+      },
+      {
+        "id": "B",
+        "sentences": [
+          {
+            "en": "When the music began, I walked to the microphone and looked at the audience.",
+            "glosses": [
+              {
+                "phrase": "microphone",
+                "vi": "micro"
+              },
+              {
+                "phrase": "audience",
+                "vi": "khán giả"
+              }
+            ],
+            "audio": "audio/p-B1.mp3"
+          },
+          {
+            "en": "There were more than three hundred people in the hall.",
+            "glosses": [
+              {
+                "phrase": "hall",
+                "vi": "hội trường"
+              }
+            ],
+            "audio": "audio/p-B2.mp3"
+          },
+          {
+            "en": "Suddenly my mind went blank, and I forgot the first line.",
+            "glosses": [
+              {
+                "phrase": "my mind went blank",
+                "vi": "đầu óc trống rỗng"
+              },
+              {
+                "phrase": "line",
+                "vi": "câu (hát)"
+              }
+            ],
+            "audio": "audio/p-B3.mp3"
+          },
+          {
+            "en": "The hall was silent for about five seconds, but it felt like five minutes.",
+            "glosses": [
+              {
+                "phrase": "silent",
+                "vi": "im lặng"
+              },
+              {
+                "phrase": "felt like",
+                "vi": "có cảm giác như"
+              }
+            ],
+            "audio": "audio/p-B4.mp3"
+          },
+          {
+            "en": "It was the most embarrassing moment of my life, and I wanted to run away.",
+            "glosses": [
+              {
+                "phrase": "embarrassing",
+                "vi": "gây ngượng ngùng"
+              },
+              {
+                "phrase": "run away",
+                "vi": "bỏ chạy"
+              }
+            ],
+            "audio": "audio/p-B5.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "stage-hall.png",
+          "char": "nam-blank.png",
+          "say": "My mind went blank!",
+          "say_vi": "Đầu óc mình trống rỗng!"
+        },
+        "check": {
+          "q": "What happened when the music began?",
+          "options": [
+            "Nam forgot the first line.",
+            "The microphone stopped working.",
+            "The audience left the hall."
+          ],
+          "answer": 0,
+          "s": 2,
+          "explain_vi": "\"Suddenly my mind went blank, and I forgot the first line.\""
+        }
+      },
+      {
+        "id": "C",
+        "sentences": [
+          {
+            "en": "Then I saw my best friend, Lan, in the front row.",
+            "glosses": [
+              {
+                "phrase": "front row",
+                "vi": "hàng ghế đầu"
+              }
+            ],
+            "audio": "audio/p-C1.mp3"
+          },
+          {
+            "en": "She smiled and quietly sang the first line with me.",
+            "glosses": [
+              {
+                "phrase": "quietly",
+                "vi": "khẽ khàng"
+              }
+            ],
+            "audio": "audio/p-C2.mp3"
+          },
+          {
+            "en": "I took a deep breath and continued.",
+            "glosses": [
+              {
+                "phrase": "took a deep breath",
+                "vi": "hít một hơi thật sâu"
+              }
+            ],
+            "audio": "audio/p-C3.mp3"
+          },
+          {
+            "en": "After that, the words came back easily.",
+            "glosses": [
+              {
+                "phrase": "came back",
+                "vi": "quay lại (nhớ lại)"
+              }
+            ],
+            "audio": "audio/p-C4.mp3"
+          },
+          {
+            "en": "At the end of my performance, everyone clapped, and some of my classmates even stood up.",
+            "glosses": [
+              {
+                "phrase": "performance",
+                "vi": "phần biểu diễn"
+              },
+              {
+                "phrase": "clapped",
+                "vi": "vỗ tay"
+              }
+            ],
+            "audio": "audio/p-C5.mp3"
+          },
+          {
+            "en": "I felt so touched that I almost cried.",
+            "glosses": [
+              {
+                "phrase": "touched",
+                "vi": "xúc động"
+              },
+              {
+                "phrase": "almost",
+                "vi": "suýt"
+              }
+            ],
+            "audio": "audio/p-C6.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "stage-hall.png",
+          "char": "nam-lan-sing.png",
+          "say": "Lan sang the first line with me.",
+          "say_vi": "Lan hát câu đầu cùng mình."
+        },
+        "check": {
+          "q": "Who helped Nam?",
+          "options": [
+            "his best friend, Lan",
+            "his music teacher",
+            "his little brother"
+          ],
+          "answer": 0,
+          "s": 1,
+          "explain_vi": "\"She smiled and quietly sang the first line with me.\" (She = Lan)"
+        }
+      },
+      {
+        "id": "D",
+        "sentences": [
+          {
+            "en": "Since that night, I have sung at three more school events.",
+            "glosses": [
+              {
+                "phrase": "Since",
+                "vi": "kể từ"
+              },
+              {
+                "phrase": "events",
+                "vi": "sự kiện"
+              }
+            ],
+            "audio": "audio/p-D1.mp3"
+          },
+          {
+            "en": "I still feel a little nervous before every performance, but I have learnt an important lesson: a mistake is not the end.",
+            "glosses": [
+              {
+                "phrase": "learnt an important lesson",
+                "vi": "rút ra một bài học quan trọng"
+              }
+            ],
+            "audio": "audio/p-D2.mp3"
+          },
+          {
+            "en": "That night is still my most memorable experience, and it has given me real confidence.",
+            "glosses": [
+              {
+                "phrase": "memorable",
+                "vi": "đáng nhớ"
+              },
+              {
+                "phrase": "confidence",
+                "vi": "sự tự tin"
+              }
+            ],
+            "audio": "audio/p-D3.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "new-stage.png",
+          "char": "nam-confident.png",
+          "say": "A mistake is not the end.",
+          "say_vi": "Mắc lỗi không phải là kết thúc."
+        },
+        "check": {
+          "q": "What lesson did Nam learn?",
+          "options": [
+            "A mistake is not the end.",
+            "Never sing in front of people.",
+            "Practise only once."
+          ],
+          "answer": 0,
+          "s": 1,
+          "explain_vi": "\"a mistake is not the end\""
+        }
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "tf",
+      "q": "Nam had sung on a stage before the festival.",
+      "answer": "False",
+      "evidence": "A",
+      "explain_vi": "Đoạn A nói đây là \"my first experience of singing on a stage\": lần đầu Nam hát trên sân khấu.",
+      "ev": [
+        [
+          "A",
+          1
+        ]
+      ]
+    },
+    {
+      "type": "tf",
+      "q": "Nam's younger brother learnt the song by listening to Nam practise.",
+      "answer": "True",
+      "evidence": "A",
+      "explain_vi": "Gia đình nghe Nam tập nhiều đến mức em trai cũng hát được.",
+      "ev": [
+        [
+          "A",
+          4
+        ]
+      ]
+    },
+    {
+      "type": "tf",
+      "q": "Nam felt calm before he walked on stage.",
+      "answer": "False",
+      "evidence": "A",
+      "explain_vi": "Tay Nam run và cậu \"more nervous than I had ever been\", trái với calm.",
+      "ev": [
+        [
+          "A",
+          5
+        ],
+        [
+          "A",
+          6
+        ]
+      ]
+    },
+    {
+      "type": "mcq",
+      "q": "In paragraph B, \"my mind went blank\" means ...",
+      "options": [
+        "I could not remember anything",
+        "I felt sleepy",
+        "I could not see anything",
+        "I felt very happy"
+      ],
+      "answer": 0,
+      "evidence": "B",
+      "explain_vi": "Ngay sau cụm này là \"I forgot the first line\", nên nghĩa là không nhớ được gì.",
+      "ev": [
+        [
+          "B",
+          2
+        ]
+      ]
+    },
+    {
+      "type": "mcq",
+      "q": "How did Nam feel when the audience clapped?",
+      "options": [
+        "embarrassed",
+        "bored",
+        "touched",
+        "angry"
+      ],
+      "answer": 2,
+      "evidence": "C",
+      "explain_vi": "\"I felt so touched that I almost cried.\" Ngượng là cảm xúc lúc quên lời ở đoạn B.",
+      "ev": [
+        [
+          "C",
+          5
+        ]
+      ]
+    },
+    {
+      "type": "mcq",
+      "q": "What is the best title for the passage?",
+      "options": [
+        "How to Become a Famous Singer",
+        "A Mistake That Taught Me a Lesson",
+        "Lan's First Performance",
+        "The Rules of a School Festival"
+      ],
+      "answer": 1,
+      "evidence": "D",
+      "explain_vi": "Đoạn D tóm ý cả bài: lần quên lời dạy Nam rằng mắc lỗi không phải là kết thúc.",
+      "ev": [
+        [
+          "D",
+          1
+        ],
+        [
+          "D",
+          2
+        ]
+      ]
+    },
+    {
+      "type": "gap",
+      "q": "Nam practised the song every evening for two ______.",
+      "answer": [
+        "weeks"
+      ],
+      "evidence": "A",
+      "explain_vi": "\"every evening for two weeks\"",
+      "ev": [
+        [
+          "A",
+          3
+        ]
+      ]
+    },
+    {
+      "type": "gap",
+      "q": "Since the festival, Nam has sung at ______ more school events.",
+      "answer": [
+        "three",
+        "3"
+      ],
+      "evidence": "D",
+      "explain_vi": "\"I have sung at three more school events\"",
+      "ev": [
+        [
+          "D",
+          0
+        ]
+      ]
+    }
+  ],
+  "sort": {
+    "title": "Before or after Lan helped?",
+    "title_vi": "Chuyện này xảy ra trước hay sau khi Lan giúp?",
+    "columns": [
+      {
+        "id": "before",
+        "label": "BEFORE",
+        "label_vi": "Trước khi Lan giúp"
+      },
+      {
+        "id": "after",
+        "label": "AFTER",
+        "label_vi": "Sau khi Lan giúp"
+      }
+    ],
+    "cards": [
+      {
+        "en": "practised every evening for two weeks",
+        "col": "before"
+      },
+      {
+        "en": "his hands started shaking",
+        "col": "before"
+      },
+      {
+        "en": "his mind went blank",
+        "col": "before"
+      },
+      {
+        "en": "the hall was silent",
+        "col": "before"
+      },
+      {
+        "en": "the words came back easily",
+        "col": "after"
+      },
+      {
+        "en": "everyone clapped",
+        "col": "after"
+      },
+      {
+        "en": "some classmates stood up",
+        "col": "after"
+      },
+      {
+        "en": "he felt so touched",
+        "col": "after"
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+/**
+ * NHẬN ĐIỂM TỪ WEB LUYỆN ĐỌC → GHI VÀO GOOGLE SHEET
+ * Dán file này vào Apps Script gắn với Google Sheet (Tiện ích mở rộng → Apps Script).
+ * Không có mật khẩu hay khóa bí mật nào ở đây hay ở GitHub.
+ *
+ * Web gửi lên (JSON dạng text/plain), đúng 6 trường:
+ *   classCode    mã lớp            vd "9/5"
+ *   studentNo    số thứ tự         1–60
+ *   lessonId     id bài            vd "bai-01"
+ *   score        điểm thang 10     0–10, tối đa 2 chữ số thập phân
+ *   seconds      thời gian làm     0–10800 giây
+ *   submissionId mã lượt nộp       chuỗi ngẫu nhiên 16–64 ký tự
+ *
+ * Trả về: { ok:true } khi đã ghi (hoặc lượt này đã có rồi),
+ *         { ok:false, error } khi dữ liệu sai (web không thử lại),
+ *         { ok:false, retry:true, error } khi máy chủ bận (web thử lại sau).
+ *
+ * Tùy chọn (Cài đặt dự án → Thuộc tính tập lệnh, không nằm trong code):
+ *   LOP_HOP_LE  danh sách mã lớp được nhận, cách nhau dấu phẩy, vd "9/5,9/12"
+ *   BAI_HOP_LE  danh sách id bài được nhận, vd "bai-01,bai-02,bai-03"
+ *   Để trống = nhận mọi giá trị đúng định dạng.
+ */
+
+var SHEET_NAME = 'Diem';
+var HEADERS = ['Thời điểm nhận', 'Mã lớp', 'Số thứ tự', 'Id bài', 'Điểm (/10)', 'Thời gian làm (giây)', 'Mã lượt nộp'];
+var FORMATS = ['yyyy-mm-dd hh:mm:ss', '@', '0', '@', '0.00', '0', '@'];
+var MAX_BODY = 1000;
+
+function doPost(e) {
+  var data;
+  try {
+    var body = e && e.postData && e.postData.contents;
+    if (!body || body.length > MAX_BODY) return reply_({ ok: false, error: 'Dữ liệu rỗng hoặc quá dài' });
+    data = JSON.parse(body);
+  } catch (err) {
+    return reply_({ ok: false, error: 'Dữ liệu không phải JSON' });
+  }
+
+  var check = validate_(data);
+  if (check.error) return reply_({ ok: false, error: check.error });
+  var row = check.row;
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return reply_({ ok: false, retry: true, error: 'Máy chủ đang bận' });
+  try {
+    var sheet = getSheet_();
+    // Bỏ qua mã lượt nộp trùng (học sinh bấm 2 lần, mạng chập chờn gửi lại...).
+    var found = sheet.getRange('G:G').createTextFinder(row.submissionId).matchEntireCell(true).findNext();
+    if (found) return reply_({ ok: true, duplicate: true });
+
+    var r = sheet.getLastRow() + 1;
+    var range = sheet.getRange(r, 1, 1, HEADERS.length);
+    range.setNumberFormats([FORMATS]); // cột chữ để dạng văn bản: "9/5" không bị đổi thành ngày
+    range.setValues([[new Date(), row.classCode, row.studentNo, row.lessonId, row.score, row.seconds, row.submissionId]]);
+    SpreadsheetApp.flush();
+    return reply_({ ok: true });
+  } catch (err) {
+    return reply_({ ok: false, retry: true, error: 'Lỗi ghi bảng tính' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* Mở địa chỉ web app trên trình duyệt: báo máy đang chạy.
+ * Có ?lop=9/5: trả danh sách (STT, họ tên) của đúng lớp đó cho trang đăng nhập của web (học sinh chọn lớp rồi bấm vào tên). */
+function doGet(e) {
+  var lop = e && e.parameter && e.parameter.lop;
+  if (lop == null) return reply_({ ok: true, msg: 'Máy nhận điểm đang chạy' });
+  lop = String(lop).trim().toUpperCase();
+  if (!/^[0-9A-Z][0-9A-Z\/._]{0,11}$/.test(lop)) return reply_({ ok: false, error: 'Mã lớp sai' });
+  var dsLop = list_(PropertiesService.getScriptProperties().getProperty('LOP_HOP_LE')).map(function (x) { return x.toUpperCase(); });
+  if (dsLop.length && dsLop.indexOf(lop) < 0) return reply_({ ok: false, error: 'Mã lớp không có trong danh sách' });
+  return reply_({ ok: true, lop: lop, students: roster_(lop) });
+}
+
+var ROSTER_SHEET = 'DanhSach';
+/* Danh sách một lớp ở trang "DanhSach" (cột A Lớp, B STT, C Họ tên). Nhớ tạm 5 phút cho nhanh.
+ * Sửa danh sách trong Sheet thì sau tối đa 5 phút web thấy bản mới. */
+function roster_(lop) {
+  var cache = CacheService.getScriptCache(), key = 'ds:' + lop;
+  var hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ROSTER_SHEET);
+  var out = [];
+  if (sh && sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues().forEach(function (r) {
+      var c = String(r[0]).trim().toUpperCase(), n = Number(r[1]), t = String(r[2]).trim();
+      if (c === lop && n % 1 === 0 && n >= 1 && n <= 60 && t) out.push({ stt: n, ten: t });
+    });
+  }
+  out.sort(function (a, b) { return a.stt - b.stt; });
+  try { cache.put(key, JSON.stringify(out), 300); } catch (err) { /* bỏ qua */ }
+  return out;
+}
+
+function validate_(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return { error: 'Sai dạng dữ liệu' };
+  var keys = ['classCode', 'studentNo', 'lessonId', 'score', 'seconds', 'submissionId'];
+  var extra = Object.keys(d).filter(function (k) { return keys.indexOf(k) < 0; });
+  if (extra.length) return { error: 'Có trường lạ: ' + extra.join(', ').slice(0, 60) };
+
+  // Chặn mọi giá trị chữ bắt đầu bằng = + - @ (và tab, xuống dòng) để tránh chèn công thức.
+  for (var i = 0; i < keys.length; i++) {
+    var v = d[keys[i]];
+    if (typeof v === 'string' && /^[=+\-@\t\r\n]/.test(v)) return { error: 'Giá trị không hợp lệ ở ' + keys[i] };
+  }
+
+  var classCode = typeof d.classCode === 'string' ? d.classCode.trim().toUpperCase() : '';
+  if (!/^[0-9A-Z][0-9A-Z\/._]{0,11}$/.test(classCode)) return { error: 'Mã lớp sai' };
+
+  var studentNo = d.studentNo;
+  if (typeof studentNo !== 'number' || studentNo % 1 !== 0 || studentNo < 1 || studentNo > 60) return { error: 'Số thứ tự sai' };
+
+  var lessonId = d.lessonId;
+  if (typeof lessonId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(lessonId)) return { error: 'Id bài sai' };
+
+  var score = d.score;
+  if (typeof score !== 'number' || !isFinite(score) || score < 0 || score > 10 ||
+      Math.abs(Math.round(score * 100) - score * 100) > 1e-6) return { error: 'Điểm sai' };
+
+  var seconds = d.seconds;
+  if (typeof seconds !== 'number' || seconds % 1 !== 0 || seconds < 0 || seconds > 10800) return { error: 'Thời gian sai' };
+
+  var submissionId = d.submissionId;
+  if (typeof submissionId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]{15,63}$/.test(submissionId)) return { error: 'Mã lượt nộp sai' };
+
+  var props = PropertiesService.getScriptProperties();
+  var lop = list_(props.getProperty('LOP_HOP_LE')).map(function (x) { return x.toUpperCase(); });
+  if (lop.length && lop.indexOf(classCode) < 0) return { error: 'Mã lớp không có trong danh sách' };
+  var bai = list_(props.getProperty('BAI_HOP_LE')).map(function (x) { return x.toLowerCase(); });
+  if (bai.length && bai.indexOf(lessonId) < 0) return { error: 'Bài không có trong danh sách' };
+
+  // Lớp đã có danh sách ở trang "DanhSach": số thứ tự phải có trong danh sách lớp.
+  var hs = roster_(classCode);
+  if (hs.length && !hs.some(function (x) { return x.stt === studentNo; })) return { error: 'Số thứ tự không có trong danh sách lớp' };
+
+  return { row: { classCode: classCode, studentNo: studentNo, lessonId: lessonId,
+                  score: score, seconds: seconds, submissionId: submissionId } };
+}
+
+function list_(s) {
+  return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+}
+
+function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function reply_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* Chạy hàm này 1 lần trong trình soạn thảo để cấp quyền và thử ghi một dòng mẫu. */
+function thuGhiMotDong() {
+  var res = doPost({ postData: { contents: JSON.stringify({
+    classCode: '9/5', studentNo: 1, lessonId: 'bai-01', score: 8.75, seconds: 420,
+    submissionId: 'thu-' + Utilities.getUuid() }) } });
+  Logger.log(res.getContent());
+}
+
+/* Chạy hàm này 1 lần để cấp quyền và tạo trang "Diem" với dòng tiêu đề (không ghi dòng mẫu). */
+function capQuyen() {
+  getSheet_();
+  Logger.log('Đã tạo trang ' + SHEET_NAME);
+}

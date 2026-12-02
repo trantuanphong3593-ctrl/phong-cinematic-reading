@@ -1,0 +1,255 @@
+{
+  "lessons": [
+    {
+      "id": "bai-01",
+      "number": 1,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 5: Our experiences",
+      "title": "Nam's First Song",
+      "hook_vi": "Lần đầu hát trên sân khấu, Nam quên sạch câu đầu tiên.",
+      "cover": "cover.png"
+    },
+    {
+      "id": "bai-02",
+      "number": 2,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 5: Our experiences",
+      "title": "Two Summer Courses",
+      "hook_vi": "Dậy lúc 5 giờ ở trại lính Sơn Tây, hay ngắm cả New York từ trên cao?",
+      "cover": "cover.png"
+    },
+    {
+      "id": "bai-03",
+      "number": 3,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 6: Vietnamese lifestyle: then and now",
+      "title": "Learning Then and Now",
+      "hook_vi": "Đi bộ đến trường, học thuộc từng trang vở — hay hỏi Google mọi câu hỏi?",
+      "cover": "cover.png",
+      "intro": "intro-bai-03.html"
+    },
+    {
+      "id": "bai-04",
+      "number": 4,
+      "grade": 7,
+      "level": "A2",
+      "title": "Pho Master",
+      "hook_vi": "Hầm xương, thái thịt, nấu một tô phở — rồi vượt thử thách của chủ quán!",
+      "cover": "cover.png",
+      "intro": "game/pho-reading.html",
+      "unit": "Unit 5: Food and drink"
+    },
+    {
+      "id": "bai-05",
+      "number": 5,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 4: Music and arts",
+      "title": "A Water Puppet Show",
+      "hook_vi": "Con rối tự đi trên mặt nước? Vào hậu trường xem bí mật, rồi giải mã bức thư của Mary!",
+      "cover": "cover.png",
+      "intro": "game/water-puppet.html"
+    },
+    {
+      "id": "bai-06",
+      "number": 6,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 5: Our customs and traditions",
+      "title": "A Village Festival Day",
+      "hook_vi": "Vừa chèo thuyền vừa nấu cơm, nhảy xuống sông bắt vịt — rồi khám phá ngày hội làng!",
+      "cover": "cover.png",
+      "intro": "game/village-festival.html"
+    },
+    {
+      "id": "bai-07",
+      "number": 7,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 5: Our customs and traditions",
+      "title": "Tet Customs & Traditions",
+      "hook_vi": "Chụp ảnh ở làng hoa Sa Đéc, chọn cây ở chợ Nhật Tân, dựng cây nêu xua mây đen — rồi khám phá phong tục Tết!",
+      "cover": "cover.png",
+      "intro": "game/tet-traditions.html"
+    },
+    {
+      "id": "bai-08",
+      "number": 8,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 5: Food and drink",
+      "title": "At a Vietnamese Restaurant",
+      "hook_vi": "Ghi món cho gia đình Mark, chọn canh chua tôm hay cá, tính tiền nước bí đao rồi bưng ra bàn!",
+      "cover": "cover.png",
+      "intro": "game/restaurant-order.html"
+    },
+    {
+      "id": "bai-09",
+      "number": 9,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 5: Food and drink",
+      "title": "Vietnamese Food Facts",
+      "hook_vi": "Việt Nam xuất khẩu gạo hạng mấy? Ăn mì gói nhiều nhất châu Á? Mở kho tàng hơn 100 loại chè và gần 200 loại bánh!",
+      "cover": "cover.png",
+      "intro": "game/food-facts.html"
+    },
+    {
+      "id": "bai-10",
+      "number": 10,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 4: Music and arts",
+      "title": "Trinh Cong Son",
+      "hook_vi": "Đi theo bản đồ cuộc đời nhạc sĩ Trịnh Công Sơn, sáng tác 600 ca khúc và mang âm nhạc ra khắp thế giới!",
+      "cover": "cover.png",
+      "intro": "game/trinh-cong-son.html"
+    },
+    {
+      "id": "bai-11",
+      "number": 11,
+      "grade": 6,
+      "level": "A1",
+      "unit": "Hỏi đường (Asking for directions)",
+      "title": "Lost in Hoi An",
+      "hook_vi": "Phong, Nick và Khang bị lạc ở phố cổ Hội An! Nghe cô gái chỉ đường và dẫn cả nhóm đến Nhà cổ Tấn Ký.",
+      "cover": "cover.png",
+      "intro": "game/lost-in-hoi-an.html"
+    },
+    {
+      "id": "bai-12",
+      "number": 12,
+      "grade": 6,
+      "level": "A1",
+      "unit": "Khu phố của em (My neighbourhood)",
+      "title": "Khang's Blog: My Neighbourhood",
+      "hook_vi": "Đọc blog của Khang: khu phố ven biển Đà Nẵng có gì đáng yêu, và hai điều Khang không thích là gì?",
+      "cover": "cover.png",
+      "intro": "game/khangs-blog.html"
+    },
+    {
+      "id": "bai-13",
+      "number": 13,
+      "grade": 6,
+      "level": "A1",
+      "unit": "Kỳ quan thiên nhiên Việt Nam (Natural wonders of Viet Nam)",
+      "title": "Natural Wonders of Viet Nam",
+      "hook_vi": "Gõ cửa vào Câu lạc bộ Địa lý: chỉnh nét slide Gành Đá Đĩa, tìm đảo Tuần Châu trên Vịnh Hạ Long, và đoán ảnh số 3 bí ẩn!",
+      "cover": "cover.png",
+      "intro": "game/natural-wonders.html"
+    },
+    {
+      "id": "bai-14",
+      "number": 14,
+      "grade": 6,
+      "level": "A1",
+      "unit": "Kỳ quan thiên nhiên Việt Nam (Natural wonders of Viet Nam)",
+      "title": "Ha Long Bay & Mui Ne",
+      "hook_vi": "Khám phá đảo, hang động, hải sản Hạ Long rồi đạp xe lướt xuống đồi cát nhiều màu ở Mũi Né!",
+      "cover": "cover.png",
+      "intro": "game/ha-long-mui-ne.html"
+    },
+    {
+      "id": "bai-15",
+      "number": 15,
+      "grade": 6,
+      "level": "A1",
+      "unit": "Unit 4: My neighbourhood (Workbook)",
+      "title": "Good Neighbourhood Rules",
+      "hook_vi": "Nhặt rác, giảm tiếng ồn ban đêm, lái xe chậm qua phố hẹp: cùng học 4 quy tắc vàng của khu phố văn minh!",
+      "cover": "cover.png",
+      "intro": "game/neighbourhood-rules.html"
+    },
+    {
+      "id": "bai-16",
+      "number": 16,
+      "grade": 6,
+      "level": "A2",
+      "unit": "Unit 5: Natural wonders of Viet Nam (Workbook)",
+      "title": "Angel Falls - Venezuela",
+      "hook_vi": "Bay qua rừng rậm Venezuela, đo thác nước cao nhất thế giới 3.212 feet và giải mã hai cái tên của thác Angel!",
+      "cover": "cover.png",
+      "intro": "game/angel-falls.html"
+    },
+    {
+      "id": "bai-17",
+      "number": 17,
+      "grade": 6,
+      "level": "A2",
+      "unit": "Unit 5: Natural wonders of Viet Nam (Workbook)",
+      "title": "Trang An School Trip",
+      "hook_vi": "Ngồi thuyền gỗ chèo xuyên hang tối ở Tràng An, đoán bộ phim từng quay tại đây và chụp một tấm selfie thật đẹp!",
+      "cover": "cover.png",
+      "intro": "game/trang-an-trip.html"
+    },
+    {
+      "id": "bai-18",
+      "number": 18,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 4: Remembering the past (Reading)",
+      "title": "England & Fish and Chips",
+      "hook_vi": "Mở tiệm Fish & Chips ở Luân Đôn thập niên 1860, chiên cá khoai vàng giòn và khám phá vì sao người Anh gìn giữ món ăn truyền thống này!",
+      "cover": "cover.png",
+      "intro": "game/fish-and-chips.html"
+    },
+    {
+      "id": "bai-19",
+      "number": 19,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 4: Remembering the past (Getting Started)",
+      "title": "Heritage Projects Showcase",
+      "hook_vi": "Ba nhóm thuyết trình về Angkor Wat, Đình Bảng và lâu đài Windsor: mở khoá các con số di sản và cùng bảo tồn cho thế hệ tương lai!",
+      "cover": "cover.png",
+      "intro": "game/heritage-projects.html"
+    },
+    {
+      "id": "bai-20",
+      "number": 20,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 4: Remembering the past (Reading · Workbook)",
+      "title": "One-Room Schoolhouses",
+      "hook_vi": "Rung chuông ngôi trường một phòng giữa nông trại: đoán sĩ số lớp, đứng dậy đọc to và giữ nút học thuộc thơ, diễn văn, sự kiện!",
+      "cover": "cover.png",
+      "intro": "game/one-room-schoolhouses.html"
+    },
+    {
+      "id": "bai-21",
+      "number": 21,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 4: Remembering the past (Reading · Workbook)",
+      "title": "Edinburgh - Royal City of Scotland",
+      "hook_vi": "Dạo bước con phố trung cổ Royal Mile, mở rương báu vật của lâu đài Edinburgh và bắn pháo hoa mừng lễ hội Fringe tháng Tám!",
+      "cover": "cover.png",
+      "intro": "game/edinburgh.html"
+    },
+    {
+      "id": "bai-22",
+      "number": 22,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 4: Ethnic groups of Viet Nam (Reading · Workbook)",
+      "title": "Stilt Houses of Viet Nam",
+      "hook_vi": "Chọn vật liệu, leo cầu thang 9 bậc vào gian bếp lửa và mở khoá nhà Rông: khám phá nhà sàn của các dân tộc Việt Nam!",
+      "cover": "cover.png",
+      "intro": "game/stilt-houses.html"
+    },
+    {
+      "id": "bai-23",
+      "number": 23,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 4: Ethnic groups of Viet Nam (Reading · Workbook)",
+      "title": "The Khmer People of Viet Nam",
+      "hook_vi": "Chọn ba nghề mưu sinh ở đồng bằng sông Cửu Long và vào chùa học cùng cậu bé Khmer 12 tuổi: đạo Phật, chữ Khmer, lễ phép và văn hóa dân gian!",
+      "cover": "cover.png",
+      "intro": "game/khmer-people.html"
+    }
+  ]
+}

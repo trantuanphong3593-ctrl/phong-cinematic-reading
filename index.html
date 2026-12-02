@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chọn bài đọc</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/retro.css">
+</head>
+<body class="menu-page">
+<header class="menu-head">
+  <div class="menu-brand">
+    <canvas class="brand-art" id="brandArt" width="25" height="38" aria-hidden="true"></canvas>
+    <div>
+      <h1 id="siteName">Đang tải...</h1>
+      <p class="tagline" id="tagline"></p>
+    </div>
+  </div>
+  <nav class="grade-filter" aria-label="Lọc theo khối lớp" id="filter">
+    <button type="button" class="chip" data-grade="all" aria-pressed="true">Tất cả</button>
+    <button type="button" class="chip" data-grade="6" aria-pressed="false">Lớp 6</button>
+    <button type="button" class="chip" data-grade="7" aria-pressed="false">Lớp 7</button>
+    <button type="button" class="chip" data-grade="8" aria-pressed="false">Lớp 8</button>
+    <button type="button" class="chip" data-grade="9" aria-pressed="false">Lớp 9</button>
+  </nav>
+</header>
+
+<section id="login" class="login" hidden aria-live="polite"></section>
+
+<main class="menu-main">
+  <p class="menu-count" id="count" aria-live="polite"></p>
+  <ul class="lesson-grid" id="grid"></ul>
+  <p class="empty" id="empty" hidden></p>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/pixel-art.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

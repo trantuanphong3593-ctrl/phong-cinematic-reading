@@ -1,0 +1,12 @@
+{"id": "_thu-dip", "title": "Trang thử: cảnh dip (nhúng nhiều lần)", "hook_vi": "Trang thử kỹ thuật, câu chữ chỉ để thử.",
+ "story": [
+  {"type": "dip", "item": "cloth.png", "target": "bowl.png", "itemLabel": "cloth", "targetLabel": "bowl", "times": 4, "hold": 0.6,
+   "art": "Hình tạm: mảnh vải và chậu", "en": "Dip the cloth into the bowl four times.", "vi": "Nhúng mảnh vải vào chậu bốn lần.",
+   "say": {
+     "start": {"en": "Drag the cloth into the bowl.", "vi": "Kéo mảnh vải vào chậu."},
+     "inside": {"en": "Hold it there for a moment.", "vi": "Giữ ở đó một chút."},
+     "lift": {"en": "Now lift it out.", "vi": "Giờ nhấc ra."},
+     "again": {"en": "Dip it again.", "vi": "Nhúng lần nữa."},
+     "done": {"en": "Look! The colour is darker now.", "vi": "Nhìn kìa! Màu đậm hơn rồi."}}},
+  {"type": "end", "art": "Hết trang thử", "en": "End of test.", "vi": "Hết phần thử."}
+ ]}

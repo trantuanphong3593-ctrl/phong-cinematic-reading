@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Then &amp; Now · Intro bài 3</title>
+<link rel="stylesheet" href="css/intro.css">
+</head>
+<body>
+<main class="ig" id="ig">
+  <div class="ig-stage">
+    <div class="ig-frame" id="frame">
+      <canvas id="cv" width="320" height="180" role="img" aria-label="Màn chơi pixel: Then and Now"></canvas>
+      <div class="ig-over" id="over" aria-hidden="true"></div>
+      <div class="ig-hits" id="hits"></div>
+    </div>
+  </div>
+  <section class="ig-sub" id="sub" aria-live="polite">
+    <div class="ig-whorow"><p class="ig-who" id="who"></p><button class="ig-voice" id="btnVoice" type="button" aria-label="Nghe lại câu thoại">🔁 Nghe</button></div>
+    <p class="ig-en" id="en" lang="en"></p>
+    <p class="ig-vi" id="vi"></p>
+    <div class="ig-actions" id="actions"></div>
+  </section>
+  <section class="ig-finish" id="finish" hidden aria-labelledby="fnTitle">
+    <div class="ig-panel">
+      <h1 id="fnTitle">Từ vựng trọng tâm</h1>
+      <table class="ig-words">
+        <thead><tr><th>Word</th><th>Loại</th><th>Nghĩa</th></tr></thead>
+        <tbody id="fnWords"></tbody>
+      </table>
+      <div class="ig-panel-btns">
+        <button class="ig-btn ghost" id="btnReplay" type="button">CHƠI LẠI</button>
+        <a class="ig-btn" id="btnRead" href="lesson.html?id=bai-03">VÀO ĐỌC BÀI ▶</a>
+      </div>
+    </div>
+  </section>
+  <button class="ig-sound" id="btnSound" type="button" aria-pressed="false" aria-label="Tắt âm thanh">🔊</button>
+</main>
+<script src="js/pixel-art.js"></script>
+<script src="js/intro-bai-03.js"></script>
+</body>
+</html>

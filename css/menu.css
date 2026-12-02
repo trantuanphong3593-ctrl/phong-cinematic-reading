@@ -1,0 +1,59 @@
+/* Menu chọn bài: cùng tông với trang bài học (tím than, xanh bạc hà, vàng), không khí pixel. */
+body.menu-page { min-height: 100%; }
+.menu-head { padding: max(16px, env(safe-area-inset-top)) max(4vw, 14px) 8px; max-width: 1180px; margin: 0 auto; }
+.menu-brand { display: flex; align-items: center; gap: 14px; }
+.brand-art { width: 50px; height: 76px; image-rendering: crisp-edges; image-rendering: pixelated; flex: none; }
+.menu-head h1 { margin: 0; font-size: clamp(24px, 5vw, 38px); line-height: 1.1; color: var(--vocab); letter-spacing: .5px; }
+.tagline { margin: 4px 0 0; color: var(--muted); }
+.grade-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+.chip { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 2px solid #4b4377; background: transparent; color: var(--ink);
+  font-weight: 700; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip:focus-visible, .lesson-card:focus-visible { outline: 3px solid var(--vocab); outline-offset: 3px; }
+
+.menu-main { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 14px) max(32px, env(safe-area-inset-bottom)); }
+.menu-count { color: var(--muted); font-size: 14px; margin: 8px 0 12px; }
+.lesson-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 640px) { .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .lesson-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.lesson-card { display: flex; flex-direction: column; height: 100%; border-radius: 14px; overflow: hidden; text-decoration: none;
+  color: var(--ink); background: #1d1838; border: 2px solid #3a335e; transition: transform .15s, border-color .15s; }
+.lesson-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.lesson-cover { position: relative; aspect-ratio: 16 / 9; background: #221d3d; }
+.lesson-cover img { width: 100%; height: 100%; display: block; object-fit: cover; image-rendering: crisp-edges; image-rendering: pixelated; }
+.lesson-cover.no-cover { display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 12px, transparent 12px 24px), #2c2650; }
+.lesson-cover-num { font-size: 28px; font-weight: 800; color: var(--vocab); }
+.done-badge { position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 99px; background: var(--accent);
+  color: var(--accent-ink); font-size: 13px; font-weight: 800; }
+.card-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
+.card-meta { margin: 0; font-size: 13px; font-weight: 700; color: var(--accent); }
+.card-body h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.hook { margin: 0; color: #d8d3ea; line-height: 1.45; }
+.tags { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #2a2440; color: var(--muted); }
+.tag.level { background: #3a3060; color: var(--vocab); font-weight: 700; }
+.go { margin-top: auto; padding-top: 6px; font-weight: 800; color: var(--vocab); }
+.empty { color: var(--muted); padding: 24px; text-align: center; border: 2px dashed #3a335e; border-radius: 12px; }
+.empty[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .lesson-card { transition: none; } .lesson-card:hover { transform: none; } }
+
+/* Đăng nhập: chọn lớp rồi bấm vào tên (js/login.js) */
+.login { max-width: 1180px; margin: 4px auto 16px; padding: 16px max(4vw, 14px); }
+.login[hidden], .menu-main[hidden], .grade-filter[hidden] { display: none; }
+.login-title { margin: 0 0 12px; font-size: 22px; color: var(--vocab); }
+.login-status { margin: 6px 0 12px; color: var(--muted); }
+.login-classes { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.login-class { min-height: 56px; min-width: 96px; padding: 8px 18px; font-size: 24px; font-weight: 800; border-radius: 12px;
+  border: 3px solid var(--accent); background: #1d1838; color: var(--ink); cursor: pointer; }
+.login-class:hover, .login-name:hover { border-color: var(--vocab); }
+.login-yes { background: var(--accent); color: var(--accent-ink); }
+.login-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.login-name { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; text-align: left; font-size: 17px;
+  border-radius: 10px; border: 2px solid #3a335e; background: #1d1838; color: var(--ink); cursor: pointer; }
+.login-stt { min-width: 30px; text-align: center; font-weight: 800; color: var(--accent); }
+.login-guest { display: block; margin-top: 6px; background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 14px; }
+.login-hello { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; padding-bottom: 4px; }
+.login-hi { margin: 0; font-size: 18px; }
+.login-class:focus-visible, .login-name:focus-visible, .login-guest:focus-visible { outline: 3px solid var(--vocab); outline-offset: 3px; }

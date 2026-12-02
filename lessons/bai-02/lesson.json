@@ -1,0 +1,857 @@
+{
+  "id": "bai-02",
+  "grade": 9,
+  "unit": "Unit 5: Our experiences",
+  "level": "B1",
+  "title": "Two Summer Courses",
+  "hook_vi": "Dậy lúc 5 giờ ở trại lính Sơn Tây, hay ngắm cả New York từ trên cao?",
+  "end_vi": "Giờ học 8 từ mới rồi đọc bài về hai khóa học hè của Dương và Akiko.",
+  "story": [
+    {
+      "type": "say",
+      "bg": "camp-dawn.png",
+      "char": "duong-camp.png",
+      "art": "Trại quân đội lúc bình minh, núi xa, cột cờ; Dương mặc quân phục",
+      "en": "This is Duong. Last summer, he went on a hard 10-day course in an army camp in Son Tay.",
+      "vi": "Đây là Dương. Hè năm ngoái, cậu tham gia một khóa học 10 ngày vất vả ở trại quân đội Sơn Tây.",
+      "audio": "audio/s01.mp3"
+    },
+    {
+      "type": "hold",
+      "bg": "camp-dorm.png",
+      "char": "duong-sleepy.png",
+      "seconds": 3,
+      "art": "Phòng ngủ tập thể, giường tầng, trời rạng sáng; Dương còn ngái ngủ",
+      "en": "It is 5 a.m. and the bell is ringing. Life in the camp is very **strict**.",
+      "vi": "Bây giờ là 5 giờ sáng và chuông đang reo. Cuộc sống ở trại rất nghiêm khắc.",
+      "button": "Giữ để thức dậy",
+      "prompts": {
+        "start": {
+          "en": "Hold the button to wake Duong up.",
+          "vi": "Giữ nút để đánh thức Dương."
+        },
+        "holding": {
+          "en": "Wake up... wake up!",
+          "vi": "Dậy đi... dậy đi!"
+        },
+        "paused": {
+          "en": "Keep holding the button.",
+          "vi": "Giữ tiếp nút nhé."
+        },
+        "done": {
+          "en": "Good morning, Duong! Time for class.",
+          "vi": "Chào buổi sáng, Dương! Đến giờ học rồi.",
+          "audio": "audio/s02-done.mp3"
+        }
+      },
+      "audio": "audio/s02.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "camp-class.png",
+      "char": "duong-salute.png",
+      "art": "Lớp học ở trại, bảng đen; Dương đứng nghiêm chào",
+      "en": "Every day, the students **attend** classes like training courses for soldiers.",
+      "vi": "Mỗi ngày, các bạn học sinh tham dự những lớp học giống khóa huấn luyện của bộ đội.",
+      "audio": "audio/s03.mp3"
+    },
+    {
+      "type": "find",
+      "bg": "camp-evening.png",
+      "art": "Sân trại buổi tối, lều và đống lửa; 5 bạn đứng thành hàng",
+      "en": "In the evening, they work in teams. Find the **team leader**. He has a green cap and a white shirt.",
+      "vi": "Buổi tối, các bạn làm việc theo nhóm. Hãy tìm trưởng nhóm. Anh ấy đội mũ xanh lá và mặc áo trắng.",
+      "prompt": {
+        "en": "Tap the team leader.",
+        "vi": "Chạm vào trưởng nhóm."
+      },
+      "targets": [
+        {
+          "label": "green cap, green shirt",
+          "colors": [
+            "#43b36b",
+            "#43b36b"
+          ],
+          "sprite": "cadet-green"
+        },
+        {
+          "label": "red cap, white shirt",
+          "colors": [
+            "#d9473b",
+            "#eceaf3"
+          ],
+          "sprite": "cadet-redcap"
+        },
+        {
+          "label": "green cap, white shirt",
+          "colors": [
+            "#43b36b",
+            "#eceaf3"
+          ],
+          "correct": true,
+          "sprite": "leader"
+        },
+        {
+          "label": "glasses, white shirt",
+          "colors": [
+            "#3b3b3b",
+            "#eceaf3"
+          ],
+          "sprite": "cadet-glasses"
+        },
+        {
+          "label": "green cap, blue shirt",
+          "colors": [
+            "#43b36b",
+            "#3a4682"
+          ],
+          "sprite": "cadet-navy"
+        }
+      ],
+      "wrong": {
+        "en": "Not him. Read again: a green cap AND a white shirt.",
+        "vi": "Chưa đúng. Đọc lại: mũ xanh lá VÀ áo trắng."
+      },
+      "done": {
+        "en": "That's the team leader!",
+        "vi": "Đó là trưởng nhóm!",
+        "audio": "audio/s04-done.mp3"
+      },
+      "audio": "audio/s04.mp3"
+    },
+    {
+      "type": "button",
+      "bg": "camp-dorm-night.png",
+      "char": "duong-wait.png",
+      "art": "Phòng ngủ buổi tối, đèn vàng; một lá thư bay đến",
+      "en": "Duong can only call his parents once a day. Tonight, a letter from them arrives!",
+      "vi": "Dương chỉ được gọi cho bố mẹ mỗi ngày một lần. Tối nay, thư của bố mẹ gửi đến!",
+      "label": "Open the letter",
+      "label_vi": "Mở thư",
+      "audio": "audio/s05.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "camp-dorm-night.png",
+      "char": "duong-letter.png",
+      "art": "Dương đọc thư, mắt nhắm, má ửng hồng",
+      "en": "Duong reads the letter again and again. It is a **touching** moment.",
+      "vi": "Dương đọc đi đọc lại lá thư. Đó là một khoảnh khắc cảm động.",
+      "audio": "audio/s06.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "ny-campus.png",
+      "char": "akiko.png",
+      "art": "Khuôn viên trường gạch đỏ có tháp đồng hồ; Akiko mỉm cười",
+      "en": "Now meet Akiko. She has been on an **unforgettable** summer course in America.",
+      "vi": "Giờ hãy làm quen với Akiko. Bạn ấy vừa có một khóa học hè khó quên ở Mỹ.",
+      "audio": "audio/s07.mp3"
+    },
+    {
+      "type": "say",
+      "bg": "ny-campus.png",
+      "char": "akiko-wave.png",
+      "art": "Cùng khuôn viên; xa xa là các tòa nhà cao của New York",
+      "en": "Her **campus** is on the **outskirts** of New York City. She stays there for three weeks.",
+      "vi": "Khuôn viên của bạn ấy nằm ở ngoại ô thành phố New York. Bạn ấy ở đó ba tuần.",
+      "labels": [
+        {
+          "word": "campus",
+          "x": 76,
+          "y": 30,
+          "from": "top"
+        },
+        {
+          "word": "outskirts",
+          "x": 17,
+          "y": 42,
+          "from": "top"
+        }
+      ],
+      "audio": "audio/s08.mp3"
+    },
+    {
+      "type": "button",
+      "bg": "ny-class.png",
+      "char": "akiko-friend.png",
+      "art": "Lớp học tiếng Anh, bảng trắng chữ HELLO; Akiko và một bạn nói chuyện",
+      "en": "Students come from many countries, so they all try to **communicate** in English.",
+      "vi": "Học sinh đến từ nhiều nước, nên tất cả cố gắng giao tiếp bằng tiếng Anh.",
+      "label": "Say hello!",
+      "label_vi": "Chào bạn mới bằng tiếng Anh",
+      "audio": "audio/s09.mp3"
+    },
+    {
+      "type": "end",
+      "bg": "ny-top.png",
+      "char": "akiko-top.png",
+      "art": "Đỉnh tòa nhà cao, lan can; cả thành phố bên dưới lúc hoàng hôn",
+      "en": "The best moment: the top of Rockefeller Centre. Akiko can see the whole city below!",
+      "vi": "Khoảnh khắc tuyệt nhất: đỉnh Rockefeller Centre. Akiko nhìn thấy cả thành phố bên dưới!",
+      "audio": "audio/s10.mp3"
+    }
+  ],
+  "vocab": [
+    {
+      "word": "strict",
+      "pos": "adj",
+      "ipa": "/strɪkt/",
+      "vi": "nghiêm khắc",
+      "example": "Our maths teacher is strict but fair."
+    },
+    {
+      "word": "attend",
+      "pos": "v",
+      "ipa": "/əˈtend/",
+      "vi": "tham dự, theo học",
+      "example": "I attend an English class every Saturday."
+    },
+    {
+      "word": "team leader",
+      "pos": "n",
+      "ipa": "/ˈtiːm ˌliːdə/",
+      "vi": "trưởng nhóm",
+      "example": "Our team leader gave everyone a job."
+    },
+    {
+      "word": "touching",
+      "pos": "adj",
+      "ipa": "/ˈtʌtʃɪŋ/",
+      "vi": "cảm động",
+      "example": "The film about the old dog was very touching."
+    },
+    {
+      "word": "unforgettable",
+      "pos": "adj",
+      "ipa": "/ˌʌnfəˈɡetəbl/",
+      "vi": "không thể nào quên",
+      "example": "Our class trip to Hạ Long Bay was unforgettable."
+    },
+    {
+      "word": "campus",
+      "pos": "n",
+      "ipa": "/ˈkæmpəs/",
+      "vi": "khuôn viên trường",
+      "example": "The university campus has a big library and a lake."
+    },
+    {
+      "word": "outskirts",
+      "pos": "n",
+      "ipa": "/ˈaʊtskɜːts/",
+      "vi": "vùng ngoại ô",
+      "example": "My grandparents live on the outskirts of the city."
+    },
+    {
+      "word": "communicate",
+      "pos": "v",
+      "ipa": "/kəˈmjuːnɪkeɪt/",
+      "vi": "giao tiếp",
+      "example": "We communicate with our pen friends by email."
+    }
+  ],
+  "drills": [
+    {
+      "sentence": "Soldiers must follow ______ rules every day.",
+      "options": [
+        "strict",
+        "touching"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Hundreds of students ______ the summer camp every year.",
+      "options": [
+        "attend",
+        "communicate"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "The ______ showed us how to put up the tent.",
+      "options": [
+        "team leader",
+        "campus"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Grandma cried when she read my birthday card. It was a ______ moment.",
+      "options": [
+        "touching",
+        "strict"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Watching the sunrise from the top of the mountain was ______.",
+      "options": [
+        "unforgettable",
+        "outskirts"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "There is a big football field on our school ______.",
+      "options": [
+        "campus",
+        "team leader"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "The new park is on the ______ of the city, far from the centre.",
+      "options": [
+        "outskirts",
+        "campus"
+      ],
+      "answer": 0
+    },
+    {
+      "sentence": "Deaf people can ______ by using sign language.",
+      "options": [
+        "communicate",
+        "attend"
+      ],
+      "answer": 0
+    }
+  ],
+  "passage": {
+    "title": "Two Summer Courses",
+    "paragraphs": [
+      {
+        "id": "A",
+        "sentences": [
+          {
+            "en": "Duong: I had a hard 10-day course in an army camp in Son Tay last summer.",
+            "glosses": [
+              {
+                "phrase": "10-day course",
+                "vi": "khóa học 10 ngày"
+              },
+              {
+                "phrase": "army camp",
+                "vi": "trại quân đội"
+              }
+            ],
+            "audio": "audio/p-A1.mp3"
+          },
+          {
+            "en": "Everything was different from my life at home.",
+            "glosses": [
+              {
+                "phrase": "different from",
+                "vi": "khác với"
+              }
+            ],
+            "audio": "audio/p-A2.mp3"
+          },
+          {
+            "en": "We had to wake up at 5 a.m. and attended classes which were like training courses for soldiers.",
+            "glosses": [
+              {
+                "phrase": "wake up",
+                "vi": "thức dậy"
+              },
+              {
+                "phrase": "attended",
+                "vi": "tham dự"
+              },
+              {
+                "phrase": "training courses",
+                "vi": "khóa huấn luyện"
+              },
+              {
+                "phrase": "soldiers",
+                "vi": "bộ đội"
+              }
+            ],
+            "audio": "audio/p-A3.mp3"
+          },
+          {
+            "en": "In the evening, we read books or worked in teams.",
+            "glosses": [
+              {
+                "phrase": "worked in teams",
+                "vi": "làm việc theo nhóm"
+              }
+            ],
+            "audio": "audio/p-A4.mp3"
+          },
+          {
+            "en": "The team leaders walked us through many exciting activities.",
+            "glosses": [
+              {
+                "phrase": "team leaders",
+                "vi": "trưởng nhóm"
+              },
+              {
+                "phrase": "walked us through",
+                "vi": "hướng dẫn chúng tôi qua"
+              },
+              {
+                "phrase": "exciting",
+                "vi": "hào hứng, thú vị"
+              }
+            ],
+            "audio": "audio/p-A5.mp3"
+          },
+          {
+            "en": "We also joined a performance that had the theme: environment protection.",
+            "glosses": [
+              {
+                "phrase": "joined",
+                "vi": "tham gia"
+              },
+              {
+                "phrase": "performance",
+                "vi": "tiết mục biểu diễn"
+              },
+              {
+                "phrase": "theme",
+                "vi": "chủ đề"
+              },
+              {
+                "phrase": "environment protection",
+                "vi": "bảo vệ môi trường"
+              }
+            ],
+            "audio": "audio/p-A6.mp3"
+          },
+          {
+            "en": "We could only call our parents once a day.",
+            "glosses": [
+              {
+                "phrase": "once a day",
+                "vi": "mỗi ngày một lần"
+              }
+            ],
+            "audio": "audio/p-A7.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "camp-class.png",
+          "char": "duong-salute.png",
+          "say": "We woke up at 5 a.m.!",
+          "say_vi": "Bọn mình dậy lúc 5 giờ sáng!"
+        },
+        "check": {
+          "q": "How long was Duong's course?",
+          "options": [
+            "10 days",
+            "three weeks",
+            "one month"
+          ],
+          "answer": 0,
+          "s": 0,
+          "explain_vi": "\"a hard 10-day course in an army camp\""
+        }
+      },
+      {
+        "id": "B",
+        "sentences": [
+          {
+            "en": "We also had touching moments when we received letters from our parents.",
+            "glosses": [
+              {
+                "phrase": "touching moments",
+                "vi": "những khoảnh khắc cảm động"
+              },
+              {
+                "phrase": "received",
+                "vi": "nhận được"
+              }
+            ],
+            "audio": "audio/p-B1.mp3"
+          },
+          {
+            "en": "I have never attended such a strict but exciting course like this.",
+            "glosses": [
+              {
+                "phrase": "have never attended",
+                "vi": "chưa từng tham dự"
+              },
+              {
+                "phrase": "strict",
+                "vi": "nghiêm khắc"
+              }
+            ],
+            "audio": "audio/p-B2.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "camp-dorm-night.png",
+          "char": "duong-letter.png",
+          "say": "A letter from my parents!",
+          "say_vi": "Thư của bố mẹ mình!"
+        },
+        "check": {
+          "q": "What were the touching moments?",
+          "options": [
+            "receiving letters from parents",
+            "playing board games",
+            "waking up at 5 a.m."
+          ],
+          "answer": 0,
+          "s": 0,
+          "explain_vi": "\"touching moments when we received letters from our parents\""
+        }
+      },
+      {
+        "id": "C",
+        "sentences": [
+          {
+            "en": "Akiko: I have been on an unforgettable summer course in America.",
+            "glosses": [
+              {
+                "phrase": "unforgettable",
+                "vi": "không thể nào quên"
+              },
+              {
+                "phrase": "summer course",
+                "vi": "khóa học hè"
+              }
+            ],
+            "audio": "audio/p-C1.mp3"
+          },
+          {
+            "en": "I stayed in Thornwood campus on the outskirts of New York City for three weeks.",
+            "glosses": [
+              {
+                "phrase": "campus",
+                "vi": "khuôn viên trường"
+              },
+              {
+                "phrase": "on the outskirts of",
+                "vi": "ở vùng ngoại ô của"
+              }
+            ],
+            "audio": "audio/p-C2.mp3"
+          },
+          {
+            "en": "We had an enjoyable campus tour, attended English classes, and joined team activities.",
+            "glosses": [
+              {
+                "phrase": "enjoyable",
+                "vi": "vui, thú vị"
+              },
+              {
+                "phrase": "campus tour",
+                "vi": "chuyến tham quan khuôn viên"
+              },
+              {
+                "phrase": "team activities",
+                "vi": "hoạt động nhóm"
+              }
+            ],
+            "audio": "audio/p-C3.mp3"
+          },
+          {
+            "en": "We all tried to communicate in English.",
+            "glosses": [
+              {
+                "phrase": "tried to",
+                "vi": "cố gắng"
+              },
+              {
+                "phrase": "communicate",
+                "vi": "giao tiếp"
+              }
+            ],
+            "audio": "audio/p-C4.mp3"
+          },
+          {
+            "en": "In the evening, we played board games and billiards.",
+            "glosses": [
+              {
+                "phrase": "board games",
+                "vi": "trò chơi bàn cờ"
+              },
+              {
+                "phrase": "billiards",
+                "vi": "bi-a"
+              }
+            ],
+            "audio": "audio/p-C5.mp3"
+          },
+          {
+            "en": "The most special experience was my visit to the top of Rockefeller Centre.",
+            "glosses": [
+              {
+                "phrase": "most special",
+                "vi": "đặc biệt nhất"
+              },
+              {
+                "phrase": "the top of",
+                "vi": "đỉnh của"
+              }
+            ],
+            "audio": "audio/p-C6.mp3"
+          },
+          {
+            "en": "From there, I could view the whole city below.",
+            "glosses": [
+              {
+                "phrase": "view",
+                "vi": "ngắm nhìn"
+              },
+              {
+                "phrase": "the whole city",
+                "vi": "toàn bộ thành phố"
+              },
+              {
+                "phrase": "below",
+                "vi": "bên dưới"
+              }
+            ],
+            "audio": "audio/p-C7.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "ny-campus.png",
+          "char": "akiko-wave.png",
+          "say": "I stayed on the outskirts of New York.",
+          "say_vi": "Mình ở ngoại ô New York."
+        },
+        "check": {
+          "q": "Where did Akiko stay?",
+          "options": [
+            "on the outskirts of New York City",
+            "in the centre of Son Tay",
+            "at her parents' house"
+          ],
+          "answer": 0,
+          "s": 1,
+          "explain_vi": "\"Thornwood campus on the outskirts of New York City\""
+        }
+      },
+      {
+        "id": "D",
+        "sentences": [
+          {
+            "en": "That was the first time I travelled without my parents, so I felt like I grew up a lot after the trip.",
+            "glosses": [
+              {
+                "phrase": "travelled",
+                "vi": "đi xa, du lịch"
+              },
+              {
+                "phrase": "without",
+                "vi": "mà không có"
+              },
+              {
+                "phrase": "grew up a lot",
+                "vi": "trưởng thành hơn nhiều"
+              }
+            ],
+            "audio": "audio/p-D1.mp3"
+          }
+        ],
+        "scene": {
+          "bg": "ny-top.png",
+          "char": "akiko-top.png",
+          "say": "I grew up a lot!",
+          "say_vi": "Mình đã trưởng thành hơn nhiều!"
+        },
+        "check": {
+          "q": "How did Akiko feel after the trip?",
+          "options": [
+            "She felt she grew up a lot.",
+            "She felt homesick.",
+            "She felt bored."
+          ],
+          "answer": 0,
+          "s": 0,
+          "explain_vi": "\"I felt like I grew up a lot after the trip\""
+        }
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "tf",
+      "q": "Duong's course in the army camp lasted ten days.",
+      "answer": "True",
+      "evidence": "A",
+      "explain_vi": "Câu đầu đoạn A: \"a hard 10-day course in an army camp\".",
+      "ev": [
+        [
+          "A",
+          0
+        ]
+      ]
+    },
+    {
+      "type": "tf",
+      "q": "Duong could call his parents as often as he wanted.",
+      "answer": "False",
+      "evidence": "A",
+      "explain_vi": "\"We could only call our parents once a day\": chỉ được gọi mỗi ngày một lần.",
+      "ev": [
+        [
+          "A",
+          6
+        ]
+      ]
+    },
+    {
+      "type": "tf",
+      "q": "Akiko travelled to America with her parents.",
+      "answer": "False",
+      "evidence": "D",
+      "explain_vi": "\"That was the first time I travelled without my parents\": Akiko đi mà không có bố mẹ.",
+      "ev": [
+        [
+          "D",
+          0
+        ]
+      ]
+    },
+    {
+      "type": "mcq",
+      "q": "What was the theme of the performance Duong joined?",
+      "options": [
+        "environment protection",
+        "music and dance",
+        "the life of soldiers",
+        "family love"
+      ],
+      "answer": 0,
+      "evidence": "A",
+      "explain_vi": "\"a performance that had the theme: environment protection\".",
+      "ev": [
+        [
+          "A",
+          5
+        ]
+      ]
+    },
+    {
+      "type": "mcq",
+      "q": "In paragraph B, the word \"strict\" is closest in meaning to ...",
+      "options": [
+        "having many rules that must be obeyed",
+        "very easy and relaxing",
+        "very short",
+        "very boring"
+      ],
+      "answer": 0,
+      "evidence": "B",
+      "explain_vi": "Trại phải dậy lúc 5 giờ, chỉ gọi bố mẹ mỗi ngày một lần: nhiều quy định phải tuân theo, tức là nghiêm khắc.",
+      "ev": [
+        [
+          "B",
+          1
+        ],
+        [
+          "A",
+          2
+        ],
+        [
+          "A",
+          6
+        ]
+      ]
+    },
+    {
+      "type": "mcq",
+      "q": "What was the most special experience for Akiko?",
+      "options": [
+        "playing billiards",
+        "the campus tour",
+        "her visit to the top of Rockefeller Centre",
+        "her English classes"
+      ],
+      "answer": 2,
+      "evidence": "C",
+      "explain_vi": "\"The most special experience was my visit to the top of Rockefeller Centre.\"",
+      "ev": [
+        [
+          "C",
+          5
+        ]
+      ]
+    },
+    {
+      "type": "gap",
+      "q": "In the camp, Duong and his friends had to wake up at ______ a.m.",
+      "answer": [
+        "5",
+        "five"
+      ],
+      "evidence": "A",
+      "explain_vi": "\"We had to wake up at 5 a.m.\"",
+      "ev": [
+        [
+          "A",
+          2
+        ]
+      ]
+    },
+    {
+      "type": "gap",
+      "q": "Akiko stayed in Thornwood campus for three ______.",
+      "answer": [
+        "weeks"
+      ],
+      "evidence": "C",
+      "explain_vi": "\"... on the outskirts of New York City for three weeks\"",
+      "ev": [
+        [
+          "C",
+          1
+        ]
+      ]
+    }
+  ],
+  "sort": {
+    "title": "Who did it: Duong or Akiko?",
+    "title_vi": "Ai đã làm việc này: Dương hay Akiko?",
+    "columns": [
+      {
+        "id": "duong",
+        "label": "DUONG",
+        "label_vi": "Dương (trại lính Sơn Tây)"
+      },
+      {
+        "id": "akiko",
+        "label": "AKIKO",
+        "label_vi": "Akiko (trại hè ở Mỹ)"
+      }
+    ],
+    "cards": [
+      {
+        "en": "stayed in an army camp",
+        "col": "duong"
+      },
+      {
+        "en": "woke up at 5 a.m.",
+        "col": "duong"
+      },
+      {
+        "en": "called parents once a day",
+        "col": "duong"
+      },
+      {
+        "en": "joined a performance about the environment",
+        "col": "duong"
+      },
+      {
+        "en": "stayed on a campus in New York",
+        "col": "akiko"
+      },
+      {
+        "en": "played board games and billiards",
+        "col": "akiko"
+      },
+      {
+        "en": "visited Rockefeller Centre",
+        "col": "akiko"
+      },
+      {
+        "en": "travelled without parents for the first time",
+        "col": "akiko"
+      }
+    ]
+  }
+}
