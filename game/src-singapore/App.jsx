@@ -471,12 +471,40 @@ function drawTeamFallback(p, cx, by, t, walking, lost) {
   const y = by - (walking && !reduceMotion ? Math.round(Math.abs(Math.sin(t / 110 + 2))) : 0);
   R(cx - 6, y - 16, 13, 9, '#f4e6c0'); R(cx - 6, y - 16, 13, 1, '#c8b080'); R(cx - 3, y - 13, 6, 1, '#3fae49'); R(cx - 1, y - 15, 1, 6, '#2f6fd0'); R(cx + 3, y - 11, 2, 2, '#e23b3b');
 }
+/* Khung xương "đi bộ" cho ảnh nhóm 5 bạn mặc định (tỉ lệ theo chiều rộng/cao ảnh):
+   hip = đường hông; legs = [mép trái, khe giữa 2 chân, mép phải] từng bạn; cuts = ranh giới thân trên giữa các bạn */
+const TEAM_RIG = { hip: 0.62, legs: [[0.03, 0.105, 0.17], [0.25, 0.315, 0.37], [0.41, 0.49, 0.55], [0.61, 0.673, 0.74], [0.83, 0.9, 0.98]], cuts: [0, 0.216, 0.39, 0.591, 0.789, 1] };
+function walkSprite(g, img, cx, by, maxW, maxH, t, walking) {
+  const r = Math.min(maxW / img.width, maxH / img.height), W0 = img.width, H0 = img.height, w = W0 * r, h = H0 * r;
+  const x0 = Math.round(cx - w / 2), y0 = Math.round(by - h), hipS = Math.round(H0 * TEAM_RIG.hip), hipD = hipS * r;
+  const piece = (sx, sy, sw, sh, dx, dy) => g.drawImage(img, sx, sy, sw, sh, dx, dy, sw * r, sh * r);
+  const go = walking && !reduceMotion;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  TEAM_RIG.legs.forEach(([l, m, rr], i) => {
+    const ph = t / 130 + i * 1.7, a = go ? Math.sin(ph) * 0.26 : 0;
+    const lx = l * W0, mx = m * W0, rx = rr * W0, lh = H0 - hipS;
+    [[lx, mx, a], [mx, rx, -a]].forEach(([s0, s1, ang]) => {
+      const px = x0 + ((s0 + s1) / 2) * r, py = y0 + hipD;
+      g.save(); g.translate(px, py); g.rotate(ang); piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, 0); g.restore();
+    });
+  });
+  // phần dưới hông nằm ngoài 2 chân (tay buông, quai ba lô) vẽ đứng yên
+  const edges = [0, ...TEAM_RIG.legs.flatMap(([l, , rr]) => [l, rr]), 1];
+  for (let k = 0; k < edges.length; k += 2) { const s0 = edges[k] * W0, s1 = edges[k + 1] * W0; if (s1 - s0 > 1) piece(s0, hipS, s1 - s0, H0 - hipS, x0 + s0 * r, y0 + hipD); }
+  // thân trên từng bạn nhún lên xuống lệch nhịp
+  for (let i = 0; i < 5; i++) {
+    const s0 = TEAM_RIG.cuts[i] * W0, s1 = TEAM_RIG.cuts[i + 1] * W0, b = go ? Math.abs(Math.sin(t / 130 + i * 1.7)) * 1.2 : 0;
+    piece(s0, 0, s1 - s0, hipS + 1, x0 + s0 * r, y0 - b);
+  }
+  g.imageSmoothingEnabled = false;
+}
 function team(p, imgs, cx, by, t, walking, lost, maxW = 74, maxH = 44) {
-  if (imgs.campTeamSprite) {
-    // ảnh Gemini: thu nhỏ cho hợp tỉ lệ người trong ảnh nền, đứng trên lối đi ven vịnh
+  const im = imgs.campTeamSprite;
+  if (im) {
+    // ảnh Gemini: thu nhỏ cho hợp tỉ lệ ảnh nền, đứng trên lối đi ven vịnh
     if (imgs.singaporeCityBg && by < 176) { by = Math.min(178, by + 15); } maxW = Math.round(maxW * 0.75); maxH = Math.round(maxH * 0.75);
-    const b = walking && !reduceMotion ? Math.round(Math.abs(Math.sin(t / 110))) : 0;
-    contain(p.g, imgs.campTeamSprite, cx, by - b, maxW, maxH);
+    if (im.src === IMG_TEAM) walkSprite(p.g, im, cx, by, maxW, maxH, t, walking);
+    else { const b = walking && !reduceMotion ? Math.round(Math.abs(Math.sin(t / 110))) : 0; contain(p.g, im, cx, by - b, maxW, maxH); }
     if (lost) { qmark(p, cx - 12, by - maxH - 8, '#ffe27a'); qmark(p, cx + 10, by - maxH - 6, '#ffe27a'); }
   } else drawTeamFallback(p, cx, by, t, walking, lost);
 }
@@ -625,15 +653,17 @@ function Intro({ onLesson, imgs }) {
       if (g.scene === 'map' && g.find === 0) lastStage = 0;
       if (g.scene === 'title') {
         city(p, now, I); if (!I.singaporeCityBg) mrt(p, ((now / 12) % 520) - 60, 94, false);
-        team(p, I, 160, 152, now, true, false);
+        team(p, I, I.singaporeCityBg && !reduceMotion ? ((now / 45) % 400) - 40 : 160, 152, now, true, false);   // có ảnh nền: cả nhóm đi ngang qua vịnh
       } else if (g.scene === 'map') {
         city(p, now, I);
         const k = g.find, moving = g.holding && k < 1;
         pin(p, 296, I.singaporeCityBg ? 166 : 150, now, k >= 1);
-        if (k < 1 / 3) team(p, I, 40 + k * 3 * 80, 152, now, moving, false);
-        else if (k < 2 / 3) { const f = (k - 1 / 3) * 3; if (I.singaporeCityBg) { const hx = 200 + f * 140, ty = 114 - (hx - 33 - 175) * 0.159; p.g.save(); p.g.translate(Math.round(hx), Math.round(ty)); p.g.scale(0.55, 0.55); mrt(p, 0, 0, true); p.g.restore(); } else mrt(p, 120 + f * 140, 94, true); }
-        else if (k < 1) team(p, I, 236, 152, now, false, true);
-        else team(p, I, 262, 152, now, false, false);
+        if (I.singaporeCityBg) {   // ảnh nền đã có tàu điện: cả nhóm đi bộ suốt 2 mốc đầu
+          if (k < 2 / 3) team(p, I, 40 + k * 1.5 * 196, 152, now, moving, false);
+        } else if (k < 1 / 3) team(p, I, 40 + k * 3 * 80, 152, now, moving, false);
+        else if (k < 2 / 3) { const f = (k - 1 / 3) * 3; mrt(p, 120 + f * 140, 94, true); }
+        if (k >= 2 / 3 && k < 1) team(p, I, 236, 152, now, false, true);
+        else if (k >= 1) team(p, I, 262, 152, now, false, false);
       } else if (g.scene === 'explore') {
         if (g.bg === 'discovery') discovery(p, now, I); else botanic(p, now, I);
       } else if (g.scene === 'finish') {
