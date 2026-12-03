@@ -272,6 +272,17 @@
       "hook_vi": "Lái xe jeep lên đỉnh Langbiang, cưỡi ngựa ở làng Cù Lần rồi nhảy múa bên lửa trại đêm cồng chiêng cùng Tom!",
       "cover": "cover.png",
       "intro": "game/da-lat-adventure.html"
+    },
+    {
+      "id": "bai-26",
+      "number": 26,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 5: Our experiences (Reading · Workbook)",
+      "title": "Singapore Summer Course",
+      "hook_vi": "Tự mình sang Singapore 10 ngày: cùng nhóm 5 bạn quốc tế tìm đích trên bản đồ suốt 4 tiếng, rồi khám phá phố người Hoa và Discovery Centre!",
+      "cover": "cover.png",
+      "intro": "game/singapore-summer-course.html"
     }
   ]
 }
