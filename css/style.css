@@ -511,7 +511,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 /* ---------- Gửi điểm cho giáo viên (api.js) ---------- */
 .send-box { padding: 10px 12px; border-radius: 10px; border: 2px dashed var(--muted); margin-bottom: 12px; }
 .send-box.is-done { border: 2px solid var(--accent); background: #1e3a33; }
-.send-box[hidden], .sb-form[hidden] { display: none; }
+.send-box[hidden], .sb-form[hidden], .sb-form label[hidden] { display: none; }
+.sb-form #sbName { width: 14em; max-width: 70vw; }
 .sb-msg { margin: 0 0 8px; font-weight: 700; }
 .send-box.is-done .sb-msg { margin: 0; color: var(--accent); }
 .sb-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }

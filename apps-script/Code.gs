@@ -10,6 +10,7 @@
  *   score        điểm thang 10     0–10, tối đa 2 chữ số thập phân
  *   seconds      thời gian làm     0–10800 giây
  *   submissionId mã lượt nộp       chuỗi ngẫu nhiên 16–64 ký tự
+ *   studentName  họ và tên         CHỈ cho "lớp khác" (mã lớp chưa có danh sách, vd "7"): gửi họ tên THAY cho studentNo
  *
  * Trả về: { ok:true } khi đã ghi (hoặc lượt này đã có rồi),
  *         { ok:false, error } khi dữ liệu sai (web không thử lại),
@@ -24,8 +25,8 @@
  */
 
 var SHEET_NAME = 'Diem';
-var HEADERS = ['Thời điểm nhận', 'Mã lớp', 'Số thứ tự', 'Id bài', 'Điểm (/10)', 'Thời gian làm (giây)', 'Mã lượt nộp'];
-var FORMATS = ['yyyy-mm-dd hh:mm:ss', '@', '0', '@', '0.00', '0', '@'];
+var HEADERS = ['Thời điểm nhận', 'Mã lớp', 'Số thứ tự', 'Id bài', 'Điểm (/10)', 'Thời gian làm (giây)', 'Mã lượt nộp', 'Họ tên (lớp khác)'];
+var FORMATS = ['yyyy-mm-dd hh:mm:ss', '@', '0', '@', '0.00', '0', '@', '@'];
 var MAX_BODY = 1000;
 
 function doPost(e) {
@@ -53,7 +54,7 @@ function doPost(e) {
     var r = sheet.getLastRow() + 1;
     var range = sheet.getRange(r, 1, 1, HEADERS.length);
     range.setNumberFormats([FORMATS]); // cột chữ để dạng văn bản: "9/5" không bị đổi thành ngày
-    range.setValues([[new Date(), row.classCode, row.studentNo, row.lessonId, row.score, row.seconds, row.submissionId]]);
+    range.setValues([[new Date(), row.classCode, row.studentNo, row.lessonId, row.score, row.seconds, row.submissionId, row.studentName]]);
     SpreadsheetApp.flush();
     return reply_({ ok: true });
   } catch (err) {
@@ -97,7 +98,7 @@ function roster_(lop) {
 
 function validate_(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return { error: 'Sai dạng dữ liệu' };
-  var keys = ['classCode', 'studentNo', 'lessonId', 'score', 'seconds', 'submissionId'];
+  var keys = ['classCode', 'studentNo', 'lessonId', 'score', 'seconds', 'submissionId', 'studentName'];
   var extra = Object.keys(d).filter(function (k) { return keys.indexOf(k) < 0; });
   if (extra.length) return { error: 'Có trường lạ: ' + extra.join(', ').slice(0, 60) };
 
@@ -110,8 +111,14 @@ function validate_(d) {
   var classCode = typeof d.classCode === 'string' ? d.classCode.trim().toUpperCase() : '';
   if (!/^[0-9A-Z][0-9A-Z\/._]{0,11}$/.test(classCode)) return { error: 'Mã lớp sai' };
 
-  var studentNo = d.studentNo;
-  if (typeof studentNo !== 'number' || studentNo % 1 !== 0 || studentNo < 1 || studentNo > 60) return { error: 'Số thứ tự sai' };
+  // "Lớp khác" gửi họ tên thay cho số thứ tự.
+  var studentName = '', studentNo = d.studentNo;
+  if (d.studentName !== undefined) {
+    if (studentNo !== undefined) return { error: 'Chỉ gửi họ tên hoặc số thứ tự' };
+    studentName = typeof d.studentName === 'string' ? d.studentName.replace(/\s+/g, ' ').trim() : '';
+    if (!/^\p{L}[\p{L}\p{M} .'-]{1,59}$/u.test(studentName) || studentName.split(' ').length < 2) return { error: 'Họ và tên sai (ghi đủ họ và tên, chỉ có chữ)' };
+    studentNo = '';
+  } else if (typeof studentNo !== 'number' || studentNo % 1 !== 0 || studentNo < 1 || studentNo > 60) return { error: 'Số thứ tự sai' };
 
   var lessonId = d.lessonId;
   if (typeof lessonId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(lessonId)) return { error: 'Id bài sai' };
@@ -138,10 +145,11 @@ function validate_(d) {
 
   // Lớp đã có danh sách ở trang "DanhSach": số thứ tự phải có trong danh sách lớp.
   var hs = roster_(classCode);
+  if (hs.length && studentName) return { error: 'Lớp này đăng nhập bằng số thứ tự' };
   if (hs.length && !hs.some(function (x) { return x.stt === studentNo; })) return { error: 'Số thứ tự không có trong danh sách lớp' };
 
   return { row: { classCode: classCode, studentNo: studentNo, lessonId: lessonId,
-                  score: score, seconds: seconds, submissionId: submissionId } };
+                  score: score, seconds: seconds, submissionId: submissionId, studentName: studentName } };
 }
 
 /* "bai-01:9,bai-04:7" → { 'bai-01': '9', 'bai-04': '7' } */
@@ -163,6 +171,8 @@ function getSheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  } else if (sh.getLastColumn() < HEADERS.length) {   // trang Diem cũ 7 cột: thêm tiêu đề cột Họ tên
+    sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1]).setFontWeight('bold');
   }
   return sh;
 }

@@ -206,9 +206,12 @@ const Send = (() => {
 })();
 
 function SendBox({ score, secs, sid, onNewSid }) {
+  // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
+  const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
   const [lop, setLop] = useState(() => { const w = Send.who(); return CLASSES.includes(w.lop) ? w.lop : ''; });
-  const [stt, setStt] = useState(() => { const w = Send.who(); return CLASSES.includes(w.lop) ? String(w.stt || '') : ''; });
+  const [stt, setStt] = useState(() => { const w = Send.who(); return CLASSES.includes(w.lop) && !w.khac ? String(w.stt || '') : ''; });
+  const [ten, setTen] = useState(() => { const w = Send.who(); return CLASSES.includes(w.lop) && w.khac ? String(w.ten || '') : ''; });
   const [msg, setMsg] = useState('');
   const [edit, setEdit] = useState(false);
   const [, tick] = useState(0);
@@ -216,14 +219,30 @@ function SendBox({ score, secs, sid, onNewSid }) {
   useEffect(() => { const t = setInterval(() => tick(n => n + 1), 1000); return () => clearInterval(t); }, []);
   if (!url || !CLASSES.length) return null;
   const s = Send.status(sid);
-  const w = Send.who(), me = !edit && w.ten && CLASSES.includes(w.lop) && lop === w.lop && String(w.stt) === stt ? w : null; // học sinh đã đăng nhập ở menu
+  const w = Send.who();
+  const me = !edit && w.ten && CLASSES.includes(w.lop) && lop === w.lop && (w.khac ? khac(w.lop) && ten === w.ten : String(w.stt) === stt) ? w : null; // học sinh đã đăng nhập ở menu
+  const cleanName = v => {
+    const t = String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim().split(' ')
+      .map(x => x.charAt(0).toLocaleUpperCase('vi') + x.slice(1).toLocaleLowerCase('vi')).join(' ');
+    return /^\p{L}[\p{L}\p{M} .'-]{1,59}$/u.test(t) && t.split(' ').length >= 2 ? t : '';
+  };
   const send = () => {
     if (!CLASSES.includes(lop)) { setMsg('Chọn lớp của em.'); return; }
-    if (!/^\d{1,2}$/.test(stt) || +stt < 1 || +stt > 60) { setMsg('Số thứ tự là số từ 1 đến 60.'); return; }
-    Sound.play('click'); const old = Send.who(); Send.setWho(old.lop === lop && String(old.stt) === String(stt) ? { ...old, lop, stt } : { lop, stt });
+    let who, data;
+    if (khac(lop)) {
+      const t = cleanName(ten);
+      if (!t) { setMsg('Ghi đủ họ và tên (ít nhất 2 chữ), chỉ dùng chữ cái.'); return; }
+      who = { lop, ten: t, khac: true }; data = { classCode: lop, studentName: t };
+    } else {
+      if (!/^\d{1,2}$/.test(stt) || +stt < 1 || +stt > 60) { setMsg('Số thứ tự là số từ 1 đến 60.'); return; }
+      const old = Send.who();
+      who = !old.khac && old.lop === lop && String(old.stt) === String(stt) ? { ...old, lop, stt } : { lop, stt };
+      data = { classCode: lop, studentNo: +stt };
+    }
+    Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ classCode: lop, studentNo: +stt, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -231,30 +250,37 @@ function SendBox({ score, secs, sid, onNewSid }) {
   else if (s.st === 'sending') line = 'Đang gửi điểm...';
   else if (s.st === 'waiting') line = `⏳ Chưa gửi được (${s.why || 'lỗi mạng'}). Bài vẫn giữ trên máy, tự gửi lại sau khoảng ${Math.max(1, Math.round((s.next - Date.now()) / 1000))} giây.`;
   else if (s.st === 'rejected') line = `✗ Máy chủ không nhận: ${s.err}. Sửa lại rồi bấm Gửi điểm.`;
-  else line = me ? `Điểm lần này: ${score}/10. Bấm Gửi điểm để nộp cho thầy/cô.` : `Điểm lần này: ${score}/10. Chọn lớp, nhập số thứ tự rồi bấm Gửi điểm.`;
+  else line = me ? `Điểm lần này: ${score}/10. Bấm Gửi điểm để nộp cho thầy/cô.` : `Điểm lần này: ${score}/10. Chọn lớp, nhập ${khac(lop) ? 'họ và tên' : 'số thứ tự'} rồi bấm Gửi điểm.`;
   const showForm = s.st === 'none' || s.st === 'rejected';
+  const label = c => (khac(c) ? `Lớp ${c} khác` : c);
   return (
     <div className={`mt-5 text-left p-3 border-4 ${s.st === 'done' ? 'border-emerald-400 bg-emerald-950/60' : 'border-dashed border-slate-500'}`} data-send>
       <p className="font-pixel text-xl text-yellow-300">📮 Gửi điểm cho thầy/cô</p>
       <p className={`text-[16px] mt-1 ${s.st === 'done' ? 'text-emerald-200 font-semibold' : ''}`} role="status" aria-live="polite">{msg || line}</p>
       {showForm && me && (
         <div className="flex flex-wrap items-center gap-3 mt-3" data-me>
-          <p className="text-[18px] flex-1 min-w-[180px]">👤 <b>{me.ten}</b> · Lớp {me.lop} · STT {me.stt}</p>
+          <p className="text-[18px] flex-1 min-w-[180px]">👤 <b>{me.ten}</b> · {me.khac ? `Lớp ${me.lop} khác` : `Lớp ${me.lop} · STT ${me.stt}`}</p>
           <button type="button" onClick={send} className="font-pixel text-2xl min-h-[48px] px-5 bg-emerald-300 text-emerald-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">GỬI ĐIỂM</button>
           <button type="button" onClick={() => { setEdit(true); setMsg(''); }} className="text-sm underline text-slate-300 min-h-[44px]">Không phải em?</button>
         </div>)}
       {showForm && !me && (
         <form noValidate className="flex flex-wrap items-end gap-3 mt-3" onSubmit={e => { e.preventDefault(); send(); }}>
-          <fieldset className="flex gap-2">
+          <fieldset className="flex flex-wrap gap-2">
             <legend className="text-sm text-slate-300 mb-1">Lớp</legend>
             {CLASSES.map(c => (
               <button key={c} type="button" aria-pressed={lop === c} onClick={() => { setLop(c); setMsg(''); }}
-                className={`font-pixel text-2xl min-h-[48px] min-w-[64px] border-4 ${lop === c ? 'bg-yellow-300 text-amber-950 border-yellow-200' : 'bg-slate-800 text-white border-slate-500'}`}>{c}</button>))}
+                className={`font-pixel text-2xl min-h-[48px] min-w-[64px] px-2 border-4 ${lop === c ? 'bg-yellow-300 text-amber-950 border-yellow-200' : 'bg-slate-800 text-white border-slate-500'}`}>{label(c)}</button>))}
           </fieldset>
-          <label className="flex flex-col text-sm text-slate-300">Số thứ tự
-            <input type="number" inputMode="numeric" min="1" max="60" value={stt} onChange={e => { setStt(e.target.value.trim()); setMsg(''); }}
-              className="mt-1 w-24 min-h-[48px] px-3 text-[18px] bg-slate-950 text-white border-4 border-slate-500 focus:border-yellow-300 outline-none" placeholder="12" />
-          </label>
+          {khac(lop) ? (
+            <label className="flex flex-col text-sm text-slate-300 flex-1 min-w-[200px]">Họ và tên
+              <input type="text" maxLength={60} autoComplete="off" autoCapitalize="words" spellCheck={false} value={ten} onChange={e => { setTen(e.target.value); setMsg(''); }}
+                className="mt-1 w-full min-h-[48px] px-3 text-[18px] bg-slate-950 text-white border-4 border-slate-500 focus:border-yellow-300 outline-none" placeholder="Nguyễn Văn An" data-ten />
+            </label>
+          ) : (
+            <label className="flex flex-col text-sm text-slate-300">Số thứ tự
+              <input type="number" inputMode="numeric" min="1" max="60" value={stt} onChange={e => { setStt(e.target.value.trim()); setMsg(''); }}
+                className="mt-1 w-24 min-h-[48px] px-3 text-[18px] bg-slate-950 text-white border-4 border-slate-500 focus:border-yellow-300 outline-none" placeholder="12" />
+            </label>)}
           <button type="submit" className="font-pixel text-2xl min-h-[48px] px-5 bg-emerald-300 text-emerald-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">GỬI ĐIỂM</button>
         </form>)}
     </div>

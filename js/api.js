@@ -1,7 +1,7 @@
 /* =====================================================================
    GỬI ĐIỂM VỀ GOOGLE SHEET (qua Apps Script web app).
    Chỉ gửi 6 thứ: mã lớp, số thứ tự, id bài, điểm, thời gian làm (giây),
-   mã lượt nộp ngẫu nhiên. Không có mật khẩu hay khóa bí mật.
+   mã lượt nộp ngẫu nhiên. "Lớp khác" (mã lớp 1 chữ số, vd "9") gửi họ và tên thay cho số thứ tự. Không có mật khẩu hay khóa bí mật.
    Địa chỉ web app đặt ở site.json -> "apiUrl". Để trống thì ô gửi điểm bị ẩn.
 
    Cách chạy:
@@ -48,12 +48,23 @@
 
   /* ---------- Kiểm tra dữ liệu (máy chủ kiểm tra lại lần nữa) ---------- */
   function cleanClass(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ''); }
-  function checkWho(lop, stt) {
+  function isOther(lop) { return /^\d$/.test(lop); }   // "lớp khác": nhập họ tên
+  function cleanName(v) {
+    var t = String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim().split(' ').map(function (x) {
+      return x.charAt(0).toLocaleUpperCase('vi') + x.slice(1).toLocaleLowerCase('vi'); }).join(' ');
+    return /^\p{L}[\p{L}\p{M} .'-]{1,59}$/u.test(t) && t.split(' ').length >= 2 ? t : '';
+  }
+  function checkWho(lop, stt, ten) {
     if (!lop) return 'Nhập mã lớp (ví dụ 9/5).';
     if (/^[=+\-@]/.test(lop)) return 'Mã lớp không được bắt đầu bằng = + - @.';
     if (!/^[0-9A-Z][0-9A-Z\/._]{0,11}$/.test(lop)) return 'Mã lớp chỉ gồm chữ, số và dấu / . _ (tối đa 12 ký tự).';
+    if (isOther(lop)) return ten ? '' : 'Ghi đủ họ và tên (ít nhất 2 chữ), chỉ dùng chữ cái.';
     if (!/^\d{1,2}$/.test(String(stt)) || +stt < 1 || +stt > 60) return 'Số thứ tự là số từ 1 đến 60.';
     return '';
+  }
+  function toggleName() {   // mã lớp 1 chữ số: hiện ô họ tên, ẩn ô số thứ tự
+    var o = isOther(cleanClass($('sbClass').value));
+    $('sbNameWrap').hidden = !o; $('sbNo').parentNode.hidden = o;
   }
 
   /* ---------- Hàng chờ ---------- */
@@ -156,6 +167,8 @@
     if (!form.hidden) {
       if (!$('sbClass').value) $('sbClass').value = who.lop || '';
       if (!$('sbNo').value) $('sbNo').value = who.stt || '';
+      if (!$('sbName').value && who.khac) $('sbName').value = who.ten || '';
+      toggleName();
     }
     var it = outbox().filter(function (x) { return x.d.submissionId === current.sid; })[0];
     if (st === 'done') {
@@ -169,25 +182,27 @@
     } else if (st === 'rejected') {
       msg.textContent = '✗ Máy chủ không nhận: ' + it.err + '. Sửa lại rồi bấm Gửi điểm.';
     } else {
-      msg.textContent = 'Điểm lần này: ' + current.score + '/10. ' + (who.ten ? 'Em là ' + who.ten + ' (lớp ' + who.lop + ', STT ' + who.stt + '): bấm Gửi điểm.' : 'Nhập mã lớp và số thứ tự rồi bấm Gửi điểm.');
+      msg.textContent = 'Điểm lần này: ' + current.score + '/10. ' + (who.ten ? 'Em là ' + who.ten + (who.khac ? ' (lớp ' + who.lop + ' khác)' : ' (lớp ' + who.lop + ', STT ' + who.stt + ')') + ': bấm Gửi điểm.' : 'Nhập mã lớp và số thứ tự rồi bấm Gửi điểm (học sinh lớp khác: ghi mã lớp 9 rồi nhập họ tên).');
     }
   }
 
   function send() {
     if (!current) return;
-    var lop = cleanClass($('sbClass').value), stt = String($('sbNo').value).trim();
-    var bad = checkWho(lop, stt);
+    var lop = cleanClass($('sbClass').value), stt = String($('sbNo').value).trim(), ten = cleanName($('sbName').value);
+    var bad = checkWho(lop, stt, ten);
     if (bad) { $('sbMsg').textContent = bad; return; }
     var old = get(WHO, {}) || {};   // giữ họ tên đã đăng nhập ở menu nếu vẫn là em đó
-    put(WHO, old.ten && old.lop === lop && String(old.stt) === stt ? { lop: lop, stt: stt, ten: old.ten } : { lop: lop, stt: stt });
+    if (isOther(lop)) put(WHO, { lop: lop, ten: ten, khac: true });
+    else put(WHO, old.ten && !old.khac && old.lop === lop && String(old.stt) === stt ? { lop: lop, stt: stt, ten: old.ten } : { lop: lop, stt: stt });
     // Bài từng bị máy chủ từ chối: bỏ khỏi hàng chờ, gửi lại với mã lượt nộp mới.
     if (status(current.sid) === 'rejected') {
       put(OUTBOX, outbox().filter(function (x) { return x.d.submissionId !== current.sid; }));
       current.sid = newId();
       if (current.onNewId) current.onNewId(current.sid);
     }
-    var d = { classCode: lop, studentNo: +stt, lessonId: current.lessonId,
-              score: current.score, seconds: current.secs, submissionId: current.sid };
+    var d = isOther(lop)
+      ? { classCode: lop, studentName: ten, lessonId: current.lessonId, score: current.score, seconds: current.secs, submissionId: current.sid }
+      : { classCode: lop, studentNo: +stt, lessonId: current.lessonId, score: current.score, seconds: current.secs, submissionId: current.sid };
     if (!enqueue(d)) { $('sbMsg').textContent = 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.'; return; }
     render();
     flush();
@@ -209,6 +224,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     if ($('sbSend')) $('sbSend').addEventListener('click', send);
     if ($('sbForm')) $('sbForm').addEventListener('submit', function (e) { e.preventDefault(); send(); });
+    if ($('sbClass')) $('sbClass').addEventListener('input', toggleName);
   });
   // Có bài còn trong hàng chờ: tự gửi khi mở trang, khi có mạng lại, khi quay lại tab.
   // Cả lớp mở trang hay có mạng lại cùng lúc: mỗi máy chờ ngẫu nhiên 0–3 giây để không dồn một lúc.
