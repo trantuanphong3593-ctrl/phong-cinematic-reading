@@ -261,6 +261,17 @@
       "hook_vi": "Mùng 5 Tết về làng Bình An: chọn quà chúc thọ, chụp ảnh gia đình cùng các cụ và giữ nút nấu 4 món tiệc mừng thọ!",
       "cover": "cover.png",
       "intro": "game/longevity-celebration.html"
+    },
+    {
+      "id": "bai-25",
+      "number": 25,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 5: Our experiences (Reading · Workbook)",
+      "title": "Tom's Da Lat Adventure",
+      "hook_vi": "Lái xe jeep lên đỉnh Langbiang, cưỡi ngựa ở làng Cù Lần rồi nhảy múa bên lửa trại đêm cồng chiêng cùng Tom!",
+      "cover": "cover.png",
+      "intro": "game/da-lat-adventure.html"
     }
   ]
 }
