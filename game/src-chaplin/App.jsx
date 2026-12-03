@@ -6,7 +6,7 @@
      Giọng AI Kokoro: người kể bm_fable, câu hướng dẫn af_heart; các năm viết lại cách đọc (tools/viet.py).
      Gã lang thang vẽ kiểu chung (mũ quả dưa, gậy, giày to), không phải chân dung người thật; cúp vàng kiểu chung, không vẽ tượng Oscar thật.
    Phần 2: Game bài học "Giải mã huyền thoại phim câm" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá; 4 ảnh Gemini nhúng sẵn từ src/img). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
    Âm thanh retro tự tạo bằng Web Audio (chuông chùa ngũ cung, sóng nước, tiếng dựng chùa...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -17,11 +17,16 @@ import { WORDS } from './words.js';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/den-lang.png') hoặc data URL. */
+/* Ảnh mặc định vẽ bằng Gemini (3/12/2026, theo phong cách bài 26), đã thu nhỏ, xoá nền, nhúng sẵn vào file */
+import IMG_CINEMA from './img/cinema.png';
+import IMG_STUDIO from './img/studio.png';
+import IMG_TRAMP from './img/tramp.png';
+import IMG_TROPHY from './img/trophy.png';
 const DEFAULT_ASSETS = {
-  silentCinemaBg: '',     // rạp phim & sân khấu cổ điển: rèm nhung đỏ, màn chiếu (16:9)
-  hollywoodSetBg: '',     // phim trường thập niên 1910 (16:9)
-  trampSprite: '',        // nhân vật Gã lang thang (The Tramp) — PNG tách nền
-  oscarAwardSprite: ''    // cúp vàng giải thưởng & cuộn phim — PNG tách nền
+  silentCinemaBg: IMG_CINEMA,     // rạp phim & sân khấu cổ điển: rèm nhung đỏ, màn chiếu (16:9)
+  hollywoodSetBg: IMG_STUDIO,     // phim trường thập niên 1910 (16:9)
+  trampSprite: IMG_TRAMP,        // nhân vật Gã lang thang (The Tramp) — PNG tách nền
+  oscarAwardSprite: IMG_TROPHY    // cúp vàng giải thưởng & cuộn phim — PNG tách nền
 };
 const ASSET_INFO = {
   silentCinemaBg: { name: 'Rạp phim & sân khấu cổ điển', hint: 'Ảnh ngang 16:9 (vd 320x180); sàn sân khấu trống ở 1/4 dưới' },
@@ -348,11 +353,36 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Chuyển động đi bộ cho ảnh nhân vật (tỉ lệ 0–1 theo ảnh): hip = đường hông; legs = [mép trái, khe giữa 2 chân, mép phải] từng nhân vật; cuts = ranh giới thân trên */
+function walkSprite(g, img, rig, cx, by, maxW, maxH, t, walking) {
+  const r = Math.min(maxW / img.width, maxH / img.height), W0 = img.width, H0 = img.height, w = W0 * r, h = H0 * r;
+  const x0 = Math.round(cx - w / 2), y0 = Math.round(by - h), hipS = Math.round(H0 * rig.hip), hipD = hipS * r;
+  const piece = (sx, sy, sw, sh, dx, dy) => g.drawImage(img, sx, sy, sw, sh, dx, dy, sw * r, sh * r);
+  const go = walking && !reduceMotion;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  rig.legs.forEach(([l, m, rr], i) => {
+    const a = go ? Math.sin(t / 130 + i * 1.7) * (rig.swing || 0.26) : 0, lh = H0 - hipS;
+    [[l * W0, m * W0, a], [m * W0, rr * W0, -a]].forEach(([s0, s1, ang]) => {
+      g.save(); g.translate(x0 + ((s0 + s1) / 2) * r, y0 + hipD); g.rotate(ang); piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, 0); g.restore();
+    });
+  });
+  const edges = [0, ...rig.legs.flatMap(([l, , rr]) => [l, rr]), 1];
+  for (let k = 0; k < edges.length; k += 2) { const s0 = edges[k] * W0, s1 = edges[k + 1] * W0; if (s1 - s0 > 1) piece(s0, hipS, s1 - s0, H0 - hipS, x0 + s0 * r, y0 + hipD); }
+  for (let i = 0; i < rig.cuts.length - 1; i++) {
+    const s0 = rig.cuts[i] * W0, s1 = rig.cuts[i + 1] * W0, b = go ? Math.abs(Math.sin(t / 130 + i * 1.7)) * 1.2 : 0;
+    piece(s0, 0, s1 - s0, hipS + 1, x0 + s0 * r, y0 - b);
+  }
+  g.imageSmoothingEnabled = false;
 }
 
 /* ========================= TRANH PIXEL BÀI 28 ========================= */
@@ -423,9 +453,13 @@ function drawTrampFallback(p, cx, by, t, walking, dir = 1) {
   disc(cx, y0 - 43, 5, 3, '#111'); R(cx - 7, y0 - 41, 14, 1, '#111'); P(cx - 2, y0 - 45, '#555');
   g.restore();
 }
+const TRAMP_RIG = { hip: 0.62, legs: [[0, 0.5, 1]], cuts: [0, 1], swing: 0.3 };
 function tramp(p, imgs, cx, by, t, walking, dir = 1, maxH = 60) {
   const im = imgs.trampSprite;
-  if (im) {
+  if (im && im.src === IMG_TRAMP) {   // ảnh Gemini mặc định: chân bước + thân nhún; gậy đi theo chân phải
+    const g = p.g; g.save(); g.translate(cx, 0); g.scale(dir, 1); g.translate(-cx, 0);
+    walkSprite(g, im, TRAMP_RIG, cx, by, maxH * 0.8, maxH, t, walking); g.restore();
+  } else if (im) {
     const g = p.g, b = walking && !reduceMotion ? Math.round(Math.abs(Math.sin(t / 150))) : 0, rock = walking && !reduceMotion ? Math.sin(t / 150) * 0.06 : 0;
     g.save(); g.translate(cx, by); g.rotate(rock); g.scale(dir, 1); contain(g, im, 0, -b, maxH * 0.8, maxH); g.restore();
   } else drawTrampFallback(p, cx, by, t, walking, dir);
@@ -608,8 +642,8 @@ function Intro({ onLesson, imgs }) {
       } else { rag = 0; clack = 0; }
       if (g.scene === 'title') {
         cinema(p, now, I);
-        const s = reduceMotion ? 0 : now / 3200, x = 160 + Math.sin(s) * 96, dir = Math.cos(s) >= 0 ? 1 : -1;
-        tramp(p, I, x, 166, now, true, dir, 70);
+        const s = reduceMotion ? 0 : now / 3200, x = 160 + Math.sin(s) * (I.silentCinemaBg ? 80 : 96), dir = Math.cos(s) >= 0 ? 1 : -1;
+        tramp(p, I, x, I.silentCinemaBg ? 144 : 166, now, true, dir, I.silentCinemaBg ? 66 : 70);
         filmFx(p, now, 1);
       } else if (g.scene === 'timeline') {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
@@ -617,13 +651,13 @@ function Intro({ onLesson, imgs }) {
       } else if (g.scene === 'crank') {
         studio(p, now, I, g.ang);
         const on = g.holding || g.crank >= 1;
-        tramp(p, I, 128, 170, now, on && g.crank < 1, 1, 72);
+        tramp(p, I, I.hollywoodSetBg ? 150 : 128, I.hollywoodSetBg ? 160 : 170, now, on && g.crank < 1, 1, 72);
         if (on && !reduceMotion) for (let i = 0; i < 6; i++) { const k = ((now / 1800) + i / 6) % 1; note(p, 108 + i * 16 + Math.sin(now / 300 + i) * 6, 120 - k * 100, i % 2 ? '#ffe27a' : '#fff6e0'); }
         filmFx(p, now, g.holding ? 0.9 : 0.5);
       } else if (g.scene === 'finish') {
         cinema(p, now, I); ctx.fillStyle = 'rgba(10,6,2,.5)'; ctx.fillRect(0, 0, W, H);
-        trophy(p, I, 236, 172, now);
-        tramp(p, I, 84, 172, now, false, 1, 64);
+        trophy(p, I, 236, I.oscarAwardSprite ? 166 : 172, now);
+        tramp(p, I, 84, I.silentCinemaBg ? 150 : 172, now, false, 1, 64);
         if (!reduceMotion) for (let i = 0; i < 4; i++) { const k = ((now / 2400) + i / 4) % 1; note(p, 120 + i * 30, 160 - k * 60, '#ffe27a'); }
         filmFx(p, now, 0.7);
       }
@@ -751,7 +785,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định). Ô nào chưa có ảnh thì game tự vẽ tranh pixel.</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -772,8 +806,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
