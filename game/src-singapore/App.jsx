@@ -362,6 +362,58 @@ function mrt(p, x, y, heads) {
   }
   R(x - 1, y - 13, 3, 11, '#d8dee6'); R(x + 1, y - 11, 1, 3, '#ffe27a');
 }
+/* Quốc kỳ Singapore (cán bên trái): nửa trên đỏ, nửa dưới trắng, trăng lưỡi liềm + 5 sao trắng ở góc trên. x,y = góc trên trái lá cờ */
+function sgFlag(p, x, y, t, w = 30, h = 20) {
+  const { R, P } = p, top = h / 2;
+  for (let c = 0; c < w; c++) {
+    const dy = reduceMotion ? 0 : Math.round(Math.sin(t / 260 - c * 0.35) * 1.6 * (c / w));
+    const shade = !reduceMotion && Math.sin(t / 260 - c * 0.35) > 0.9 && c > 4;
+    R(x + c, y + dy, 1, top, shade ? '#dc2a36' : '#ef3340'); R(x + c, y + dy + top, 1, h - top, shade ? '#eeeeee' : '#ffffff');
+    if (w < 20) { if (c === 1) { P(x + 1, y + dy + 1, '#ffffff'); P(x + 1, y + dy + 2, '#ffffff'); } if (c === 2) { P(x + 2, y + dy + 1, '#ffffff'); } if (c === 3) P(x + 3, y + dy + 1, '#ffffff'); continue; }
+    for (let r = 0; r < top; r++) {
+      const inMoon = (c - 6) ** 2 + (r - 5) ** 2 <= 16 && (c - 8) ** 2 + (r - 5) ** 2 > 14;
+      const star = [[10, 2], [12, 4], [11, 7], [9, 7], [8, 4]].some(([a, b]) => a === c && b === r);
+      if (inMoon || star) P(x + c, y + dy + r, '#ffffff');
+    }
+  }
+  R(x, y + h, w, 1, 'rgba(0,0,0,.12)');
+}
+/* Cột cờ + cờ: px = cột, by = chân cột */
+function flagPole(p, px, by, t, top = 54) {
+  const { R, disc } = p;
+  R(px - 1, top, 2, by - top, '#c8ced6'); R(px - 1, top, 1, by - top, '#ffffff'); disc(px, top - 1, 2, 2, '#ffd166');
+  R(px - 4, by - 2, 8, 3, '#8a929a');
+  sgFlag(p, px + 1, top + 2, t);
+}
+/* Tượng Merlion (đầu sư tử, mình cá) phun nước, quay sang phải. bx = tâm, by = mặt bệ */
+function merlion(p, bx, by, t) {
+  const { R, P, disc } = p, O = '#6e7c8c', Wt = '#f4f6f8', S = '#c9d2dc';
+  // bệ đá
+  R(bx - 12, by, 24, 7, '#a8987e'); R(bx - 12, by, 24, 1, '#c8b89a'); R(bx - 12, by + 4, 24, 1, '#8a7a62');
+  // viền tối (vẽ to hơn 1 điểm) rồi phần trắng
+  const body = (o, c) => {
+    R(bx - 6 - o, by - 18 - o, 11 + 2 * o, 18 + o, c);          // mình cá
+    R(bx - 11 - o, by - 9 - o, 5 + 2 * o, 9 + o, c);            // đuôi cuộn
+    R(bx - 13 - o, by - 15 - o, 4 + 2 * o, 7 + 2 * o, c);
+    R(bx - 16 - o, by - 18 - o, 6 + 2 * o, 3 + 2 * o, c);       // vây đuôi
+    disc(bx, by - 25, 8 + o, 7 + o, c);                        // đầu, bờm
+    R(bx + 3 - o, by - 27 - o, 9 + 2 * o, 7 + 2 * o, c);        // mõm
+  };
+  body(1, O); body(0, Wt);
+  // vảy cá
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { P(bx - 4 + k * 3 + (r % 2), by - 15 + r * 4, S); P(bx - 3 + k * 3 + (r % 2), by - 14 + r * 4, S); }
+  P(bx - 9, by - 5, S); P(bx - 12, by - 11, S);
+  // bờm sư tử
+  for (let i = 0; i < 7; i++) { const a = -2.6 + i * 0.55; P(bx - 1 + Math.round(Math.cos(a) * 6), by - 25 + Math.round(Math.sin(a) * 5), S); P(bx - 1 + Math.round(Math.cos(a) * 4), by - 25 + Math.round(Math.sin(a) * 3), S); }
+  // mắt, mũi, miệng
+  R(bx + 5, by - 27, 2, 1, '#2a2a3a'); P(bx + 11, by - 26, '#8a96a4'); R(bx + 8, by - 22, 4, 2, '#4a5462');
+  // tia nước vòng cung
+  const mx = bx + 12, my = by - 21;
+  for (let i = 0; i <= 26; i++) { const s = i / 26, x = mx + s * 46, y = my - 12 * s + 36 * s * s; R(Math.round(x), Math.round(y), 2, 2, i % 3 ? '#bfe6ff' : '#ffffff'); }
+  if (!reduceMotion) for (let i = 0; i < 4; i++) { const s = ((t / 900) + i / 4) % 1, x = mx + s * 46, y = my - 12 * s + 36 * s * s; R(Math.round(x), Math.round(y) - 1, 2, 1, '#ffffff'); }
+  const sx = mx + 46, sy = my + 24;
+  for (let i = 0; i < 5; i++) { const j = reduceMotion ? 0 : Math.round(Math.sin(t / 120 + i * 2) * 1.5); P(sx - 4 + i * 2, sy + 2 - Math.abs(2 - i) + j, '#ffffff'); }
+}
 /* Đường phố Singapore sạch đẹp: nhà cao tầng, đường ray tàu trên cao, hàng cây, vỉa hè */
 function drawCityFallback(p, t) {
   const { R, P, disc, g } = p;
@@ -372,6 +424,10 @@ function drawCityFallback(p, t) {
   // ba toà tháp nối bằng "con thuyền" trên mái (khách sạn ven vịnh)
   [120, 140, 160].forEach(x => { R(x, 30, 12, 70, '#e8eef4'); R(x + 11, 30, 1, 70, '#b8c4d0'); for (let y = 34; y < 96; y += 4) R(x + 2, y, 8, 1, '#a8c0d8'); });
   R(114, 25, 64, 4, '#d0dae4'); R(112, 26, 4, 2, '#d0dae4'); R(176, 26, 6, 2, '#d0dae4');
+  // vịnh Marina + tượng Merlion phun nước
+  R(0, 64, 114, 30, '#3f8fd0'); R(0, 64, 114, 1, '#7fc0f0');
+  for (let i = 0; i < 12; i++) { const x = ((i * 23 + (reduceMotion ? 0 : t / 60)) % 118) - 4, y = 68 + (i % 4) * 6; R(Math.round(x), y, 5, 1, '#8fd0ff'); }
+  merlion(p, 34, 72, t);
   // đường ray trên cao + cột
   R(0, 94, W, 5, '#b8c0c8'); R(0, 99, W, 2, '#8a929a'); for (let x = 10; x < W; x += 52) R(x, 101, 6, 18, '#a0a8b0');
   // hàng cây xanh + bồn hoa
@@ -381,6 +437,8 @@ function drawCityFallback(p, t) {
   R(0, 126, W, 14, '#d8d0c0'); for (let x = 0; x < W; x += 12) R(x, 126, 1, 14, '#c4bca8');
   R(0, 140, W, 40, '#5a5e66'); for (let x = (reduceMotion ? 0 : Math.floor(t / 40) % 24); x < W; x += 24) R(x, 158, 12, 2, '#f4f4f4');
   R(0, 140, W, 2, '#f4f4f4'); R(0, 178, W, 2, '#d8d0c0');
+  // cột cờ Singapore trên vỉa hè
+  flagPole(p, 286, 132, t);
   // lấp lánh: sạch sẽ
   if (!reduceMotion) for (let i = 0; i < 5; i++) { const ph = ((t / 900) + i / 5) % 1; if (ph < 0.3) { const x = Math.round(hash(i, 4) * W), y = 128 + Math.round(hash(4, i) * 10); P(x, y - 1, '#ffffff'); P(x - 1, y, '#ffffff'); P(x + 1, y, '#ffffff'); P(x, y + 1, '#ffffff'); } }
   g.globalAlpha = 0.08; R(0, 0, W, H, '#fff6d0'); g.globalAlpha = 1;
@@ -444,6 +502,8 @@ function drawBotanicFallback(p, t) {
   R(176, 148, 144, 32, '#c8b898'); for (let x = 176; x < W; x += 10) R(x, 148, 1, 32, '#b0a080');
   // quầy quà lưu niệm
   R(280, 140, 34, 14, '#e23b3b'); R(280, 136, 34, 4, '#ffd166'); for (let k = 0; k < 5; k++) disc(285 + k * 6, 146, 2, 2, ['#ffd166', '#2f6fd0', '#3fae49', '#ffffff', '#ff7aa2'][k]);
+  // cờ nhỏ ở quầy lưu niệm
+  [284, 302].forEach((x, i) => { R(x, 124, 1, 14, '#3a2a1a'); sgFlag(p, x + 1, 124, t + i * 400, 10, 6); });
   g.globalAlpha = 0.07; R(0, 0, W, H, '#fff6d0'); g.globalAlpha = 1;
 }
 function botanic(p, t, imgs) { if (imgs.botanicChinatownBg) cover(p.g, imgs.botanicChinatownBg, 0, 0, W, H); else drawBotanicFallback(p, t); }
