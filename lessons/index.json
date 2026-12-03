@@ -305,6 +305,17 @@
       "hook_vi": "Bước vào rạp phim câm: mở khoá hành trình từ cậu bé nhảy guốc gỗ ở Luân Đôn đến huyền thoại Gã lang thang và giải Oscar danh dự!",
       "cover": "cover.png",
       "intro": "game/charlie-chaplin.html"
+    },
+    {
+      "id": "bai-29",
+      "number": 29,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 5: Food and drink (Reading · Workbook)",
+      "title": "Bun Bo Hue - Minh's Food Blog",
+      "hook_vi": "Vào bếp cùng blog của Minh: ninh nồi nước dùng cay – mặn – ngọt và hoàn thiện tô bún bò Huế từ cố đô!",
+      "cover": "cover.png",
+      "intro": "game/bun-bo-hue.html"
     }
   ]
 }
