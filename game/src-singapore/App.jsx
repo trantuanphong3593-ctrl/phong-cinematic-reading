@@ -4,7 +4,7 @@
      → mở 3 thẻ hoạt động (vườn Bách Thảo & phố người Hoa / Discovery Centre) → huy hiệu "Proud of myself" + 4 điểm chính.
      Giọng AI Kokoro: người kể bf_isabella, câu hướng dẫn af_heart.
    Phần 2: Game bài học "Nhật ký trại hè Singapore" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá; 3 ảnh Gemini nhúng sẵn từ src/img). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
    Âm thanh retro tự tạo bằng Web Audio (chuông tàu điện ngầm, bước chân, tách chụp ảnh...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -15,11 +15,15 @@ import { WORDS } from './words.js';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/den-lang.png') hoặc data URL. */
+/* Ảnh mặc định do giáo viên vẽ bằng Gemini (3/12/2026), đã thu nhỏ và nhúng sẵn vào file */
+import IMG_CITY from './img/city.png';
+import IMG_BOTANIC from './img/botanic.png';
+import IMG_TEAM from './img/team.png';
 const DEFAULT_ASSETS = {
-  singaporeCityBg: '',     // đường phố Singapore sạch đẹp (16:9)
-  botanicChinatownBg: '',  // Vườn Bách Thảo & phố người Hoa (16:9)
-  discoveryCentreBg: '',   // phòng trưng bày tương tác Discovery Centre (16:9)
-  campTeamSprite: ''       // nhóm 5 học sinh quốc tế cầm bản đồ — PNG tách nền
+  singaporeCityBg: IMG_CITY,       // vịnh Marina: tượng Merlion, quốc kỳ, tàu điện trên cao (16:9)
+  botanicChinatownBg: IMG_BOTANIC, // Vườn Bách Thảo & phố người Hoa (16:9)
+  discoveryCentreBg: '',           // phòng trưng bày tương tác Discovery Centre (16:9) — chưa có ảnh, tự vẽ pixel
+  campTeamSprite: IMG_TEAM         // nhóm 5 học sinh quốc tế cầm bản đồ — PNG tách nền
 };
 const ASSET_INFO = {
   singaporeCityBg: { name: 'Đường phố Singapore', hint: 'Ảnh ngang 16:9 (vd 320x180); vỉa hè ở nửa dưới cho nhóm bạn đi' },
@@ -340,11 +344,15 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
 }
 
 /* ========================= TRANH PIXEL BÀI 26 ========================= */
@@ -465,6 +473,8 @@ function drawTeamFallback(p, cx, by, t, walking, lost) {
 }
 function team(p, imgs, cx, by, t, walking, lost, maxW = 74, maxH = 44) {
   if (imgs.campTeamSprite) {
+    // ảnh Gemini: thu nhỏ cho hợp tỉ lệ người trong ảnh nền, đứng trên lối đi ven vịnh
+    if (imgs.singaporeCityBg && by < 176) { by = Math.min(178, by + 15); } maxW = Math.round(maxW * 0.75); maxH = Math.round(maxH * 0.75);
     const b = walking && !reduceMotion ? Math.round(Math.abs(Math.sin(t / 110))) : 0;
     contain(p.g, imgs.campTeamSprite, cx, by - b, maxW, maxH);
     if (lost) { qmark(p, cx - 12, by - maxH - 8, '#ffe27a'); qmark(p, cx + 10, by - maxH - 6, '#ffe27a'); }
@@ -619,9 +629,9 @@ function Intro({ onLesson, imgs }) {
       } else if (g.scene === 'map') {
         city(p, now, I);
         const k = g.find, moving = g.holding && k < 1;
-        pin(p, 296, 150, now, k >= 1);
+        pin(p, 296, I.singaporeCityBg ? 166 : 150, now, k >= 1);
         if (k < 1 / 3) team(p, I, 40 + k * 3 * 80, 152, now, moving, false);
-        else if (k < 2 / 3) { const f = (k - 1 / 3) * 3; mrt(p, 120 + f * 140, 94, true); }
+        else if (k < 2 / 3) { const f = (k - 1 / 3) * 3; if (I.singaporeCityBg) { const hx = 200 + f * 140, ty = 114 - (hx - 33 - 175) * 0.159; p.g.save(); p.g.translate(Math.round(hx), Math.round(ty)); p.g.scale(0.55, 0.55); mrt(p, 0, 0, true); p.g.restore(); } else mrt(p, 120 + f * 140, 94, true); }
         else if (k < 1) team(p, I, 236, 152, now, false, true);
         else team(p, I, 262, 152, now, false, false);
       } else if (g.scene === 'explore') {
@@ -757,7 +767,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định). Ô nào chưa có ảnh thì game tự vẽ tranh pixel.</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -778,8 +788,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
