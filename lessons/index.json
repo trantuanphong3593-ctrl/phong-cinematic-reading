@@ -294,6 +294,17 @@
       "hook_vi": "Giải mã truyền thuyết Chùa Một Cột: giấc mơ đóa sen giữa hồ vuông của nhà vua và ngôi chùa vươn lên khỏi mặt nước!",
       "cover": "cover.png",
       "intro": "game/one-pillar-pagoda.html"
+    },
+    {
+      "id": "bai-28",
+      "number": 28,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 4: Music and arts (Reading · Workbook)",
+      "title": "Charlie Chaplin",
+      "hook_vi": "Bước vào rạp phim câm: mở khoá hành trình từ cậu bé nhảy guốc gỗ ở Luân Đôn đến huyền thoại Gã lang thang và giải Oscar danh dự!",
+      "cover": "cover.png",
+      "intro": "game/charlie-chaplin.html"
     }
   ]
 }
