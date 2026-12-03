@@ -283,6 +283,17 @@
       "hook_vi": "Tự mình sang Singapore 10 ngày: cùng nhóm 5 bạn quốc tế tìm đích trên bản đồ suốt 4 tiếng, rồi khám phá phố người Hoa và Discovery Centre!",
       "cover": "cover.png",
       "intro": "game/singapore-summer-course.html"
+    },
+    {
+      "id": "bai-27",
+      "number": 27,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 4: Remembering the past (Reading · Workbook)",
+      "title": "The One Pillar Pagoda",
+      "hook_vi": "Giải mã truyền thuyết Chùa Một Cột: giấc mơ đóa sen giữa hồ vuông của nhà vua và ngôi chùa vươn lên khỏi mặt nước!",
+      "cover": "cover.png",
+      "intro": "game/one-pillar-pagoda.html"
     }
   ]
 }
