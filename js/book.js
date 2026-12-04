@@ -331,7 +331,7 @@
     nextBtn.className = 'btn ck-next';
     nextBtn.hidden = true;
     var isLast = ci === chapters.length - 1;
-    nextBtn.textContent = isLast ? 'Làm câu hỏi ▶' : 'Sang đoạn ' + chapters[ci + 1].id + ' ▶';
+    nextBtn.textContent = isLast ? '2. Game Bài Học ▶' : 'Sang đoạn ' + chapters[ci + 1].id + ' ▶';
     nextBtn.addEventListener('click', function () {
       card.remove();
       if (isLast) $('bkToQuestions').click(); else go(ci + 1, 0);
@@ -588,6 +588,7 @@
   $('bkBigger').addEventListener('click', function () { pos.size = Math.min(SIZES.length - 1, pos.size + 1); save(); applyTools(); });
   $('bkGloss').addEventListener('click', function () { pos.gloss = !pos.gloss; save(); applyTools(); });
   $('bkToVocab').addEventListener('click', function () { stopAll(); setHunt(false); if (window.Reading) window.Reading.showVocab(); });
+  if ($('bkToPractice')) $('bkToPractice').addEventListener('click', function (e) { e.preventDefault(); stopAll(); location.href = 'game/lop9-hoc.html?id=' + lid() + '#luyen-tap'; });
   $('bkToQuestions').addEventListener('click', function () { stopAll(); setHunt(false); if (window.Reading) window.Reading.showRead('paneQuestions'); });
   document.addEventListener('keydown', function (e) {
     if ($('bookView').hidden || $('book').classList.contains('cover-mode')) return;

@@ -39,6 +39,8 @@
   function showVocab() { showOnly('vocabView'); if (window.Vocab) window.Vocab.menu(); try { history.replaceState(null, '', '#tu-vung'); } catch (e) {} }
   // tab: 'paneQuestions' để mở thẳng phần câu hỏi (dùng khi vừa đọc xong ở chế độ sách).
   function showRead(tab) {
+    // 12/2026: phần câu hỏi của bài 1–3 chuyển sang "2. Game Bài Học" giống các bài 4–30 (game/lop9-hoc.html).
+    if (/^bai-0[1-3]$/.test(lesson && lesson.id || '')) { location.href = 'game/lop9-hoc.html?id=' + lesson.id + '#bai-hoc'; return; }
     showOnly('readView');
     // Thời gian làm bài: tính từ lần đầu mở phần Bài đọc/Câu hỏi của lượt này đến lúc nộp.
     if (!state.submitted && !state.t0) { state.t0 = Date.now(); save(); }
