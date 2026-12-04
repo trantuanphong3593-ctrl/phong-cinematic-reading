@@ -2,7 +2,8 @@
    TET CUSTOMS & TRADITIONS — Bài 7, Lớp 8, Unit 5 (Our customs and traditions) · Getting Started
    Phần 1: Intro canvas 320x180 (4 cảnh) có lời thoại giọng AI Kokoro: Trang + lời dẫn af_heart (giọng của web), Elena bf_emma (giáo viên chọn 2 giọng, 30/11).
    Phần 2: Game bài học "Khám phá phong tục Tết" (Tailwind, 2 cột), hội thoại Elena – Trang, nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel.
+   Ảnh: DEFAULT_ASSETS (4 khoá) đã gắn sẵn ảnh Gemini 16-bit (4/12/2026); nhân vật Trang, Elena, cô bé áo dài, 3 cây, chuông là ảnh Gemini riêng (SPR).
+   Trang & Elena đi bộ (walkSprite). Xoá ảnh trong modal → canvas tự vẽ pixel art như cũ.
    Âm thanh retro tự tạo bằng Web Audio. Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -10,14 +11,26 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+/* Ảnh Gemini (phong cách pixel 16-bit, xem tài liệu 39) — nhúng thẳng vào file HTML */
+import IMG_VILLAGE from './img/village.png';
+import IMG_MARKET from './img/market.png';
+import IMG_YARD from './img/yard.png';
+import IMG_LANTERN from './img/lantern.png';
+import IMG_BELL from './img/bell.png';
+import IMG_GIRL from './img/girl.png';
+import IMG_TRANG from './img/trang.png';
+import IMG_ELENA from './img/elena.png';
+import IMG_KUMQUAT from './img/kumquat.png';
+import IMG_PEACH from './img/peach.png';
+import IMG_PINE from './img/pine.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  flowerVillageBg: '', // Làng hoa Sa Đéc (320x180 hoặc 16:9)
-  nhatTanBg: '',       // Làng hoa / chợ hoa Nhật Tân (16:9)
-  communalYardBg: '',  // Sân đình & cây nêu (16:9)
-  decorSprite: ''      // Đèn lồng & chuông nhỏ, PNG tách nền (vuông)
+  flowerVillageBg: IMG_VILLAGE, // Làng hoa Sa Đéc (320x180 hoặc 16:9)
+  nhatTanBg: IMG_MARKET,        // Làng hoa / chợ hoa Nhật Tân (16:9)
+  communalYardBg: IMG_YARD,     // Sân đình & cây nêu (16:9)
+  decorSprite: IMG_LANTERN      // Đèn lồng & chuông nhỏ, PNG tách nền (vuông)
 };
 const ASSET_INFO = {
   flowerVillageBg: { name: 'Làng hoa Sa Đéc', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -308,11 +321,55 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Chuyển động đi bộ cho ảnh nhân vật (tỉ lệ 0–1 theo ảnh): hip = đường hông; legs = [mép trái, khe giữa 2 chân, mép phải]; cuts = ranh giới thân trên */
+function walkSprite(g, img, rig, cx, by, maxW, maxH, t, walking) {
+  const r = Math.min(maxW / img.width, maxH / img.height), W0 = img.width, H0 = img.height, w = W0 * r, h = H0 * r;
+  const x0 = Math.round(cx - w / 2), y0 = Math.round(by - h), hipS = Math.round(H0 * rig.hip), hipD = hipS * r;
+  const piece = (sx, sy, sw, sh, dx, dy) => g.drawImage(img, sx, sy, sw, sh, dx, dy, sw * r, sh * r);
+  const go = walking && !reduceMotion;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  rig.legs.forEach(([l, m, rr], i) => {
+    const a = go ? Math.sin(t / 130 + i * 1.7) * (rig.swing || 0.26) : 0, lh = H0 - hipS;
+    [[l * W0, m * W0, a], [m * W0, rr * W0, -a]].forEach(([s0, s1, ang]) => {
+      g.save(); g.translate(x0 + ((s0 + s1) / 2) * r, y0 + hipD); g.rotate(ang); piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, 0); g.restore();
+    });
+  });
+  const edges = [0, ...rig.legs.flatMap(([l, , rr]) => [l, rr]), 1];
+  for (let k = 0; k < edges.length; k += 2) { const s0 = edges[k] * W0, s1 = edges[k + 1] * W0; if (s1 - s0 > 1) piece(s0, hipS, s1 - s0, H0 - hipS, x0 + s0 * r, y0 + hipD); }
+  for (let i = 0; i < rig.cuts.length - 1; i++) {
+    const s0 = rig.cuts[i] * W0, s1 = rig.cuts[i + 1] * W0, b = go ? Math.abs(Math.sin(t / 130 + i * 1.7)) * 1.2 : 0;
+    piece(s0, 0, s1 - s0, hipS + 1, x0 + s0 * r, y0 - b);
+  }
+  g.imageSmoothingEnabled = false;
+}
+/* Nhân vật & đồ vật Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ girl: IMG_GIRL, trang: IMG_TRANG, elena: IMG_ELENA, kumquat: IMG_KUMQUAT, peach: IMG_PEACH, pine: IMG_PINE, bell: IMG_BELL })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const RIG = { trang: { hip: 0.6, legs: [[0, 0.41, 0.72]], cuts: [0, 1] }, elena: { hip: 0.64, legs: [[0, 0.48, 0.86]], cuts: [0, 1] } };
+/* Trang & Elena: đi bộ vào cảnh tới chỗ đứng (x1, x2) rồi dừng; hoặc đi vòng qua màn hình nếu loop */
+function duo(p, t, st, opt) {
+  if (!ready('trang') || !ready('elena')) return;
+  const { by, h, x1, x2, from = -30, speed = 0.03, loop = false } = opt;
+  const d = (t - st) * speed;
+  let a, b, walking;
+  if (loop) { const span = W + 80; a = ((from + d) % span + span) % span - 40; b = a - 24; walking = true; }
+  else { a = Math.min(x1, from + d); b = Math.min(x2, from - 24 + d); walking = a < x1 || b < x2; }
+  if (reduceMotion && !loop) { a = x1; b = x2; walking = false; }
+  p.R(b - 9, by - 1, 18, 2, 'rgba(0,0,0,.22)'); p.R(a - 9, by - 1, 18, 2, 'rgba(0,0,0,.22)');
+  walkSprite(p.g, SPR.elena, RIG.elena, b, by, h, h, t + 260, walking);
+  walkSprite(p.g, SPR.trang, RIG.trang, a, by, h, h, t, walking);
 }
 
 /* Cánh hoa bay nhẹ (vẽ chồng lên cả ảnh người dùng) */
@@ -364,14 +421,23 @@ function drawFlowerVillageFallback(p, t) {
   R(bx + 12, by - 44 + bob, 1, 4, '#f6cc9a'); R(bx + 14, by - 44 + bob, 1, 4, '#f6cc9a');
   R(bx - 12, by - 26 + bob, 5, 3, '#ffcc33'); disc(bx - 14, by - 26 + bob, 5, 4, '#ff5d73');      // ôm bó hoa
 }
-function flowerVillage(p, t, imgs) {
-  if (imgs.flowerVillageBg) cover(p.g, imgs.flowerVillageBg, 0, 0, W, H);
-  else drawFlowerVillageFallback(p, t);
+function flowerVillage(p, t, imgs, st) {
+  if (imgs.flowerVillageBg) {
+    cover(p.g, imgs.flowerVillageBg, 0, 0, W, H);
+    if (ready('girl')) { // cô bé áo dài vàng tạo dáng trên lối gỗ, nhún nhẹ
+      const bob = reduceMotion ? 0 : Math.round(Math.sin(t / 400) * 1);
+      p.R(150, 173, 22, 2, 'rgba(0,0,0,.25)');
+      contain(p.g, SPR.girl, 161, 175 + bob, 40, 48);
+    }
+    duo(p, t, st, { by: 177, h: 58, x1: 92, x2: 66 });
+  } else drawFlowerVillageFallback(p, t);
   petals(p, t);
 }
 
 /* Cây quất, cành đào, cây thông (vẽ to ở chợ hoa) */
+function plantSprite(p, k, x, y) { if (!ready(k)) return false; contain(p.g, SPR[k], x, y, 60, 64); return true; }
 function kumquat(p, x, y, t) {
+  if (plantSprite(p, 'kumquat', x, y)) return;
   const { R, disc } = p;
   R(x - 10, y - 10, 21, 10, '#b5542b'); R(x - 11, y - 11, 23, 2, '#d06a3a'); R(x - 4, y - 7, 9, 3, '#f4c430'); // chậu + chữ phúc
   R(x - 1, y - 22, 3, 12, '#6b4a2a');
@@ -380,6 +446,7 @@ function kumquat(p, x, y, t) {
   for (let i = 0; i < 3; i++) R(x - 8 + i * 7, y - 30 + (i % 2) * 5, 2, 5, '#e63946');                          // phong bao lì xì
 }
 function peach(p, x, y, t) {
+  if (plantSprite(p, 'peach', x, y)) return;
   const { R, disc, line } = p;
   R(x - 9, y - 9, 19, 9, '#3b4a6b'); R(x - 10, y - 10, 21, 2, '#56688f');
   line(x, y - 9, x, y - 34, '#4a2c1a'); line(x + 1, y - 9, x + 1, y - 34, '#4a2c1a');
@@ -391,6 +458,7 @@ function peach(p, x, y, t) {
   }
 }
 function pine(p, x, y) {
+  if (plantSprite(p, 'pine', x, y)) return;
   const { R } = p;
   R(x - 8, y - 9, 17, 9, '#6b4a2a'); R(x - 1, y - 16, 3, 7, '#4a2c1a');
   for (let i = 0; i < 4; i++) { const w = 26 - i * 6, yy = y - 16 - i * 11; for (let r = 0; r < 12; r++) R(x - (w * r / 12) / 2, yy - 12 + r, w * r / 12, 1, i % 2 ? '#1f5e3a' : '#2b7348'); }
@@ -408,8 +476,8 @@ function drawNhatTanFallback(p, t) {
   // xe máy chở đào nhỏ chạy ngang phía sau
   const mx = ((t / 25) % 420) - 50; R(mx, 94, 20, 4, '#3a3a3a'); disc(mx + 3, 99, 3, 3, '#1a1a1a'); disc(mx + 17, 99, 3, 3, '#1a1a1a'); R(mx + 6, 84, 4, 10, '#4a2c1a'); disc(mx + 8, 82, 7, 5, '#ff8fb3');
 }
-function nhatTan(p, t, imgs) {
-  if (imgs.nhatTanBg) cover(p.g, imgs.nhatTanBg, 0, 0, W, H);
+function nhatTan(p, t, imgs, st) {
+  if (imgs.nhatTanBg) { cover(p.g, imgs.nhatTanBg, 0, 0, W, H); duo(p, t, st, { by: 142, h: 40, loop: true, from: 20, speed: 0.02 }); }
   else drawNhatTanFallback(p, t);
   petals(p, t, 10, ['#ff8fb3', '#ffc2d6']);
 }
@@ -437,6 +505,8 @@ function drawYardFallback(p, t, k) {
 }
 /* Cây nêu: thân tre cao, ngọn có chùm lá, dây treo đồ trang trí */
 const POLE_X = 238, POLE_TOP = 14;
+const YARD_POLE = { x: 245, top: 26 }; // cây nêu có sẵn trong ảnh sân đình Gemini (đo trên ảnh 320x180)
+const poleAt = imgs => (imgs.communalYardBg && imgs.communalYardBg.src === IMG_YARD ? YARD_POLE : { x: POLE_X, top: POLE_TOP });
 function bamboo(p, t) {
   const { R, disc } = p;
   for (let y = POLE_TOP; y < 168; y++) R(POLE_X - 2, y, 4, 1, (y - POLE_TOP) % 14 === 0 ? '#5f7f2a' : '#8db84a');
@@ -455,8 +525,12 @@ function drawDecorFallback(p, x, y, t, i) {
   }
 }
 function decor(p, imgs, x, y, t, i) {
-  if (imgs.decorSprite) contain(p.g, imgs.decorSprite, x + (reduceMotion ? 0 : Math.sin(t / 300 + i) * 1.5), y + 14, 14, 14);
-  else drawDecorFallback(p, x, y, t, i);
+  if (imgs.decorSprite) {
+    // ảnh mặc định: xen kẽ đèn lồng đỏ và chuông vàng; ảnh giáo viên tải lên: dùng cho mọi món
+    const bell = imgs.decorSprite.src === IMG_LANTERN && i % 2 === 1 && ready('bell');
+    const sw = reduceMotion ? 0 : Math.sin(t / 300 + i) * 1.5;
+    if (bell) contain(p.g, SPR.bell, x + sw, y + 15, 15, 15); else contain(p.g, imgs.decorSprite, x + sw, y + 22, 22, 22);
+  } else drawDecorFallback(p, x, y, t, i);
 }
 /* Mây đen "bad luck" */
 function badCloud(p, x, y, s, a, t, i) {
@@ -468,8 +542,12 @@ function badCloud(p, x, y, s, a, t, i) {
   if (!reduceMotion && (t / 160 + i) % 9 < 0.6) { p.line(x + wob, y + 6, x - 3 + wob, y + 14, '#fff27a'); p.line(x - 3 + wob, y + 14, x + 1 + wob, y + 20, '#fff27a'); } // tia sét
   p.g.globalAlpha = 1;
 }
-function yard(p, t, imgs, k) {
-  if (imgs.communalYardBg) { cover(p.g, imgs.communalYardBg, 0, 0, W, H); if (k < 1) { p.g.globalAlpha = 0.45 * (1 - k); p.R(0, 0, W, H, '#1b1533'); p.g.globalAlpha = 1; } }
+function yard(p, t, imgs, k, st) {
+  if (imgs.communalYardBg) {
+    cover(p.g, imgs.communalYardBg, 0, 0, W, H);
+    if (k < 1) { p.g.globalAlpha = 0.45 * (1 - k); p.R(0, 0, W, H, '#1b1533'); p.g.globalAlpha = 1; }
+    duo(p, t, st, { by: 172, h: 52, x1: 150, x2: 126 });
+  }
   else { drawYardFallback(p, t, k); bamboo(p, t); }
 }
 
@@ -549,6 +627,7 @@ function Intro({ onLesson, imgs }) {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
       ctx.imageSmoothingEnabled = false;
+      if (g.drawn !== g.scene) { g.drawn = g.scene; g.st = now; } // thời điểm vào cảnh (cho nhân vật đi bộ vào)
       // ---- Cập nhật ----
       if (g.scene === 'pole' && g.holding && g.pole < 1) {
         g.pole = Math.min(1, g.pole + dt / 5000);
@@ -558,27 +637,27 @@ function Intro({ onLesson, imgs }) {
         if (g.pole >= 1) { g.holding = false; g.doneT = now; Sound.stopLoop(); Sound.play('firework'); Sound.play('done'); setPoleDone(true); say(SUBS.poleDone); }
       }
       // ---- Vẽ ----
-      if (g.scene === 'title') flowerVillage(p, now, I);
+      if (g.scene === 'title') flowerVillage(p, now, I, g.st);
       else if (g.scene === 'market') {
-        nhatTan(p, now, I);
+        nhatTan(p, now, I, g.st);
         PLANTS.forEach(pl => {
           const on = g.picked.includes(pl.k), sh = g.shake.k === pl.k && now - g.shake.t < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake.t) / 30) * 3) : 0;
           if (on) { ctx.globalAlpha = 0.35 + (reduceMotion ? 0 : Math.sin(now / 200) * 0.1); p.disc(pl.x, 136, 30, 34, '#fff27a'); ctx.globalAlpha = 1; }
-          p.R(pl.x - 24, 160, 48, 3, 'rgba(0,0,0,.25)');
+          p.R(pl.x - 16, 161, 32, 2, 'rgba(0,0,0,.25)');
           if (pl.k === 'kumquat') kumquat(p, pl.x + sh, 162, now); else if (pl.k === 'peach') peach(p, pl.x + sh, 162, now); else pine(p, pl.x + sh, 162);
           if (on) { p.R(pl.x + 14, 108, 9, 9, '#2a9d8f'); p.R(pl.x + 16, 113, 2, 2, '#fff'); p.R(pl.x + 18, 111, 2, 4, '#fff'); p.R(pl.x + 20, 109, 2, 4, '#fff'); }
         });
       } else if (g.scene === 'pole') {
         const k = g.pole;
-        yard(p, now, I, k);
+        yard(p, now, I, k, g.st);
         // dây treo từ ngọn cây nêu + đồ trang trí lần lượt treo lên
-        const n = Math.floor(k * NDECOR + 0.0001);
-        const pt = i => [POLE_X - 8 - i * 7, POLE_TOP + 12 + i * 8];
-        p.line(POLE_X, POLE_TOP + 8, pt(NDECOR - 1)[0], pt(NDECOR - 1)[1], '#e9d6a8');
+        const n = Math.floor(k * NDECOR + 0.0001), PL = poleAt(I);
+        const pt = i => [PL.x - 10 - i * 10, PL.top + 8 + i * 9];
+        p.line(PL.x, PL.top + 2, pt(NDECOR - 1)[0], pt(NDECOR - 1)[1], '#e9d6a8');
         for (let i = 0; i < n; i++) { const [x, y] = pt(i); p.R(x, y - 3, 1, 3, '#e9d6a8'); decor(p, I, x, y, now, i); }
         if (g.holding && n < NDECOR) { const [x, y] = pt(n), up = (now % 600) / 600; ctx.globalAlpha = 0.5; decor(p, I, x, y + (1 - up) * 30, now, n); ctx.globalAlpha = 1; } // món đang được kéo lên
         // mây đen bị xua tan dần
-        CLOUDS.forEach(([x, y, s], i) => { const away = k * 140 * (x < POLE_X ? -1 : 1); badCloud(p, x + away * (0.6 + i * 0.1), y - k * 20, s, 1 - k * 1.25, now, i); });
+        CLOUDS.forEach(([x, y, s], i) => { const away = k * 140 * (x < PL.x ? -1 : 1); badCloud(p, x + away * (0.6 + i * 0.1), y - k * 20, s, 1 - k * 1.25, now, i); });
         // pháo hoa chào năm mới
         if (k >= 1) {
           if (now - boomT > 900 && !reduceMotion) { boomT = now; Sound.play('firework'); }
@@ -649,7 +728,7 @@ function Intro({ onLesson, imgs }) {
         <canvas ref={cvRef} width={W} height={H} onPointerDown={canvasTap} data-scene={scene}
           className={`w-full h-full block pixelated ${scene === 'market' ? 'cursor-pointer' : ''}`} role="img" aria-label="Màn chơi pixel: phong tục Tết" />
         {scene === 'title' && <p className="absolute inset-x-0 top-[6%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(6.6vw, 52px)' }}>TET CUSTOMS &amp; TRADITIONS</p>}
-        {scene === 'title' && <p className={`${tag} left-[2%] bottom-[4%]`} style={{ fontSize: 'min(3.2vw, 22px)' }}>SA DEC FLOWER VILLAGE</p>}
+        {scene === 'title' && <p className={`${tag} right-[2%] bottom-[4%]`} style={{ fontSize: 'min(3.2vw, 22px)' }}>SA DEC FLOWER VILLAGE</p>}
         {scene === 'market' && <p className={`${tag} left-[2%] top-[3%]`} style={{ fontSize: 'min(3.2vw, 22px)' }}>NHAT TAN VILLAGE</p>}
         {scene === 'market' && done2 && <p className="absolute left-1/2 -translate-x-1/2 top-[14%] font-pixel text-amber-950 bg-yellow-300 border-4 border-black px-3 pointer-events-none whitespace-nowrap" data-label style={{ fontSize: 'min(4.4vw, 32px)' }}>For decorations &amp; offerings!</p>}
         {scene === 'pole' && <p className="absolute left-[3%] top-[3%] font-pixel text-white bg-black/60 px-3 pointer-events-none" style={{ fontSize: 'min(7vw, 54px)' }}>{pct}%</p>}
@@ -752,8 +831,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
