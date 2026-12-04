@@ -8,6 +8,29 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import shopImg from './img/shop.png';
+import nightImg from './img/night.png';
+import potImg from './img/pot.png';
+import bowlBoImg from './img/bowlbo.png';
+import bowlGaImg from './img/bowlga.png';
+import beefImg from './img/beef.png';
+import chickenImg from './img/chicken.png';
+import kitchenImg from './img/kitchen.png';
+import counterImg from './img/counter.png';
+
+/* ------------------------- Ảnh vẽ sẵn (Gemini + Canva, 12/2026) -------------------------
+   Nhúng sẵn trong file. Ảnh nào không tải được thì canvas tự vẽ tranh pixel như bản cũ. */
+const IMG_SRC = { shop: shopImg, night: nightImg, pot: potImg, bowlbo: bowlBoImg, bowlga: bowlGaImg, beef: beefImg, chicken: chickenImg, kitchen: kitchenImg, counter: counterImg };
+const IMG = {};
+const IMG_READY = typeof Image === 'undefined' ? Promise.resolve() : Promise.all(Object.keys(IMG_SRC).map(k => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => ok(); im.src = IMG_SRC[k]; })));
+/* Mốc đo trên ảnh (khung 320x180) */
+const SHOP_POT = [85, 124], SHOP_SIGN = [240, 76];
+const SHOP_LAMPS = [[66, 97], [182, 97], [198, 75], [285, 75], [306, 87]];
+const NIGHT_LAMPS = [[56, 106], [156, 106], [170, 86], [245, 86], [262, 97], [291, 106]];
+const NIGHT_WIN = [[117, 36, 20], [196, 46, 16], [196, 116, 22], [252, 106, 12]]; // cửa sổ sáng: x, y, bán kính
+const NIGHT_POT = [73, 128], NIGHT_LAMP = [293, 20];
+const KITCHEN_BY = 141; // chân nồi đứng trên bếp (nền tự vẽ)
+const KIT_STOVE = [187, 123], KIT_WIN = [46, 72, 0, 84]; // ảnh bếp: tâm bếp ga + chân nồi; ô cửa sổ x0,x1,y0,y1
 
 /* ------------------------- Lưu trên máy (an toàn) ------------------------- */
 const store = {
@@ -291,8 +314,39 @@ function pen(g) {
       g.globalAlpha = 1;
     }
   };
-  return { R, P, disc, line, sky, steam, dither };
+  return { g, R, P, disc, line, sky, steam, dither };
 }
+
+/* Ảnh phủ kín khung, thu nhỏ mịn */
+function cover(g, img, x = 0, y = 0, w = W, h = H) {
+  const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
+}
+/* Ảnh phụ: đặt theo tâm dưới, cao h */
+function sprite(g, img, cx, by, h, rot = 0, alpha = 1) {
+  const w = img.width * h / img.height;
+  g.save(); g.globalAlpha = alpha; g.translate(cx, by); if (rot) g.rotate(rot);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, -w / 2, -h, w, h); g.restore();
+}
+/* Quầng sáng mềm */
+function glow(g, x, y, r, col, a) {
+  if (a <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0));
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/* Hơi nước mềm (đám mây trắng mờ bay lên, nở dần) */
+function softSteam(g, x, y, w, n, t, a = 1, rise = 46) {
+  for (let i = 0; i < n; i++) {
+    const sp = 0.7 + hash(i, 3) * 0.6, life = ((t / 1000) * sp * 0.55 + hash(i, 1)) % 1;
+    const yy = y - life * rise, xx = x + (hash(i, 2) - 0.5) * w * (0.6 + life * 0.6) + (reduceMotion ? 0 : Math.sin(life * 5 + i) * 4);
+    glow(g, xx, yy, 3 + life * 9, 'rgba(255,255,255,A)', (1 - life) * 0.32 * a * Math.min(1, life * 6));
+  }
+}
+const flick = (t, i) => reduceMotion ? 0 : Math.sin(t / 170 + i * 2.1) * 0.5 + Math.sin(t / 53 + i) * 0.3;
 
 /* Tô phở (dùng ở cảnh thái thịt và cảnh cuối). kind: 'bo' | 'ga'; slices: số lát đã vào tô */
 function bowl(p, cx, by, s, kind, slices, t) {
@@ -314,6 +368,16 @@ function bowl(p, cx, by, s, kind, slices, t) {
 
 /* Cảnh 1: quán phở */
 function drawShop(p, t, night = 0) {
+  if (IMG.shop) {
+    const g = p.g; cover(g, IMG.shop);
+    SHOP_LAMPS.forEach(([x, y], i) => glow(g, x, y, 9 + flick(t, i) * 2, 'rgba(255,140,90,A)', 0.22 + flick(t, i) * 0.06));
+    softSteam(g, SHOP_POT[0], SHOP_POT[1], 18, 16, t, 1, 40);
+    for (let i = 0; i < 6; i++) { // lá cây rơi lả tả
+      const life = ((t / 7000) + hash(i, 11)) % 1, x = 10 + hash(i, 12) * 90 + (reduceMotion ? 0 : Math.sin(life * 9 + i) * 10), y = 10 + life * 150;
+      g.globalAlpha = Math.min(1, (1 - life) * 3); p.R(x, y, 2, 1, i % 2 ? '#c9a23a' : '#7a9a3a'); p.R(x + 1, y + 1, 1, 1, '#5a7a2a'); g.globalAlpha = 1;
+    }
+    return;
+  }
   const { R, disc, sky, steam } = p;
   sky(0, 70, mix('#ffe2a8', '#151a3a', night), mix('#f5a25b', '#2b2a5e', night));
   if (night > 0.5) for (let i = 0; i < 26; i++) { if ((t / 500 + i) % 7 > 0.6) R(hash(i, 5) * W, hash(i, 6) * 60, 1, 1, '#ffffff'); }
@@ -346,6 +410,7 @@ function drawShop(p, t, night = 0) {
 
 /* Cảnh 2: hầm xương trong nồi lớn */
 function drawStew(p, t, prog, holding) {
+  if (IMG.pot) return drawStewImg(p, t, prog, holding);
   const { R, disc, steam } = p;
   R(0, 0, W, H, '#3d5a73');
   for (let y = 0; y < 120; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < W; x += 12) { R(x, y, 11, 11, '#4f7390'); R(x, y, 11, 1, '#6a8fab'); }
@@ -378,11 +443,78 @@ function drawStew(p, t, prog, holding) {
   R(px + pw - 26, py - 30, 3, 34, '#6b4a2a'); disc(px + pw - 25, py - 2, 4, 2, '#9aa3b8');
 }
 
+/* Cảnh 2 (ảnh): nồi inox lớn trên bếp, nước dùng chuyển từ trong sang vàng nâu */
+function drawStewImg(p, t, prog, holding) {
+  const { R, disc, g } = p;
+  if (IMG.kitchen) {
+    cover(g, IMG.kitchen);
+    // Nắng sớm chiếu xiên qua cửa sổ + bụi lấp lánh
+    const [x0, x1, y0, y1] = KIT_WIN;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const gr = g.createLinearGradient(x0, y0, x0 + 90, y1 + 70); gr.addColorStop(0, 'rgba(255,230,160,0.22)'); gr.addColorStop(1, 'rgba(255,230,160,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0 + 10); g.lineTo(x1, y0 + 4); g.lineTo(x1 + 110, y1 + 80); g.lineTo(x0 + 70, y1 + 90); g.closePath(); g.fill();
+    g.restore();
+    if (!reduceMotion) for (let i = 0; i < 10; i++) { const k = ((t / 6000) + hash(i, 31)) % 1, x = x0 + 10 + hash(i, 32) * 70 + k * 40, y = y0 + 20 + hash(i, 33) * 60 + Math.sin(t / 900 + i) * 4; g.globalAlpha = Math.sin(k * Math.PI) * 0.7; R(x, y, 1, 1, '#fff6c4'); g.globalAlpha = 1; }
+  } else { // nền bếp tự vẽ (gạch men xanh, sàn gỗ)
+    R(0, 0, W, H, '#3d5a73');
+    for (let y = 0; y < 120; y += 12) for (let x = (y / 12) % 2 ? 6 : 0; x < W; x += 12) { R(x, y, 11, 11, '#4f7390'); R(x, y, 11, 1, '#6a8fab'); }
+    R(0, 120, W, 60, '#5b4a3a'); R(0, 120, W, 3, '#3b2e24');
+    R(96, 140, 128, 26, '#2a2a36'); R(96, 140, 128, 3, '#4a4a5a'); R(100, 166, 8, 10, '#1b1b24'); R(212, 166, 8, 10, '#1b1b24');
+  }
+  const cx = IMG.kitchen ? KIT_STOVE[0] : 160, by = IMG.kitchen ? KIT_STOVE[1] : KITCHEN_BY, ph = IMG.kitchen ? 76 : 92, pw = IMG.pot.width * ph / IMG.pot.height, top = by - ph;
+  // Lửa bếp ga: vòng lửa xanh + lưỡi lửa cam, mạnh khi giữ nút
+  const fl = holding ? 1 : 0.4;
+  glow(g, cx, by + 2, 60, 'rgba(255,140,40,A)', 0.25 + 0.3 * fl);
+  for (let i = 0; i < 16; i++) {
+    const x = cx - pw * 0.42 + i * (pw * 0.84 / 15), h = (3 + Math.abs(Math.sin(t / 80 + i * 1.7)) * 7) * fl + 2;
+    R(x, by + 1 - h, 3, h, '#ff7a1a'); R(x, by + 1 - h * 0.6, 2, h * 0.6, '#ffd84a'); R(x, by - 1, 3, 3, '#4aa8ff');
+  }
+  sprite(g, IMG.pot, cx, by, ph);
+  // Nước dùng trong miệng nồi
+  const mx = cx, my = top + ph * 0.125, rx = pw * 0.34, ry = ph * 0.075;
+  g.save(); g.beginPath(); g.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2); g.clip();
+  const broth = mix('#cfe3ea', '#c27a2c', prog);
+  R(mx - rx, my - ry, rx * 2, ry * 2, broth);
+  g.globalAlpha = 0.5; disc(mx - rx * 0.3, my - ry * 0.3, rx * 0.5, ry * 0.4, mix('#ffffff', '#f0c070', prog)); g.globalAlpha = 1;
+  for (let i = 0; i < 4; i++) { // xương ống nổi lên chìm xuống
+    const bx = mx - rx * 0.7 + i * rx * 0.45, bb = my - 1 + (reduceMotion ? 0 : Math.round(Math.sin(t / (holding ? 160 : 320) + i * 1.3) * 1.5));
+    R(bx, bb, 9, 2, '#fff8e6'); R(bx - 2, bb - 1, 3, 4, '#fff8e6'); R(bx + 8, bb - 1, 3, 4, '#fff8e6'); R(bx, bb + 2, 9, 1, '#d9cfb4');
+  }
+  if (holding || prog > 0) for (let i = 0; i < 14; i++) { // bong bóng sôi
+    const life = ((t / (holding ? 260 : 500)) + hash(i, 9)) % 1;
+    if (life < 0.35 + 0.5 * (holding ? 1 : prog)) { g.globalAlpha = 1 - life; disc(mx - rx + 4 + hash(i, 4) * (rx * 2 - 8), my - ry * 0.6 + hash(i, 5) * ry * 1.2, 1 + (life * 2 | 0), 1, '#fff8e6'); g.globalAlpha = 1; }
+  }
+  g.restore();
+  // Muôi khuấy khi giữ nút
+  const a = holding && !reduceMotion ? t / 300 : 0.6, lx = mx + Math.cos(a) * rx * 0.5, ly = my + Math.sin(a) * ry * 0.5;
+  p.line(lx, ly, lx + 16, ly - 34, '#6b4a2a'); p.line(lx + 1, ly, lx + 17, ly - 34, '#8a6034');
+  softSteam(g, mx, my - 4, rx * 1.6, Math.round(8 + prog * 22 + (holding ? 6 : 0)), t, 0.5 + prog * 0.5, 60);
+  // Mùi thơm: hoa hồi, quế bay lên khi gần xong
+  if (prog > 0.5 && !reduceMotion) for (let i = 0; i < 4; i++) {
+    const life = ((t / 2600) + i / 4) % 1, x = mx - 40 + i * 26 + Math.sin(life * 6 + i) * 6, y = my - 10 - life * 50;
+    g.globalAlpha = (1 - life) * (prog - 0.5) * 2; R(x, y, 3, 1, '#7a3b1e'); R(x + 1, y - 1, 1, 3, '#7a3b1e'); g.globalAlpha = 1;
+  }
+  // Thanh tiến độ trên thân nồi
+  const bw = pw * 0.6; R(cx - bw / 2 - 2, by - ph * 0.42, bw + 4, 9, '#1b1533'); R(cx - bw / 2, by - ph * 0.42 + 2, bw * prog, 5, prog >= 1 ? '#7dffa4' : '#ffd84a');
+}
+
 /* Cảnh 3: thái thịt */
 function drawSlice(p, t, g) {
   const { R, disc, line } = p;
-  R(0, 0, W, H, '#7a5634'); for (let y = 0; y < H; y += 6) R(0, y, W, 1, '#6b4a2a');
-  R(0, 0, W, 34, '#4a6b52'); for (let x = 0; x < W; x += 16) R(x, 0, 1, 34, '#3e5a45');
+  if (IMG.counter) cover(p.g, IMG.counter);
+  else {
+    R(0, 0, W, H, '#7a5634'); for (let y = 0; y < H; y += 6) R(0, y, W, 1, '#6b4a2a');
+    R(0, 0, W, 34, '#4a6b52'); for (let x = 0; x < W; x += 16) R(x, 0, 1, 34, '#3e5a45');
+  }
+  if (!g.kind && IMG.beef && IMG.chicken) { // hai đĩa thịt để chọn, nhấp nhô mời chọn
+    (IMG.counter ? [[104, IMG.beef, 0], [244, IMG.chicken, 1]] : [[96, IMG.beef, 0], [224, IMG.chicken, 1]]).forEach(([x, im, i]) => {
+      const b = reduceMotion ? 0 : Math.abs(Math.sin(t / 380 + i * 1.6)) * 3;
+      p.g.globalAlpha = 0.35; disc(x, 122, 40, 7, '#1f1830'); p.g.globalAlpha = 1;
+      glow(p.g, x, 100, 46, 'rgba(255,230,150,A)', 0.18 + b * 0.04);
+      sprite(p.g, im, x, 124 - b, 62);
+    });
+    return;
+  }
   if (!g.kind) {
     // Hai đĩa để chọn
     [[96, 'bo'], [224, 'ga']].forEach(([x, k]) => {
@@ -395,12 +527,14 @@ function drawSlice(p, t, g) {
     return;
   }
   // Thớt + miếng thịt
-  R(36, 92, 150, 60, '#c9995e'); R(36, 92, 150, 4, '#e0b77a'); R(36, 148, 150, 4, '#8a6034'); for (let x = 46; x < 186; x += 18) R(x, 96, 1, 52, '#b8884e');
+  const MX = IMG.counter ? 56 : 62, MY = IMG.counter ? 74 : 110; // vị trí miếng thịt (trên thớt gỗ tròn của ảnh)
+  if (!IMG.counter) { R(36, 92, 150, 60, '#c9995e'); R(36, 92, 150, 4, '#e0b77a'); R(36, 148, 150, 4, '#8a6034'); for (let x = 46; x < 186; x += 18) R(x, 96, 1, 52, '#b8884e'); }
+  else if (g.flyT < 0) { p.g.globalAlpha = 0.3; disc(MX + 48, MY + 27, 54, 5, '#2a160a'); p.g.globalAlpha = 1; }
   const c = g.kind === 'ga' ? ['#fff0c8', '#e9cf94', '#d9b46e'] : ['#b5654e', '#8c4636', '#6e3428'];
   const n = [1, 2, 4, 8][g.cuts] || 8, total = 96, gap = g.cuts ? 3 : 0, w = (total - gap * (n - 1)) / n;
   const flying = g.flyT >= 0;
   for (let i = 0; i < n; i++) {
-    let x = 62 + i * (w + gap), y = 110;
+    let x = MX + i * (w + gap), y = MY;
     if (flying) { // lát thịt bay vào tô
       const a = Math.min(1, Math.max(0, (g.flyT - i * 0.06) / 0.5));
       if (a >= 1) continue;
@@ -409,21 +543,28 @@ function drawSlice(p, t, g) {
     R(x, y, w, 26, c[0]); R(x, y + 20, w, 6, c[2]); R(x, y, Math.max(1, w * 0.3), 20, c[1]);
   }
   // Dao
-  const k = g.knifeT > 0 ? g.knifeT : 0, ky = 70 + (1 - k) * 0 + (k > 0 ? Math.sin(k * Math.PI) * 26 : 0);
+  const k = g.knifeT > 0 ? g.knifeT : 0, ky = MY - 40 + (k > 0 ? Math.sin(k * Math.PI) * 26 : 0);
   if (!flying) {
-    const kx = 62 + total * ([0.5, 0.25, 0.625][g.cuts % 3] || 0.5);
+    const kx = MX + total * ([0.5, 0.25, 0.625][g.cuts % 3] || 0.5);
     R(kx - 1, ky - 6, 32, 14, '#d6d6e2'); R(kx - 1, ky - 6, 32, 2, '#ffffff'); R(kx - 1, ky + 6, 32, 2, '#8a8aa6');
     R(kx + 31, ky - 4, 22, 9, '#3b2614'); R(kx + 34, ky - 2, 2, 2, '#c9995e'); R(kx + 44, ky - 2, 2, 2, '#c9995e');
     if (k > 0.4 && k < 0.7) for (let i = 0; i < 4; i++) R(kx - 6 + i * 3, ky + 10 - i, 2, 1, '#ffffff');
   }
   // Tô bánh phở bên phải
-  bowl(p, 252, 150, 1, g.kind, g.inBowl, t);
-  if (g.inBowl) p.steam(252, 126, 40, 12, t);
-  line(286, 112, 304, 70, '#c9995e'); line(290, 114, 308, 72, '#c9995e'); // đôi đũa
+  const full = IMG[g.kind === 'ga' ? 'bowlga' : 'bowlbo'];
+  const a = full && g.inBowl >= 8 ? Math.min(1, Math.max(0, (g.flyT - 1.0) / 0.2)) : 0;
+  if (a < 1) bowl(p, 252, 150, 1, g.kind, g.inBowl, t);
+  if (a > 0) { // tô phở hoàn chỉnh hiện ra (rau thơm, chanh, ớt), lấp lánh
+    sprite(p.g, full, 252, 156, 52, 0, a);
+    if (!reduceMotion) for (let i = 0; i < 5; i++) { const k = ((t / 900) + i / 5) % 1, x = 226 + hash(i, 21) * 52, y = 112 + hash(i, 22) * 30; p.g.globalAlpha = Math.sin(k * Math.PI) * a; p.R(x, y - 2, 1, 5, '#fff6c4'); p.R(x - 2, y, 5, 1, '#fff6c4'); p.g.globalAlpha = 1; }
+  }
+  if (g.inBowl) softSteam(p.g, 252, 120, 40, 14, t, 1, 40);
+  if (!IMG.counter) { line(286, 112, 304, 70, '#c9995e'); line(290, 114, 308, 72, '#c9995e'); } // đôi đũa
 }
 
 /* Cảnh 4: tô phở, trời từ sáng sang đêm khuya */
 function drawFinish(p, t, night, kind) {
+  if (IMG.night) return drawFinishImg(p, t, night, kind);
   const { R, disc, sky, steam } = p;
   sky(0, H, mix('#9fd8ff', '#0f1430', night), mix('#ffe2a8', '#2b2a5e', night));
   if (night > 0.3) for (let i = 0; i < 40; i++) { if ((t / 400 + i * 1.3) % 6 > 0.8) { p.R(hash(i, 1) * W, hash(i, 2) * 90, 1, 1, '#ffffff'); } }
@@ -445,6 +586,37 @@ function drawFinish(p, t, night, kind) {
   // Đèn đường
   R(300, 40, 3, 80, '#2a2a36'); R(288, 38, 16, 4, '#2a2a36'); disc(290, 44, 4, 2, night > 0.4 ? '#fff3a6' : '#c8cdd8');
   if (night > 0.4) { p.R(282, 46, 16, 1, 'rgba(255,243,166,.4)'); }
+}
+
+/* Cảnh 4 (ảnh): quán phở từ hoàng hôn sang đêm khuya, tô phở nóng ở bàn phía trước */
+function drawFinishImg(p, t, night, kind) {
+  const { g, R } = p;
+  cover(g, IMG.night);
+  const day = 1 - night;
+  if (day > 0) { // ánh hoàng hôn cam–hồng nhạt dần
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, `rgba(255,170,110,${0.55 * day})`); gr.addColorStop(0.6, `rgba(255,200,150,${0.35 * day})`); gr.addColorStop(1, `rgba(255,220,180,${0.2 * day})`);
+    g.globalCompositeOperation = 'soft-light'; g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = `rgba(255,190,140,${0.28 * day})`; g.fillRect(0, 0, W, H);
+  }
+  // Đèn bật dần khi trời tối
+  const on = Math.max(0, (night - 0.25) / 0.75);
+  NIGHT_LAMPS.forEach(([x, y], i) => glow(g, x, y, 12 + flick(t, i) * 2, 'rgba(255,120,70,A)', on * (0.32 + flick(t, i) * 0.06)));
+  NIGHT_WIN.forEach(([x, y, r], i) => glow(g, x, y, r, 'rgba(255,200,110,A)', on * (0.22 + flick(t, i + 7) * 0.03)));
+  glow(g, NIGHT_LAMP[0], NIGHT_LAMP[1], 30, 'rgba(255,240,170,A)', on * 0.45);
+  if (on > 0.5 && !reduceMotion) for (let i = 0; i < 6; i++) { // thiêu thân bay quanh đèn đường
+    const a = t / (300 + i * 40) + i, x = NIGHT_LAMP[0] - 6 + Math.cos(a) * (5 + i), y = NIGHT_LAMP[1] + 4 + Math.sin(a * 1.3) * 4;
+    g.globalAlpha = 0.8; R(x, y, 1, 1, '#fff6c4'); g.globalAlpha = 1;
+  }
+  softSteam(g, NIGHT_POT[0], NIGHT_POT[1], 14, 12, t, 0.8, 34);
+  // Bàn gỗ phía trước + tô phở nóng
+  const tg = g.createLinearGradient(0, 146, 0, H); tg.addColorStop(0, '#6b4024'); tg.addColorStop(1, '#3a2214');
+  g.fillStyle = tg; g.fillRect(0, 148, W, H - 148); R(0, 146, W, 3, '#8a5a34');
+  g.globalAlpha = 0.25 + 0.2 * on; glow(g, 160, 160, 70, 'rgba(255,190,110,A)', 0.6); g.globalAlpha = 1;
+  const im = IMG[kind === 'ga' ? 'bowlga' : 'bowlbo'] || IMG.bowlbo;
+  if (im) { g.globalAlpha = 0.35; p.disc(160, 176, 50, 4, '#1a0f08'); g.globalAlpha = 1; sprite(g, im, 160, 178, 72); }
+  softSteam(g, 160, 122, 70, 26, t, 1, 60);
+  p.line(214, 168, 266, 140, '#d9a86a'); p.line(218, 170, 270, 142, '#b07a42'); // đôi đũa
 }
 
 /* ========================= PHẦN 1: INTRO ========================= */
@@ -469,6 +641,8 @@ function Intro({ onLesson }) {
   const [cuts, setCuts] = useState(0);
   const [bowlDone, setBowlDone] = useState(false);
   const [nightDone, setNightDone] = useState(false);
+  const [, setImgTick] = useState(0);
+  useEffect(() => { let on = true; IMG_READY.then(() => on && setImgTick(1)); return () => { on = false; }; }, []);
   const holdRef = useRef(null);
   const started = useRef(false); // trình duyệt chặn tiếng trước lần chạm đầu → chỉ đọc sau khi bấm
   const talk = useCallback(sb => { setSub(sb); if (started.current) Sound.voice(sb.v, sb.en.replace(/[[\]]/g, '')); }, []);
@@ -546,9 +720,11 @@ function Intro({ onLesson }) {
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black">
         <canvas ref={cvRef} width={W} height={H} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel nấu phở" />
-        {scene === 'title' && <div className="absolute left-0 right-0 top-[20%] text-center pointer-events-none">
-          <span className="font-pixel text-yellow-200 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(7vw, 52px)' }}>PHỞ</span>
-        </div>}
+        {scene === 'title' && (IMG.shop
+          ? <span className="absolute -translate-x-1/2 -translate-y-1/2 font-pixel text-yellow-200 drop-shadow-[2px_2px_0_#000] pointer-events-none leading-none" style={{ left: `${SHOP_SIGN[0] / W * 100}%`, top: `${SHOP_SIGN[1] / H * 100}%`, fontSize: 'min(5vw, 38px)' }}>PHỞ</span>
+          : <div className="absolute left-0 right-0 top-[20%] text-center pointer-events-none">
+            <span className="font-pixel text-yellow-200 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(7vw, 52px)' }}>PHỞ</span>
+          </div>)}
         {scene === 'title' && <p className="absolute left-1/2 -translate-x-1/2 bottom-[2%] font-pixel text-yellow-300 bg-black/70 px-3 drop-shadow-[2px_2px_0_#000] whitespace-nowrap" style={{ fontSize: 'min(6vw, 44px)' }}>PHỞ MASTER</p>}
         {scene === 'stew' && <p className="absolute left-1/2 -translate-x-1/2 top-[4%] font-pixel text-white bg-black/60 px-3" style={{ fontSize: 'min(7vw, 54px)' }}>{pct}%</p>}
         {scene === 'slice' && kind && <p className="absolute right-[3%] top-[4%] font-pixel text-white bg-black/60 px-2" style={{ fontSize: 'min(4.4vw, 32px)' }}>SLICE {cuts}/3</p>}
