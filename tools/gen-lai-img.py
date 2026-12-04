@@ -53,3 +53,6 @@ ch=keyed('chars',[(716,356,746,388)]); ps=pieces(ch); print([(x,y,p.size) for x,
 for (x,y,p),nm in zip(ps,['lai','tom','laiplay']): save(p,nm,150)
 ob=keyed('objs',[(700,350,760,400)]); ps=pieces(ob); print([(x,y,p.size) for x,y,p in ps])
 for (x,y,p),nm,hh in zip(ps,['dantinh','rice','dancers','brochure'],[110,70,70,70]): save(p,nm,hh)
+# 4/12 trưa: Lai là bạn nam (giáo viên xác nhận) — vẽ lại 2 tư thế
+ch=keyed('boy',[(712,356,748,392)]); ps=pieces(ch)
+for (x,y,p),nm in zip(ps,['lai','laiplay']): save(p,nm,150)

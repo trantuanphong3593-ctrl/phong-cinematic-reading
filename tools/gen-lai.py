@@ -1,8 +1,8 @@
 import sys, subprocess, os, json; sys.path.insert(0, '/home/claude/kokoro')
 from viet import make, data_url
-# Bài 30 Lai's Village in Tuyen Quang (lớp 8 · Unit 4 Getting Started): Tom am_puck (giữ như bài 25), Lai bf_isabella (nhân vật mới); câu hướng dẫn af_heart.
+# Bài 30 Lai's Village in Tuyen Quang (lớp 8 · Unit 4 Getting Started): Tom am_puck (giữ như bài 25), Lai bm_fable (bạn nam, giáo viên xác nhận 4/12); câu hướng dẫn af_heart.
 # Tuyen Quang / Tay / Kinh / dan tinh / Lai viết lại cách đọc trong viet.py (RESPELL).
-VO = {'Tom': 'am_puck', 'Lai': 'bf_isabella', 'N': 'af_heart'}
+VO = {'Tom': 'am_puck', 'Lai': 'bm_fable', 'N': 'af_heart'}
 d = '/home/claude/kokoro/lai'
 os.makedirs(d, exist_ok=True)
 def dur(path):
@@ -42,7 +42,7 @@ rs, n = [], 0
 for who, ss in D:
     for t in ss:
         f = f'{d}/r{n:02d}.mp3'; make(f, t, VO[who]); rs.append(f); n += 1
-js = "// Tự sinh (tools/gen-lai.py): giọng Kokoro tốc độ 0.9. Tom am_puck, Lai bf_isabella; câu hướng dẫn af_heart. Tuyen Quang / Tay / Kinh / dan tinh / Lai viết lại cách đọc.\nexport const VOICE = {\n"
+js = "// Tự sinh (tools/gen-lai.py): giọng Kokoro tốc độ 0.9. Tom am_puck, Lai bm_fable; câu hướng dẫn af_heart. Tuyen Quang / Tay / Kinh / dan tinh / Lai viết lại cách đọc.\nexport const VOICE = {\n"
 js += ''.join(f"  {k}: '{data_url(f)}',\n" for k, f in vs.items()) + '};\n'
 js += 'export const DUR = {' + ', '.join(f'{k}: {dur(f)}' for k, f in vs.items()) + '};\n'
 js += 'export const READ = [\n' + ''.join(f"  '{data_url(f)}',\n" for f in rs) + '];\n'

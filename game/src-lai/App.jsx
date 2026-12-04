@@ -1,6 +1,6 @@
 /* =====================================================================
    LAI'S VILLAGE IN TUYEN QUANG — Bài 30, Lớp 8, Unit 4 (Ethnic groups of Viet Nam) · Getting Started
-   Phần 1: Intro canvas 320x180 (4 cảnh) có lời thoại giọng AI Kokoro: Tom am_puck (như bài 25), Lai bf_isabella, câu hướng dẫn af_heart.
+   Phần 1: Intro canvas 320x180 (4 cảnh) có lời thoại giọng AI Kokoro: Tom am_puck (như bài 25), Lai bm_fable (bạn nam), câu hướng dẫn af_heart.
    Phần 2: Game bài học "Khám phá văn hoá người Tày" (Tailwind, 2 cột), hội thoại Tom – Lai, nút Nghe cả bài. Phần 3: Luyện tập.
    Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (4/12/2026); nhân vật Tom, Lai gảy đàn, cảnh trong nhà sàn, múa, tờ quảng cáo là ảnh Gemini riêng (SPR).
    Xoá ảnh trong modal → canvas tự vẽ pixel art. Âm thanh retro tự tạo bằng Web Audio (tiếng đàn tính ngũ cung 8-bit).
@@ -368,7 +368,7 @@ Object.entries({ house: IMG_HOUSE, tom: IMG_TOM, laiplay: IMG_LAIPLAY, dancers: 
 const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
 const okImg = im => im && im.complete && im.naturalWidth > 0;
 /* Khung chân dùng cho chuyển động đi bộ (đo trên ảnh Gemini đã cắt, tỉ lệ 0–1) */
-const RIG = { tom: { hip: 0.6, legs: [[0.06, 0.37, 0.66]], cuts: [0, 1] }, lai: { hip: 0.82, legs: [[0, 0.38, 0.7]], cuts: [0, 1], swing: 0.34 } };
+const RIG = { tom: { hip: 0.6, legs: [[0.06, 0.37, 0.66]], cuts: [0, 1] }, lai: { hip: 0.62, legs: [[0.05, 0.375, 0.68]], cuts: [0, 1] } };
 
 /* Người đi bộ: bước chân khớp quãng đường (không trượt), dừng thì đứng thở nhẹ (cách làm giống bài 7) */
 const WALK = { st: -1, last: 0, c: {} };
@@ -440,17 +440,17 @@ function village(p, t, imgs) {
   smoke(p, t, 52, 30);
   skyLife(p, t);
 }
-/* Lai tự vẽ (khi chưa có ảnh): áo chàm, khăn đội đầu */
+/* Lai tự vẽ (khi chưa có ảnh): bạn nam người Tày, áo cánh chàm ngắn, quần chàm, tóc ngắn */
 function drawLaiFallback(p, x, by, t) {
   const { R, disc } = p, b = reduceMotion ? 0 : Math.round(Math.sin(t / 500));
-  R(x - 7, by - 8, 5, 8, '#1d1d2b'); R(x + 2, by - 8, 5, 8, '#1d1d2b');                 // quần
-  R(x - 8, by - 38 + b, 16, 31, '#27306b'); R(x - 8, by - 38 + b, 2, 31, '#1b2250');         // áo chàm dài
-  for (let i = 0; i < 4; i++) R(x + 3, by - 34 + i * 5 + b, 1, 1, '#c9d2ff');                 // khuy áo
-  R(x - 8, by - 24 + b, 16, 2, '#4a3a6b');                                                    // thắt lưng
-  disc(x, by - 44 + b, 6, 6, '#f2c9a0'); R(x - 7, by - 52 + b, 14, 5, '#27306b');             // mặt, khăn
-  R(x - 3, by - 45 + b, 2, 2, '#1a1a1a'); R(x + 2, by - 45 + b, 2, 2, '#1a1a1a'); R(x - 2, by - 41 + b, 4, 1, '#c94a5a');
-  R(x - 5, by - 37 + b, 10, 1, '#d8dce8');                                                    // vòng bạc
-  R(x + 8, by - 40 + b, 3, 10, '#27306b'); R(x + 9, by - 44 + b, 3, 4, '#f2c9a0');           // tay vẫy
+  R(x - 7, by - 22, 6, 20, '#1f2347'); R(x + 1, by - 22, 6, 20, '#1f2347');                 // quần chàm
+  R(x - 8, by - 2, 7, 2, '#3a3a4a'); R(x + 1, by - 2, 7, 2, '#3a3a4a');                     // giày vải
+  R(x - 8, by - 40 + b, 16, 19, '#27306b'); R(x - 8, by - 40 + b, 2, 19, '#1b2250');         // áo cánh chàm
+  for (let i = 0; i < 4; i++) R(x, by - 37 + i * 4 + b, 1, 1, '#c9d2ff');                    // khuy áo
+  R(x - 8, by - 27 + b, 16, 2, '#3a3150');                                                    // thắt lưng vải
+  disc(x, by - 46 + b, 6, 6, '#e9bf94'); R(x - 6, by - 53 + b, 12, 4, '#15151f'); R(x - 6, by - 50 + b, 2, 3, '#15151f'); // mặt, tóc ngắn
+  R(x - 3, by - 47 + b, 2, 2, '#1a1a1a'); R(x + 2, by - 47 + b, 2, 2, '#1a1a1a'); R(x - 2, by - 43 + b, 4, 1, '#b5524a');
+  R(x + 8, by - 42 + b, 3, 10, '#27306b'); R(x + 9, by - 46 + b, 3, 4, '#e9bf94');           // tay vẫy
 }
 function lai(p, imgs, x, by, h, t) {
   if (okImg(imgs.laiPortrait)) {
