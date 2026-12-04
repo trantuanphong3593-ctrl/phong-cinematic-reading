@@ -316,6 +316,17 @@
       "hook_vi": "Vào bếp cùng blog của Minh: ninh nồi nước dùng cay – mặn – ngọt và hoàn thiện tô bún bò Huế từ cố đô!",
       "cover": "cover.png",
       "intro": "game/bun-bo-hue.html"
+    },
+    {
+      "id": "bai-30",
+      "number": 30,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 4: Ethnic groups of Viet Nam (Getting Started)",
+      "title": "Lai's Village in Tuyen Quang",
+      "hook_vi": "Gặp Lai – bạn người Tày ở Tuyên Quang: gọi đúng tên nhà sàn, khám phá bản làng 16 nóc nhà bên ruộng bậc thang và gảy đàn tính mở khoá văn hoá người Tày!",
+      "cover": "cover.png",
+      "intro": "game/lai-village.html"
     }
   ]
 }
