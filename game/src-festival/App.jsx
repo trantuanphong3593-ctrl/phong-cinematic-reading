@@ -10,14 +10,22 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+/* Ảnh Gemini 16-bit (phong cách bài 26, tài liệu 39) — nhúng thẳng vào file HTML (4/12/2026) */
+import IMG_RIVER from './img/river.png';
+import IMG_FEAST from './img/feast.png';
+import IMG_BOAT from './img/boat.png';
+import IMG_DUCK from './img/duck.png';
+import IMG_REFEREE from './img/referee.png';
+import IMG_ELDER from './img/elder.png';
+import IMG_CROWD from './img/crowd.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  festivalBg: '',  // nền bờ sông lễ hội (320x180 hoặc 16:9)
-  boatSprite: '',  // thuyền đua nấu cơm, PNG tách nền, mũi thuyền quay sang PHẢI
-  duckSprite: '',  // chú vịt, PNG tách nền, quay sang PHẢI
-  feastBg: ''      // đình làng & mâm cỗ (320x180 hoặc 16:9)
+  festivalBg: IMG_RIVER,  // nền bờ sông lễ hội (320x180 hoặc 16:9)
+  boatSprite: IMG_BOAT,   // thuyền đua nấu cơm, PNG tách nền, mũi thuyền quay sang PHẢI
+  duckSprite: IMG_DUCK,   // chú vịt, PNG tách nền, quay sang PHẢI
+  feastBg: IMG_FEAST      // đình làng & mâm cỗ (320x180 hoặc 16:9)
 };
 const ASSET_INFO = {
   festivalBg: { name: 'Nền bờ sông lễ hội', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -305,12 +313,34 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH, flip) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   if (flip) { g.save(); g.translate(Math.round(cx), 0); g.scale(-1, 1); g.drawImage(img, Math.round(-w / 2), Math.round(by - h), Math.round(w), Math.round(h)); g.restore(); }
   else g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Nhân vật Gemini dùng riêng (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ referee: IMG_REFEREE, elder: IMG_ELDER, crowd: IMG_CROWD })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (imgs, k) => imgs[k] && imgs[k].src === DEFAULT_ASSETS[k];
+const BANK_IMG = 121;   // mép bờ sông trong ảnh Gemini (320x180)
+/* Đám đông đi hội trên bờ: nhún nhảy, càng hào hứng càng nhảy cao */
+function crowd(p, x, by, h, t, hype = 1, flip = false, ph = 0) {
+  if (!ready('crowd')) return;
+  const hop = reduceMotion ? 0 : Math.abs(Math.sin(t / (hype > 1 ? 160 : 260) + ph)) * 1.6 * hype;
+  contain(p.g, SPR.crowd, x, by - hop, h * 1.1, h, flip);
+}
+function glow(g, x, y, rx, ry, rgb, a) { // ánh sáng toả mềm
+  g.save(); g.translate(x, y); g.scale(1, ry / rx);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.55, `rgba(${rgb},${a * 0.4})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
 }
 
 /* Mặt nước gợn sóng (vẽ chồng lên cả ảnh người dùng) */
@@ -366,8 +396,11 @@ function drawFestivalFallback(p, t) {
   R(0, RIVER, W, 1, '#d8f6ff');
 }
 function festival(p, t, imgs) {
-  if (imgs.festivalBg) { cover(p.g, imgs.festivalBg, 0, 0, W, H); ripples(p, t, RIVER, H, 0.7); }
-  else { drawFestivalFallback(p, t); ripples(p, t, RIVER, H); }
+  if (imgs.festivalBg) {
+    cover(p.g, imgs.festivalBg, 0, 0, W, H);
+    if (isDef(imgs, 'festivalBg')) { ripples(p, t, BANK_IMG + 2, H, 0.45); return; } // ảnh Gemini đã có cờ hội, dây cờ
+    ripples(p, t, RIVER, H, 0.7);
+  } else { drawFestivalFallback(p, t); ripples(p, t, RIVER, H); }
   flags(p, t);
 }
 
@@ -390,9 +423,14 @@ function drawBoatFallback(p, x, y, t, rowing, hull = '#b5542b') {
 }
 function boat(p, imgs, x, y, t, rowing, rival) {
   if (imgs.boatSprite) {
-    if (rival) p.g.globalAlpha = 0.65;
-    contain(p.g, imgs.boatSprite, x, y + 8, 96, 36);
-    p.g.globalAlpha = 1;
+    const g = p.g, bob = reduceMotion ? 0 : Math.sin(t / 260 + (rival ? 1 : 0)) * 1.2, row = rowing && !reduceMotion;
+    // vệt sóng sau đuôi + nước bắn ở mái chèo khi đang chèo
+    g.globalAlpha = 0.55; p.R(x - 44, y + 7, 88, 1, '#e8fbff'); g.globalAlpha = 1;
+    if (row) for (let i = 0; i < 6; i++) { const k = ((t / 420) + i / 6) % 1; g.globalAlpha = 1 - k; p.R(x - 30 + i * 9 - k * 10, y + 4 - Math.sin(k * Math.PI) * 6, 2, 2, '#e8fbff'); }
+    g.globalAlpha = 1;
+    if (rival) g.globalAlpha = 0.85;   // thuyền đối thủ ở xa hơn: nhỏ hơn, nhạt hơn
+    contain(g, imgs.boatSprite, x, y + 8 + bob, rival ? 80 : 96, rival ? 30 : 36);
+    g.globalAlpha = 1;
   } else drawBoatFallback(p, x, y, t, rowing, rival ? '#4f6d8a' : '#b5542b');
 }
 
@@ -485,10 +523,11 @@ const DISHES = [
 ];
 const plainText = s => s.replace(/[[\]]/g, '').replace(/—/g, '.');
 const DUCK_Y = 146, CATCH_ZONE = 34, NEED = 3;
+const DISH_POS = { sticky: [130, 142], chicken: [162, 134], buncha: [152, 152], pizza: [211, 132] }; // vị trí món trên mâm cỗ (ảnh Gemini)
 
 function Intro({ onLesson, imgs }) {
   const cvRef = useRef(null), holdRef = useRef(null);
-  const G = useRef({ scene: 'title', race: 0, holding: false, caught: 0, duckT: 0, dive: 0, speed: 1, fx: [], fade: 0, next: null, cheer: 0 });
+  const G = useRef({ tapped: [], tapT: 0, scene: 'title', race: 0, holding: false, caught: 0, duckT: 0, dive: 0, speed: 1, fx: [], fade: 0, next: null, cheer: 0 });
   const imgsRef = useRef(imgs);
   useEffect(() => { imgsRef.current = imgs; }, [imgs]);
   const [scene, setScene] = useState('title');
@@ -506,7 +545,7 @@ function Intro({ onLesson, imgs }) {
     if (scene === 'title') say(SUBS.title);
     if (scene === 'race') { g.race = 0; g.holding = false; setPct(0); setRaceDone(false); say(SUBS.race); }
     if (scene === 'duck') { g.caught = 0; g.dive = 0; g.speed = 1; g.fx = []; setCaught(0); say(SUBS.duck); }
-    if (scene === 'feast') { setTapped([]); say(SUBS.feast); }
+    if (scene === 'feast') { setTapped([]); g.tapped = []; say(SUBS.feast); }
   }, [scene, say]);
   useEffect(() => () => { Sound.stopVoice(); Sound.stopLoop(); }, []);
 
@@ -537,6 +576,7 @@ function Intro({ onLesson, imgs }) {
       // ---- Vẽ ----
       if (g.scene === 'title') {
         festival(p, now, I);
+        if (isDef(I, 'festivalBg')) { crowd(p, 46, BANK_IMG + 2, 34, now); crowd(p, 286, BANK_IMG - 2, 30, now, 1, true, 1.3); }
         boat(p, I, 90 + Math.sin(now / 900) * 6, 136, now, true, false);
         duck(p, I, 236 + Math.sin(now / 700) * 14, DUCK_Y + 8, now, Math.cos(now / 700) < 0);
       } else if (g.scene === 'race') {
@@ -544,6 +584,7 @@ function Intro({ onLesson, imgs }) {
         // vạch đích
         for (let y = RIVER + 2; y < H; y += 4) p.R(292, y, 3, 2, (y >> 2) % 2 ? '#ffffff' : '#e63946');
         p.R(290, RIVER - 18, 2, 20, '#5b3a1e'); p.R(292, RIVER - 18, 12, 8, '#e63946');
+        if (isDef(I, 'festivalBg')) { const hype = g.holding ? 2 : 1; crowd(p, 40, BANK_IMG + 2, 32, now, hype); crowd(p, 250, BANK_IMG - 1, 28, now, hype, true, 1.3); }
         const k = g.race, x = 46 + k * 236, rivalX = 40 + Math.min(k * 0.86, 0.9) * 230;
         boat(p, I, rivalX, 128, now, g.holding, true);
         boat(p, I, x, 156, now, g.holding, false);
@@ -560,7 +601,11 @@ function Intro({ onLesson, imgs }) {
         ctx.globalAlpha = 0.18 + (reduceMotion ? 0 : Math.sin(now / 200) * 0.06); p.R(160 - CATCH_ZONE, RIVER + 8, CATCH_ZONE * 2, H - RIVER - 10, '#fff27a'); ctx.globalAlpha = 1;
         p.R(160 - CATCH_ZONE, RIVER + 8, 1, H - RIVER - 10, '#fff27a'); p.R(160 + CATCH_ZONE, RIVER + 8, 1, H - RIVER - 10, '#fff27a');
         // trọng tài trên bờ
-        p.R(150, BANK - 14, 8, 12, '#1a1a1a'); p.disc(154, BANK - 17, 3, 3, '#f2c38a'); p.R(158, BANK - 12, 6, 2, '#f2c38a'); p.R(163, BANK - 13, 2, 4, '#f4c430');
+        if (isDef(I, 'festivalBg') && ready('referee')) {
+          const wave = reduceMotion ? 0 : Math.round(Math.sin(now / 300));
+          contain(ctx, SPR.referee, 150, BANK_IMG + 1 + wave * 0, 22, 40);
+          crowd(p, 40, BANK_IMG + 2, 30, now, g.caught >= NEED ? 2.2 : 1.2); crowd(p, 268, BANK_IMG - 1, 28, now, g.caught >= NEED ? 2.2 : 1.2, true, 1.1);
+        } else { p.R(150, BANK - 14, 8, 12, '#1a1a1a'); p.disc(154, BANK - 17, 3, 3, '#f2c38a'); p.R(158, BANK - 12, 6, 2, '#f2c38a'); p.R(163, BANK - 13, 2, 4, '#f4c430'); }
         const d = duckPos(now);
         // người dự thi bơi về phía vịt
         [0, 1, 2].forEach(i => { const sx = d.x + Math.sin(now / 900 + i * 2.1) * 50 + (i - 1) * 30; swimmer(p, Math.max(8, Math.min(312, sx)), 128 + i * 9, now, i); });
@@ -574,6 +619,14 @@ function Intro({ onLesson, imgs }) {
         g.fx.forEach(f => { const a = (now - f.t) / 900; ctx.globalAlpha = 1 - a; p.R(f.x - 6, f.y - a * 20, 12, 7, '#000'); p.R(f.x - 5, f.y - a * 20 + 1, 10, 5, f.ok ? '#7dffa4' : '#ff6b6b'); ctx.globalAlpha = 1; });
       } else if (g.scene === 'feast') {
         feast(p, now, I);
+        if (isDef(I, 'feastBg')) {
+          if (ready('elder')) { const nod = reduceMotion ? 0 : Math.round(Math.sin(now / 600)); contain(ctx, SPR.elder, 40, 176 + nod * 0, 44, 42); contain(ctx, SPR.elder, 280, 176, 44, 42, true); }
+          if (!reduceMotion) for (let i = 0; i < 7; i++) { const life = ((now / 1800) + i / 7) % 1; ctx.globalAlpha = 0.45 * (1 - life); p.disc(Math.round(138 + i * 11 + Math.sin(now / 500 + i) * 2), Math.round(130 - life * 26), 2, 2, '#ffffff'); } // hơi nóng bốc từ mâm cỗ
+          ctx.globalAlpha = 1;
+          g.tapped.forEach(k => { const d = DISH_POS[k]; if (!d) return; glow(ctx, d[0], d[1], 24, 15, '255,240,130', 0.8 + (reduceMotion ? 0 : Math.sin(now / 200) * 0.15)); });
+          const lastK = g.tapped[g.tapped.length - 1]; if (lastK && DISH_POS[lastK] && !reduceMotion && now - g.tapT < 800) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, r = 4 + (now - g.tapT) / 50; ctx.globalAlpha = 1 - (now - g.tapT) / 800; p.R(DISH_POS[lastK][0] + Math.cos(a) * r, DISH_POS[lastK][1] + Math.sin(a) * r * 0.7, 2, 2, '#ffe680'); }
+          ctx.globalAlpha = 1;
+        }
         if (g.cheer) for (let i = 0; i < 16; i++) { // pháo giấy khi chạm đủ 4 món
           const life = ((now - g.cheer) / 2200 + hash(i, 5)) % 1, x = 10 + hash(i, 6) * 300, y = life * 120;
           ctx.globalAlpha = 1 - life; p.R(x + Math.sin(now / 200 + i) * 4, y, 2, 3, FIVE[i % 5]); ctx.globalAlpha = 1;
@@ -623,7 +676,7 @@ function Intro({ onLesson, imgs }) {
   // ---- Cảnh 4: món ăn ----
   const tapDish = d => {
     started.current = true; Sound.unlock(); Sound.play('pop');
-    const now = tapped.includes(d.k) ? tapped : [...tapped, d.k]; setTapped(now);
+    const now = tapped.includes(d.k) ? tapped : [...tapped, d.k]; setTapped(now); G.current.tapped = now; G.current.tapT = performance.now();
     if (now.length === DISHES.length && tapped.length < DISHES.length) {
       G.current.cheer = performance.now(); Sound.play('drum'); setTimeout(() => Sound.play('done'), 200);
       setSub({ who: d.name, en: d.en, vi: d.vvi, v: d.v });
@@ -746,8 +799,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
