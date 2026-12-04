@@ -1,7 +1,7 @@
 # Ghép 1 file HTML: JS (React đã gói) + CSS Tailwind + phông VT323 (base64) — không tải gì từ mạng.
 import base64, subprocess, pathlib
 r = lambda c: subprocess.run(c, shell=True, check=True)
-r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --outfile=build/app.js --log-level=warning')
+r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --loader:.png=dataurl --outfile=build/app.js --log-level=warning')
 r('npx tailwindcss -c tailwind.config.js -i src/input.css -o build/app.css --minify 2>/dev/null')
 F = '/home/claude/w6/fonts/'
 ranges = {
@@ -16,6 +16,7 @@ html = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- pwa --><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f0c29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Cinematic Reading"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="icon" href="../icons/icon-192.png"><!-- /pwa -->
 <title>Vietnamese Food Facts · Reading Game</title>
 <!-- Phông VT323 (SIL Open Font License). React 18 (MIT) và Tailwind CSS (MIT) đã gói sẵn trong file. Giọng đọc: Kokoro (Apache 2.0). Mã nguồn: game/src-facts/ -->
 <style>{font}{css}</style>

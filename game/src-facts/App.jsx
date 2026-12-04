@@ -11,15 +11,36 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import recordImg from './img/record.png';
+import nemImg from './img/nem.png';
+import sweetImg from './img/sweet.png';
+import riceSackImg from './img/rice.png';
+import cupImg from './img/cup.png';
+import chungImg from './img/chung.png';
+import cheImg from './img/che.png';
+import phoImg from './img/pho.png';
+import bunImg from './img/bun.png';
+import mienImg from './img/mien.png';
+import banhdaImg from './img/banhda.png';
+import fieldImg from './img/field.png';
+import marketImg from './img/market.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  foodMapBg: '',       // nền ẩm thực (320x180 hoặc 16:9)
-  recordSprite: '',    // cúp kỷ lục, gạo & mì gói, PNG tách nền (ngang)
-  nemRanSprite: '',    // đĩa nem rán, PNG tách nền (ngang)
-  sweetCakeSprite: ''  // chè & bánh chưng, PNG tách nền (ngang)
+  foodMapBg: '',             // nền ẩm thực (để trống = bản đồ Việt Nam vẽ theo dữ liệu thật, có Hoàng Sa, Trường Sa)
+  recordSprite: recordImg,   // cúp kỷ lục, gạo & mì gói, PNG tách nền (ngang)
+  nemRanSprite: nemImg,      // đĩa nem rán, PNG tách nền (ngang)
+  sweetCakeSprite: sweetImg  // chè & bánh chưng, bánh gai, PNG tách nền (ngang)
 };
+/* Hình phụ (Canva, 12/2026): món ăn quanh bản đồ, 4 tô sợi trong kho tàng */
+const SPR_SRC = { rice: riceSackImg, cup: cupImg, chung: chungImg, che: cheImg, nem: nemImg, pho: phoImg, bun: bunImg, mien: mienImg, banhda: banhdaImg };
+const SPR = {};
+if (typeof Image !== 'undefined') Object.keys(SPR_SRC).forEach(k => { const im = new Image(); im.onload = () => { SPR[k] = im; }; im.src = SPR_SRC[k]; });
+/* Ảnh nền cảnh (Gemini) — thêm vào BG khi có */
+const BG_SRC = { field: fieldImg, market: marketImg };
+const BG = {};
+if (typeof Image !== 'undefined') Object.keys(BG_SRC).forEach(k => { const im = new Image(); im.onload = () => { BG[k] = im; }; im.src = BG_SRC[k]; });
 const ASSET_INFO = {
   foodMapBg: { name: 'Nền ẩm thực', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
   recordSprite: { name: 'Cúp kỷ lục, gạo & mì gói (tách nền)', hint: 'PNG nền trong suốt, ảnh ngang' },
@@ -314,11 +335,38 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Ảnh phụ theo tâm dưới, cao h */
+function sprite(g, img, cx, by, h, alpha = 1, rot = 0) {
+  if (!img) return;
+  const w = img.width * h / img.height;
+  g.save(); g.globalAlpha = alpha; g.translate(cx, by); if (rot) g.rotate(rot);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, -w / 2, -h, w, h); g.restore();
+}
+/* Quầng sáng mềm */
+function glow(g, x, y, r, col, a) {
+  if (a <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0));
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/* Hơi nóng mềm bốc lên */
+function softSteam(g, x, y, w, n, t, a = 1, rise = 26) {
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++) {
+    const life = ((t / 1000) * (0.5 + hash(i, 3) * 0.4) + hash(i, 1)) % 1;
+    glow(g, x + (hash(i, 2) - 0.5) * w + Math.sin(life * 5 + i) * 3, y - life * rise, 2 + life * 6, 'rgba(255,255,255,A)', (1 - life) * 0.3 * a * Math.min(1, life * 6));
+  }
 }
 
 
@@ -358,6 +406,14 @@ function drawFoodMapFallback(p, t) {
   { const [x, y] = vnXY(106.7, 10.8); R(x - 1, y - 1, 3, 3, '#ffd23f'); }
   // biểu tượng món ăn quanh bản đồ (nhún nhẹ)
   const b = i => reduceMotion ? 0 : Math.round(Math.sin(t / 400 + i) * 2);
+  if (SPR.pho && SPR.rice && SPR.nem && SPR.chung && SPR.che && SPR.cup) { // món ăn vẽ đẹp quanh bản đồ, nhún nhẹ + toả sáng
+    [[SPR.pho, 38, 66, 30, 0], [SPR.rice, 280, 56, 30, 1], [SPR.nem, 34, 128, 34, 2], [SPR.chung, 290, 118, 28, 3], [SPR.che, 44, 172, 34, 4], [SPR.cup, 276, 172, 34, 5]].forEach(([im, x, by, h, i]) => {
+      glow(p.g, x, by - h / 2, h * 0.9, 'rgba(255,240,180,A)', 0.16 + (reduceMotion ? 0 : Math.sin(t / 500 + i) * 0.05));
+      sprite(p.g, im, x, by + b(i), h);
+    });
+    softSteam(p.g, 38, 44, 18, 6, t, 0.9, 20); softSteam(p.g, 280, 142, 14, 5, t, 0.8, 18);
+    return;
+  }
   disc(36, 58 + b(0), 16, 7, '#ffffff'); disc(36, 56 + b(0), 13, 4, '#e9a23b'); R(28, 53 + b(0), 16, 1, '#fff3d6'); R(46, 44 + b(0), 2, 12, '#8a5a2b'); R(49, 44 + b(0), 2, 12, '#8a5a2b'); // tô phở
   disc(278, 46 + b(1), 14, 6, '#ffffff'); disc(278, 41 + b(1), 11, 6, '#f8f6ee'); for (let i = 0; i < 6; i++) R(272 + i * 2, 38 + b(1) + (i % 2), 1, 1, '#e0dccf'); // bát cơm
   for (let i = 0; i < 3; i++) { R(14 + i * 10, 104 + b(2), 8, 18, '#d9902b'); R(14 + i * 10, 104 + b(2), 8, 2, '#f2c26a'); }                       // nem rán
@@ -369,6 +425,37 @@ function foodMap(p, t, imgs) {
   if (imgs.foodMapBg) cover(p.g, imgs.foodMapBg, 0, 0, W, H);
   else drawFoodMapFallback(p, t);
   twinkle(p, t);
+}
+/* Cảnh kỷ lục gạo (ảnh Gemini): đồng lúa chín, bến sông chất bao gạo, tàu container */
+function riceField(p, t) {
+  const g = p.g; cover(g, BG.field, 0, 0, W, H);
+  g.fillStyle = 'rgba(5,10,25,.28)'; g.fillRect(0, 0, W, H);
+  glow(g, 188, 69, 70, 'rgba(255,210,130,A)', 0.3 + (reduceMotion ? 0 : Math.sin(t / 900) * 0.05));     // nắng chiều
+  if (!reduceMotion) { // gió lướt qua đồng lúa
+    const x = ((t / 22) % 420) - 100;
+    g.save(); g.beginPath(); g.rect(0, 88, 212, 66); g.clip(); g.globalCompositeOperation = 'lighter';
+    const gr = g.createLinearGradient(x - 40, 0, x + 40, 0); gr.addColorStop(0, 'rgba(255,230,150,0)'); gr.addColorStop(0.5, 'rgba(255,230,150,0.16)'); gr.addColorStop(1, 'rgba(255,230,150,0)');
+    g.fillStyle = gr; g.fillRect(x - 40, 88, 80, 66); g.restore();
+  }
+  g.globalAlpha = 0.45;
+  for (let y = 83; y < 96; y += 3) { const off = reduceMotion ? 0 : Math.sin(t / 600 + y) * 5; for (let x = 166 + ((y * 13) % 23) + off; x < W - 4; x += 23) p.R(x, y, 5, 1, '#ffe8c0'); }
+  g.globalAlpha = 1;
+  if (!reduceMotion) for (let i = 0; i < 4; i++) { // chim bay về tổ
+    const x = ((t / (50 + i * 8) + i * 80) % 380) - 30, y = 24 + i * 5 + Math.sin(t / 700 + i) * 3, f = Math.sin(t / 110 + i * 2) > 0 ? 1 : 0;
+    p.R(x - 2, y - f, 2, 1, '#3a2a30'); p.R(x, y, 1, 1, '#3a2a30'); p.R(x + 1, y - f, 2, 1, '#3a2a30');
+  }
+}
+/* Chợ đêm ẩm thực (ảnh Gemini): đèn lồng, dây đèn, nồi nước dùng bốc khói; dim = độ tối phủ lên */
+const MK_LAMPS = [[16, 47], [74, 56], [94, 67], [128, 76], [223, 64], [255, 49], [203, 75]];
+function market(p, t, dim) {
+  const g = p.g; cover(g, BG.market, 0, 0, W, H);
+  MK_LAMPS.forEach(([x, y], i) => glow(g, x, y, 12 + (reduceMotion ? 0 : Math.sin(t / 300 + i * 1.7)) * 2, 'rgba(255,120,70,A)', 0.3));
+  for (let i = 0; i < 12; i++) { // dây đèn nhấp nháy
+    const x = 95 + i * 13, y = 40 - i * 2.2 + Math.sin(i * 0.9) * 3, on = reduceMotion ? 0.6 : (Math.sin(t / 250 + i * 1.3) + 1) / 2;
+    glow(g, x, y, 5, 'rgba(255,236,160,A)', 0.25 + on * 0.35);
+  }
+  softSteam(g, 30, 108, 16, 7, t, 0.9, 30); softSteam(g, 240, 96, 12, 6, t + 500, 0.8, 26);
+  if (dim) { g.fillStyle = `rgba(5,10,25,${dim})`; g.fillRect(0, 0, W, H); }
 }
 /* Cúp kỷ lục + bao gạo + ly mì gói (tranh pixel mặc định) */
 function drawRecordFallback(p, x, y, t) {
@@ -510,7 +597,7 @@ function Intro({ onLesson, imgs }) {
       // ---- Vẽ ----
       if (g.scene === 'title') foodMap(p, now, I);
       else if (g.scene === 'rank') {
-        foodMap(p, now, I); ctx.fillStyle = 'rgba(5,10,25,.6)'; ctx.fillRect(0, 0, W, H);
+        if (BG.field && !I.foodMapBg) riceField(p, now); else { foodMap(p, now, I); ctx.fillStyle = 'rgba(5,10,25,.6)'; ctx.fillRect(0, 0, W, H); }
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
         record(p, I, 86 + sh, 150, now);
         // bục xếp hạng gạo
@@ -519,12 +606,18 @@ function Intro({ onLesson, imgs }) {
         }
         if (g.rank === '2nd') noodleChart(p, g.chart, now);
       } else if (g.scene === 'treasure') {
-        foodMap(p, now, I); ctx.fillStyle = 'rgba(5,10,25,.55)'; ctx.fillRect(0, 0, W, H);
+        const MK = BG.market && !I.foodMapBg;
+        if (MK) market(p, now, 0.22); else { foodMap(p, now, I); ctx.fillStyle = 'rgba(5,10,25,.55)'; ctx.fillRect(0, 0, W, H); }
         const k = g.unlock;
-        chest(p, 160, 176, k, now);
+        chest(p, 160, MK ? 166 : 176, k, now);
         ctx.globalAlpha = 0.35 + k * 0.65; nemRan(p, I, 66, 150, now); sweetCake(p, I, 258, 160, now); ctx.globalAlpha = 1;
+        if (k >= 0.5 && SPR.pho) [SPR.pho, SPR.bun, SPR.mien, SPR.banhda].forEach((im, i) => { // 4 tô sợi bật ra khỏi rương
+          const e = Math.min(1, (k - 0.5) / 0.15 - i * 0.25), x = 160 + (i - 1.5) * 34, y = 140 - Math.max(0, e) * 22;
+          if (e > 0) { sprite(ctx, im, x, y + (reduceMotion ? 0 : Math.sin(now / 400 + i) * 1.5), 22, Math.min(1, e)); softSteam(ctx, x, y - 20, 10, 3, now + i * 300, 0.7, 14); }
+        });
+        if (k > 0) glow(ctx, 160, 158, 40 + k * 30, 'rgba(255,220,120,A)', 0.15 + k * 0.25);
         if (k >= 1 && !reduceMotion) for (let i = 0; i < 14; i++) { const life = (((now - g.doneT) / 1400) + i / 14) % 1; ctx.globalAlpha = 1 - life; p.R(160 + Math.cos(i) * life * 90, 150 - life * 80, 2, 2, ['#ffd23f', '#ff8fb3', '#7dffa4'][i % 3]); ctx.globalAlpha = 1; }
-      } else if (g.scene === 'finish') { foodMap(p, now, I); ctx.fillStyle = 'rgba(5,10,25,.55)'; ctx.fillRect(0, 0, W, H); twinkle(p, now, 40); }
+      } else if (g.scene === 'finish') { if (BG.market && !I.foodMapBg) market(p, now, 0.5); else { foodMap(p, now, I); ctx.fillStyle = 'rgba(5,10,25,.55)'; ctx.fillRect(0, 0, W, H); } twinkle(p, now, 40); }
       // Chuyển cảnh tan pixel
       if (g.fade > 0) {
         g.fade += dt / 320;
@@ -662,7 +755,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -683,8 +776,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -974,7 +1067,7 @@ function useImages(assets) {
       const im = new Image();
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
-      im.src = src;
+      im.__src = src; im.src = src;
     });
     return () => { alive = false; };
   }, [assets]);
