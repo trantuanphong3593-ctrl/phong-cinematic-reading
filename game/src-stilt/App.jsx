@@ -12,14 +12,23 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+/* Ảnh Gemini 16-bit (phong cách bài 26, tài liệu 39) + vật liệu Canva — nhúng thẳng vào file HTML (4/12/2026) */
+import IMG_HIGHLAND from './img/highland.png';
+import IMG_KITCHEN from './img/kitchen.png';
+import IMG_RONG from './img/rong.png';
+import IMG_MATERIALS from './img/materials.png';
+import IMG_MAI from './img/mai.png';
+import IMG_BOAR from './img/boar.png';
+import IMG_GRANDMA from './img/grandma.png';
+import IMG_BOY from './img/boy.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/nha-san.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  stiltHouseBg: '',     // nhà sàn vùng cao (16:9)
-  kitchenFireBg: '',    // gian bếp lửa giữa nhà (16:9)
-  rongHouseBg: '',      // nhà Rông Tây Nguyên (16:9)
-  materialsSprite: ''   // vật liệu gỗ, tre, lá & cầu thang — PNG tách nền (ngang)
+  stiltHouseBg: IMG_HIGHLAND,     // nhà sàn vùng cao (16:9)
+  kitchenFireBg: IMG_KITCHEN,     // gian bếp lửa giữa nhà (16:9)
+  rongHouseBg: IMG_RONG,          // nhà Rông Tây Nguyên (16:9)
+  materialsSprite: IMG_MATERIALS  // vật liệu gỗ, tre, lá & cầu thang — PNG tách nền (ngang)
 };
 const ASSET_INFO = {
   stiltHouseBg: { name: 'Nhà sàn vùng cao', hint: 'Ảnh ngang 16:9 (vd 320x180); chừa trời phía trên cho tiêu đề' },
@@ -338,11 +347,66 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
-function contain(g, img, cx, by, maxW, maxH) {
+function contain(g, img, cx, by, maxW, maxH, flip = false) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
+  if (flip) { g.save(); g.translate(Math.round(cx), 0); g.scale(-1, 1); g.drawImage(img, Math.round(-w / 2), Math.round(by - h), Math.round(w), Math.round(h)); g.restore(); }
+  else g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Đi bộ: chân bước theo pha (phase), nhún giữa mỗi bước, đứng yên thì thở nhẹ (cách làm bài 7, 30) */
+function walkSprite(g, img, rig, cx, by, maxW, maxH, t, ph, A) {
+  const r = Math.min(maxW / img.width, maxH / img.height), W0 = img.width, H0 = img.height, w = W0 * r, h = H0 * r;
+  const bob = Math.abs(Math.sin(ph)) * A * h * 0.022 + (reduceMotion ? 0 : (1 - A) * (Math.sin(t / 900) + 1) * h * 0.004);
+  const x0 = cx - w / 2, y0 = by - h, hipS = Math.round(H0 * rig.hip), hipD = hipS * r, lh = H0 - hipS;
+  const piece = (sx, sy, sw, sh, dx, dy) => g.drawImage(img, sx, sy, sw, sh, dx, dy, sw * r, sh * r);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  rig.legs.forEach(([l, m, rr]) => [[l * W0, m * W0, 0], [m * W0, rr * W0, Math.PI]].forEach(([s0, s1, off]) => {
+    g.save(); g.translate(x0 + ((s0 + s1) / 2) * r, y0 + hipD); g.rotate(Math.sin(ph + off) * (rig.swing || 0.3) * A); piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, 0); g.restore();
+  }));
+  piece(0, 0, W0, hipS + 1, x0, y0 - bob);
+  g.imageSmoothingEnabled = false;
+}
+/* Nhân vật, con vật Gemini dùng riêng (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ mai: IMG_MAI, boar: IMG_BOAR, grandma: IMG_GRANDMA, boy: IMG_BOY })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const MAI_RIG = { hip: 0.88, legs: [[0, 0.42, 1]], swing: 0.32 };   // váy dài: chỉ bàn chân bước
+const isDef = (imgs, k) => imgs[k] && imgs[k].src === DEFAULT_ASSETS[k];   // đang dùng ảnh mặc định → vị trí đo trên ảnh đúng
+/* Vị trí đo trên ảnh Gemini (320x180) */
+const HL = { stairBot: [67, 159], stairTop: [131, 102], under: [150, 244], postBy: 154, ruler: 258, smoke: [192, 22] };
+/* Mai (cô gái Thái dẫn đường) đi từ trái vào tới chân cầu thang */
+const MAIW = { st: -1, u: 0, ph: 0, amp: 0, last: 0 };
+function maiWalk(p, t, st, from, to, h) {
+  if (!ready('mai')) return;
+  if (MAIW.st !== st) Object.assign(MAIW, { st, u: reduceMotion ? 1 : 0, ph: 0, amp: 0, last: t });
+  const dt = Math.min(60, Math.max(0, t - MAIW.last)); MAIW.last = t;
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, moving = MAIW.u < 1 && t - st > 300;
+  if (moving) { const ds = 0.00088 * h * dt; MAIW.u = Math.min(1, MAIW.u + ds / len); MAIW.ph += (ds / h) / 0.42 * Math.PI; }
+  MAIW.amp += ((moving ? 1 : 0) - MAIW.amp) * Math.min(1, dt / 140);
+  const x = from[0] + (to[0] - from[0]) * MAIW.u, by = from[1] + (to[1] - from[1]) * MAIW.u;
+  p.g.globalAlpha = 0.25; p.disc(Math.round(x), Math.round(by), Math.round(h * 0.18), 1, '#000'); p.g.globalAlpha = 1;
+  walkSprite(p.g, SPR.mai, MAI_RIG, x, by + 1, h, h, t, MAIW.ph, MAIW.amp);
+}
+function glow(g, x, y, rx, ry, rgb, a) { // ánh sáng toả mềm (không thành đĩa tròn phẳng)
+  g.save(); g.translate(x, y); g.scale(1, ry / rx);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.5, `rgba(${rgb},${a * 0.45})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+}
+function birds(p, t) {
+  if (reduceMotion) return;
+  for (let i = 0; i < 4; i++) { const bx = ((t / 45 + i * 13) % 460) - 60, by = 30 + i * 4 + Math.sin(t / 500 + i) * 2, w = Math.sin(t / 120 + i) > 0 ? 1 : 0;
+    p.R(bx, by + w, 2, 1, '#2b2b3a'); p.R(bx + 2, by + 1 - w, 1, 1, '#2b2b3a'); p.R(bx + 3, by + w, 2, 1, '#2b2b3a'); }
+}
+function roofSmoke(p, t, x, y) {
+  if (reduceMotion) return;
+  for (let k = 0; k < 6; k++) { const ph = ((t / 2400) + k / 6) % 1; p.g.globalAlpha = 0.4 * (1 - ph); p.disc(Math.round(x + Math.sin(t / 600 + k) * 3 + ph * 10), Math.round(y - ph * 26), Math.round(2 + ph * 4), Math.round(2 + ph * 3), '#eef0f6'); }
+  p.g.globalAlpha = 1;
 }
 
 /* ========================= TRANH PIXEL BÀI 22 ========================= */
@@ -393,7 +457,10 @@ function drawHighlandFallback(p, t) {
   bambooClump(p, 18, GY); bananaTree(p, 286, GY); bananaTree(p, 300, GY + 2);
   stiltHouse(p, 140, t);
 }
-function highland(p, t, imgs) { if (imgs.stiltHouseBg) cover(p.g, imgs.stiltHouseBg, 0, 0, W, H); else drawHighlandFallback(p, t); }
+function highland(p, t, imgs) {
+  if (imgs.stiltHouseBg) { cover(p.g, imgs.stiltHouseBg, 0, 0, W, H); if (isDef(imgs, 'stiltHouseBg')) roofSmoke(p, t, ...HL.smoke); birds(p, t); }
+  else drawHighlandFallback(p, t);
+}
 /* Vật liệu: gỗ, tre, lá + cầu thang nhỏ (tâm cx, đáy by) */
 function drawMaterialsFallback(p, cx, by) {
   const { R, P, disc } = p;
@@ -443,7 +510,19 @@ function drawKitchenFallback(p, t) {
   [[110, 1], [212, -1], [92, 1]].forEach(([x], i) => { disc(x, 122, 6, 6, '#3a2414'); R(x - 7, 128, 14, 12, i === 1 ? '#5a2a3a' : '#2a3a4a'); });
 }
 function kitchen(p, t, imgs) {
-  if (imgs.kitchenFireBg) { cover(p.g, imgs.kitchenFireBg, 0, 0, W, H); p.g.globalAlpha = 0.1 + (reduceMotion ? 0 : Math.sin(t / 130) * 0.04); p.disc(160, 120, 90, 50, '#ffb347'); p.g.globalAlpha = 1; }
+  if (imgs.kitchenFireBg) {
+    const { g, R, disc } = p;
+    cover(g, imgs.kitchenFireBg, 0, 0, W, H);
+    const f = reduceMotion ? 0.5 : (Math.sin(t / 90) + Math.sin(t / 37) + 2) / 4;   // lửa bập bùng
+    glow(g, 160, 132, 110, 60, '255,170,70', 0.22 + f * 0.14); glow(g, 160, 128, 26, 16, '255,215,110', 0.35 + f * 0.25);
+    if (!reduceMotion) for (let k = 0; k < 10; k++) { const ph = ((t / 900) + k / 10) % 1; g.globalAlpha = 1 - ph; R(154 + (k % 5) * 3 + Math.sin(t / 160 + k * 2) * 5, 130 - ph * 46, 1, 1 + (k % 2), k % 3 ? '#ffd166' : '#ff7b2e'); } // tàn lửa bay lên
+    g.globalAlpha = 1;
+    if (isDef(imgs, 'kitchenFireBg')) { // cả nhà ngồi quanh bếp: bà, em bé; Mai đứng tiếp khách
+      if (ready('grandma')) { g.globalAlpha = 0.25; disc(86, 165, 16, 2, '#000'); g.globalAlpha = 1; contain(g, SPR.grandma, 86, 166, 46, 44); }
+      if (ready('boy')) { const b = reduceMotion ? 0 : Math.round(Math.abs(Math.sin(t / 700))); g.globalAlpha = 0.25; disc(236, 166, 12, 2, '#000'); g.globalAlpha = 1; contain(g, SPR.boy, 236, 167 - b, 36, 36); }
+      if (ready('mai')) walkSprite(g, SPR.mai, MAI_RIG, 284, 176, 64, 64, t, 0, 0);
+    }
+  }
   else drawKitchenFallback(p, t);
 }
 /* Nhà Rông Tây Nguyên: mái cao vút hình lưỡi rìu, nhà sàn nhỏ xung quanh, cánh đồng bên trái, rừng núi bên phải */
@@ -472,7 +551,13 @@ function drawRongFallback(p, t, lit) {
 function rongVillage(p, t, imgs, lit) {
   if (imgs.rongHouseBg) {
     cover(p.g, imgs.rongHouseBg, 0, 0, W, H);
-    if (lit && !reduceMotion) { p.g.globalAlpha = 0.18 + Math.sin(t / 220) * 0.08; p.disc(160, 70, 70, 60, '#ffe680'); p.g.globalAlpha = 1; }
+    const cx = isDef(imgs, 'rongHouseBg') ? 182 : 160;
+    if (lit && !reduceMotion) {
+      glow(p.g, cx, 64, 80, 70, '255,232,128', 0.32 + Math.sin(t / 220) * 0.12);
+      for (let k = 0; k < 10; k++) { const a = t / 500 + k * 0.63, rr = 46 + Math.sin(t / 300 + k) * 6; p.R(cx + Math.round(Math.cos(a) * rr), 60 + Math.round(Math.sin(a) * rr * 0.9), 2, 2, k % 2 ? '#ffffff' : '#ffe680'); } // lấp lánh quanh mái
+    }
+    birds(p, t);
+    if (isDef(imgs, 'rongHouseBg') && ready('mai')) walkSprite(p.g, SPR.mai, MAI_RIG, 64, 168, 40, 40, t, 0, 0);
   } else drawRongFallback(p, t, lit);
 }
 
@@ -555,8 +640,10 @@ function Intro({ onLesson, imgs }) {
       }
       if (g.scene === 'build' && g.climb === 0) lastStep = 0;
       if (g.scene === 'kitchen') { crk -= dt; if (crk < 0) { crk = 350 + Math.random() * 700; Sound.play('crackle'); } }
+      if (g.drawn !== g.scene) { g.drawn = g.scene; g.st = now; }
       if (g.scene === 'title') {
         highland(p, now, I);
+        if (isDef(I, 'stiltHouseBg')) maiWalk(p, now, g.st, [-20, 172], [52, 168], 38);
       } else if (g.scene === 'build') {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
         ctx.save(); ctx.translate(sh, 0);
@@ -566,9 +653,21 @@ function Intro({ onLesson, imgs }) {
           if (!I.stiltHouseBg) {
             const bx = 198 + Math.round(Math.sin(now / 1400) * 40); drawBoar(p, bx, GY, Math.cos(now / 1400) >= 0 ? 1 : -1, now);   // thú hoang dưới sàn
             p.R(262, FLOOR, 1, GY - FLOOR, '#ffe680'); p.R(259, FLOOR, 7, 1, '#ffe680'); p.R(259, GY - 1, 7, 1, '#ffe680');            // thước đo 2-3 m
-          }
-          const st = STAIR(140), k = Math.min(NSTEPS, Math.floor(g.climb * NSTEPS + 0.0001)), fx = st.x + 2 + k * st.w / NSTEPS, fy = GY - k * (GY - FLOOR) / NSTEPS;
-          drawClimber(p, Math.round(fx), Math.round(fy), now, g.holding);
+            const st = STAIR(140), k = Math.min(NSTEPS, Math.floor(g.climb * NSTEPS + 0.0001)), fx = st.x + 2 + k * st.w / NSTEPS, fy = GY - k * (GY - FLOOR) / NSTEPS;
+            drawClimber(p, Math.round(fx), Math.round(fy), now, g.holding);
+          } else if (isDef(I, 'stiltHouseBg')) {
+            // lợn rừng (thú hoang) đi qua lại dưới gầm sàn — nhà sàn cao nên người ở trên an toàn
+            if (ready('boar')) { const u = (Math.sin(now / 2200) + 1) / 2, dir = Math.cos(now / 2200) >= 0, bx = HL.under[0] + u * (HL.under[1] - HL.under[0]), step = reduceMotion ? 0 : Math.round(Math.abs(Math.sin(now / 140)));
+              ctx.globalAlpha = 0.3; p.disc(Math.round(bx), HL.postBy, 12, 1, '#000'); ctx.globalAlpha = 1; contain(ctx, SPR.boar, bx, HL.postBy + 1 - step, 30, 20, !dir); }
+            const R0 = HL.ruler; p.R(R0, HL.stairTop[1], 1, HL.postBy - HL.stairTop[1], '#ffe680'); p.R(R0 - 3, HL.stairTop[1], 7, 1, '#ffe680'); p.R(R0 - 3, HL.postBy - 1, 7, 1, '#ffe680'); // thước đo 2-3 m
+            // Mai leo cầu thang: mỗi bậc nhấc người lên rồi đặt chân (khớp với số bậc)
+            if (ready('mai')) {
+              const c = g.climb * NSTEPS, k = Math.min(NSTEPS, Math.floor(c + 0.0001)), fr = g.holding && k < NSTEPS ? c - k : 0;
+              const [bx0, by0] = HL.stairBot, [bx1, by1] = HL.stairTop, u = (k + fr) / NSTEPS;
+              const x = bx0 + (bx1 - bx0) * u, by = by0 + (by1 - by0) * u - Math.sin(fr * Math.PI) * 2;
+              walkSprite(ctx, SPR.mai, MAI_RIG, x, by, 38, 38, now, (k + fr) * Math.PI, g.holding ? 1 : 0);
+            }
+          } else { const st = STAIR(140), k = Math.min(NSTEPS, Math.floor(g.climb * NSTEPS + 0.0001)); drawClimber(p, Math.round(st.x + 2 + k * st.w / NSTEPS), Math.round(GY - k * (GY - FLOOR) / NSTEPS), now, g.holding); }
         }
         ctx.restore();
       } else if (g.scene === 'kitchen') {
@@ -642,7 +741,7 @@ function Intro({ onLesson, imgs }) {
           <p className="font-pixel bg-[#fffbe8] text-slate-900 border-2 border-black px-1 leading-tight" style={{ fontSize: 'min(2.6vw, 18px)' }} data-field>🌾 Tay &amp; Nung → overlook a field ✓</p>
           <p className="font-pixel bg-[#fffbe8] text-slate-900 border-2 border-black px-1 leading-tight" style={{ fontSize: 'min(2.6vw, 18px)' }} data-thai>⛰️ Thai stilt houses → face mountains or a forest</p>
         </div>}
-        {scene === 'rong' && !lit && <p className={`${tag} left-1/2 -translate-x-1/2 top-[30%]`} style={{ fontSize: 'min(4vw, 28px)' }}>🔒</p>}
+        {scene === 'rong' && !lit && <p className={`${tag} left-[57%] -translate-x-1/2 top-[22%]`} style={{ fontSize: 'min(4vw, 28px)' }}>🔒</p>}
         {scene === 'rong' && lit && <p className={`${okTag} right-[2%] top-[34%] text-center`} data-rong style={{ fontSize: 'min(2.8vw, 19px)' }}>🏛️ Heart of the village<br />Largest &amp; tallest!</p>}
         {scene === 'finish' && (
           <div className="absolute inset-x-[5%] top-[8%] bg-[#fffbe8] border-4 border-slate-900 shadow-[4px_4px_0_#000] px-3 py-2 pointer-events-none font-pixel" data-board>
@@ -740,8 +839,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
