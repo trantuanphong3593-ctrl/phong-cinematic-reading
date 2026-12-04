@@ -354,8 +354,9 @@ function walkSprite(g, img, rig, cx, by, maxW, maxH, t, walking) {
 }
 /* Nhân vật & đồ vật Gemini dùng riêng trong game (không nằm trong modal ảnh) */
 const SPR = {};
-Object.entries({ girl: IMG_GIRL, trang: IMG_TRANG, elena: IMG_ELENA, kumquat: IMG_KUMQUAT, peach: IMG_PEACH, pine: IMG_PINE, bell: IMG_BELL })
+Object.entries({ lantern: IMG_LANTERN, girl: IMG_GIRL, trang: IMG_TRANG, elena: IMG_ELENA, kumquat: IMG_KUMQUAT, peach: IMG_PEACH, pine: IMG_PINE, bell: IMG_BELL })
   .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const IMG_LANTERN_IMG = () => (ready('lantern') ? SPR.lantern : null);
 const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
 const RIG = { trang: { hip: 0.6, legs: [[0, 0.41, 0.72]], cuts: [0, 1] }, elena: { hip: 0.64, legs: [[0, 0.48, 0.86]], cuts: [0, 1] } };
 /* Trang & Elena: đi bộ vào cảnh tới chỗ đứng (x1, x2) rồi dừng; hoặc đi vòng qua màn hình nếu loop */
@@ -505,8 +506,11 @@ function drawYardFallback(p, t, k) {
 }
 /* Cây nêu: thân tre cao, ngọn có chùm lá, dây treo đồ trang trí */
 const POLE_X = 238, POLE_TOP = 14;
-const YARD_POLE = { x: 245, top: 26 }; // cây nêu có sẵn trong ảnh sân đình Gemini (đo trên ảnh 320x180)
-const poleAt = imgs => (imgs.communalYardBg && imgs.communalYardBg.src === IMG_YARD ? YARD_POLE : { x: POLE_X, top: POLE_TOP });
+const YARD_POLE = { x: 245, top: 26, dir: 1 }; // cây nêu có sẵn trong ảnh sân đình Gemini (đo trên ảnh 320x180); dây treo sang phải để không che chữ HAPPY NEW YEAR
+const poleAt = imgs => (imgs.communalYardBg && imgs.communalYardBg.src === IMG_YARD ? YARD_POLE : { x: POLE_X, top: POLE_TOP, dir: -1 });
+/* Vị trí món thứ i trên dây (dây võng nhẹ) */
+const ropePt = (PL, i) => { const u = (i + 1) / NDECOR, sag = Math.sin(u * Math.PI) * 6;
+  return PL.dir > 0 ? [PL.x + 9 + i * 8, PL.top + 6 + i * 7 + sag] : [PL.x - 8 - i * 7, PL.top + 12 + i * 8]; };
 function bamboo(p, t) {
   const { R, disc } = p;
   for (let y = POLE_TOP; y < 168; y++) R(POLE_X - 2, y, 4, 1, (y - POLE_TOP) % 14 === 0 ? '#5f7f2a' : '#8db84a');
@@ -537,16 +541,26 @@ function badCloud(p, x, y, s, a, t, i) {
   if (a <= 0) return;
   const { disc, R } = p, wob = reduceMotion ? 0 : Math.sin(t / 700 + i) * 2;
   p.g.globalAlpha = a;
-  disc(x + wob, y, 14 * s, 6 * s, '#2a2633'); disc(x - 10 * s + wob, y + 2, 9 * s, 5 * s, '#38323f'); disc(x + 11 * s + wob, y + 1, 10 * s, 5 * s, '#38323f');
-  R(x - 4 + wob, y - 1, 2, 2, '#ff5d5d'); R(x + 3 + wob, y - 1, 2, 2, '#ff5d5d');                     // mắt đỏ
-  if (!reduceMotion && (t / 160 + i) % 9 < 0.6) { p.line(x + wob, y + 6, x - 3 + wob, y + 14, '#fff27a'); p.line(x - 3 + wob, y + 14, x + 1 + wob, y + 20, '#fff27a'); } // tia sét
+  const cx = Math.round(x + wob), q = v => Math.round(v * s);
+  // mây giông nhiều múi: viền tối → thân → mảng sáng trên đỉnh → bóng dưới đáy (kiểu 16-bit như ảnh nền)
+  const lobes = [[-13, 2, 9, 6], [-4, -3, 10, 8], [7, -1, 9, 7], [15, 3, 7, 5], [0, 4, 15, 5]];
+  lobes.forEach(([dx, dy, rx, ry]) => disc(cx + q(dx), y + q(dy), q(rx) + 1, q(ry) + 1, '#110d18'));
+  lobes.forEach(([dx, dy, rx, ry]) => disc(cx + q(dx), y + q(dy), q(rx), q(ry), '#332b40'));
+  lobes.slice(0, 4).forEach(([dx, dy, rx, ry]) => disc(cx + q(dx) - 1, y + q(dy) - q(ry) / 2, Math.max(1, q(rx) - 3), Math.max(1, q(ry) / 2), '#4d4360'));
+  p.g.fillStyle = p.dither('#211a2b', '#332b40'); p.g.fillRect(cx - q(20), y + q(6), q(38), q(3));
+  // mắt đỏ phát sáng + lông mày giận
+  [-5, 4].forEach((dx, j) => { R(cx + dx - 1, y - 1, 4, 3, 'rgba(255,60,60,.35)'); R(cx + dx, y, 2, 2, '#ff4d4d'); R(cx + dx, y, 1, 1, '#ffd0d0'); R(cx + dx + (j ? -1 : 0), y - 2 + (j ? 0 : 0), 3, 1, '#110d18'); R(cx + dx + (j ? -1 : 2), y - 3, 1, 1, '#110d18'); });
+  if (!reduceMotion && (t / 160 + i) % 9 < 0.6) { // tia sét 2 lớp
+    const pts = [[cx, y + q(8)], [cx - 4, y + q(8) + 7], [cx + 1, y + q(8) + 8], [cx - 3, y + q(8) + 16]];
+    for (let k2 = 0; k2 < 3; k2++) { p.line(pts[k2][0] + 1, pts[k2][1], pts[k2 + 1][0] + 1, pts[k2 + 1][1], '#f4a300'); p.line(pts[k2][0], pts[k2][1], pts[k2 + 1][0], pts[k2 + 1][1], '#fff7b0'); }
+  }
   p.g.globalAlpha = 1;
 }
 function yard(p, t, imgs, k, st) {
   if (imgs.communalYardBg) {
     cover(p.g, imgs.communalYardBg, 0, 0, W, H);
-    if (k < 1) { p.g.globalAlpha = 0.45 * (1 - k); p.R(0, 0, W, H, '#1b1533'); p.g.globalAlpha = 1; }
     duo(p, t, st, { by: 172, h: 52, x1: 150, x2: 126 });
+    if (k < 1) { p.g.globalAlpha = 0.45 * (1 - k); p.R(0, 0, W, H, '#1b1533'); p.g.globalAlpha = 1; } // trời tối phủ lên cả nhân vật
   }
   else { drawYardFallback(p, t, k); bamboo(p, t); }
 }
@@ -557,6 +571,12 @@ function drawCard(p, t) {
   p.sky(0, H, '#7a0f16', '#b3141f');
   for (let i = 0; i < 40; i++) R(hash(i, 1) * W, hash(i, 2) * H, 1, 1, '#ffd23f');
   R(18, 10, 284, 160, '#f4c430'); R(21, 13, 278, 154, '#c8102e'); R(24, 16, 272, 148, '#f4c430'); R(26, 18, 268, 144, '#d4202e');
+  if (ready('peach') && ready('kumquat')) { // thiệp dùng cây & đèn lồng Gemini cho đồng bộ
+    contain(p.g, SPR.peach, 56, 82, 60, 64); contain(p.g, SPR.kumquat, 266, 160, 56, 60);
+    const L = IMG_LANTERN_IMG(); if (L) { [[258, 20], [284, 20]].forEach(([x, y], i) => { const sw = reduceMotion ? 0 : Math.sin(t / 400 + i) * 1.5; p.R(x, 18, 1, y - 16, '#7a1f1a'); contain(p.g, L, x + sw, y + 24, 22, 22); }); }
+    if (ready('bell')) contain(p.g, SPR.bell, 40, 160, 16, 16);
+    return;
+  }
   // hoa đào góc trái, mai/quất góc phải
   for (let i = 0; i < 18; i++) { const x = 30 + hash(i, 4) * 50, y = 22 + hash(i, 5) * 34; disc(x, y, 2, 2, '#ff9fc0'); p.P(x, y, '#ffffff'); }
   p.line(28, 60, 70, 24, '#4a2c1a'); p.line(40, 50, 52, 26, '#4a2c1a');
@@ -652,9 +672,10 @@ function Intro({ onLesson, imgs }) {
         yard(p, now, I, k, g.st);
         // dây treo từ ngọn cây nêu + đồ trang trí lần lượt treo lên
         const n = Math.floor(k * NDECOR + 0.0001), PL = poleAt(I);
-        const pt = i => [PL.x - 10 - i * 10, PL.top + 8 + i * 9];
-        p.line(PL.x, PL.top + 2, pt(NDECOR - 1)[0], pt(NDECOR - 1)[1], '#e9d6a8');
-        for (let i = 0; i < n; i++) { const [x, y] = pt(i); p.R(x, y - 3, 1, 3, '#e9d6a8'); decor(p, I, x, y, now, i); }
+        const pt = i => ropePt(PL, i);
+        if (PL.dir > 0) { let [x0, y0] = [PL.x + 1, PL.top + 1]; for (let i = 0; i < NDECOR; i++) { const [x1, y1] = pt(i); p.line(x0, y0 - 3, x1, y1 - 3, '#5a3d22'); x0 = x1; y0 = y1; } } // dây gai nâu
+        else p.line(PL.x, PL.top + 8, pt(NDECOR - 1)[0], pt(NDECOR - 1)[1], '#e9d6a8');
+        for (let i = 0; i < n; i++) { const [x, y] = pt(i); p.R(x, y - 3, 1, 3, PL.dir > 0 ? '#5a3d22' : '#e9d6a8'); decor(p, I, x, y, now, i); }
         if (g.holding && n < NDECOR) { const [x, y] = pt(n), up = (now % 600) / 600; ctx.globalAlpha = 0.5; decor(p, I, x, y + (1 - up) * 30, now, n); ctx.globalAlpha = 1; } // món đang được kéo lên
         // mây đen bị xua tan dần
         CLOUDS.forEach(([x, y, s], i) => { const away = k * 140 * (x < PL.x ? -1 : 1); badCloud(p, x + away * (0.6 + i * 0.1), y - k * 20, s, 1 - k * 1.25, now, i); });
@@ -662,8 +683,14 @@ function Intro({ onLesson, imgs }) {
         if (k >= 1) {
           if (now - boomT > 900 && !reduceMotion) { boomT = now; Sound.play('firework'); }
           for (let b = 0; b < 4; b++) {
-            const life = (((now - g.doneT) / 1300) + b / 4) % 1, cx = 40 + b * 62, cy = 26 + (b % 2) * 18, cols = ['#ffd23f', '#ff4d6d', '#7dffa4', '#9bd1ff'];
-            for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = life * 24; ctx.globalAlpha = 1 - life; p.R(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2, 2, cols[b]); }
+            const T = ((now - g.doneT) / 1600) + b / 4, life = T % 1, round = Math.floor(T), cols = [['#ffd23f', '#fff3a0'], ['#ff4d6d', '#ffc2cf'], ['#7dffa4', '#e0ffe9'], ['#9bd1ff', '#ffffff']][(b + round) % 4];
+            const cx = 30 + b * 50 + hash(b, round) * 24, cy = 18 + hash(round, b) * 26;
+            if (life < 0.25) { const u = life / 0.25, ry = H - 40 - (H - 40 - cy) * u; p.R(cx, ry, 1, 3, '#fff3a0'); ctx.globalAlpha = 0.5; p.R(cx, ry + 3, 1, 5, '#f4a300'); ctx.globalAlpha = 1; continue; } // pháo bay lên
+            const u = (life - 0.25) / 0.75, r = 4 + u * 26, fall = u * u * 8;
+            ctx.globalAlpha = Math.max(0, 1 - u);
+            for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r + fall;
+              p.R(x, y, 2, 2, cols[0]); p.R(cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7 + fall * 0.7, 1, 1, cols[1]); }
+            if (u < 0.15) { p.disc(cx, cy, 4, 4, '#ffffff'); }
             ctx.globalAlpha = 1;
           }
         }
