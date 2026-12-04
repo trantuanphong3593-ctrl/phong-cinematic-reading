@@ -332,23 +332,32 @@ function contain(g, img, cx, by, maxW, maxH) {
   g.imageSmoothingEnabled = false;
 }
 /* Chuyển động đi bộ cho ảnh nhân vật (tỉ lệ 0–1 theo ảnh): hip = đường hông; legs = [mép trái, khe giữa 2 chân, mép phải]; cuts = ranh giới thân trên */
-function walkSprite(g, img, rig, cx, by, maxW, maxH, t, walking) {
+function walkSprite(g, img, rig, cx, by, maxW, maxH, t, walking, o) {
   const r = Math.min(maxW / img.width, maxH / img.height), W0 = img.width, H0 = img.height, w = W0 * r, h = H0 * r;
-  const x0 = Math.round(cx - w / 2), y0 = Math.round(by - h), hipS = Math.round(H0 * rig.hip), hipD = hipS * r;
-  const piece = (sx, sy, sw, sh, dx, dy) => g.drawImage(img, sx, sy, sw, sh, dx, dy, sw * r, sh * r);
-  const go = walking && !reduceMotion;
+  const ph = o ? o.phase : t / 130, A = o ? o.amp : (walking && !reduceMotion ? 1 : 0), front = o && o.mode === 'front';
+  // nhún: cao nhất giữa mỗi bước (2 lần mỗi chu kỳ); đứng yên thì thở rất nhẹ; đi thẳng về phía trước thì người lắc nhẹ trái–phải
+  const bob = Math.abs(Math.sin(ph)) * A * h * 0.022 + (reduceMotion ? 0 : (1 - A) * (Math.sin(t / 900) + 1) * h * 0.004);
+  const sway = front ? Math.sin(ph) * A * h * 0.012 : 0;
+  const x0 = cx - w / 2, y0 = by - h, hipS = Math.round(H0 * rig.hip), hipD = hipS * r;
+  const piece = (sx, sy, sw, sh, dx, dy, dh) => g.drawImage(img, sx, sy, sw, sh, dx, dy, sw * r, dh == null ? sh * r : dh);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  rig.legs.forEach(([l, m, rr], i) => {
-    const a = go ? Math.sin(t / 130 + i * 1.7) * (rig.swing || 0.26) : 0, lh = H0 - hipS;
-    [[l * W0, m * W0, a], [m * W0, rr * W0, -a]].forEach(([s0, s1, ang]) => {
-      g.save(); g.translate(x0 + ((s0 + s1) / 2) * r, y0 + hipD); g.rotate(ang); piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, 0); g.restore();
+  const lh = H0 - hipS;
+  rig.legs.forEach(([l, m, rr]) => {
+    [[l * W0, m * W0, 0], [m * W0, rr * W0, Math.PI]].forEach(([s0, s1, off]) => {
+      const sn = Math.sin(ph + off);
+      g.save(); g.translate(x0 + ((s0 + s1) / 2) * r, y0 + hipD);
+      if (front) { // đi về phía người xem: chân nhấc lên (co gối) luân phiên, không vung ngang
+        const lift = Math.max(0, sn) * A; g.rotate(sn * A * 0.05);
+        piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, -bob * 0.3, lh * r * (1 - 0.16 * lift));
+      } else { g.rotate(sn * (rig.swing || 0.3) * A); piece(s0, hipS, s1 - s0, lh, -((s1 - s0) / 2) * r, 0); }
+      g.restore();
     });
   });
   const edges = [0, ...rig.legs.flatMap(([l, , rr]) => [l, rr]), 1];
-  for (let k = 0; k < edges.length; k += 2) { const s0 = edges[k] * W0, s1 = edges[k + 1] * W0; if (s1 - s0 > 1) piece(s0, hipS, s1 - s0, H0 - hipS, x0 + s0 * r, y0 + hipD); }
+  for (let k = 0; k < edges.length; k += 2) { const s0 = edges[k] * W0, s1 = edges[k + 1] * W0; if (s1 - s0 > 1) piece(s0, hipS, s1 - s0, lh, x0 + s0 * r, y0 + hipD); }
   for (let i = 0; i < rig.cuts.length - 1; i++) {
-    const s0 = rig.cuts[i] * W0, s1 = rig.cuts[i + 1] * W0, b = go ? Math.abs(Math.sin(t / 130 + i * 1.7)) * 1.2 : 0;
-    piece(s0, 0, s1 - s0, hipS + 1, x0 + s0 * r, y0 - b);
+    const s0 = rig.cuts[i] * W0, s1 = rig.cuts[i + 1] * W0;
+    piece(s0, 0, s1 - s0, hipS + 1, x0 + s0 * r + sway, y0 - bob);
   }
   g.imageSmoothingEnabled = false;
 }
@@ -359,18 +368,41 @@ Object.entries({ lantern: IMG_LANTERN, girl: IMG_GIRL, trang: IMG_TRANG, elena: 
 const IMG_LANTERN_IMG = () => (ready('lantern') ? SPR.lantern : null);
 const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
 const RIG = { trang: { hip: 0.6, legs: [[0, 0.41, 0.72]], cuts: [0, 1] }, elena: { hip: 0.64, legs: [[0, 0.48, 0.86]], cuts: [0, 1] } };
-/* Trang & Elena: đi bộ vào cảnh tới chỗ đứng (x1, x2) rồi dừng; hoặc đi vòng qua màn hình nếu loop */
-function duo(p, t, st, opt) {
+/* Trang & Elena đi bộ "thật": bước chân khớp với quãng đường (không trượt), nhún theo nhịp bước, dừng thì chân về thẳng và thở nhẹ.
+   Cảnh có chiều sâu (chợ, sân đình): đi từ xa lại gần theo phối cảnh của ảnh nền — càng gần càng to (h = k·(by − hy)). */
+const WALK = { st: -1, last: 0, c: {} };
+const SCENE_WALK = {
+  title: { mode: 'side', h: 58, people: [{ k: 'elena', from: [-46, 177], to: [66, 177], delay: 180 }, { k: 'trang', from: [-22, 177], to: [92, 177], delay: 0 }] },
+  // chợ Nhật Tân: điểm tụ của con đường ≈ (164, 122); đi từ cuối phố lại, dừng giữa cây đào và cây thông
+  market: { mode: 'front', persp: { hy: 122, k: 1.47 }, people: [{ k: 'trang', from: [166, 128], to: [197, 152], delay: 200 }, { k: 'elena', from: [171, 128], to: [221, 151], delay: 350 }] },
+  // sân đình: bước ra từ cổng giữa (≈196, 128) rồi tiến về phía trước sân
+  yard: { mode: 'front', persp: { hy: 118, k: 0.963 }, people: [{ k: 'trang', from: [199, 129], to: [150, 172], delay: 300 }, { k: 'elena', from: [193, 129], to: [126, 171], delay: 450 }] }
+};
+function duo(p, t, st, scene) {
   if (!ready('trang') || !ready('elena')) return;
-  const { by, h, x1, x2, from = -30, speed = 0.03, loop = false } = opt;
-  const d = (t - st) * speed;
-  let a, b, walking;
-  if (loop) { const span = W + 80; a = ((from + d) % span + span) % span - 40; b = a - 24; walking = true; }
-  else { a = Math.min(x1, from + d); b = Math.min(x2, from - 24 + d); walking = a < x1 || b < x2; }
-  if (reduceMotion && !loop) { a = x1; b = x2; walking = false; }
-  p.R(b - 9, by - 1, 18, 2, 'rgba(0,0,0,.22)'); p.R(a - 9, by - 1, 18, 2, 'rgba(0,0,0,.22)');
-  walkSprite(p.g, SPR.elena, RIG.elena, b, by, h, h, t + 260, walking);
-  walkSprite(p.g, SPR.trang, RIG.trang, a, by, h, h, t, walking);
+  const S = SCENE_WALK[scene];
+  if (WALK.st !== st) { WALK.st = st; WALK.last = t; WALK.c = {}; }
+  const dt = Math.min(60, Math.max(0, t - WALK.last)); WALK.last = t;
+  const list = S.people.map(sp => {
+    const c = WALK.c[sp.k] || (WALK.c[sp.k] = { u: reduceMotion ? 1 : 0, ph: 0, amp: 0 });
+    const pos = u => [sp.from[0] + (sp.to[0] - sp.from[0]) * u, sp.from[1] + (sp.to[1] - sp.from[1]) * u];
+    const hAt = by => (S.persp ? S.persp.k * (by - S.persp.hy) : S.h);
+    let [x, by] = pos(c.u), h = hAt(by);
+    const moving = c.u < 1 && t - st > sp.delay;
+    if (moving) {
+      const len = Math.hypot(sp.to[0] - sp.from[0], sp.to[1] - sp.from[1]);
+      const ds = 0.00088 * h * dt * (S.mode === 'front' ? 0.75 : 1);     // ≈ 1,4 m/s so với chiều cao người
+      c.u = Math.min(1, c.u + ds / len); c.ph += (ds / h) / 0.42 * Math.PI; // mỗi bước ≈ 0,42 chiều cao → chân không trượt
+      [x, by] = pos(c.u); h = hAt(by);
+    }
+    c.amp += ((moving ? 1 : 0) - c.amp) * Math.min(1, dt / 140);
+    if (!moving && c.amp < 0.03) { c.amp = 0; c.ph = Math.round(c.ph / Math.PI) * Math.PI; }
+    return { sp, c, x, by, h };
+  }).sort((a, b) => a.by - b.by); // người ở xa vẽ trước
+  list.forEach(({ sp, c, x, by, h }) => {
+    p.g.globalAlpha = 0.25; p.disc(Math.round(x), Math.round(by), Math.max(2, Math.round(h * 0.17)), Math.max(1, Math.round(h * 0.03)), '#000'); p.g.globalAlpha = 1;
+    walkSprite(p.g, SPR[sp.k], RIG[sp.k], x, by + 1, h, h, t + (sp.k === 'elena' ? 400 : 0), false, { phase: c.ph, amp: c.amp, mode: S.mode });
+  });
 }
 
 /* Cánh hoa bay nhẹ (vẽ chồng lên cả ảnh người dùng) */
@@ -430,7 +462,7 @@ function flowerVillage(p, t, imgs, st) {
       p.R(150, 173, 22, 2, 'rgba(0,0,0,.25)');
       contain(p.g, SPR.girl, 161, 175 + bob, 40, 48);
     }
-    duo(p, t, st, { by: 177, h: 58, x1: 92, x2: 66 });
+    duo(p, t, st, 'title');
   } else drawFlowerVillageFallback(p, t);
   petals(p, t);
 }
@@ -478,7 +510,7 @@ function drawNhatTanFallback(p, t) {
   const mx = ((t / 25) % 420) - 50; R(mx, 94, 20, 4, '#3a3a3a'); disc(mx + 3, 99, 3, 3, '#1a1a1a'); disc(mx + 17, 99, 3, 3, '#1a1a1a'); R(mx + 6, 84, 4, 10, '#4a2c1a'); disc(mx + 8, 82, 7, 5, '#ff8fb3');
 }
 function nhatTan(p, t, imgs, st) {
-  if (imgs.nhatTanBg) { cover(p.g, imgs.nhatTanBg, 0, 0, W, H); duo(p, t, st, { by: 142, h: 40, loop: true, from: 20, speed: 0.02 }); }
+  if (imgs.nhatTanBg) { cover(p.g, imgs.nhatTanBg, 0, 0, W, H); duo(p, t, st, 'market'); }
   else drawNhatTanFallback(p, t);
   petals(p, t, 10, ['#ff8fb3', '#ffc2d6']);
 }
@@ -559,7 +591,7 @@ function badCloud(p, x, y, s, a, t, i) {
 function yard(p, t, imgs, k, st) {
   if (imgs.communalYardBg) {
     cover(p.g, imgs.communalYardBg, 0, 0, W, H);
-    duo(p, t, st, { by: 172, h: 52, x1: 150, x2: 126 });
+    duo(p, t, st, 'yard');
     if (k < 1) { p.g.globalAlpha = 0.45 * (1 - k); p.R(0, 0, W, H, '#1b1533'); p.g.globalAlpha = 1; } // trời tối phủ lên cả nhân vật
   }
   else { drawYardFallback(p, t, k); bamboo(p, t); }
