@@ -12,15 +12,24 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import hueImg from './img/hue.png';
+import portraitImg from './img/portrait.png';
+import guitarImg from './img/guitar.png';
+import globeImg from './img/globe.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  hueBg: '',            // nền Huế hoàng hôn (320x180 hoặc 16:9)
-  musicianPortrait: '', // chân dung nhạc sĩ (vuông)
-  guitarSprite: '',     // đàn guitar & bản nhạc, PNG tách nền (dọc)
-  globeSprite: ''       // quả địa cầu âm nhạc, PNG tách nền (vuông)
+  hueBg: hueImg,                // nền Huế hoàng hôn (Gemini, 12/2026)
+  musicianPortrait: portraitImg, // bóng người ôm đàn bên sông lúc hoàng hôn (Canva) — không vẽ gương mặt người thật
+  guitarSprite: guitarImg,       // đàn guitar & bản nhạc, PNG tách nền (Canva)
+  globeSprite: globeImg          // quả địa cầu âm nhạc, PNG tách nền (Canva)
 };
+const isDef = (imgs, k) => !!imgs[k] && imgs[k].__src === DEFAULT_ASSETS[k];
+/* Ô chân dung ở màn tiêu đề: góc trái dưới (để lộ tháp Phước Duyên trong ảnh Huế) */
+const PORT = { x: 12, y: 100, s: 66 };
+/* Mốc đo trên ảnh Huế mặc định (khung 320x180) */
+const HUE_SUN = [248, 94], HUE_RIVER = [130, 180];
 const ASSET_INFO = {
   hueBg: { name: 'Nền Huế hoàng hôn', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
   musicianPortrait: { name: 'Chân dung nhạc sĩ', hint: 'Ảnh vuông' },
@@ -318,11 +327,22 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Quầng sáng mềm */
+function glow(g, x, y, r, col, a) {
+  if (a <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0));
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
 
@@ -378,8 +398,22 @@ function drawHueFallback(p, t) {
   const bx = ((t / 60) % 380) - 40; R(bx, 150, 26, 4, '#7a2a2a'); R(bx + 24, 146, 4, 5, '#c8102e'); R(bx + 8, 144, 10, 6, '#3a2347');
 }
 function hue(p, t, imgs) {
-  if (imgs.hueBg) cover(p.g, imgs.hueBg, 0, 0, W, H);
-  else drawHueFallback(p, t);
+  if (!imgs.hueBg) return drawHueFallback(p, t);
+  cover(p.g, imgs.hueBg, 0, 0, W, H);
+  if (!isDef(imgs, 'hueBg')) return;
+  const g = p.g, pulse = reduceMotion ? 0 : Math.sin(t / 1100) * 0.05;
+  glow(g, HUE_SUN[0], HUE_SUN[1], 70, 'rgba(255,200,120,A)', 0.3 + pulse);          // mặt trời lặn
+  g.globalAlpha = 0.5;                                                               // vệt nắng lấp lánh trên sông Hương
+  for (let y = HUE_RIVER[0] + 2; y < HUE_RIVER[1]; y += 3) {
+    const off = reduceMotion ? 0 : Math.sin(t / 650 + y) * 5, near = Math.abs(y - 150) < 30;
+    for (let x = ((y * 13) % 27) + off; x < W - 6; x += 27) p.R(x, y, 5, 1, '#ffe2c0');
+    if (near) p.R(HUE_SUN[0] - 10 + (reduceMotion ? 0 : Math.sin(t / 300 + y) * 4), y, 20 - (y - 130) * 0.2, 1, '#fff0b0');
+  }
+  g.globalAlpha = 1;
+  if (!reduceMotion) for (let i = 0; i < 4; i++) { // cò bay về
+    const x = ((t / (55 + i * 9) + i * 85) % 380) - 30, y = 30 + i * 6 + Math.sin(t / 700 + i) * 3, f = Math.sin(t / 120 + i * 2) > 0 ? 1 : 0;
+    p.R(x - 2, y - f, 2, 1, '#2a1d30'); p.R(x, y, 1, 1, '#2a1d30'); p.R(x + 1, y - f, 2, 1, '#2a1d30');
+  }
 }
 /* Chân dung nhạc sĩ (tranh pixel mặc định): bóng người ôm đàn trong khung — không vẽ gương mặt người thật;
    giáo viên có thể cài ảnh chân dung qua "Cài đặt ảnh" */
@@ -529,17 +563,19 @@ function Intro({ onLesson, imgs, sharp }) {
       }
       if (g.scene === 'title') {
         hue(p, now, I);
-        musicianPortrait(p, I, 20, 46, 76, now, sharpRef.current);
+        musicianPortrait(p, I, PORT.x, PORT.y, PORT.s, now, sharpRef.current);
         notes(p, now, 10, [10, 20, 300, 140]);
       } else if (g.scene === 'map') {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 2) : 0;
         drawLifeMap(p, now, g.visited, sh);
       } else if (g.scene === 'compose') {
         hue(p, now, I); ctx.fillStyle = 'rgba(15,8,30,.55)'; ctx.fillRect(0, 0, W, H);
+        glow(ctx, 80, 110, 70, 'rgba(255,200,120,A)', 0.12 + g.comp * 0.25 + (g.holding && !reduceMotion ? Math.sin(now / 90) * 0.04 : 0));
         guitar(p, I, 70, 162, now, g.holding);
         notes(p, now, g.holding || g.comp >= 1 ? 16 : 4, [40, 20, 120, 120]);
       } else if (g.scene === 'finish') {
         hue(p, now, I); ctx.fillStyle = 'rgba(15,8,30,.6)'; ctx.fillRect(0, 0, W, H);
+        glow(ctx, 160, 86, 80, 'rgba(120,200,255,A)', 0.22 + (reduceMotion ? 0 : Math.sin(now / 800) * 0.05));
         globe(p, I, 160, 86, 46, now);
         notes(p, now, 14, [60, 10, 200, 150]);
       }
@@ -587,7 +623,7 @@ function Intro({ onLesson, imgs, sharp }) {
       <div className="relative w-full aspect-video bg-black">
         <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: cuộc đời nhạc sĩ Trịnh Công Sơn" />
         {scene === 'title' && sharp && imgs.musicianPortrait && <img src={imgs.musicianPortrait.src} alt="Chân dung nhạc sĩ Trịnh Công Sơn" data-sharp-portrait
-          className="absolute object-cover pointer-events-none" style={{ left: 20 / W * 100 + '%', top: 46 / H * 100 + '%', width: 76 / W * 100 + '%', height: 76 / H * 100 + '%', imageRendering: 'auto' }} />}
+          className="absolute object-cover pointer-events-none" style={{ left: PORT.x / W * 100 + '%', top: PORT.y / H * 100 + '%', width: PORT.s / W * 100 + '%', height: PORT.s / H * 100 + '%', imageRendering: 'auto' }} />}
         {scene === 'title' && <p className="absolute left-[34%] right-[2%] top-[8%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(8vw, 60px)' }}>TRINH CONG SON</p>}
         {scene === 'title' && <p className="absolute left-[34%] right-[2%] top-[28%] text-center font-pixel text-white drop-shadow-[2px_2px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(3.4vw, 24px)' }}>Trịnh Công Sơn (1939 – 2001)</p>}
         {scene === 'map' && PLACES.map(pl => (visited.includes(pl.k) || mapDone) && <p key={pl.k} className="absolute font-pixel text-amber-950 bg-yellow-300 border-2 border-black px-1 pointer-events-none leading-none whitespace-nowrap" style={{ ...placeLbl(pl), fontSize: 'min(2.6vw, 18px)' }}>{pl.name}</p>)}
@@ -813,7 +849,7 @@ function AssetModal({ assets, setAssets, errors, onClose, sharp, setSharp }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -839,8 +875,8 @@ function AssetModal({ assets, setAssets, errors, onClose, sharp, setSharp }) {
                   <input type="checkbox" className="mt-1 w-5 h-5 accent-yellow-300" checked={sharp} onChange={e => { setSharp(e.target.checked); Sound.play('click'); }} />
                   <span><b className="font-pixel text-lg text-yellow-200">Ảnh tư liệu rõ nét</b><br /><span className="text-xs text-slate-300">Tắt hiệu ứng pixel cho ảnh chân dung thật (image-rendering: auto). Chỉ có tác dụng khi đã cài ảnh.</span></span>
                 </label>)}
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -1127,7 +1163,7 @@ function useImages(assets) {
       const im = new Image();
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
-      im.src = src;
+      im.__src = src; im.src = src;
     });
     return () => { alive = false; };
   }, [assets]);

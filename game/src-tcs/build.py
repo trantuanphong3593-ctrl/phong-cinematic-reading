@@ -1,0 +1,31 @@
+# Ghép 1 file HTML: JS (React đã gói) + CSS Tailwind + phông VT323 (base64) — không tải gì từ mạng.
+import base64, subprocess, pathlib
+r = lambda c: subprocess.run(c, shell=True, check=True)
+r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --loader:.png=dataurl --outfile=build/app.js --log-level=warning')
+r('npx tailwindcss -c tailwind.config.js -i src/input.css -o build/app.css --minify 2>/dev/null')
+F = '/home/claude/w6/fonts/'
+ranges = {
+ 'vietnamese': 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB',
+ 'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
+ 'latin': 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'}
+font = ''.join("@font-face{font-family:'VT323';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}" %
+               (base64.b64encode(open(F + 'vt323-%s-400-normal.woff2' % k, 'rb').read()).decode(), v) for k, v in ranges.items())
+css = open('build/app.css').read(); js = open('build/app.js').read().replace('</script', '<\\/script')
+html = f'''<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- pwa --><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f0c29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Cinematic Reading"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="icon" href="../icons/icon-192.png"><!-- /pwa -->
+<title>Trinh Cong Son · Reading Game</title>
+<!-- Phông VT323 (SIL Open Font License). React 18 (MIT) và Tailwind CSS (MIT) đã gói sẵn trong file. Giọng đọc: Kokoro (Apache 2.0). Mã nguồn: game/src-tcs/ -->
+<style>{font}{css}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>{js}</script>
+</body>
+</html>
+'''
+pathlib.Path('build/trinh-cong-son.html').write_text(html)
+print('OK', len(html)//1024, 'KB')
