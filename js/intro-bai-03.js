@@ -9,7 +9,41 @@
   var W = 320, H = 180, LESSON = 'lesson.html?id=bai-03', DONE_KEY = 'rq-intro-bai-03';
   var $ = function (id) { return document.getElementById(id); };
   var cv = $('cv'), g = cv.getContext('2d');
+  var K = 2;                       // canvas thật 640x360 cho ảnh nét; mọi toạ độ vẽ vẫn là 320x180
+  cv.width = W * K; cv.height = H * K;
   g.imageSmoothingEnabled = false;
+
+  /* ---------------- Ảnh Gemini (12/2026): nền + nhân vật; chưa tải xong thì vẽ tranh pixel cũ ---------------- */
+  var IMG = {}, IMG_BASE = 'lessons/bai-03/img/', IMG_BG = ['dawn', 'city', 'porch'];
+  function im(n) {
+    var x = IMG[n];
+    if (!x) { x = IMG[n] = new Image(); x.src = IMG_BASE + n + (IMG_BG.indexOf(n) >= 0 ? '.webp' : '.png'); }
+    return x.complete && x.naturalWidth ? x : null;
+  }
+  function imOK(list) { for (var i = 0; i < list.length; i++) if (!im(list[i])) return false; return true; }
+  var FAM0 = ['f-gpa', 'f-gma', 'f-dad0', 'f-mom0', 'ynam', 'f-sis0'], FAM1 = ['f-dad1', 'f-mom1', 'mai-happy', 'f-bro1'];
+  ['dawn', 'city', 'porch', 'gnam', 'gnam-hat', 'mai-happy'].concat(FAM0, FAM1).forEach(im);
+  var FH = { 'f-gpa': 62, 'f-gma': 58, 'f-dad0': 66, 'f-mom0': 62, 'ynam': 58, 'f-sis0': 44, 'f-dad1': 66, 'f-mom1': 62, 'mai-happy': 58, 'f-bro1': 46, 'gnam': 70, 'gnam-hat': 72 };
+  function softShadow(x, foot, w) {
+    var gr = c.createRadialGradient(x, foot, 0, x, foot, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.32)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    c.save(); c.translate(x, foot); c.scale(1, 0.22); c.translate(-x, -foot); c.fillStyle = gr; c.fillRect(x - w / 2, foot - w / 2, w, w); c.restore();
+  }
+  // Nhân vật ảnh: tâm x, chân y, cao h; thở nhẹ (lệch nhịp theo ph)
+  function person(n, x, foot, h, t, ph) {
+    var p = im(n); if (!p) return;
+    var w = p.naturalWidth * h / p.naturalHeight, br = reduce ? 0 : Math.sin(t / 450 + (ph || 0)) * 0.009, hh = h * (1 + br);
+    c.imageSmoothingEnabled = true; softShadow(x, foot, w * 0.9);
+    c.drawImage(p, x - w / 2, foot - hh, w, hh); c.imageSmoothingEnabled = false;
+  }
+  // Ảnh nền phủ khung (sx, sy, sw, sh là phần ảnh 640x360 cần lấy) vào vùng dx..dx+dw
+  function photo(n, sx, sy, sw, sh, dx, dy, dw, dh) {
+    var p = im(n); if (!p) return false; var k = p.naturalWidth / 640;
+    c.imageSmoothingEnabled = true; c.drawImage(p, sx * k, sy * k, sw * k, sh * k, dx, dy, dw, dh); c.imageSmoothingEnabled = false; return true;
+  }
+  function soft(x, y, r, col, a) {
+    var gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(' + col + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+    c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
@@ -276,6 +310,14 @@
       actions(list);
     },
     draw: function (t) {
+      if (imOK(['dawn', 'city'])) {
+        photo('dawn', 20, 0, 320, 360, 0, 0, 160, 180);
+        photo('city', 300, 0, 320, 360, 160, 0, 160, 180);
+        soft(144, 79, 30, '255,214,150', 0.2 + Math.sin(t / 900) * 0.05);
+        c.fillStyle = 'rgba(80,50,20,.14)'; c.fillRect(0, 0, 160, 180);           // tông hoài cổ bên THEN
+        R(159, 0, 2, H, '#ffffff'); R(158, 0, 1, H, '#000'); R(161, 0, 1, H, '#000');
+        return;
+      }
       // Trái: THEN — làng quê, nhà mái lá, xe đạp
       sky(0, 160, 0, 120, THEN.sky0, THEN.sky1);
       disc(40, 34, 9, 9, '#fff1c4');
@@ -302,6 +344,15 @@
       actions([btn('FIND OUT ▶', 'gold', function () { go('warp'); })]);
     },
     draw: function (t) {
+      if (imOK(['porch', 'gnam', 'mai-happy'])) {
+        photo('porch', 0, 0, 640, 360, 0, 0, W, H);
+        soft(160, 48, 40, '255,120,80', 0.2 + Math.sin(t / 200) * 0.03);
+        person('gnam', 112, 162, FH.gnam, t, 0); person('mai-happy', 200, 162, 62, t, 2);
+        var by2 = 46 + (reduce ? 0 : Math.round(Math.sin(t / 380)));
+        R(126, by2, 26, 26, '#fff'); R(124, by2 + 2, 30, 22, '#fff'); R(126, by2 + 26, 5, 4, '#fff'); R(123, by2 + 30, 2, 2, '#fff');
+        qmark(133, by2 + 5, 2, (t / 300 | 0) % 2 ? '#e05a3a' : '#3b2614');
+        return;
+      }
       // Hiên nhà hôm nay: tường, cửa sổ, chậu cây, sàn gỗ
       sky(0, W, 0, 120, '#ffe9c2', '#f2b979');
       R(0, 30, W, 98, '#e8d3ae'); for (var x = 0; x < W; x += 16) R(x, 30, 1, 98, '#d6bd92');
@@ -321,9 +372,14 @@
   /* ================= CẢNH 3: GIỮ ĐỂ TUA THỜI GIAN ================= */
   var warp = { p: 0, hold: false, year: 1975, done: false };
   var layA = document.createElement('canvas'), layB = document.createElement('canvas');
-  layA.width = layB.width = W; layA.height = layB.height = H;
+  layA.width = layB.width = W * K; layA.height = layB.height = H * K;
   function drawThen(t) {
-    c = layA.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, W, H);
+    c = layA.getContext('2d'); c.setTransform(K, 0, 0, K, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, W, H);
+    if (imOK(['dawn'].concat(FAM0))) {
+      photo('dawn', 0, 0, 640, 360, 0, 0, W, H);
+      FAM0.forEach(function (k, i) { person(k, 150 + i * 30, 172, FH[k], t, i * 1.7); });
+      c = g; return;
+    }
     R(0, 100, W, 20, THEN.far); R(0, 120, W, 60, THEN.ground); for (var r = 126; r < 180; r += 7) R(0, r, W, 1, THEN.ground2);
     bamboo(6, 150, 70, t); bamboo(122, 150, 58, t + 500);
     thatched(20, 150);
@@ -332,7 +388,12 @@
     c = g;
   }
   function drawNow(t) {
-    c = layB.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, W, H);
+    c = layB.getContext('2d'); c.setTransform(K, 0, 0, K, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, W, H);
+    if (imOK(['city'].concat(FAM1))) {
+      photo('city', 0, 0, 640, 360, 0, 0, W, H);
+      FAM1.forEach(function (k, i) { person(k, 170 + i * 36, 174, FH[k], t, i * 1.7); });
+      c = g; return;
+    }
     city(150, 320, 120, t);
     R(0, 120, W, 60, NOW.ground); for (var r = 150; r < 180; r += 6) R(0, r, W, 1, NOW.ground2); R(0, 150, W, 2, '#c9d6e8');
     apartment(16, 152);
@@ -387,11 +448,11 @@
       sky(0, W, 0, 120, pl.sky0, pl.sky1);
       disc(40, 30, 9, 9, mix('#fff1c4', '#ffffff', p));
       drawThen(t); drawNow(t);
-      g.drawImage(layA, 0, 0);
+      g.drawImage(layA, 0, 0, W, H);
       if (p > 0) { // ô 8x8 lần lượt đổi từ THEN sang NOW
         g.save(); g.beginPath();
         for (var y = 0; y < H; y += 8) for (var x = 0; x < W; x += 8) if (hash(x >> 3, (y >> 3) + 50) < p) g.rect(x, y, 8, 8);
-        g.clip(); sky(0, W, 0, 120, pl.sky0, pl.sky1); g.drawImage(layB, 0, 0); g.restore();
+        g.clip(); sky(0, W, 0, 120, pl.sky0, pl.sky1); g.drawImage(layB, 0, 0, W, H); g.restore();
       }
       if (warp.hold && !reduce) for (var k = 0; k < 14; k++) { var lx = hash(k, (t / 60) | 0) * W; R(lx, hash(k + 9, (t / 60) | 0) * H, 1, 10, 'rgba(255,255,255,.5)'); }
     }
@@ -545,7 +606,8 @@
     leave: function () { $('finish').hidden = true; },
     draw: function (t) {
       S.title.draw(t);
-      put('gnamHappy', 112, 170, 2); put('maiHappy', 160, 170, 2);
+      if (imOK(['gnam-hat', 'mai-happy'])) { person('gnam-hat', 128, 172, 74, t, 0); person('mai-happy', 192, 172, 64, t, 2); }
+      else { put('gnamHappy', 112, 170, 2); put('maiHappy', 160, 170, 2); }
       if (!reduce) for (var k = 0; k < 40; k++) {
         var x = hash(k, 1) * W, y = ((t / 18 + hash(k, 2) * H * 3) % (H + 20)) - 10;
         R(x + Math.sin(t / 300 + k) * 4, y, 2, 2, ['#ffd84a', '#ff4d6d', '#7dffa4', '#3fb8ff', '#ffffff'][k % 5]);
@@ -562,6 +624,7 @@
     var dt = lastT ? Math.min(100, now - lastT) : 16; lastT = now;
     var sc = S[scene];
     if (sc.update) sc.update(dt);
+    g.setTransform(K, 0, 0, K, 0, 0);
     c = g; sc.draw(now);
     if (fade > 0) {
       fade += dt / 330;

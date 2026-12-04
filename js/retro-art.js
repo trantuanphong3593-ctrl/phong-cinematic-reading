@@ -617,6 +617,8 @@ function render(c, s, t, st) {
   st = st || {};
   const b = BG[key(s.bg)];
   c.imageSmoothingEnabled = false;
+  // Bài 3: ảnh Gemini (js/art-bai03.js); chưa tải được ảnh thì vẽ tranh pixel như cũ.
+  if (window.RetroImg && window.RetroImg.render(c, s, t, st, () => { c.imageSmoothingEnabled = false; b.draw(c, t, st, s); })) return;
   b.draw(c, t, st, s);
   const PAc = window.PixelArt && window.PixelArt.chars;
   if (s.type === 'find' && b.find && s.targets) {
@@ -656,6 +658,7 @@ function render(c, s, t, st) {
 
 // Vị trí các bạn trong cảnh "find" (toạ độ 320x180) để đặt vùng chạm.
 function findSpots(s) {
+  if (window.RetroImg) { const sp = window.RetroImg.spots(s); if (sp) return sp; }
   const b = BG[key(s.bg)];
   if (!b || !b.find) return null;
   return s.targets.map((tg, k) => ({ x: b.find.xs[k % b.find.xs.length] - 15, y: b.find.foot - 44, w: 30, h: 48 }));
@@ -665,6 +668,8 @@ window.RetroArt = {
   W, H, bgs: BG,
   has: f => !!BG[key(f)],
   music: f => (BG[key(f)] || {}).music || null,
-  render, findSpots, drawText, drawTextC, textW
+  render, findSpots, drawText, drawTextC, textW,
+  // Cảnh dùng ảnh thì canvas gấp đôi (640x360) cho nét; toạ độ vẽ vẫn là 320x180.
+  scale: s => (window.RetroImg && window.RetroImg.has(s) ? 2 : 1)
 };
 })();

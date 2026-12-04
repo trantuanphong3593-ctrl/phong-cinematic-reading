@@ -122,7 +122,10 @@
   function now() { return performance.now() / 1000; }
   function retroPaint() {
     if (!retro.on) return;
+    var k = RA.scale ? RA.scale(retro.scene) : 1;
+    if (pix.width !== RA.W * k) { pix.width = RA.W * k; pix.height = RA.H * k; }
     var g = pix.getContext('2d');
+    g.setTransform(k, 0, 0, k, 0, 0);
     RA.render(g, retro.scene, now(), retro.st);
   }
   function retroLoop(ts) {

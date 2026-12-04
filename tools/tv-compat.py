@@ -97,16 +97,17 @@ function openPop(){if(pop){close();return}
 function outside(e){if(pop&&!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close()}
 function close(){if(pop){pop.parentNode&&pop.parentNode.removeChild(pop);pop=null;lab=null;rng=null;document.removeEventListener('pointerdown',outside,true)}}
 document.addEventListener('keydown',function(e){if(pop&&(e.key==='Escape'||e.key==='Backspace'&&e.target===rng))close()});
-function place(){var m=document.querySelector('button[aria-label="Tắt âm thanh"],button[aria-label="Bật âm thanh"],#btnMute,#btnSound');
+function nudge(){if(!btn||btn.__float||!btn.__m)return;var m=btn.__m,ps=getComputedStyle(m).position;if(ps!=='fixed'&&ps!=='absolute')return;var r=m.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.body).zoom)||1;btn.style.position=ps;btn.style.left='auto';btn.style.right=Math.round((window.innerWidth-r.left/z)+6)+'px';btn.style.top=Math.round(r.top/z)+'px'}
+function place(){nudge();var m=document.querySelector('button[aria-label="Tắt âm thanh"],button[aria-label="Bật âm thanh"],#btnMute,#btnSound');
  if(!m&&!document.querySelector('[data-voice-page]'))return;
  if(btn&&document.body.contains(btn)&&(btn.__float?!m:btn.previousSibling===m))return;
  if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
  btn=mk('button');btn.type='button';btn.setAttribute('aria-label','Âm lượng giọng đọc');btn.title='Âm lượng giọng đọc';
  btn.innerHTML='🗣️<b style="margin-left:4px;font-weight:inherit"></b>';btn.onclick=openPop;
- if(m){btn.className=m.className;m.parentNode.insertBefore(btn,m.nextSibling);btn.__float=false}
+ if(m){btn.className=m.className;m.parentNode.insertBefore(btn,m.nextSibling);btn.__float=false;btn.__m=m}
  else{btn.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147482999;background:#120f26;color:#fff;border:2px solid #ffe27a;border-radius:8px;padding:8px 10px;font-size:18px;cursor:pointer';document.body.appendChild(btn);btn.__float=true}
- paint()}
-document.addEventListener('DOMContentLoaded',place);setInterval(place,800);
+ paint();nudge()}
+document.addEventListener('DOMContentLoaded',place);window.addEventListener('resize',nudge);setInterval(place,800);
 }catch(e){}})();"""
 
 CSS = """.inset-0{top:0;right:0;bottom:0;left:0}.inset-x-0{left:0;right:0}.inset-y-0{top:0;bottom:0}
