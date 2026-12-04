@@ -10,15 +10,33 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import stageImg from './img/stage.png';
+import crossImg from './img/cross.png';
+import maryImg from './img/mary.png';
+import teuImg from './img/teu.png';
+import farmerImg from './img/farmer.png';
+import dragonImg from './img/dragon.png';
+import artistImg from './img/artist.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  stageBg: '',        // nền sân khấu Thủy đình (320x180 hoặc 16:9)
-  maryPortrait: '',   // chân dung Mary (vuông)
-  chuTeuSprite: '',   // con rối Chú Tễu, PNG tách nền
-  crossSectionBg: ''  // mặt cắt hậu trường (320x180 hoặc 16:9)
+  stageBg: stageImg,        // nền sân khấu Thủy đình (320x180 hoặc 16:9)
+  maryPortrait: maryImg,    // chân dung Mary (vuông)
+  chuTeuSprite: teuImg,     // con rối Chú Tễu, PNG tách nền
+  crossSectionBg: crossImg  // mặt cắt hậu trường (320x180 hoặc 16:9)
 };
+/* Hình phụ đi kèm tranh mặc định (chỉ vẽ khi đang dùng ảnh mặc định, vì vị trí đo theo ảnh đó) */
+const SPR_SRC = { farmer: farmerImg, dragon: dragonImg, artist: artistImg };
+const SPR = {};
+if (typeof Image !== 'undefined') Object.keys(SPR_SRC).forEach(k => { const im = new Image(); im.onload = () => { SPR[k] = im; }; im.src = SPR_SRC[k]; });
+const isDef = (imgs, k) => !!imgs[k] && imgs[k].__src === DEFAULT_ASSETS[k];
+/* Mốc đo trên ảnh mặc định (khung 320x180) */
+const ST_WATER = 134, ST_BY = 154;            // sân khấu: mặt hồ, chân rối
+const ST_LAMPS = [[124, 103], [144, 103], [248, 103], [271, 103]];
+const ST_REFL = [[124, 162], [250, 165], [271, 160]];
+const X_WATER = 136;                          // mặt cắt: mặt nước
+const X_LAMPS = [[115, 38], [239, 82], [260, 76]];
 const ASSET_INFO = {
   stageBg: { name: 'Nền sân khấu Thủy đình', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
   maryPortrait: { name: 'Chân dung Mary', hint: 'Ảnh vuông' },
@@ -304,12 +322,39 @@ function pen(g) {
 
 /* Vẽ ảnh người dùng vào khung (phủ kín, cắt phần thừa), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) { // đặt theo tâm dưới (chân rối)
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = false;
+}
+/* Ảnh phụ: vẽ theo tâm dưới, cao h, có thể lật ngang và nghiêng */
+function sprite(g, img, cx, by, h, flip = false, rot = 0, alpha = 1) {
+  if (!img) return;
+  const w = img.width * h / img.height;
+  g.save(); g.globalAlpha = alpha; g.translate(cx, by); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, -w / 2, -h, w, h); g.restore();
+}
+/* Quầng sáng mềm (gradient tròn) */
+function glow(g, x, y, r, col, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0));
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/* Bóng rối in xuống nước + vòng sóng quanh chân */
+function wake(p, t, cx, y, w, a = 1) {
+  const { g } = p;
+  g.globalAlpha = 0.35 * a; g.fillStyle = '#0b2433'; g.beginPath(); g.ellipse(cx, y + 1, w / 2, 2.5, 0, 0, Math.PI * 2); g.fill();
+  const k = reduceMotion ? 0.5 : (t / 900) % 1;
+  g.globalAlpha = 0.55 * (1 - k) * a; g.strokeStyle = '#d6f6ff'; g.lineWidth = 1;
+  g.beginPath(); g.ellipse(cx, y, w / 2 + k * 10, 2 + k * 2, 0, 0, Math.PI * 2); g.stroke();
+  g.globalAlpha = 1;
 }
 
 /* Mặt nước gợn sóng (vẽ chồng lên cả ảnh người dùng) */
@@ -471,7 +516,32 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => {
     const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, dripT = 0;
-    const stage = t => { const im = imgsRef.current.stageBg; if (im) { cover(ctx, im, 0, 0, W, H); ripples(p, t, WATER, H, 0.8); } else { drawStageFallback(p, t); ripples(p, t, WATER, H); } lanterns(p, t, [[84, 68, 14], [236, 68, 14], [130, 50, 10], [190, 50, 10]]); };
+    const OLD_LAMPS = [[84, 68, 14], [236, 68, 14], [130, 50, 10], [190, 50, 10]];
+    const flick = (t, i) => reduceMotion ? 0 : Math.sin(t / 170 + i * 2.1) * 0.5 + Math.sin(t / 53 + i) * 0.3;
+    const stage = t => {
+      const I = imgsRef.current, im = I.stageBg;
+      if (im && isDef(I, 'stageBg')) {
+        cover(ctx, im, 0, 0, W, H);
+        ripples(p, t, ST_WATER + 2, H, 0.35);
+        ST_LAMPS.forEach(([x, y], i) => glow(ctx, x, y, 16 + flick(t, i) * 3, 'rgba(255,170,80,A)', 0.42 + flick(t, i) * 0.1));
+        ST_REFL.forEach(([x, y], i) => { // bóng đèn lồng lung linh dưới nước
+          const sx = reduceMotion ? 0 : Math.sin(t / 300 + i * 1.7) * 2;
+          glow(ctx, x + sx, y, 9, 'rgba(255,110,70,A)', 0.35 + flick(t, i + 3) * 0.12);
+          ctx.globalAlpha = 0.5; p.R(x - 5 + sx, y + 3, 10, 1, '#ffb27a'); p.R(x - 3 - sx, y + 6, 6, 1, '#ff8a5c'); ctx.globalAlpha = 1;
+        });
+        for (let i = 0; i < 9; i++) { // đom đóm quanh cây đa
+          const a = reduceMotion ? 0.6 : (Math.sin(t / 400 + i * 2.3) + 1) / 2;
+          const x = 14 + hash(i, 7) * 90 + (reduceMotion ? 0 : Math.sin(t / 1300 + i) * 6), y = 60 + hash(i, 8) * 70 + (reduceMotion ? 0 : Math.cos(t / 1100 + i) * 4);
+          glow(ctx, x, y, 4, 'rgba(255,240,140,A)', a * 0.8); ctx.globalAlpha = a; p.R(x, y, 1, 1, '#fff7c2'); ctx.globalAlpha = 1;
+        }
+      } else if (im) { cover(ctx, im, 0, 0, W, H); ripples(p, t, WATER, H, 0.8); lanterns(p, t, OLD_LAMPS); }
+      else { drawStageFallback(p, t); ripples(p, t, WATER, H); lanterns(p, t, OLD_LAMPS); }
+    };
+    const pupY = I => isDef(I, 'stageBg') ? ST_BY : 134; // chân rối trên mặt hồ
+    const pup = (I, t, cx, bob, wave) => { // Chú Tễu + vòng sóng khi dùng ảnh mặc định
+      const by = pupY(I); if (isDef(I, 'stageBg')) wake(p, t, cx, by, 22);
+      teu(p, I, cx, by, bob, wave);
+    };
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
@@ -483,7 +553,14 @@ function Intro({ onLesson, imgs }) {
         if (g.ctl >= 1) { g.holding = false; Sound.stopLoop(); Sound.play('splash'); Sound.play('done'); setCtlDone(true); say(SUBS.controlDone); }
       }
       // ---- Vẽ ----
-      if (g.scene === 'title') { stage(now); audience(p, now); }
+      if (g.scene === 'title') {
+        stage(now);
+        if (isDef(I, 'stageBg')) { // Chú Tễu lấp ló chào khán giả
+          const k = reduceMotion ? 1 : Math.min(1, ((now / 1000) % 9) < 6 ? 1 : 0);
+          if (k) pup(I, now, 160 + (reduceMotion ? 0 : Math.sin(now / 1500) * 30), reduceMotion ? 0 : Math.sin(now / 300) * 1.5, now / 260);
+        }
+        audience(p, now);
+      }
       else if (g.scene === 'ask') {
         stage(now); audience(p, now);
         ctx.fillStyle = 'rgba(7,6,15,.55)'; ctx.fillRect(0, 0, W, H);
@@ -498,37 +575,92 @@ function Intro({ onLesson, imgs }) {
       }
       else if (g.scene === 'control') {
         const im = I.crossSectionBg;
-        if (im) { cover(ctx, im, 0, 0, W, H); ripples(p, now, WATER - 2, WATER + 4, 0.6); } else drawCrossFallback(p, now);
-        // Dây + que dưới nước: từ tay nghệ nhân (sau mành) tới bệ con rối
-        const k = g.ctl, tx = 150 + k * 130, bob = reduceMotion ? 0 : Math.sin(now / (g.holding ? 120 : 400)) * (g.holding ? 3 : 1);
-        const hand = [76, WATER - 18];
-        p.R(hand[0] - 2, hand[1] - 2, 6, 4, '#ffdcbc');
-        const sag = 22 * (1 - k) + (g.holding ? 0 : 6 * (1 - k));
-        p.curve(hand[0], hand[1], 96, WATER + 30, 0, '#c9995e');                 // tay → xuống nước
-        p.curve(96, WATER + 30, tx - 6, WATER + 26, sag, '#fff3c4');             // dây 1
-        p.curve(96, WATER + 34, tx + 6, WATER + 28, sag + 4, '#ffd84a');          // dây 2
-        p.R(tx - 10, WATER + 24, 20, 4, '#6b4a2a'); p.R(tx - 1, WATER, 3, 26, '#6b4a2a'); // bàn trượt + trụ dưới nước
-        teu(p, I, tx, WATER + 2, bob, g.holding ? now / 90 : 0);
-        if (g.holding && !reduceMotion) for (let i = 0; i < 6; i++) { const s = (now / 80 + i * 7) % 20; p.R(tx - 16 - i * 4 - s, WATER - 2 - (s % 5), 2, 2, '#bff4ff'); }
-        p.g.globalAlpha = 0.85; p.R(0, WATER, W, 1, '#bff4ff'); p.g.globalAlpha = 1;
+        if (im && isDef(I, 'crossSectionBg')) {
+          cover(ctx, im, 0, 0, W, H);
+          X_LAMPS.forEach(([x, y], i) => glow(ctx, x, y, i ? 12 : 22, 'rgba(255,160,70,A)', 0.4 + flick(now, i) * 0.1));
+          const WL = X_WATER, k = g.ctl, hold = g.holding;
+          const tx = 206 + k * 92, bob = reduceMotion ? 0 : Math.sin(now / (hold ? 120 : 400)) * (hold ? 3 : 1);
+          // Nghệ nhân đứng sau mành, nước ngang hông, tay đẩy sào
+          const A = SPR.artist, ah = 72, aw = A ? A.width * ah / A.height : 68;
+          const push = hold && !reduceMotion ? Math.sin(now / 160) * 2 : 0, breathe = reduceMotion ? 0 : Math.sin(now / 900) * 0.6;
+          const ax = 112 + k * 8 + push, top = WL - 0.72 * ah + breathe;
+          if (A) {
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, WL); ctx.clip(); sprite(ctx, A, ax, top + ah, ah); ctx.restore();
+            ctx.save(); ctx.beginPath(); ctx.rect(0, WL, W, H - WL); ctx.clip(); sprite(ctx, A, ax, top + ah, ah, false, 0, 0.45); ctx.restore();
+          }
+          const tip = [ax + aw / 2 - 1, top + ah - 1];
+          wake(p, now, ax - 6, WL, 30, hold ? 1 : 0.5);
+          // Que + dây dưới nước nối tới bệ con rối
+          const sag = 14 * (1 - k) + (hold ? 0 : 5 * (1 - k));
+          p.R(tx - 10, WL + 22, 20, 3, '#6b4a2a'); p.R(tx - 1, WL, 3, 22, '#6b4a2a');
+          ctx.globalAlpha = 0.9;
+          p.curve(tip[0], tip[1], tx - 8, WL + 23, sag, '#fff3c4');
+          p.curve(tip[0] - 3, tip[1] + 1, tx + 6, WL + 24, sag + 4, '#ffd84a');
+          ctx.globalAlpha = 1;
+          wake(p, now, tx, WL + 1, 22, hold ? 1.2 : 0.6);
+          teu(p, I, tx, WL + 1, bob, hold ? now / 90 : 0);
+          if (hold && !reduceMotion) for (let i = 0; i < 7; i++) { // tia nước bắn sau lưng rối
+            const s2 = (now / 70 + i * 9) % 24; ctx.globalAlpha = 1 - s2 / 24;
+            p.R(tx - 14 - i * 3 - s2, WL - 2 - Math.abs(Math.sin(s2 / 4)) * 6, 2, 2, '#e6fbff'); ctx.globalAlpha = 1;
+          }
+          if (g.ctl >= 1 && !reduceMotion) for (let i = 0; i < 12; i++) { // nước bắn tung khi tới nơi
+            const a2 = i / 12 * Math.PI, r2 = 6 + ((now / 40 + i * 5) % 14);
+            ctx.globalAlpha = 0.8 - r2 / 30; p.R(tx + Math.cos(a2) * r2, WL - Math.sin(a2) * r2 * 0.8, 2, 2, '#e6fbff'); ctx.globalAlpha = 1;
+          }
+          ctx.globalAlpha = 0.5; p.R(0, WL, W, 1, '#d6f6ff'); ctx.globalAlpha = 1;
+        } else {
+          if (im) { cover(ctx, im, 0, 0, W, H); ripples(p, now, WATER - 2, WATER + 4, 0.6); } else drawCrossFallback(p, now);
+          // Dây + que dưới nước: từ tay nghệ nhân (sau mành) tới bệ con rối
+          const k = g.ctl, tx = 150 + k * 130, bob = reduceMotion ? 0 : Math.sin(now / (g.holding ? 120 : 400)) * (g.holding ? 3 : 1);
+          const hand = [76, WATER - 18];
+          p.R(hand[0] - 2, hand[1] - 2, 6, 4, '#ffdcbc');
+          const sag = 22 * (1 - k) + (g.holding ? 0 : 6 * (1 - k));
+          p.curve(hand[0], hand[1], 96, WATER + 30, 0, '#c9995e');                 // tay → xuống nước
+          p.curve(96, WATER + 30, tx - 6, WATER + 26, sag, '#fff3c4');             // dây 1
+          p.curve(96, WATER + 34, tx + 6, WATER + 28, sag + 4, '#ffd84a');          // dây 2
+          p.R(tx - 10, WATER + 24, 20, 4, '#6b4a2a'); p.R(tx - 1, WATER, 3, 26, '#6b4a2a'); // bàn trượt + trụ dưới nước
+          teu(p, I, tx, WATER + 2, bob, g.holding ? now / 90 : 0);
+          if (g.holding && !reduceMotion) for (let i = 0; i < 6; i++) { const s = (now / 80 + i * 7) % 20; p.R(tx - 16 - i * 4 - s, WATER - 2 - (s % 5), 2, 2, '#bff4ff'); }
+          p.g.globalAlpha = 0.85; p.R(0, WATER, W, 1, '#bff4ff'); p.g.globalAlpha = 1;
+        }
         // Nhãn
         p.R(4, 4, 66, 9, 'rgba(0,0,0,.6)');
       }
       else if (g.scene === 'pick') {
         stage(now);
         const t0 = g.pickT, tt = now - t0;
-        if (g.pick === 'rice') { // mạ lúa mọc trên mặt nước, Chú Tễu cấy lúa
+        const D = isDef(I, 'stageBg'), by = pupY(I), mo = reduceMotion ? 0 : 1;
+        if (g.pick === 'rice') { // mạ lúa mọc trên mặt nước, các con rối cấy lúa
           const n = Math.min(14, Math.floor(tt / 160));
-          for (let i = 0; i < n; i++) { const x = 40 + (i % 7) * 36, y = 134 + Math.floor(i / 7) * 14; p.R(x, y - 6, 2, 6, '#43b36b'); p.R(x - 2, y - 8, 2, 4, '#8fe3a6'); p.R(x + 2, y - 8, 2, 4, '#8fe3a6'); }
-          teu(p, I, 160 + Math.sin(now / 500) * 40, 134, Math.sin(now / 150) * 2, now / 150);
-        } else if (g.pick === 'fest') { // pháo hoa
-          teu(p, I, 160, 134, Math.sin(now / 150) * 2, now / 120);
+          for (let i = 0; i < n; i++) {
+            const x = 40 + (i % 7) * 36, y = (D ? 146 : 134) + Math.floor(i / 7) * (D ? 9 : 14), sw = mo * Math.sin(now / 600 + i) * 0.8;
+            if (D) wake(p, now + i * 130, x, y, 8, 0.5);
+            p.R(x, y - 6, 2, 6, '#43b36b'); p.R(x - 2 + sw, y - 8, 2, 4, '#8fe3a6'); p.R(x + 2 + sw, y - 8, 2, 4, '#8fe3a6');
+          }
+          if (D && SPR.farmer) [[78, 0], [246, 1]].forEach(([x0, i]) => { // hai cô thôn nữ cấy lúa, nhún theo nhịp
+            const x = x0 + mo * Math.sin(now / 1400 + i * 2) * 14, dip = mo * Math.max(0, Math.sin(now / 380 + i * 1.5)) * 2;
+            wake(p, now + i * 400, x, by - 2, 20); sprite(ctx, SPR.farmer, x, by - 2 + dip, 34, i === 1, mo * Math.sin(now / 380 + i) * 0.05);
+          });
+          pup(I, now, 160 + mo * Math.sin(now / 500) * 40, mo * Math.sin(now / 150) * 2, now / 150);
+        } else if (g.pick === 'fest') { // rồng phun nước + pháo hoa
+          if (D && SPR.dragon) {
+            const run = ((tt / 5200) % 1), x = -40 + run * 400, y = by - 6 + mo * Math.sin(now / 260) * 4;
+            wake(p, now, x, by - 1, 50, 1);
+            for (let i = 0; i < 8; i++) { const s2 = (now / 60 + i * 11) % 30; ctx.globalAlpha = 1 - s2 / 30; p.R(x - 30 - s2 * 1.5, by - 2 - Math.abs(Math.sin(s2 / 5)) * 8, 2, 2, '#e6fbff'); ctx.globalAlpha = 1; }
+            sprite(ctx, SPR.dragon, x, y, 30, false, mo * Math.cos(now / 260) * 0.08);
+            if (mo && (tt % 2600) < 900) for (let i = 0; i < 14; i++) { // phun nước từ miệng rồng
+              const k2 = ((tt % 2600) / 900 + i / 14) % 1; ctx.globalAlpha = 1 - k2;
+              p.R(x + 26 + k2 * 30, y - 24 - Math.sin(k2 * Math.PI) * 26 + i % 3, 2, 2, '#bff4ff'); ctx.globalAlpha = 1;
+            }
+          }
+          pup(I, now, D ? 248 : 160, mo * Math.sin(now / 150) * 2, now / 120);
           for (let b = 0; b < 3; b++) {
-            const life = ((tt / 1400) + b / 3) % 1, cx = 60 + b * 100, cy = 34 + (b % 2) * 12, cols = ['#ffd84a', '#ff4d6d', '#7dffa4'];
-            for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = life * 26; ctx.globalAlpha = 1 - life; p.R(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2, 2, cols[b]); }
+            const life = ((tt / 1400) + b / 3) % 1, cx = 60 + b * 100, cy = 34 + (b % 2) * 12, cols = ['#ffd84a', '#ff4d6d', '#7dffa4'], gl = ['rgba(255,216,74,A)', 'rgba(255,77,109,A)', 'rgba(125,255,164,A)'];
+            if (D) glow(ctx, cx, cy, 10 + life * 26, gl[b], (1 - life) * 0.35);
+            for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = life * 26; ctx.globalAlpha = 1 - life; p.R(cx + Math.cos(a) * r, cy + Math.sin(a) * r + life * life * 6, 2, 2, cols[b]); }
             ctx.globalAlpha = 1;
           }
-        } else teu(p, I, 160, 134, Math.sin(now / 400), 0);
+        } else pup(I, now, 160, mo * Math.sin(now / 400), 0);
         audience(p, now, g.pick ? 1 : 0);
         if (g.pick) for (let i = 0; i < 10; i++) { // tim bay lên từ khán giả
           const life = ((tt / 1800) + hash(i, 3)) % 1, x = 20 + hash(i, 4) * 280, y = 170 - life * 70;
@@ -641,7 +773,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -662,8 +794,8 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                   className="flex-1 min-w-0 min-h-[44px] px-2 text-[16px] bg-slate-950 text-white border-2 border-slate-500 focus:border-yellow-300 outline-none" />
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
-              {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+              {assets[key] !== DEFAULT_ASSETS[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">{DEFAULT_ASSETS[key] ? '↺ Dùng lại ảnh mặc định' : '↺ Dùng lại tranh pixel'}</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -947,7 +1079,7 @@ function useImages(assets) {
       const im = new Image();
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
-      im.src = src;
+      im.__src = src; im.src = src;
     });
     return () => { alive = false; };
   }, [assets]);
