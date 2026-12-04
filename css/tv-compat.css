@@ -1,0 +1,19 @@
+/* Smart TV (12/2026): nạp TRƯỚC style.css / menu.css / intro.css.
+   Trình duyệt mới: các dòng dưới bị style.css ghi đè hoặc nằm trong @supports not → không đổi gì.
+   Trình duyệt TV cũ (không hiểu inset, aspect-ratio, dvh, cqw): dùng các dòng này. */
+.art,.bg,.placeholder,.overlay,.face,.arena img,.hint-svg,.art .pix,.ig-over,.ig-hits,.ig-hold::before,.ig-finish{top:0;right:0;bottom:0;left:0}
+.panes{height:calc(100vh - 120px)}
+@media (max-width:800px){.panes{height:calc(100vh - 140px)}}
+@media (orientation:portrait) and (max-width:700px){.stage{height:calc(100vh - 16px)}}
+@media (orientation:landscape) and (max-height:520px){.stage{height:100vh}}
+@supports not (aspect-ratio:16/9){
+  .lesson-cover{height:0;padding-top:56.25%}
+  .lesson-cover img{position:absolute;top:0;left:0}
+  .lesson-cover.no-cover{height:auto;padding-top:0;min-height:120px}
+  .stage{height:56.25vw;max-height:562px}
+  .vign canvas{height:18vw}
+  .ig-frame{height:0;padding-top:56.25%;width:100%}
+  .ig-frame canvas{position:absolute;top:0;left:0}
+}
+@supports not (width:1cqw){.ig-frame{width:100%;max-width:calc((100vh - 9rem) * 1.7778);margin:0 auto}}
+html.tv button:focus,html.tv a:focus,html.tv [tabindex]:focus,html.tv input:focus,html.tv select:focus{outline:4px solid #ffe27a!important;outline-offset:2px}

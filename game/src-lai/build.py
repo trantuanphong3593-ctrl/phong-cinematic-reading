@@ -29,3 +29,9 @@ html = f'''<!DOCTYPE html>
 '''
 pathlib.Path('build/lai-village.html').write_text(html)
 print('OK', len(html)//1024, 'KB')
+
+# Smart TV (12/2026): hạ chuẩn JS cho TV đời cũ + chế độ TV — xem tools/tv-compat.py
+import os as _o, subprocess as _s, glob as _g
+for _t in ['../../tools/tv-compat.py', '/home/claude/phong-cinematic-reading/tools/tv-compat.py']:
+    if _o.path.exists(_t):
+        _s.run(['python3', _t] + _g.glob('build/*.html')); break

@@ -24,11 +24,14 @@
   var apiUrl = '', classes = [], others = [], box = $('login'), main = document.querySelector('.menu-main'), filter = $('filter');
 
   function who() { var w = get(WHO); return w && w.ten && w.lop && (w.stt || w.khac) ? w : null; }
+  /* TV đời cũ không hiểu \p{L}: dựng bằng RegExp, lỗi thì dùng bảng chữ Latin + tiếng Việt */
+  var NAME_RE = (function () { try { return new RegExp("^\\p{L}[\\p{L}\\p{M} .'-]{1,59}$", 'u'); }
+    catch (e) { return /^[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F .'-]{1,59}$/; } })();
   /* Họ tên gõ tay: gọn khoảng trắng, viết hoa chữ đầu mỗi tiếng; trả '' nếu không hợp lệ (máy chủ kiểm lại) */
   function cleanName(s) {
     var t = String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().split(' ').map(function (x) {
       return x.charAt(0).toLocaleUpperCase('vi') + x.slice(1).toLocaleLowerCase('vi'); }).join(' ');
-    return /^\p{L}[\p{L}\p{M} .'-]{1,59}$/u.test(t) && t.split(' ').length >= 2 ? t : '';
+    return NAME_RE.test(t) && t.split(' ').length >= 2 ? t : '';
   }
   function gradeOf(lop) { var m = /^(\d)/.exec(lop || ''); return m ? m[1] : 'all'; }
   function showLessons(on) { main.hidden = !on; filter.hidden = !on; }

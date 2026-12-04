@@ -49,10 +49,13 @@
   /* ---------- Kiểm tra dữ liệu (máy chủ kiểm tra lại lần nữa) ---------- */
   function cleanClass(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ''); }
   function isOther(lop) { return /^\d$/.test(lop); }   // "lớp khác": nhập họ tên
+  /* TV đời cũ không hiểu \p{L}: dựng bằng RegExp, lỗi thì dùng bảng chữ Latin + tiếng Việt */
+  var NAME_RE = (function () { try { return new RegExp("^\\p{L}[\\p{L}\\p{M} .'-]{1,59}$", 'u'); }
+    catch (e) { return /^[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F .'-]{1,59}$/; } })();
   function cleanName(v) {
     var t = String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim().split(' ').map(function (x) {
       return x.charAt(0).toLocaleUpperCase('vi') + x.slice(1).toLocaleLowerCase('vi'); }).join(' ');
-    return /^\p{L}[\p{L}\p{M} .'-]{1,59}$/u.test(t) && t.split(' ').length >= 2 ? t : '';
+    return NAME_RE.test(t) && t.split(' ').length >= 2 ? t : '';
   }
   function checkWho(lop, stt, ten) {
     if (!lop) return 'Nhập mã lớp (ví dụ 9/5).';
