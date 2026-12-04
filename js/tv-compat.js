@@ -27,3 +27,61 @@ var zoomable=!!document.querySelector('script[src*="menu.js"]')||/index\.html$|\
 function fit(){if(!zoomable||!document.body)return;var k=Math.max(1,Math.min(1.9,(window.innerWidth||1280)/1100));document.body.style.zoom=k}
 window.addEventListener('resize',fit);document.addEventListener('DOMContentLoaded',fit);fit();
 }catch(e){}})();
+/* Âm lượng giọng đọc: nút 🗣️ cạnh nút loa (0–200%, lưu rq-voice-vol) */
+(function(){try{var K='rq-voice-vol',v=1,ctx=null,MAX=2;
+try{var s=parseFloat(localStorage.getItem(K));if(s>=0&&s<=MAX)v=s}catch(e){}
+function AC(){if(ctx)return ctx;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ctx=new C()}catch(e){ctx=null}return ctx}
+function wake(){if(v>1){var c=AC();if(c&&c.state!=='running'&&c.resume)try{c.resume()}catch(e){}}}
+['pointerdown','touchstart','keydown','mousedown'].forEach(function(t){document.addEventListener(t,wake,true)});
+function isVoice(a){return a&&!a.loop&&a.tagName==='AUDIO'}
+function apply(a){if(!isVoice(a))return;
+ if(a.__rqG){a.__rqG.gain.value=v;a.volume=1;return}
+ if(v>1){var c=AC();if(c&&c.state==='running'&&c.createMediaElementSource){try{var n=c.createMediaElementSource(a),g=c.createGain();g.gain.value=v;n.connect(g);g.connect(c.destination);a.__rqG=g;a.volume=1;return}catch(e){}}a.volume=1;return}
+ a.volume=v}
+var live=[];
+var P=window.HTMLMediaElement&&HTMLMediaElement.prototype;
+if(P&&P.play){var op=P.play;P.play=function(){try{apply(this);if(isVoice(this)){live.push(this);if(live.length>8)live.shift()}}catch(e){}return op.apply(this,arguments)}}
+if(window.speechSynthesis&&speechSynthesis.speak){var sp=speechSynthesis.speak;speechSynthesis.speak=function(u){try{u.volume=Math.min(1,v)}catch(e){}return sp.apply(speechSynthesis,arguments)}}
+function set(n){v=Math.max(0,Math.min(MAX,Math.round(n*10)/10));try{localStorage.setItem(K,String(v))}catch(e){}wake();live.forEach(function(a){try{apply(a)}catch(e){}});paint()}
+window.rqVoiceVol={get:function(){return v},set:set};
+/* Nút 🗣️ cạnh nút loa; trang không có nút loa thì nút nổi góc dưới trái */
+var btn=null,pop=null,lab=null,rng=null;
+function pct(){return Math.round(v*100)+'%'}
+function paint(){if(btn){var bb=btn.querySelector('b');bb.textContent=pct();bb.style.display=btn.__float?'':'none'}if(lab)lab.textContent=pct();if(rng&&+rng.value!==Math.round(v*100))rng.value=Math.round(v*100)}
+function mk(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
+function openPop(){if(pop){close();return}
+ var r=btn.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.body).zoom)||1;
+ pop=mk('div','position:fixed;z-index:2147483000;background:#120f26;color:#fff;border:3px solid #ffe27a;border-radius:8px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.6);font-family:inherit;width:min(300px,92vw);font-size:16px;line-height:1.3');
+ pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Âm lượng giọng đọc');
+ var top=Math.min(window.innerHeight-170,(r.bottom/z)+6),left=Math.max(6,Math.min(window.innerWidth-310,(r.right/z)-300));
+ if(!btn.__float){pop.style.top=top+'px';pop.style.left=left+'px'}else{pop.style.left='8px';pop.style.bottom='64px'}
+ var h=mk('div','display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;color:#ffe27a');
+ h.appendChild(mk('span','','🗣️ Âm lượng giọng đọc'));
+ var x=mk('button','background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:0 4px','✕');x.type='button';x.setAttribute('aria-label','Đóng');x.onclick=close;h.appendChild(x);pop.appendChild(h);
+ var row=mk('div','display:flex;align-items:center;gap:8px');
+ var bs='min-width:40px;min-height:40px;border:2px solid #ffe27a;background:#221d3d;color:#ffe27a;font-size:22px;border-radius:6px;cursor:pointer';
+ var minus=mk('button',bs,'−');minus.type='button';minus.setAttribute('aria-label','Nhỏ hơn');minus.onclick=function(){set(v-0.1)};
+ var plus=mk('button',bs,'+');plus.type='button';plus.setAttribute('aria-label','To hơn');plus.onclick=function(){set(v+0.1)};
+ rng=mk('input','flex:1;min-width:0;accent-color:#ffe27a;height:28px');rng.type='range';rng.min='0';rng.max=String(MAX*100);rng.step='10';rng.value=String(Math.round(v*100));rng.setAttribute('aria-label','Âm lượng giọng đọc');
+ rng.oninput=function(){set(+rng.value/100)};
+ row.appendChild(minus);row.appendChild(rng);row.appendChild(plus);pop.appendChild(row);
+ var f=mk('div','display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:#c9c3ee');
+ lab=mk('b','font-size:20px;color:#fff',pct());f.appendChild(lab);
+ var rs=mk('button','background:none;border:1px solid #6c63a8;color:#c9c3ee;border-radius:6px;padding:4px 8px;cursor:pointer;font-family:inherit','Mặc định 100%');rs.type='button';rs.onclick=function(){set(1)};f.appendChild(rs);pop.appendChild(f);
+ pop.appendChild(mk('div','margin-top:6px;font-size:12px;color:#9a93c9','Trên 100%: tăng thêm cho loa nhỏ / phòng ồn.'));
+ document.body.appendChild(pop);try{rng.focus()}catch(e){}
+ setTimeout(function(){document.addEventListener('pointerdown',outside,true)},0)}
+function outside(e){if(pop&&!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close()}
+function close(){if(pop){pop.parentNode&&pop.parentNode.removeChild(pop);pop=null;lab=null;rng=null;document.removeEventListener('pointerdown',outside,true)}}
+document.addEventListener('keydown',function(e){if(pop&&(e.key==='Escape'||e.key==='Backspace'&&e.target===rng))close()});
+function place(){var m=document.querySelector('button[aria-label="Tắt âm thanh"],button[aria-label="Bật âm thanh"],#btnMute,#btnSound');
+ if(!m&&!document.querySelector('[data-voice-page]'))return;
+ if(btn&&document.body.contains(btn)&&(btn.__float?!m:btn.previousSibling===m))return;
+ if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
+ btn=mk('button');btn.type='button';btn.setAttribute('aria-label','Âm lượng giọng đọc');btn.title='Âm lượng giọng đọc';
+ btn.innerHTML='🗣️<b style="margin-left:4px;font-weight:inherit"></b>';btn.onclick=openPop;
+ if(m){btn.className=m.className;m.parentNode.insertBefore(btn,m.nextSibling);btn.__float=false}
+ else{btn.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147482999;background:#120f26;color:#fff;border:2px solid #ffe27a;border-radius:8px;padding:8px 10px;font-size:18px;cursor:pointer';document.body.appendChild(btn);btn.__float=true}
+ paint()}
+document.addEventListener('DOMContentLoaded',place);setInterval(place,800);
+}catch(e){}})();
