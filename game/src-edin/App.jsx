@@ -4,7 +4,8 @@
      → chọn tháng lễ hội Fringe (August / December) + bắn pháo hoa trên vườn Princess Street → bưu thiếp 4 điểm vàng.
      Giọng AI Kokoro: bài đọc bm_george (Anh-Anh), câu hướng dẫn af_heart; 1437 / Holyroodhouse viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá thủ đô Edinburgh" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-edin-img.py); lâu đài lúc chiều tối, 2 bạn du khách đi bộ,
+     rương đóng, nghệ sĩ đường phố là ảnh riêng (SPR). Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
    Âm thanh retro tự tạo bằng Web Audio (kèn hoàng gia 8-bit, bước chân, mở rương...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,17 +13,35 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_CASTLE from './img/castle.webp';
+import IMG_DUSK from './img/dusk.webp';
+import IMG_MILE from './img/mile.webp';
+import IMG_CHESTOPEN from './img/chestopen.png';
+import IMG_EMBLEM from './img/emblem.png';
+import IMG_CHEST from './img/chest.png';
+import IMG_GIRL from './img/girl.png';
+import IMG_BOY from './img/boy.png';
+import IMG_PIPER from './img/piper.png';
+import IMG_JUGGLER from './img/juggler.png';
+import IMG_MIME from './img/mime.png';
+import IMG_ACROBAT from './img/acrobat.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/castle.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  edinburghCastleBg: '', // lâu đài Edinburgh trên đồi đá & vườn xanh Princess Street (16:9)
-  royalMileBg: '',       // con đường trung cổ Royal Mile (16:9, nên rộng ngang để lia cảnh khi đi bộ)
-  treasureSprite: '',    // vương miện & kho báu — PNG tách nền
-  festivalSprite: ''     // biểu tượng lễ hội nghệ thuật Fringe — PNG tách nền
+  edinburghCastleBg: IMG_CASTLE,   // lâu đài Edinburgh trên đồi đá & vườn xanh Princess Street (16:9) — ảnh Gemini 16-bit 5/12/2026
+  royalMileBg: IMG_MILE,           // con đường trung cổ Royal Mile nhìn ngang (lâu đài bên trái, cung điện Holyroodhouse bên phải)
+  treasureSprite: IMG_CHESTOPEN,   // rương mở có vương miện & kho báu — PNG tách nền
+  festivalSprite: IMG_EMBLEM       // biểu tượng lễ hội Fringe (2 mặt nạ) — PNG tách nền
 };
+/* Nhân vật & đồ vật Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ dusk: IMG_DUSK, chest: IMG_CHEST, girl: IMG_GIRL, boy: IMG_BOY, piper: IMG_PIPER, juggler: IMG_JUGGLER, mime: IMG_MIME, acrobat: IMG_ACROBAT })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  edinburghCastleBg: { name: 'Lâu đài Edinburgh & vườn xanh', hint: 'Ảnh ngang 16:9 (vd 320x180); chừa trời phía trên cho tiêu đề' },
+  edinburghCastleBg: { name: 'Lâu đài Edinburgh & vườn xanh', hint: 'Ảnh ngang 16:9 (vd 640x360); chừa trời phía trên cho tiêu đề' },
   royalMileBg: { name: 'Con đường trung cổ Royal Mile', hint: 'Ảnh ngang 16:9 hoặc rộng hơn (game lia ngang khi đi bộ)' },
   treasureSprite: { name: 'Vương miện & kho báu (tách nền)', hint: 'PNG nền trong suốt' },
   festivalSprite: { name: 'Biểu tượng lễ hội Fringe (tách nền)', hint: 'PNG nền trong suốt, ảnh ngang' }
@@ -302,7 +321,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -336,11 +355,47 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+/* Sprite: đáy giữa tại (x, by), cao h; flip < 0: lật ngang; breathe: thở nhẹ */
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+/* Người vẽ sẵn dáng sải bước nhìn ngang: thân trên nhún, phần dưới hông lắc nghiêng theo nhịp bước (như walker bài 3) */
+function walkerSprite(g, im, x, by, h, t, walking, hip = 0.58, ph0 = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, W0 = im.naturalWidth, H0 = im.naturalHeight, hs = H0 * hip, hd = h * hip;
+  const ph = walking && !reduceMotion ? t / 150 + ph0 : 0, bob = walking ? Math.abs(Math.sin(ph)) * 1.2 : 0, sk = walking ? Math.sin(ph) * 0.14 : 0;
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.save(); g.translate(x, by - h + hd); g.transform(1, 0, sk, 1, 0, 0); g.drawImage(im, 0, hs, W0, H0 - hs, -w / 2, 0, w, h - hd); g.restore();
+  g.drawImage(im, 0, 0, W0, hs + 1, x - w / 2, by - h - bob, w, hd + 1);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function softClouds(g, t, ys, a = 0.3) {
+  ys.forEach((y, i) => { const x = ((i * 157 + (reduceMotion ? 0 : t / 200)) % 440) - 60; g.save(); g.translate(x, y); g.scale(1, 0.32); glow(g, 0, 0, 34, '255,255,255', a); glow(g, 22, -10, 24, '255,255,255', a * 0.8); g.restore(); });
+}
+function gulls(g, t, n = 3) {   // hải âu bay (Edinburgh ở bờ biển phía đông)
+  if (reduceMotion) return;
+  g.strokeStyle = '#2a2a3a'; g.lineWidth = 0.8;
+  for (let i = 0; i < n; i++) {
+    const x = (i * 113 + t / 45) % 360 - 20, y = 34 + i * 9 + Math.sin(t / 400 + i) * 3, f = Math.sin(t / 130 + i) * 2;
+    g.beginPath(); g.moveTo(x - 4, y - f); g.quadraticCurveTo(x - 2, y - 2, x, y); g.quadraticCurveTo(x + 2, y - 2, x + 4, y - f); g.stroke();
+  }
 }
 
 /* ========================= TRANH PIXEL BÀI 21 ========================= */
@@ -387,7 +442,19 @@ function drawCastleFallback(p, t, dusk) {
   disc(110, 166, 10, 3, dusk ? '#3a3a50' : '#9ac8e8'); R(108, 156, 4, 10, dusk ? '#5a5468' : '#c8c0b0'); if (!reduceMotion) R(109, 152 - (Math.floor(t / 150) % 3), 2, 4, '#d8f0ff');   // đài phun nước
 }
 function castle(p, t, imgs, dusk) {
-  if (imgs.edinburghCastleBg) { cover(p.g, imgs.edinburghCastleBg, 0, 0, W, H); if (dusk) { p.g.fillStyle = 'rgba(20,14,60,.45)'; p.g.fillRect(0, 0, W, H); } }
+  const g = p.g;
+  if (isDef(imgs.edinburghCastleBg, 'edinburghCastleBg')) {   // ảnh mặc định: bản ngày + bản chiều tối (cùng bố cục)
+    if (dusk && ready('dusk')) {
+      cover(g, SPR.dusk, 0, 0, W, H);
+      if (!reduceMotion) for (let i = 0; i < 24; i++) {   // dây đèn lễ hội nhấp nháy trên vườn
+        const x = 58 + i * 9.5, y = 140 + Math.sin(i * 0.55) * 4, a = 0.35 + 0.35 * Math.sin(t / 240 + i * 1.3);
+        glow(g, x, y, 3, ['255,90,90', '255,210,100', '110,220,255', '180,140,255'][i % 4], Math.max(0, a));
+      }
+      glow(g, 62, 140, 10, '255,220,140', 0.25); glow(g, 245, 140, 10, '255,220,140', 0.25); glow(g, 180, 138, 10, '255,220,140', 0.22);   // đèn đường
+    } else { cover(g, imgs.edinburghCastleBg, 0, 0, W, H); softClouds(g, t, [14, 30, 22], 0.25); gulls(g, t); }
+    return;
+  }
+  if (imgs.edinburghCastleBg) { cover(g, imgs.edinburghCastleBg, 0, 0, W, H); if (dusk) { g.fillStyle = 'rgba(20,14,60,.45)'; g.fillRect(0, 0, W, H); } }
   else drawCastleFallback(p, t, dusk);
 }
 
@@ -425,8 +492,10 @@ function drawMileFallback(p, t, prog) {
 function royalMile(p, t, imgs, prog) {
   const img = imgs.royalMileBg;
   if (!img) { drawMileFallback(p, t, prog); return; }
-  const r = Math.max(W * 1.35 / img.width, H / img.height), dw = img.width * r, dh = img.height * r;   // ảnh giáo viên: phóng to rồi lia ngang
-  p.g.drawImage(img, Math.round(-(dw - W) * prog), Math.round((H - dh) / 2), Math.round(dw), Math.round(dh));
+  const r = Math.max(W * 1.35 / img.width, H / img.height), dw = img.width * r, dh = img.height * r;   // phóng to rồi lia ngang
+  const def = isDef(img, 'royalMileBg');   // ảnh mặc định: giữ đáy ảnh (mặt đường lát đá) ở đáy khung
+  p.g.imageSmoothingEnabled = true; p.g.drawImage(img, -(dw - W) * prog, def ? H - dh : (H - dh) / 2, dw, dh); p.g.imageSmoothingEnabled = false;
+  if (def) softClouds(p.g, t, [8, 18], 0.22);
 }
 /* Du khách đi bộ (nhìn ngang), step = đang bước */
 function drawWalker(p, x, by, t, walking) {
@@ -469,7 +538,23 @@ function drawFestivalFallback(p, cx, by, t) {
   for (let k = -5; k <= 5; k++) P(cx + 12 + k, y + 11 - Math.round((25 - k * k) / 10), '#10203a');
   if (!reduceMotion) [[-30, -18], [30, -14], [0, -24]].forEach(([dx, dy], i) => { if ((Math.floor(t / 250) + i) % 3) { P(cx + dx, y + dy, '#ffffff'); P(cx + dx - 1, y + dy, '#ffe680'); P(cx + dx + 1, y + dy, '#ffe680'); } });
 }
-function festival(p, imgs, cx, by, t) { if (imgs.festivalSprite) contain(p.g, imgs.festivalSprite, cx, by, 90, 64); else drawFestivalFallback(p, cx, by, t); }
+function festival(p, imgs, cx, by, t, party) {
+  if (!isDef(imgs.festivalSprite, 'festivalSprite')) { if (imgs.festivalSprite) contain(p.g, imgs.festivalSprite, cx, by, 90, 64); else drawFestivalFallback(p, cx, by, t); return; }
+  const g = p.g, dance = (i, sp = 170) => (party && !reduceMotion ? Math.abs(Math.sin(t / sp + i)) * 2.5 : 0), br = i => (reduceMotion ? 0 : Math.sin(t / 650 + i) * 0.012);
+  // nghệ sĩ đường phố ở lối đi trong vườn
+  sprite(g, SPR.piper, 36, 178 - dance(0, 260), 52, 1, party && !reduceMotion ? Math.sin(t / 260) * 0.04 : 0, br(0));
+  sprite(g, SPR.juggler, 86, 178 - dance(1), 48, 1, 0, br(1));
+  for (let k = 0; k < 3; k++) {   // 3 quả bóng tung hứng bay vòng
+    const a = (reduceMotion ? k * 2.1 : t / 260 + k * 2.1), bx = 86 + Math.cos(a) * 9, by2 = 134 - dance(1) - Math.abs(Math.sin(a)) * 16;
+    g.fillStyle = '#e23b3b'; g.beginPath(); g.arc(bx, by2, 1.7, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffb0a0'; g.fillRect(bx - 0.8, by2 - 1, 0.8, 0.8);
+  }
+  sprite(g, SPR.mime, 232, 178 - dance(2), 46, -1, 0, br(2));
+  sprite(g, SPR.acrobat, 282, 178 - dance(3, 140), 50, -1, party && !reduceMotion ? Math.sin(t / 300) * 0.06 : 0, br(3));
+  // biểu tượng lễ hội nổi nhẹ trên trời
+  const fy = reduceMotion ? 0 : Math.sin(t / 700) * 2;
+  glow(g, 160, 150 + fy, 26, '255,230,150', party ? 0.35 : 0.2);
+  sprite(g, imgs.festivalSprite, 160, 170 + fy, 32);
+}
 /* Pháo hoa 8-bit: danh sách các chùm nổ {x, y, t0, c} */
 const FW_COLORS = ['#ff5a5a', '#ffd166', '#6ae0ff', '#b48cff', '#7dff8a', '#ffffff'];
 function drawFireworks(p, list, now) {
@@ -542,12 +627,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, stp = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'mile') {
         if (g.holding && g.walk < 1) {
           g.walk = Math.min(1, g.walk + dt / 6000);
@@ -568,11 +653,27 @@ function Intro({ onLesson, imgs }) {
         castle(p, now, I, false);
       } else if (g.scene === 'mile') {
         royalMile(p, now, I, g.walk);
-        drawWalker(p, 120, 166, now, g.holding);
-        drawChest(p, 262, 172, g.open, now, I.treasureSprite);
+        if (isDef(I.royalMileBg, 'royalMileBg') && ready('girl')) {   // 2 bạn du khách đi bộ trên mặt đường lát đá
+          const walking = g.holding && g.walk < 1;
+          [[112, 'girl', 0], [146, 'boy', 1.6]].forEach(([x, k, ph]) => {
+            ctx.save(); ctx.translate(x, 170); ctx.scale(1, 0.2); glow(ctx, 0, 0, 12, '0,0,0', 0.3); ctx.restore();
+            walkerSprite(ctx, SPR[k], x, 170, 50, now, walking, 0.56, ph);
+          });
+        } else drawWalker(p, 120, 166, now, g.holding);
+        if (isDef(I.treasureSprite, 'treasureSprite') && ready('chest')) {
+          const o = g.open, cx = 266, by = 174;
+          ctx.save(); ctx.translate(cx, by); ctx.scale(1, 0.2); glow(ctx, 0, 0, 22, '0,0,0', 0.35); ctx.restore();
+          if (o <= 0) sprite(ctx, SPR.chest, cx, by, 26);
+          else {
+            glow(ctx, cx, by - 22, 34, '255,220,120', (0.3 + 0.12 * Math.sin(now / 200)) * Math.min(1, o));
+            sprite(ctx, I.treasureSprite, cx, by, 26 + 9 * Math.min(1, o));
+            if (!reduceMotion) for (let k = 0; k < 6; k++) { const a = now / 320 + k * 1.05, r = 16 + (k % 2) * 5; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(now / 150 + k); ctx.fillStyle = '#fff6c0'; ctx.fillRect(cx + Math.cos(a) * r, by - 20 + Math.sin(a) * r * 0.5, 1.2, 1.2); }
+            ctx.globalAlpha = 1;
+          }
+        } else drawChest(p, 262, 172, g.open, now, I.treasureSprite);
       } else if (g.scene === 'fest') {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
-        ctx.save(); ctx.translate(sh, 0); castle(p, now, I, true); drawFireworks(p, g.fw, now); festival(p, I, 252, 176, now); ctx.restore();
+        ctx.save(); ctx.translate(sh, 0); castle(p, now, I, true); drawFireworks(p, g.fw, now); festival(p, I, 252, 176, now, g.party); ctx.restore();
       } else if (g.scene === 'finish') {
         castle(p, now, I, false); ctx.fillStyle = 'rgba(10,8,25,.5)'; ctx.fillRect(0, 0, W, H);
       }
@@ -619,7 +720,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: thành phố Edinburgh, Scotland" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: thành phố Edinburgh, Scotland" />
         {scene === 'title' && <div className="absolute inset-x-[8%] top-[4%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5vw, 38px)' }}>EDINBURGH - ROYAL CITY OF SCOTLAND</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Edinburgh - thành phố hoàng gia của Scotland</p>
@@ -705,7 +806,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định).</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -727,7 +828,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
               {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại ảnh mặc định</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -1012,7 +1113,7 @@ function useImages(assets) {
     Object.keys(DEFAULT_ASSETS).forEach(key => {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
-      const im = new Image();
+      const im = new Image(); im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
