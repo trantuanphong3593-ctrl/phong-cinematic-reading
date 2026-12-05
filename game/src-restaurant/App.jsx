@@ -4,7 +4,8 @@
      Waiter bm_george · Mark am_puck · Mark's dad bm_fable · Mark's mum bf_emma · Mark's sister bf_isabella (4 giọng UK giáo viên chọn 1/12).
      Tên tiếng Việt (canh chua) được viết lại cách đọc khi tạo giọng (tools/viet.py).
    Phần 2: Game bài học "Phục vụ bàn gia đình Mark" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel.
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-rest-img.py); gia đình Mark (ngồi sau bàn), người phục vụ đi bưng khay,
+     từng món ăn / đồ uống, bàn tiệc nhìn từ trên là ảnh riêng (SPR). Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel.
    Âm thanh retro tự tạo bằng Web Audio. Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,17 +13,46 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_REST from './img/rest.webp';
+import IMG_FEAST from './img/feast.webp';
+import IMG_PORTRAIT from './img/waiter_portrait.png';
+import IMG_TRAYFULL from './img/tray_full.png';
+import IMG_CAN from './img/can.png';
+import IMG_TABLEFRONT from './img/tablefront.png';
+import IMG_DAD from './img/dad.png';
+import IMG_MUM from './img/mum.png';
+import IMG_MARK from './img/mark.png';
+import IMG_SISTER from './img/sister.png';
+import IMG_WAITER from './img/waiter.png';
+import IMG_WAITERWALK from './img/waiterwalk.png';
+import IMG_WATER from './img/water.png';
+import IMG_TEA from './img/tea.png';
+import IMG_TRAY from './img/tray.png';
+import IMG_SOUP from './img/soup.png';
+import IMG_PORK from './img/pork.png';
+import IMG_CHICKEN from './img/chicken.png';
+import IMG_TOFU from './img/tofu.png';
+import IMG_ROLLS from './img/rolls.png';
+import IMG_VEG from './img/veg.png';
+import IMG_FISH from './img/fish.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  restaurantBg: '',   // nền nhà hàng (320x180 hoặc 16:9)
-  waiterPortrait: '', // chân dung người phục vụ (vuông)
-  foodTraySprite: '', // khay món ăn, PNG tách nền (ngang)
-  drinkSprite: ''     // lon nước bí đao, PNG tách nền (dọc)
+  restaurantBg: IMG_REST,       // nền nhà hàng (16:9) — ảnh Gemini 16-bit 5/12/2026, bàn gia đình Mark bên phải
+  waiterPortrait: IMG_PORTRAIT, // chân dung người phục vụ (vuông)
+  foodTraySprite: IMG_TRAYFULL, // khay món ăn, PNG tách nền (ngang)
+  drinkSprite: IMG_CAN          // lon nước bí đao, PNG tách nền (dọc)
 };
+/* Ảnh Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ feast: IMG_FEAST, tablefront: IMG_TABLEFRONT, dad: IMG_DAD, mum: IMG_MUM, mark: IMG_MARK, sister: IMG_SISTER, waiter: IMG_WAITER, waiterwalk: IMG_WAITERWALK,
+  water: IMG_WATER, tea: IMG_TEA, tray: IMG_TRAY, soup: IMG_SOUP, pork: IMG_PORK, chicken: IMG_CHICKEN, tofu: IMG_TOFU, rolls: IMG_ROLLS, veg: IMG_VEG, fish: IMG_FISH })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  restaurantBg: { name: 'Nền nhà hàng', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
+  restaurantBg: { name: 'Nền nhà hàng', hint: 'Ảnh ngang 16:9 (vd 640x360)' },
   waiterPortrait: { name: 'Chân dung người phục vụ', hint: 'Ảnh vuông' },
   foodTraySprite: { name: 'Khay món ăn (tách nền)', hint: 'PNG nền trong suốt, ảnh ngang' },
   drinkSprite: { name: 'Lon nước bí đao (tách nền)', hint: 'PNG nền trong suốt, ảnh dọc' }
@@ -279,7 +309,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -313,11 +343,50 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+/* Người vẽ sẵn dáng sải bước nhìn ngang: thân trên nhún, phần dưới hông lắc nghiêng theo nhịp bước */
+function walkerSprite(g, im, x, by, h, t, walking, hip = 0.55) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, W0 = im.naturalWidth, H0 = im.naturalHeight, hs = H0 * hip, hd = h * hip;
+  const ph = walking && !reduceMotion ? t / 150 : 0, bob = walking ? Math.abs(Math.sin(ph)) * 1.2 : 0, sk = walking ? Math.sin(ph) * 0.14 : 0;
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.save(); g.translate(x, by - h + hd); g.transform(1, 0, sk, 1, 0, 0); g.drawImage(im, 0, hs, W0, H0 - hs, -w / 2, 0, w, h - hd); g.restore();
+  g.drawImage(im, 0, 0, W0, hs + 1, x - w / 2, by - h - bob, w, hd + 1);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function steam(g, t, x, y, n = 4, spread = 8, hgt = 18) {   // hơi nóng toả mềm
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++) { const ph = ((t / 1500) + i / n) % 1; glow(g, x - spread / 2 + (i / n) * spread + Math.sin(t / 400 + i) * 2, y - ph * hgt, 2.5 + ph * 4, '255,255,255', 0.35 * (1 - ph)); }
+}
+/* Ảnh mặc định: gia đình Mark ngồi sau bàn bên phải (thắt lưng y 128), mép trước bàn (SPR.tablefront) vẽ đè lên; đèn lồng toả sáng, hơi bếp bốc lên */
+const FAMILY = [['dad', 205, 0.297], ['mum', 234, 0.297], ['mark', 263, 0.297], ['sister', 292, 0.297]];
+function restaurantImg(p, t, imgs, family = true) {
+  const g = p.g;
+  cover(g, imgs.restaurantBg, 0, 0, W, H);
+  [[18, 14], [118, 30], [198, 26], [258, 22]].forEach(([x, y], i) => glow(g, x, y, 20, '255,170,80', 0.22 + (reduceMotion ? 0 : Math.sin(t / 700 + i * 1.7) * 0.05)));
+  steam(g, t, 58, 70, 5, 12, 22);
+  if (!family) return;
+  FAMILY.forEach(([k, x, s], i) => { if (ready(k)) sprite(g, SPR[k], x, 129, SPR[k].naturalHeight * s, 1, 0, reduceMotion ? 0 : Math.sin(t / 650 + i * 1.4) * 0.015); });
+  if (ready('tablefront')) { g.imageSmoothingEnabled = true; g.drawImage(SPR.tablefront, 191.2, 120, 129, 60); g.imageSmoothingEnabled = false; }
 }
 
 
@@ -362,7 +431,8 @@ function drawRestaurantFallback(p, t) {
   R(204, 132, 8, 4, '#ffffff'); R(232, 132, 8, 4, '#ffffff'); R(260, 132, 8, 4, '#ffffff'); R(282, 132, 8, 4, '#ffffff'); // chén
 }
 function restaurant(p, t, imgs) {
-  if (imgs.restaurantBg) cover(p.g, imgs.restaurantBg, 0, 0, W, H);
+  if (isDef(imgs.restaurantBg, 'restaurantBg')) restaurantImg(p, t, imgs);
+  else if (imgs.restaurantBg) cover(p.g, imgs.restaurantBg, 0, 0, W, H);
   else drawRestaurantFallback(p, t);
 }
 
@@ -411,7 +481,18 @@ function drawTrayFallback(p, cx, cy, t, soup, show) {
     if (!reduceMotion) for (let i = 0; i < 4; i++) { const life = ((t / 1500) + i / 4) % 1; p.g.globalAlpha = 0.6 * (1 - life); R(cx - 6 + i * 4, cy - 8 - life * 16, 2, 3, '#ffffff'); p.g.globalAlpha = 1; }
   }
 }
+/* Ảnh mặc định: khay gỗ + từng món hiện dần (show), tô canh chua ở giữa (soup) có hơi nóng */
+function trayImg(g, cx, cy, t, soup, show, sc = 1) {
+  const tw = 176 * sc, th = tw * SPR.tray.naturalHeight / SPR.tray.naturalWidth;
+  g.save(); g.translate(cx, cy + th * 0.42); g.scale(1, 0.25); glow(g, 0, 0, tw * 0.55, '0,0,0', 0.4); g.restore();
+  sprite(g, SPR.tray, cx, cy + th / 2, th);
+  const d = 46 * sc, place = (k, dx, dy, on) => { if (on && ready(k)) sprite(g, SPR[k], cx + dx * sc, cy + dy * sc + d * 0.42, d * SPR[k].naturalHeight / SPR[k].naturalWidth); };
+  place('pork', -50, -16, show.pork); place('chicken', 50, -16, show.chicken); place('veg', 0, -30, show.chicken);
+  place('tofu', -46, 18, show.tofu); place('rolls', 46, 18, show.rolls);
+  if (soup === 'shrimp') { place('soup', 0, 4, true); steam(g, t, cx, cy - 8 * sc, 4, 12 * sc, 20); }
+}
 function tray(p, imgs, cx, cy, t, soup, show) {
+  if (isDef(imgs.foodTraySprite, 'foodTraySprite') && ready('tray')) { trayImg(p.g, cx, cy, t, soup, show); return; }
   if (imgs.foodTraySprite) contain(p.g, imgs.foodTraySprite, cx, cy + 30, 150, 72);
   else drawTrayFallback(p, cx, cy, t, soup, show);
 }
@@ -431,15 +512,26 @@ function can(p, imgs, x, y, t, open) {
 }
 /* Lon nhỏ (trên khay, trên bàn) */
 function canSmall(p, imgs, x, y) {
-  if (imgs.drinkSprite) { contain(p.g, imgs.drinkSprite, x, y, 8, 13); return; }
+  if (imgs.drinkSprite) { contain(p.g, imgs.drinkSprite, x, y, 9, 14); return; }
   const { R } = p; R(x - 3, y - 11, 6, 11, '#2e8b57'); R(x - 3, y - 8, 6, 3, '#f6ecd0'); R(x - 3, y - 12, 6, 1, '#c0c0c0'); R(x - 3, y - 11, 1, 11, '#4fbf7f');
 }
 /* Chai nước khoáng, ly trà xanh */
+function waterS(g, x, y, h = 14) { sprite(g, SPR.water, x, y, h); }
+function teaS(g, x, y, h = 10) { sprite(g, SPR.tea, x, y, h); }
 function water(p, x, y) { const { R } = p; R(x - 4, y - 24, 8, 24, '#bfe6f7'); R(x - 4, y - 14, 8, 6, '#1f6bb5'); R(x - 2, y - 28, 4, 4, '#1f6bb5'); R(x - 3, y - 22, 1, 6, '#ffffff'); }
 function tea(p, x, y) { const { R } = p; R(x - 5, y - 12, 10, 12, '#ffffff'); R(x - 4, y - 10, 8, 8, '#9bc53d'); R(x + 5, y - 9, 3, 5, '#ffffff'); }
 
 /* Cảnh cuối: bàn tiệc nhìn từ trên xuống, toả sáng */
 function drawFeastTable(p, t, imgs) {
+  if (isDef(imgs.restaurantBg, 'restaurantBg') && ready('feast')) {   // ảnh mặc định: bàn tiệc Gemini nhìn từ trên, tia sáng xoay, hơi nóng, lấp lánh
+    const g = p.g; cover(g, SPR.feast, 0, 0, W, H);
+    g.fillStyle = 'rgba(30,15,5,.25)'; g.fillRect(0, 0, W, 56);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + (reduceMotion ? 0 : t / 4000); g.globalAlpha = 0.08; p.line(160, 92, 160 + Math.cos(a) * 200, 92 + Math.sin(a) * 200, '#ffe27a'); g.globalAlpha = 1; }
+    glow(g, 160, 92, 60, '255,230,150', 0.18 + (reduceMotion ? 0 : Math.sin(t / 600) * 0.05));
+    steam(g, t, 160, 80, 5, 18, 26); steam(g, t, 94, 82, 3, 10, 16);
+    for (let i = 0; i < 16; i++) { if (reduceMotion || Math.sin(t / 200 + i * 7) > 0.6) { const x = 30 + hash(i, 1) * 260, y = 50 + hash(i, 2) * 120; g.fillStyle = '#fff6b0'; g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); } }
+    return;
+  }
   const { R, disc } = p;
   p.sky(0, H, '#3a1f12', '#6b3a1e');
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + (reduceMotion ? 0 : t / 4000); p.g.globalAlpha = 0.12; p.line(160, 92, 160 + Math.cos(a) * 200, 92 + Math.sin(a) * 200, '#ffe27a'); p.g.globalAlpha = 1; }
@@ -502,12 +594,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, step = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       // ---- Cập nhật ----
       if (g.scene === 'serve' && g.holding && g.serve < 1) {
         g.serve = Math.min(1, g.serve + dt / 4500);
@@ -533,7 +625,16 @@ function Intro({ onLesson, imgs }) {
         restaurant(p, now, I);
         const k = g.serve, wx = 40 + k * 120;
         // khay đồ uống trên tay người phục vụ
-        if (g.cans >= NEED_CANS) {
+        const defR = isDef(I.restaurantBg, 'restaurantBg') && ready('waiterwalk');
+        if (g.cans >= NEED_CANS && defR) {   // ảnh mặc định: người phục vụ bưng khay đi tới bàn, rồi đặt đồ uống lên bàn
+          const x = 40 + k * 112;
+          if (k < 1) { ctx.save(); ctx.translate(x, 168); ctx.scale(1, 0.2); glow(ctx, 0, 0, 16, '0,0,0', 0.35); ctx.restore(); walkerSprite(ctx, SPR.waiterwalk, x, 168, 66, now, g.holding); }
+          else {
+            sprite(ctx, SPR.waiter, 160, 168, 66, 1, 0, reduceMotion ? 0 : Math.sin(now / 700) * 0.012);
+            waterS(ctx, 214, 122); teaS(ctx, 236, 122); canSmall(p, I, 266, 122); canSmall(p, I, 284, 122);
+            for (let i = 0; i < 10; i++) { const life = (((now - g.doneT) / 1200) + i / 10) % 1; ctx.globalAlpha = 1 - life; p.R(200 + hash(i, 3) * 100, 112 - life * 40, 2, 2, '#ffe27a'); ctx.globalAlpha = 1; }
+          }
+        } else if (g.cans >= NEED_CANS) {
           waiterWalk(p, wx, 150, now, g.holding);
           p.R(wx - 2, 113, 30, 3, '#8c5a2b');
           water(p, wx + 4, 113); tea(p, wx + 13, 113); canSmall(p, I, wx + 21, 113); canSmall(p, I, wx + 27, 113);
@@ -595,7 +696,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: nhà hàng Việt Nam" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: nhà hàng Việt Nam" />
         {scene === 'title' && <p className="absolute left-[32%] right-[2%] top-[6%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(6vw, 46px)' }}>AT A VIETNAMESE RESTAURANT</p>}
         {scene === 'title' && <p className={`${tag} left-[4%] top-[64%]`} style={{ fontSize: 'min(3vw, 20px)' }}>WAITER</p>}
         {scene === 'order' && soup === 'shrimp' && (
@@ -682,7 +783,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định).</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -704,7 +805,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
               {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại ảnh mặc định</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -1006,6 +1107,7 @@ function useImages(assets) {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
       const im = new Image();
+      im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
