@@ -4,7 +4,8 @@
      → làng Cù Lần (chọn hoạt động) → đêm cồng chiêng, lửa trại, thịt heo nướng → album 4 ảnh.
      Giọng AI Kokoro: Tom am_puck · Mi bf_emma (giữ như bài 19); câu hướng dẫn af_heart. Da Lat / Langbiang / Cu Lan viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá chuyến đi Đà Lạt" (Tailwind, 2 cột, khung thoại 2 màu), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-dalat-img.py); nhân vật Tom, Mi, cả nhà cưỡi ngựa / nhảy múa, người K'Ho, bếp nướng là ảnh riêng (SPR).
+     Canvas vẽ gấp đôi (K = 2) cho ảnh nét. Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ làm dự phòng.
    Âm thanh retro tự tạo bằng Web Audio (động cơ jeep, tách chụp ảnh, chiêng trầm, lửa tí tách...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,17 +13,44 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_LANGBIANG from './img/langbiang.webp';
+import IMG_CULAN from './img/culan.webp';
+import IMG_GONG from './img/gong.webp';
+import IMG_JEEP from './img/jeep.png';
+import IMG_JEEPE from './img/jeepe.png';
+import IMG_HORSE_TOM from './img/horse_tom.png';
+import IMG_HORSE_DAD from './img/horse_dad.png';
+import IMG_HORSE_MOM from './img/horse_mom.png';
+import IMG_L0 from './img/local0.png';
+import IMG_L1 from './img/local1.png';
+import IMG_L2 from './img/local2.png';
+import IMG_L3 from './img/local3.png';
+import IMG_L4 from './img/local4.png';
+import IMG_L5 from './img/local5.png';
+import IMG_TOM from './img/tom.png';
+import IMG_MI from './img/mi.png';
+import IMG_TOMDANCE from './img/tomdance.png';
+import IMG_DADDANCE from './img/daddance.png';
+import IMG_MOMDANCE from './img/momdance.png';
+import IMG_GRILL from './img/grill.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  langbiangBg: '',      // đỉnh Langbiang (16:9)
-  cuLanVillageBg: '',   // làng Cù Lần (16:9)
-  gongShowNightBg: '',  // đêm cồng chiêng, lửa trại (16:9)
-  jeepSprite: ''        // xe jeep vượt địa hình — PNG tách nền, đầu xe quay sang phải
+  langbiangBg: IMG_LANGBIANG,    // đỉnh Langbiang (16:9) — ảnh Gemini 16-bit 5/12/2026
+  cuLanVillageBg: IMG_CULAN,     // làng Cù Lần (16:9)
+  gongShowNightBg: IMG_GONG,     // đêm cồng chiêng, lửa trại (16:9)
+  jeepSprite: IMG_JEEP           // xe jeep có cả nhà Tom — PNG tách nền, đầu xe quay sang phải
 };
+/* Nhân vật & đồ vật Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ jeepe: IMG_JEEPE, horseTom: IMG_HORSE_TOM, horseDad: IMG_HORSE_DAD, horseMom: IMG_HORSE_MOM, l0: IMG_L0, l1: IMG_L1, l2: IMG_L2, l3: IMG_L3, l4: IMG_L4, l5: IMG_L5,
+  tom: IMG_TOM, mi: IMG_MI, tomDance: IMG_TOMDANCE, dadDance: IMG_DADDANCE, momDance: IMG_MOMDANCE, grill: IMG_GRILL })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  langbiangBg: { name: 'Đỉnh Langbiang', hint: 'Ảnh ngang 16:9 (vd 320x180); núi cao bên phải, đường lên từ góc trái dưới' },
+  langbiangBg: { name: 'Đỉnh Langbiang', hint: 'Ảnh ngang 16:9 (vd 640x360); núi cao bên phải, đường lên từ góc trái dưới' },
   cuLanVillageBg: { name: 'Làng Cù Lần', hint: 'Ảnh ngang 16:9; có suối ở nửa dưới' },
   gongShowNightBg: { name: 'Đêm cồng chiêng lửa trại', hint: 'Ảnh ngang 16:9; lửa trại ở giữa' },
   jeepSprite: { name: 'Xe jeep (tách nền)', hint: 'PNG nền trong suốt, đầu xe quay sang phải' }
@@ -305,7 +333,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -339,11 +367,44 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h);
+  g.imageSmoothingEnabled = false;
+}
+/* Sprite theo chiều cao h (đáy giữa tại x, by); flip < 0: quay sang trái; breathe: thở nhẹ */
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+/* Ánh sáng toả mềm (lửa, nắng) và mây mềm */
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function softClouds(g, t, ys, a = 0.35) {
+  ys.forEach((y, i) => {
+    const x = ((i * 157 + (reduceMotion ? 0 : t / 180)) % 440) - 60;
+    g.save(); g.translate(x, y); g.scale(1, 0.32); glow(g, 0, 0, 34, '255,255,255', a); glow(g, 22, -10, 24, '255,255,255', a * 0.8); g.restore();
+  });
+}
+/* Chim bay (fauna) */
+function birds(p, t, n = 3, y0 = 30) {
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++) {
+    const bx = (i * 97 + t / 40) % 360 - 20, by = y0 + i * 8 + Math.sin(t / 300 + i) * 3, f = Math.sin(t / 120 + i) > 0;
+    p.line(bx - 3, by - (f ? 2 : 0), bx, by, '#2a2a3a'); p.line(bx, by, bx + 3, by - (f ? 2 : 0), '#2a2a3a');
+  }
 }
 
 
@@ -360,15 +421,34 @@ function pine(p, x, by, h, c = '#1f5a3a', d = '#174a2f') {
 }
 /* Đường lên đỉnh Langbiang: k 0 → 1 */
 const ROAD = [[14, 168], [66, 154], [112, 146], [146, 128], [184, 112], [214, 94], [236, 76], [252, 58]];
-function roadAt(k) {
+/* Đường đất ngoằn ngoèo trên ảnh Gemini (đo trên ảnh 640x360, chia 2), từ góc trái dưới lên đỉnh bên phải */
+const ROAD_IMG = [[32, 176], [80, 167], [128, 158], [177, 151], [203, 141], [205, 139], [197, 135], [177, 131], [164, 129], [177, 125], [204, 121], [227, 117], [236, 113], [229, 109],
+  [204, 107], [188, 105], [185, 103], [197, 99], [217, 97], [236, 95], [249, 92], [251, 89], [240, 85], [220, 83], [215, 81], [224, 77], [243, 73], [259, 68], [261, 64], [256, 61],
+  [243, 59], [240, 56], [248, 52], [261, 49], [265, 45], [261, 43], [256, 43]].map(([x, y]) => [x, y + 1.5]);
+function roadAt(k, R = ROAD) {
   const L = []; let tot = 0;
-  for (let i = 1; i < ROAD.length; i++) { const d = Math.hypot(ROAD[i][0] - ROAD[i - 1][0], ROAD[i][1] - ROAD[i - 1][1]); L.push(d); tot += d; }
+  for (let i = 1; i < R.length; i++) { const d = Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1]); L.push(d); tot += d; }
   let s = Math.max(0, Math.min(1, k)) * tot;
   for (let i = 0; i < L.length; i++) {
-    if (s <= L[i] || i === L.length - 1) { const f = Math.min(1, s / L[i]), a = ROAD[i], b = ROAD[i + 1]; return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
+    if (s <= L[i] || i === L.length - 1) { const f = Math.min(1, s / L[i]), a = R[i], b = R[i + 1]; return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
     s -= L[i];
   }
-  return { x: ROAD[ROAD.length - 1][0], y: ROAD[ROAD.length - 1][1], ang: 0 };
+  return { x: R[R.length - 1][0], y: R[R.length - 1][1], ang: 0 };
+}
+/* Xe jeep đi trên đường ảnh Gemini: nhỏ dần khi lên cao (phối cảnh), quay đầu theo khúc cua */
+function jeepOnRoad(p, imgs, k, t, moving) {
+  const r = roadAt(k, ROAD_IMG), a = roadAt(k - 0.012, ROAD_IMG), b = roadAt(k + 0.012, ROAD_IMG);
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+  let fx = Math.max(-1, Math.min(1, (dx / d) * 2.2)); if (Math.abs(fx) < 0.18) fx = fx < 0 ? -0.18 : 0.18;   // khúc cua: xe "xoay" qua
+  const depth = Math.max(0, Math.min(1, (r.y - 44) / 132)), w = 13 + depth * 41;
+  const ang = Math.max(-0.4, Math.min(0.4, Math.atan2(dy, Math.abs(dx) + 0.001))) * 0.7;
+  const im = imgs.jeepSprite, bob = moving && !reduceMotion ? Math.abs(Math.sin(t / 70)) * (0.3 + depth * 0.8) : 0;
+  const g = p.g;
+  g.save(); g.translate(r.x, r.y - bob); g.scale(fx, 1); g.rotate(ang);
+  g.save(); g.scale(1, 0.25); glow(g, 0, 0, w * 0.55, '20,30,10', 0.35); g.restore();   // bóng dưới xe
+  if (im) contain(g, im, 0, 0, w, w); else { g.scale(w / 44, w / 44); drawJeepFallback(pen(g), 0, 0, t, moving); }
+  g.restore();
+  return { x: r.x, y: r.y, w, dir: fx < 0 ? -1 : 1 };
 }
 function drawLangbiangFallback(p, t) {
   const { R, P, disc, line, g } = p;
@@ -391,8 +471,11 @@ function drawLangbiangFallback(p, t) {
   g.globalAlpha = 0.1; R(0, 0, W, H, '#fff3c0'); g.globalAlpha = 1;
 }
 function langbiang(p, t, imgs) {
-  if (imgs.langbiangBg) { cover(p.g, imgs.langbiangBg, 0, 0, W, H); p.g.globalAlpha = 0.7; clouds(p, t, [12, 26], 160); p.g.globalAlpha = 1; }
-  else drawLangbiangFallback(p, t);
+  if (imgs.langbiangBg) {
+    cover(p.g, imgs.langbiangBg, 0, 0, W, H);
+    softClouds(p.g, t, [18, 34, 10], 0.3); birds(p, t, 3, 22);
+    glow(p.g, 40, -10, 90, '255,250,220', 0.25);   // nắng sớm
+  } else drawLangbiangFallback(p, t);
 }
 
 /* Xe jeep vượt địa hình (tâm x, đáy by), có cả nhà Tom ngồi trên xe */
@@ -451,7 +534,35 @@ function drawCuLanFallback(p, t) {
   horse(p, 196, 126, t * 0.2, '#8a4a22', null); horse(p, 290, 160, t * 0.2, '#e8e0d0', null);   // ngựa gặm cỏ
   g.globalAlpha = 0.08; R(0, 0, W, H, '#fff3c0'); g.globalAlpha = 1;
 }
-function cuLan(p, t, imgs) { if (imgs.cuLanVillageBg) cover(p.g, imgs.cuLanVillageBg, 0, 0, W, H); else drawCuLanFallback(p, t); }
+function cuLan(p, t, imgs) {
+  if (!imgs.cuLanVillageBg) { drawCuLanFallback(p, t); return; }
+  cover(p.g, imgs.cuLanVillageBg, 0, 0, W, H); softClouds(p.g, t, [16, 30], 0.3);
+  if (isDef(imgs.cuLanVillageBg, 'cuLanVillageBg') && !reduceMotion) {   // nước suối lấp lánh (suối ở y 130–148 trên ảnh mặc định)
+    const g = p.g;
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 43 + t / 22) % 340 - 10, y = 132 + (i % 4) * 4 + Math.round(Math.sin(i * 2.1) * 1.5), a = 0.35 + 0.35 * Math.sin(t / 260 + i * 1.7);
+      if (a > 0.05) { g.globalAlpha = a; p.R(x, y, 3 + (i % 3), 1, '#ffffff'); }
+    }
+    g.globalAlpha = 1;
+  }
+}
+/* Cả nhà Tom đi dọc con suối (ảnh mặc định): nửa đầu chu kỳ đi xe jeep, nửa sau cưỡi ngựa — trên lối cỏ y ≈ 166 */
+function streamRide(p, t, imgs, k) {
+  const g = p.g;
+  if (k < 0.5) {
+    const x = -40 + (k / 0.5) * 400, bob = reduceMotion ? 0 : Math.abs(Math.sin(t / 70)) * 1.2;
+    g.save(); g.translate(x, 171 - bob); g.save(); g.scale(1, 0.22); glow(g, 0, 0, 28, '20,30,10', 0.35); g.restore();
+    if (imgs.jeepSprite) contain(g, imgs.jeepSprite, 0, 0, 52, 34); else drawJeepFallback(pen(g), 0, 0, t, true);
+    g.restore(); dust(p, x - 24, 171, t);
+  } else {
+    const x0 = -40 + ((k - 0.5) / 0.5) * 430;
+    [['horseTom', 0, 40], ['horseDad', -44, 41], ['horseMom', -84, 35]].forEach(([key, off, h], i) => {
+      const x = x0 + off, ph = t / 95 + i * 1.3, bob = reduceMotion ? 0 : Math.abs(Math.sin(ph)) * 1.6, rot = reduceMotion ? 0 : Math.sin(ph) * 0.03;
+      g.save(); g.translate(x, 169); g.scale(1, 0.2); glow(g, 0, 0, 18, '20,30,10', 0.35); g.restore();
+      if (ready(key)) sprite(g, SPR[key], x, 169 - bob, h, 1, rot);
+    });
+  }
+}
 
 /* Đêm cồng chiêng: lửa trại, nhà dài, người dân múa (dance > 0: đang múa) */
 function fire(p, cx, by, t, big) {
@@ -501,20 +612,68 @@ function grill(p, x, by, t) {
   for (let k = 0; k < 4; k++) { R(x - 18, by - 12 - k * 3 + 6, 36, 1, '#c8a050'); for (let m = 0; m < 4; m++) R(x - 12 + m * 7, by - 13 - k * 3 + 6, 5, 3, m % 2 ? '#8a3a1a' : '#b0552a'); }
   if (!reduceMotion) { g.globalAlpha = 0.35; for (let k = 0; k < 3; k++) { const ph = ((t / 1100) + k / 3) % 1; R(x - 6 + k * 6 + Math.sin(t / 300 + k) * 2, by - 16 - ph * 18, 2, 2, '#dddddd'); } g.globalAlpha = 1; }
 }
+/* Ảnh mặc định: lửa trại ở (162, 134); người K'Ho và cả nhà Tom nhảy vòng quanh lửa */
+const DANCERS = ['l0', 'l1', 'tomDance', 'l2', 'l3', 'dadDance', 'l4', 'l5', 'momDance'];
+const LINEUP = [[98, 'l0'], [118, 'l1'], [138, 'l2'], [188, 'l3'], [208, 'l4'], [228, 'l5']];
+function fireFx(g, t, bg) {
+  const f = reduceMotion ? 0 : Math.sin(t / 90) * 0.04 + Math.sin(t / 37) * 0.03;
+  glow(g, 162, 126, 70, '255,150,50', 0.28 + f); glow(g, 162, 122, 26, '255,220,140', 0.32 + f);
+  if (!reduceMotion) for (let i = 0; i < 10; i++) {   // tàn lửa bay lên
+    const ph = ((t / 900) + i / 10) % 1, x = 156 + hash(i, 4) * 12 + Math.sin(t / 220 + i) * 4, y = 118 - ph * 46;
+    g.globalAlpha = 1 - ph; g.fillStyle = ph < 0.5 ? '#ffd23f' : '#ff7a1a'; g.fillRect(x, y, 1, 1);
+  }
+  g.globalAlpha = 1;
+}
+function gongNightImg(p, t, imgs, dance) {
+  const g = p.g, bg = imgs.gongShowNightBg;
+  cover(g, bg, 0, 0, W, H);
+  softClouds(g, t, [20, 36], 0.12);
+  if (!dance) {
+    LINEUP.forEach(([x, key], i) => { if (ready(key)) sprite(g, SPR[key], x, 119, 27, x > 162 ? -1 : 1, 0, reduceMotion ? 0 : Math.sin(t / 700 + i) * 0.012); });
+    fireFx(g, t, bg);
+    return;
+  }
+  const ring = DANCERS.map((key, i) => {
+    const a = (i / DANCERS.length) * Math.PI * 2 + (reduceMotion ? 0 : t / 3200), sn = Math.sin(a);
+    return { key, i, sn, x: 162 + Math.cos(a) * 82, by: 136 + sn * 18, h: 28 + (sn + 1) * 6 };
+  }).sort((a, b) => a.sn - b.sn);
+  const draw = d => {
+    const ph = t / 170 + d.i * 0.9, bob = reduceMotion ? 0 : Math.abs(Math.sin(ph)) * 2.2, rot = reduceMotion ? 0 : Math.sin(ph) * 0.07;
+    g.save(); g.translate(d.x, d.by); g.scale(1, 0.25); glow(g, 0, 0, d.h * 0.4, '0,0,0', 0.35); g.restore();
+    if (ready(d.key)) sprite(g, SPR[d.key], d.x, d.by - bob, d.h, d.sn > 0 ? -1 : 1, rot);
+  };
+  ring.filter(d => d.sn < 0).forEach(draw);
+  // vẽ lại đống lửa từ ảnh nền đè lên người phía sau
+  const r = Math.max(W / bg.width, H / bg.height), ox = (bg.width - W / r) / 2, oy = (bg.height - H / r) / 2;
+  g.imageSmoothingEnabled = true; g.drawImage(bg, ox + 140 / r * 1, oy + 108 / r, 44 / r, 34 / r, 140, 108, 44, 34); g.imageSmoothingEnabled = false;
+  fireFx(g, t, bg);
+  ring.filter(d => d.sn >= 0).forEach(draw);
+}
 function gongNight(p, t, imgs, dance) {
+  if (isDef(imgs.gongShowNightBg, 'gongShowNightBg')) {
+    gongNightImg(p, t, imgs, dance);
+    if (dance) { if (ready('grill')) { sprite(p.g, SPR.grill, 284, 176, 24); grillSmoke(p.g, 284, 154, t); } else grill(p, 262, 170, t); }
+    return;
+  }
   if (imgs.gongShowNightBg) {
     cover(p.g, imgs.gongShowNightBg, 0, 0, W, H);
     if (dance) { for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + (reduceMotion ? 0 : t / 2400); dancer(p, 160 + Math.cos(a) * 70, 166 + Math.sin(a) * 8, t, i, true); } }
   } else drawGongNightFallback(p, t, dance);
   if (dance) grill(p, 262, 170, t);
 }
+/* Khói thịt nướng: vệt mềm bay lên */
+function grillSmoke(g, x, y, t) {
+  if (reduceMotion) return;
+  for (let k = 0; k < 4; k++) { const ph = ((t / 1400) + k / 4) % 1; glow(g, x - 4 + k * 3 + Math.sin(t / 400 + k) * 3, y - ph * 26, 4 + ph * 6, '230,230,230', 0.28 * (1 - ph)); }
+}
 /* Ảnh thu nhỏ một cảnh vào khung polaroid (dùng canvas phụ) */
 let _thumb = null;
 function polaroid(p, t, fn, x, y, w, h) {
-  if (!_thumb) { _thumb = document.createElement('canvas'); _thumb.width = W; _thumb.height = H; }
-  const o = _thumb.getContext('2d'); o.imageSmoothingEnabled = false; fn(pen(o), t);
+  if (!_thumb) { _thumb = document.createElement('canvas'); _thumb.width = W * K; _thumb.height = H * K; }
+  const o = _thumb.getContext('2d'); o.setTransform(K, 0, 0, K, 0, 0); o.imageSmoothingEnabled = false; fn(pen(o), t);
+  p.g.save(); p.g.fillStyle = 'rgba(0,0,0,0.35)'; p.g.fillRect(x - 2, y - 2, w + 8, h + 18); p.g.restore();   // bóng ảnh
   p.R(x - 4, y - 4, w + 8, h + 18, '#fffbe8'); p.R(x - 4, y + h + 13, w + 8, 1, '#d8cfb0');
-  p.g.imageSmoothingEnabled = false; p.g.drawImage(_thumb, x, y, w, h);
+  p.g.imageSmoothingEnabled = true; p.g.drawImage(_thumb, x, y, w, h); p.g.imageSmoothingEnabled = false;
 }
 
 /* ========================= PHẦN 1: INTRO ========================= */
@@ -586,12 +745,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = 0, eng = 0, gongT = 0, crk = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
-      const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      const I = imgsRef.current, def = isDef(I.langbiangBg, 'langbiangBg');
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'langbiang' && g.holding && g.climb < 1) {
         g.climb = Math.min(1, g.climb + dt / 5000);
         if (holdRef.current) holdRef.current.style.setProperty('--p', g.climb);
@@ -603,12 +762,17 @@ function Intro({ onLesson, imgs }) {
         }
       }
       if (g.scene === 'title') {
-        langbiang(p, now, I); jeep(p, I, 70, 160, now, true); dust(p, 52, 160, now);
+        langbiang(p, now, I);
+        if (def) {
+          const j = jeepOnRoad(p, I, 0.035 + (reduceMotion ? 0 : Math.sin(now / 1800) * 0.02), now, true); dust(p, j.x - 22 * j.dir, j.y, now);
+          if (ready('tom')) sprite(ctx, SPR.tom, 238, 178, 46, 1, 0, reduceMotion ? 0 : Math.sin(now / 600) * 0.012);
+          if (ready('mi')) sprite(ctx, SPR.mi, 276, 178, 45, 1, 0, reduceMotion ? 0 : Math.sin(now / 650 + 1) * 0.012);
+        } else { jeep(p, I, 70, 160, now, true); dust(p, 52, 160, now); }
       } else if (g.scene === 'langbiang') {
         langbiang(p, now, I);
-        const r = roadAt(g.climb), moving = g.holding && g.climb < 1;
-        jeep(p, I, r.x, r.y + 2, now, moving, r.ang * 0.8, 44, 34);
-        if (moving) dust(p, r.x - 10, r.y + 2, now);
+        const moving = g.holding && g.climb < 1;
+        if (def) { const j = jeepOnRoad(p, I, g.climb, now, moving); if (moving && j.w > 20) dust(p, j.x - j.w * 0.4 * j.dir, j.y, now); }
+        else { const r = roadAt(g.climb); jeep(p, I, r.x, r.y + 2, now, moving, r.ang * 0.8, 44, 34); if (moving) dust(p, r.x - 10, r.y + 2, now); }
         if (g.photo) {
           const a = Math.max(0, 1 - (now - g.photo) / 600);
           if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
@@ -619,7 +783,8 @@ function Intro({ onLesson, imgs }) {
           const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
           ctx.save(); ctx.translate(sh, 0);
           cuLan(p, now, I);
-          if (g.ride) {   // cưỡi ngựa + xe jeep chạy dọc con suối
+          if (g.ride && isDef(I.cuLanVillageBg, 'cuLanVillageBg')) streamRide(p, now, I, ((now - g.ride) / 9000) % 1);
+          else if (g.ride) {   // cưỡi ngựa + xe jeep chạy dọc con suối
             const k = ((now - g.ride) / 6000) % 1, x = -30 + k * 380;
             horse(p, x, STREAM(x) + 26, now, '#8a4a22', '#e23b3b'); horse(p, x - 26, STREAM(x - 26) + 28, now, '#e8e0d0', '#2f6fd0');
             jeep(p, I, x - 66, STREAM(x - 66) + 30, now, true, 0, 44, 34); dust(p, x - 80, STREAM(x - 66) + 30, now);
@@ -635,10 +800,19 @@ function Intro({ onLesson, imgs }) {
       } else if (g.scene === 'finish') {
         ctx.fillStyle = '#5a3a22'; ctx.fillRect(0, 0, W, H);
         for (let y = 0; y < H; y += 12) { ctx.fillStyle = '#4e321d'; ctx.fillRect(0, y, W, 1); }
-        polaroid(p, now, (q, t) => { langbiang(q, t, I); jeep(q, I, 252, 60, t, false, 0, 44, 34); }, SLOTS[0][0], SLOTS[0][1], SW, SH);
-        polaroid(p, now, (q, t) => { cuLan(q, t, I); horse(q, 150, 160, t, '#8a4a22', '#e23b3b'); horse(q, 120, 164, t, '#e8e0d0', '#2f6fd0'); }, SLOTS[1][0], SLOTS[1][1], SW, SH);
+        polaroid(p, now, (q, t) => { langbiang(q, t, I); if (def) jeepOnRoad(q, I, 0.42, t, false); else jeep(q, I, 252, 60, t, false, 0, 44, 34); }, SLOTS[0][0], SLOTS[0][1], SW, SH);
+        polaroid(p, now, (q, t) => {
+          cuLan(q, t, I);
+          if (isDef(I.cuLanVillageBg, 'cuLanVillageBg') && ready('horseTom')) { sprite(q.g, SPR.horseTom, 190, 172, 48); sprite(q.g, SPR.horseDad, 136, 170, 46); sprite(q.g, SPR.horseMom, 92, 168, 40); }
+          else { horse(q, 150, 160, t, '#8a4a22', '#e23b3b'); horse(q, 120, 164, t, '#e8e0d0', '#2f6fd0'); }
+        }, SLOTS[1][0], SLOTS[1][1], SW, SH);
         polaroid(p, now, (q, t) => gongNight(q, t, I, true), SLOTS[2][0], SLOTS[2][1], SW, SH);
-        polaroid(p, now, (q, t) => { q.R(0, 0, W, H, '#2a2418'); fire(q, 70, 170, t, true); q.g.save(); q.g.translate(170, 40); q.g.scale(3, 3); grill(pen(q.g), 16, 36, t); q.g.restore(); }, SLOTS[3][0], SLOTS[3][1], SW, SH);
+        polaroid(p, now, (q, t) => {
+          if (isDef(I.gongShowNightBg, 'gongShowNightBg') && ready('grill')) {
+            cover(q.g, I.gongShowNightBg, 0, 0, W, H); q.g.fillStyle = 'rgba(10,8,30,0.35)'; q.g.fillRect(0, 0, W, H); fireFx(q.g, t, I.gongShowNightBg);
+            sprite(q.g, SPR.grill, 200, 178, 110); grillSmoke(q.g, 200, 80, t); sprite(q.g, SPR.tomDance, 80, 178, 120);
+          } else { q.R(0, 0, W, H, '#2a2418'); fire(q, 70, 170, t, true); q.g.save(); q.g.translate(170, 40); q.g.scale(3, 3); grill(pen(q.g), 16, 36, t); q.g.restore(); }
+        }, SLOTS[3][0], SLOTS[3][1], SW, SH);
       }
       if (g.fade > 0) {
         g.fade += dt / 320;
@@ -691,13 +865,13 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} data-step={step} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: chuyến đi Đà Lạt của Tom" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} data-step={step} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: chuyến đi Đà Lạt của Tom" />
         {scene === 'title' && <div className="absolute inset-x-[14%] top-[5%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.6vw, 42px)' }}>TOM'S DA LAT ADVENTURE</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Chuyến phiêu lưu Đà Lạt của Tom · 🎁 local specialities</p>
         </div>}
         {scene === 'langbiang' && <p className={`${tag} left-[2%] top-[3%]`} data-climb style={{ fontSize: 'min(3vw, 20px)' }}>⛰️ LANGBIANG · 🚙 {pct}%</p>}
-        {scene === 'langbiang' && top && <p className={`${okTag} right-[3%] top-[14%] text-center`} data-thrill style={{ fontSize: 'min(3.4vw, 24px)' }}>Thrilling ride! 🎢</p>}
+        {scene === 'langbiang' && top && <p className={`${okTag} left-[3%] top-[12%] text-center`} data-thrill style={{ fontSize: 'min(3.4vw, 24px)' }}>Thrilling ride! 🎢</p>}
         {scene === 'langbiang' && eco && <div className="absolute left-[3%] top-[30%] max-w-[52%] bg-[#ecfdf0] border-4 border-emerald-700 shadow-[4px_4px_0_#000] px-2 py-1 pointer-events-none font-pixel leading-tight" data-eco>
           <p className="text-emerald-800" style={{ fontSize: 'min(3vw, 21px)' }}>🌿 ECO-TOUR</p>
           <p className="text-slate-900" style={{ fontSize: 'min(2.6vw, 18px)' }} lang="en">Rich in <b className="underline decoration-yellow-500 decoration-2 underline-offset-4">flora &amp; fauna</b> (&gt;150 species)</p>
@@ -777,7 +951,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định).</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -799,7 +973,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
               {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại ảnh mặc định</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -1096,7 +1270,7 @@ function useImages(assets) {
     Object.keys(DEFAULT_ASSETS).forEach(key => {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
-      const im = new Image();
+      const im = new Image(); im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
