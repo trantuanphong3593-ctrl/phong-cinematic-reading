@@ -4,7 +4,8 @@
      → đứng dậy đọc to (reciting) + giữ nút học thuộc (poems, famous speeches, important facts) → bảng 4 đặc điểm.
      Giọng AI Kokoro: bài đọc bf_emma (Anh-Anh), câu hướng dẫn af_heart; 1800s/1900s viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá lớp học xưa" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-school-img.py); chuông trên tháp, 6 bạn ngồi bàn nhiều lứa tuổi,
+     bạn đứng đọc to, cô giáo, cuộn giấy thơ là ảnh riêng (SPR). Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
    Âm thanh retro tự tạo bằng Web Audio (chuông trường 8-bit, tiếng phấn viết...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,20 +13,41 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_FARM from './img/farm.webp';
+import IMG_CLASS from './img/class.webp';
+import IMG_PORTRAIT from './img/teacher_portrait.png';
+import IMG_BOARD from './img/board.png';
+import IMG_BELL from './img/bell.png';
+import IMG_K0 from './img/kid0.png';
+import IMG_K1 from './img/kid1.png';
+import IMG_K2 from './img/kid2.png';
+import IMG_K3 from './img/kid3.png';
+import IMG_K4 from './img/kid4.png';
+import IMG_K5 from './img/kid5.png';
+import IMG_RECITER from './img/reciter.png';
+import IMG_TEACHER from './img/teacher.png';
+import IMG_TEACHERPOINT from './img/teacherpoint.png';
+import IMG_SCROLL from './img/scroll.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/school.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  farmSchoolBg: '',     // ngôi trường một phòng giữa nông trại (16:9)
-  classroomBg: '',      // lớp học cổ điển bên trong (16:9)
-  teacherPortrait: '',  // chân dung giáo viên thế kỷ 19 (vuông hoặc dọc)
-  chalkboardSprite: ''  // bảng phấn & cuộn giấy thơ — PNG tách nền (ngang)
+  farmSchoolBg: IMG_FARM,         // ngôi trường một phòng giữa nông trại (16:9) — ảnh Gemini 16-bit 5/12/2026 (chuông tách riêng)
+  classroomBg: IMG_CLASS,         // lớp học cổ điển bên trong (16:9), sàn trống để đặt bàn học sinh
+  teacherPortrait: IMG_PORTRAIT,  // chân dung giáo viên thế kỷ 19 (dọc)
+  chalkboardSprite: IMG_BOARD     // bảng phấn — PNG tách nền
 };
+/* Nhân vật & đồ vật Gemini dùng riêng trong game (không nằm trong modal ảnh). Học sinh lưu cùng tỉ lệ → giữ chênh lệch tuổi */
+const SPR = {};
+Object.entries({ bell: IMG_BELL, k0: IMG_K0, k1: IMG_K1, k2: IMG_K2, k3: IMG_K3, k4: IMG_K4, k5: IMG_K5, reciter: IMG_RECITER, teacher: IMG_TEACHER, teacherPoint: IMG_TEACHERPOINT, scroll: IMG_SCROLL })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  farmSchoolBg: { name: 'Trường một phòng giữa nông trại', hint: 'Ảnh ngang 16:9 (vd 320x180); chừa trời phía trên cho tiêu đề' },
+  farmSchoolBg: { name: 'Trường một phòng giữa nông trại', hint: 'Ảnh ngang 16:9 (vd 640x360); chừa trời phía trên cho tiêu đề' },
   classroomBg: { name: 'Lớp học cổ điển bên trong', hint: 'Ảnh ngang 16:9' },
   teacherPortrait: { name: 'Chân dung giáo viên thế kỷ 19', hint: 'Ảnh vuông hoặc dọc, mặt ở giữa' },
-  chalkboardSprite: { name: 'Bảng phấn & cuộn giấy thơ (tách nền)', hint: 'PNG nền trong suốt, ảnh ngang' }
+  chalkboardSprite: { name: 'Bảng phấn & cuộn giấy thơ (tách nền)', hint: 'PNG nền trong suốt' }
 };
 
 /* ------------------------- Lưu trên máy (an toàn) ------------------------- */
@@ -300,7 +322,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -334,11 +356,29 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+/* Sprite: đáy giữa tại (x, by), cao h (hoặc theo tỉ lệ s nếu h < 0); flip < 0: lật ngang; breathe: thở nhẹ */
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function softClouds(g, t, ys, a = 0.3) {
+  ys.forEach((y, i) => { const x = ((i * 157 + (reduceMotion ? 0 : t / 200)) % 440) - 60; g.save(); g.translate(x, y); g.scale(1, 0.32); glow(g, 0, 0, 34, '255,255,255', a); glow(g, 22, -10, 24, '255,255,255', a * 0.8); g.restore(); });
 }
 
 /* ========================= TRANH PIXEL BÀI 20 ========================= */
@@ -383,7 +423,29 @@ function drawFarmSchoolFallback(p, t, ring) {
   R(159, 54, 2, 2, '#333'); R(156 + dx, 56, 8, 6, '#d4a017'); R(157 + dx, 56, 2, 5, '#f2cf4a'); R(155 + dx, 62, 10, 2, '#b8860b'); P(160 + Math.round(dx * 1.4), 65, '#555');
   if (ring && t - ring < 1600 && !reduceMotion) { g.globalAlpha = 0.8; [[142, 56], [176, 58], [146, 44], [172, 46]].forEach(([x, y], i) => { if (((t - ring) / 120 + i) % 3 < 2) { R(x, y, 3, 1, '#fff6b0'); R(x + 1, y - 1, 1, 3, '#fff6b0'); } }); g.globalAlpha = 1; }
 }
-function farmSchool(p, t, imgs, ring) { if (imgs.farmSchoolBg) cover(p.g, imgs.farmSchoolBg, 0, 0, W, H); else drawFarmSchoolFallback(p, t, ring); }
+/* Ảnh mặc định: quả chuông được tách khỏi tháp (trục treo ở (179.8, 62.4), cao 11.2) để đung đưa; rung chuông thì lắc mạnh + sóng âm toả ra */
+function farmSchoolImg(p, t, imgs, ring) {
+  const g = p.g;
+  cover(g, imgs.farmSchoolBg, 0, 0, W, H);
+  softClouds(g, t, [16, 30, 10], 0.28);
+  const on = ring && t - ring < 2400, amp = on ? 0.6 * (1 - (t - ring) / 2400) + 0.06 : 0.06;
+  const a = reduceMotion ? 0 : Math.sin(t / (on ? 95 : 520)) * amp;
+  if (ready('bell')) { g.save(); g.translate(179.8, 62.4); g.rotate(a); g.imageSmoothingEnabled = true; g.drawImage(SPR.bell, -4.8, 0, 9.6, 11.2); g.imageSmoothingEnabled = false; g.restore(); }
+  if (on && !reduceMotion) {
+    const k = t - ring;
+    glow(g, 180, 68, 22, '255,230,140', 0.35 * (1 - k / 2400));
+    for (let i = 0; i < 3; i++) {   // sóng âm "ding" toả ra
+      const ph = ((k / 700) + i / 3) % 1, r = 8 + ph * 34; if (k / 700 < i / 3) continue;
+      g.strokeStyle = `rgba(255,246,190,${0.7 * (1 - ph) * (1 - k / 2400)})`; g.lineWidth = 1;
+      g.beginPath(); g.arc(180, 68, r, -Math.PI * 0.95, -Math.PI * 0.05); g.stroke();
+    }
+  }
+  if (ready('teacher')) sprite(g, SPR.teacher, 205, 158, 27, -1, 0, reduceMotion ? 0 : Math.sin(t / 650) * 0.012);   // cô giáo đứng đón ở cửa
+}
+function farmSchool(p, t, imgs, ring) {
+  if (isDef(imgs.farmSchoolBg, 'farmSchoolBg')) farmSchoolImg(p, t, imgs, ring);
+  else if (imgs.farmSchoolBg) cover(p.g, imgs.farmSchoolBg, 0, 0, W, H); else drawFarmSchoolFallback(p, t, ring);
+}
 
 /* Học sinh nhìn từ phía sau, ngồi ở bàn gỗ; s = cỡ (tuổi 5-6 nhỏ, 13-14 lớn) */
 const SHIRTS = ['#3a5a9a', '#8a3a3a', '#4a7a4a', '#7a5a9a', '#b07a3a', '#3a7a8a'];
@@ -413,7 +475,29 @@ function drawClassroomFallback(p, t, kids = true) {
     for (let c = 0; c < n; c++) { const x = 122 + c * (r === 2 ? 38 : 32) + (r === 1 ? 8 : 0), s = (0.75 + hash(c, r) * 0.55) * sc; kidBack(p, x, y, s, i++); }
   });
 }
-function classroom(p, t, imgs, kids) { if (imgs.classroomBg) cover(p.g, imgs.classroomBg, 0, 0, W, H); else drawClassroomFallback(p, t, kids); }
+/* Ảnh mặc định: sàn trống từ y ≈ 130 → đặt 3 dãy bàn (16 bạn nhiều lứa tuổi, xa nhỏ gần to), nắng từ cửa sổ, lửa lò sưởi */
+const SEATS = [
+  ...[0, 1, 2, 3, 4, 5].map(c => ({ x: 98 + c * 27, by: 150, s: 0.3, k: ['k1', 'k3', 'k0', 'k5', 'k4', 'k2'][c], f: c % 2 ? -1 : 1 })),
+  ...[0, 1, 2, 3, 4, 5].map(c => ({ x: 78 + c * 35, by: 170, s: 0.39, k: ['k4', 'k2', 'k1', 'k0', 'k3', 'k5'][c], f: c % 2 ? 1 : -1 })),
+  ...[0, 1, 2, 3].map(c => ({ x: 84 + c * 52, by: 198, s: 0.5, k: ['k0', 'k5', 'k3', 'k1'][c], f: c % 2 ? -1 : 1 }))];
+function classroomImg(p, t, imgs, kids) {
+  const g = p.g;
+  cover(g, imgs.classroomBg, 0, 0, W, H);
+  const f = reduceMotion ? 0 : Math.sin(t / 110) * 0.05;
+  glow(g, 60, 128, 22, '255,140,50', 0.22 + f);   // ánh lửa lò sưởi
+  glow(g, 120, 70, 40, '255,240,190', 0.12); glow(g, 236, 70, 40, '255,240,190', 0.12);   // nắng cửa sổ
+  if (!reduceMotion) for (let i = 0; i < 10; i++) {   // bụi lấp lánh trong nắng
+    const x = 110 + hash(i, 2) * 140 + Math.sin(t / 900 + i) * 6, y = 60 + ((t / 60 + i * 23) % 80), a = 0.3 + 0.3 * Math.sin(t / 300 + i);
+    g.globalAlpha = Math.max(0, a); g.fillStyle = '#fff6d0'; g.fillRect(x, y, 1, 1);
+  }
+  g.globalAlpha = 1;
+  if (!kids) return;
+  SEATS.forEach((d, i) => { if (ready(d.k)) sprite(g, SPR[d.k], d.x, d.by, SPR[d.k].naturalHeight * d.s, d.f, 0, reduceMotion ? 0 : Math.sin(t / 700 + i * 1.3) * 0.01); });
+}
+function classroom(p, t, imgs, kids) {
+  if (isDef(imgs.classroomBg, 'classroomBg')) classroomImg(p, t, imgs, kids);
+  else if (imgs.classroomBg) cover(p.g, imgs.classroomBg, 0, 0, W, H); else drawClassroomFallback(p, t, kids);
+}
 
 /* Chân dung giáo viên thế kỷ 19 trong khung vàng: tóc búi, cổ áo cao trắng, váy sẫm, trâm cài */
 function drawTeacherFallback(p, x, y, w, h) {
@@ -446,7 +530,12 @@ function drawChalkboardFallback(p, cx, by, t) {
   for (let k = 0; k < 7; k++) R(sx + 4, sy + 6 + k * 6, 22 - (k % 3) * 5, 1, '#7a5a3a');
   disc(sx + 24, sy + 46, 3, 2, '#b8322a');
 }
-function chalkboard(p, imgs, cx, by, t) { if (imgs.chalkboardSprite) contain(p.g, imgs.chalkboardSprite, cx, by, 236, 124); else drawChalkboardFallback(p, cx, by, t); }
+function chalkboard(p, imgs, cx, by, t) {
+  if (isDef(imgs.chalkboardSprite, 'chalkboardSprite')) {   // mặt bảng xanh (ảnh 248x240: x 23–223, y 9–157) phủ vùng x 64–262, y 30–176
+    const g = p.g; g.imageSmoothingEnabled = true; g.drawImage(imgs.chalkboardSprite, 41.2, 21, 245.5, 237.6); g.imageSmoothingEnabled = false;
+    if (ready('scroll')) sprite(g, SPR.scroll, 262, 92, 38, 1, 0.12);   // cuộn giấy thơ ghim ở góc bảng
+  } else if (imgs.chalkboardSprite) contain(p.g, imgs.chalkboardSprite, cx, by, 236, 124); else drawChalkboardFallback(p, cx, by, t);
+}
 /* Dòng phấn viết dần theo phần trăm học thuộc (3 dòng) */
 function chalkLines(p, x0, ys, prog) {
   const { R, P } = p;
@@ -467,6 +556,19 @@ function drawReciter(p, x, by, stand, t) {
   disc(x, y + 1, 6, 6, '#f1c9a0'); R(x - 6, y - 6, 13, 5, '#7a4a2a'); R(x - 6, y - 3, 2, 4, '#7a4a2a'); R(x + 5, y - 3, 2, 4, '#7a4a2a');
   R(x - 3, y + 1, 2, 2, '#2a1a10'); R(x + 2, y + 1, 2, 2, '#2a1a10');
   if (stand > 0.9) R(x - 2, y + 4, 4, 2, '#8a3a3a'); else R(x - 1, y + 5, 3, 1, '#a05a4a');
+}
+
+/* Ảnh mặc định: bạn học sinh ngồi (kid0) → đứng dậy giơ tay đọc to (reciter); cô giáo đứng bên phải chỉ vào bảng */
+function reciteImg(g, stand, t) {
+  if (stand < 0.5) sprite(g, SPR.k0, 32, 182 - stand * 8, 62, 1, 0, reduceMotion ? 0 : Math.sin(t / 700) * 0.01);
+  else {
+    sprite(g, SPR.reciter, 32, 182 + (1 - stand) * 14, 76, 1, 0, reduceMotion ? 0 : Math.sin(t / 500) * 0.012);
+    if (stand > 0.9 && !reduceMotion) for (let i = 0; i < 3; i++) {   // tiếng đọc to toả ra
+      const ph = ((t / 600) + i / 3) % 1;
+      g.strokeStyle = `rgba(255,246,190,${0.8 * (1 - ph)})`; g.lineWidth = 1; g.beginPath(); g.arc(40, 122, 4 + ph * 14, -0.7, 0.7); g.stroke();
+    }
+  }
+  sprite(g, SPR.teacherPoint, 294, 182, 92, -1, 0, reduceMotion ? 0 : Math.sin(t / 800) * 0.01);
 }
 
 /* ========================= PHẦN 1: INTRO ========================= */
@@ -531,12 +633,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, lastItems = 0, scr = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'recite') {
         if (g.standing && g.stand < 1) g.stand = reduceMotion ? 1 : Math.min(1, g.stand + dt / 500);
         if (g.holding && g.mem < 1) {
@@ -558,7 +660,7 @@ function Intro({ onLesson, imgs }) {
       } else if (g.scene === 'recite') {
         classroom(p, now, I, false); ctx.fillStyle = 'rgba(10,8,25,.45)'; ctx.fillRect(0, 0, W, H);
         chalkboard(p, I, 176, 152, now); chalkLines(p, 160, [58, 84, 110], g.mem);
-        drawReciter(p, 36, 176, g.stand, now);
+        if (isDef(I.classroomBg, 'classroomBg') && ready('reciter')) reciteImg(ctx, g.stand, now); else drawReciter(p, 36, 176, g.stand, now);
       } else if (g.scene === 'finish') {
         farmSchool(p, now, I, 0); ctx.fillStyle = 'rgba(10,8,25,.5)'; ctx.fillRect(0, 0, W, H);
       }
@@ -612,7 +714,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: ngôi trường một phòng học thế kỷ 19" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: ngôi trường một phòng học thế kỷ 19" />
         {scene === 'title' && <div className="absolute inset-x-[12%] top-[4%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.6vw, 42px)' }}>ONE-ROOM SCHOOLHOUSES (1800s)</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Những ngôi trường một phòng học</p>
@@ -700,7 +802,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định).</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -722,7 +824,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
               {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại ảnh mặc định</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -1006,7 +1108,7 @@ function useImages(assets) {
     Object.keys(DEFAULT_ASSETS).forEach(key => {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
-      const im = new Image();
+      const im = new Image(); im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
