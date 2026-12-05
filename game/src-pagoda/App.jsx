@@ -5,7 +5,9 @@
      Giọng AI Kokoro: người kể bm_george, câu hướng dẫn af_heart; Ly Thai To / Ly Dynasty / Thang Long / Ho Chi Minh viết lại cách đọc (tools/viet.py).
      Nhà vua vẽ kiểu pixel chung chung (long bào, mũ cánh chuồn), không phải chân dung thật.
    Phần 2: Game bài học "Giải mã huyền thoại Chùa Một Cột" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-pagoda-img.py). Với ảnh mặc định, cảnh chùa vẽ bằng hồ vuông trống (SPR.pond)
+     + chùa trên một cột (lotusPillarSprite) để chùa nhô lên được; ông lão trên đài sen (SPR.sage) là ảnh riêng. Canvas vẽ gấp đôi (K = 2).
+     Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
    Âm thanh retro tự tạo bằng Web Audio (chuông chùa ngũ cung, sóng nước, tiếng dựng chùa...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -13,17 +15,29 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_ONEPILLAR from './img/onepillar.webp';
+import IMG_POND from './img/pond.webp';
+import IMG_DREAM from './img/dream.webp';
+import IMG_KING from './img/king.png';
+import IMG_PAGODA from './img/pagoda.png';
+import IMG_SAGE from './img/sage.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/den-lang.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  onePillarBg: '',        // Chùa Một Cột bên hồ vuông ở Hà Nội (16:9)
-  lotusDreamBg: '',       // giấc mơ: đóa sen lớn giữa hồ vuông (16:9)
-  emperorPortrait: '',    // nhà vua triều Lý (tranh minh hoạ) — PNG tách nền
-  lotusPillarSprite: ''   // ngôi chùa trên một cột như đóa sen — PNG tách nền
+  onePillarBg: IMG_ONEPILLAR,     // Chùa Một Cột bên hồ vuông ở Hà Nội (16:9) — ảnh Gemini 16-bit 5/12/2026 (ghép từ hồ trống + chùa)
+  lotusDreamBg: IMG_DREAM,        // giấc mơ: đóa sen lớn giữa hồ vuông (16:9)
+  emperorPortrait: IMG_KING,      // nhà vua triều Lý (tranh minh hoạ, nét chung chung) — PNG tách nền
+  lotusPillarSprite: IMG_PAGODA   // ngôi chùa trên một cột như đóa sen — PNG tách nền
 };
+/* Ảnh Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ pond: IMG_POND, sage: IMG_SAGE })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  onePillarBg: { name: 'Chùa Một Cột (Hà Nội)', hint: 'Ảnh ngang 16:9 (vd 320x180); hồ vuông ở nửa dưới' },
+  onePillarBg: { name: 'Chùa Một Cột (Hà Nội)', hint: 'Ảnh ngang 16:9 (vd 640x360); hồ vuông ở nửa dưới' },
   lotusDreamBg: { name: 'Giấc mơ đóa sen giữa hồ vuông', hint: 'Ảnh ngang 16:9; chừa góc trái dưới cho nhà vua' },
   emperorPortrait: { name: 'Nhà vua triều Lý (tách nền)', hint: 'PNG nền trong suốt, ảnh đứng; tranh minh hoạ' },
   lotusPillarSprite: { name: 'Chùa trên một cột (tách nền)', hint: 'PNG nền trong suốt; chân cột ở mép dưới ảnh' }
@@ -308,7 +322,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180;
+const W = 320, H = 180, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -342,11 +356,47 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/* Ảnh mặc định: hồ vuông trống (SPR.pond) + chùa trên một cột. Chân cột ở (178, 162), mặt nước quanh cột y ≈ 156; chùa cao 96 */
+const PG = { x: 178, wy: 156, by: 162, h: 96 };
+function ripples(g, t, x, y, n = 3, a = 0.5) {
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++) {
+    const ph = ((t / 1600) + i / n) % 1;
+    g.strokeStyle = `rgba(230,245,255,${a * (1 - ph)})`; g.lineWidth = 0.8;
+    g.beginPath(); g.ellipse(x, y, 6 + ph * 22, 1.6 + ph * 5, 0, 0, Math.PI * 2); g.stroke();
+  }
+}
+function pagodaScene(p, t, imgs, k = 1) {   // k: 0 → 1 chùa nhô lên khỏi mặt nước
+  const g = p.g, pg = imgs.lotusPillarSprite, rise = (1 - k) * (PG.h + 6);
+  cover(g, SPR.pond, 0, 0, W, H);
+  if (!pg) return;
+  // bóng chùa dưới nước (lật ngược, mờ, gợn sóng)
+  g.save(); g.beginPath(); g.rect(60, PG.wy, 240, H - PG.wy); g.clip(); g.globalAlpha = 0.22;
+  const wob = reduceMotion ? 0 : Math.sin(t / 500) * 0.6, pw = pg.naturalWidth * PG.h / pg.naturalHeight;
+  g.translate(PG.x + wob, 2 * PG.wy - (PG.by + rise)); g.scale(1, -1); g.imageSmoothingEnabled = true; g.drawImage(pg, -pw / 2, -PG.h, pw, PG.h);
+  g.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+  g.save(); g.beginPath(); g.rect(0, 0, W, PG.wy + 1); g.clip(); sprite(g, pg, PG.x, PG.by + rise, PG.h); g.restore();
+  ripples(g, t, PG.x, PG.wy + 1, 3, k > 0.02 ? 0.55 : 0.25);
 }
 
 /* ========================= TRANH PIXEL BÀI 27 ========================= */
@@ -409,9 +459,13 @@ function drawOnePillarFallback(p, t, withPagoda = true) {
   }
   g.globalAlpha = 0.08; R(0, 0, W, H, '#fff1c8'); g.globalAlpha = 1;
 }
-function onePillar(p, t, imgs, withPagoda = true) { if (imgs.onePillarBg) cover(p.g, imgs.onePillarBg, 0, 0, W, H); else drawOnePillarFallback(p, t, withPagoda); }
+function onePillar(p, t, imgs, withPagoda = true) {
+  if (isDef(imgs.onePillarBg, 'onePillarBg') && ready('pond')) { pagodaScene(p, t, imgs, withPagoda ? 1 : 0); glow(p.g, 40, -10, 90, '255,245,215', 0.22); return; }
+  if (imgs.onePillarBg) cover(p.g, imgs.onePillarBg, 0, 0, W, H); else drawOnePillarFallback(p, t, withPagoda);
+}
 /* Chùa (ảnh lotusPillarSprite hoặc tự vẽ) nhô lên khỏi mặt nước: k 0 → 1 */
-function risingPagoda(p, imgs, cx, wy, k) {
+function risingPagoda(p, imgs, cx, wy, k, t = 0) {
+  if (isDef(imgs.onePillarBg, 'onePillarBg') && ready('pond')) { pagodaScene(p, t, imgs, k); return; }
   const g = p.g, rise = Math.round((1 - k) * 78);
   g.save(); g.beginPath(); g.rect(0, 0, W, wy + 4); g.clip();
   if (imgs.lotusPillarSprite) contain(g, imgs.lotusPillarSprite, cx, wy + 4 + rise, 84, 80); else drawPagoda(p, cx, wy + rise);
@@ -441,7 +495,26 @@ function drawDreamFallback(p, t, glow) {
     disc(186, 104 + fx, 6, 5, '#fff6e0'); disc(190, 102 + fx, 3, 3, '#f2c9a0'); R(181, 106 + fx, 10, 2, '#ffd23f');
   }
 }
+/* Ảnh mặc định: đoá sen sáng ở (179, 139). Chọn đúng (lit = thời điểm) → vầng sáng xoay, ông lão bế em bé hiện dần trên đài sen */
+function dreamImg(p, t, imgs, lit) {
+  const g = p.g;
+  cover(g, imgs.lotusDreamBg, 0, 0, W, H);
+  const pulse = reduceMotion ? 0.3 : 0.26 + Math.sin(t / 450) * 0.08;
+  glow(g, 179, 132, 40, '255,220,170', pulse);
+  if (!reduceMotion) for (let i = 0; i < 14; i++) {   // đom đóm / tia sáng lấp lánh bay lên từ đoá sen
+    const ph = ((t / 2600) + i / 14) % 1, x = 179 + Math.sin(i * 2.4 + t / 900) * (14 + ph * 26), y = 132 - ph * 70;
+    g.globalAlpha = (1 - ph) * 0.9; g.fillStyle = i % 3 ? '#fff3b0' : '#ffd0e0'; g.fillRect(x, y, 1.2, 1.2);
+  }
+  g.globalAlpha = 1;
+  if (lit) {
+    const a = reduceMotion ? 1 : Math.min(1, (t - lit) / 1200);
+    if (!reduceMotion) { g.save(); g.translate(179, 112); g.rotate(t / 3200); g.globalAlpha = 0.14 * a; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = '#fff6c8'; g.fillRect(0, -2, 150, 4); } g.restore(); g.globalAlpha = 1; }
+    glow(g, 179, 108, 60, '255,236,170', 0.4 * a);
+    g.globalAlpha = a; sprite(g, SPR.sage, 179, 132 - (1 - a) * 6, 44, 1, 0, reduceMotion ? 0 : Math.sin(t / 900) * 0.01); g.globalAlpha = 1;
+  }
+}
 function dream(p, t, imgs, glow) {
+  if (isDef(imgs.lotusDreamBg, 'lotusDreamBg') && ready('sage')) { dreamImg(p, t, imgs, glow); return; }
   if (imgs.lotusDreamBg) { cover(p.g, imgs.lotusDreamBg, 0, 0, W, H); if (glow) { p.g.globalAlpha = 0.3; p.disc(160, 110, 70, 45, '#ffe8a8'); p.g.globalAlpha = 1; } }
   else drawDreamFallback(p, t, glow);
 }
@@ -454,7 +527,13 @@ function drawEmperorFallback(p, cx, by, t) {
   disc(cx, by - 48, 7, 8, '#e8c8a0'); P(cx - 3, by - 49, '#2a1a10'); P(cx + 2, by - 49, '#2a1a10'); R(cx - 1, by - 45, 3, 1, '#a87050'); R(cx - 3, by - 42, 6, 2, '#3a2414');   // mặt, râu
   R(cx - 8, by - 60, 16, 8, '#1a1a1a'); R(cx - 8, by - 56, 16, 1, '#c9a227'); R(cx - 16, by - 58, 8, 3, '#1a1a1a'); R(cx + 8, by - 58, 8, 3, '#1a1a1a');   // mũ cánh chuồn
 }
-function emperor(p, imgs, cx, by, t) { if (imgs.emperorPortrait) contain(p.g, imgs.emperorPortrait, cx, by, 70, 100); else drawEmperorFallback(p, cx, by, t); }
+function emperor(p, imgs, cx, by, t) {
+  if (isDef(imgs.emperorPortrait, 'emperorPortrait')) {   // nhà vua đứng chắp tay cầu nguyện bên trái, thở nhẹ, có bóng mềm
+    p.g.save(); p.g.translate(cx, by); p.g.scale(1, 0.22); glow(p.g, 0, 0, 22, '0,0,0', 0.45); p.g.restore();
+    sprite(p.g, imgs.emperorPortrait, cx, by, 84, 1, 0, reduceMotion ? 0 : Math.sin(t / 800) * 0.012); return;
+  }
+  if (imgs.emperorPortrait) contain(p.g, imgs.emperorPortrait, cx, by, 70, 100); else drawEmperorFallback(p, cx, by, t);
+}
 
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
@@ -512,12 +591,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = 0, snd = 0, wave = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'build' && g.holding && g.build < 1) {
         g.build = Math.min(1, g.build + dt / 5000);
         if (holdRef.current) holdRef.current.style.setProperty('--p', g.build);
@@ -536,9 +615,12 @@ function Intro({ onLesson, imgs }) {
         ctx.restore();
       } else if (g.scene === 'build') {
         onePillar(p, now, I, false);
-        if (I.onePillarBg) { ctx.fillStyle = 'rgba(10,8,25,.35)'; ctx.fillRect(0, 0, W, H); }
-        risingPagoda(p, I, 160, 146, g.build);
-        if (g.holding && g.build < 1 && !reduceMotion) for (let i = 0; i < 6; i++) { const a = now / 120 + i; p.R(160 + Math.cos(a) * 26, 146 + Math.sin(a) * 3, 3, 1, '#d8f0ff'); }   // nước sủi quanh chân cột
+        const defP = isDef(I.onePillarBg, 'onePillarBg') && ready('pond');
+        if (I.onePillarBg && !defP) { ctx.fillStyle = 'rgba(10,8,25,.35)'; ctx.fillRect(0, 0, W, H); }
+        risingPagoda(p, I, 160, 146, g.build, now);
+        const bx = defP ? PG.x : 160, bw = defP ? PG.wy : 146;
+        if (g.holding && g.build < 1 && !reduceMotion) for (let i = 0; i < 8; i++) { const a = now / 120 + i; ctx.fillStyle = '#e8f6ff'; ctx.fillRect(bx + Math.cos(a) * (10 + (i % 3) * 6), bw + Math.sin(a) * 2.5, 2.5, 0.8); }   // nước sủi quanh chân cột
+        if (defP && g.build >= 1) glow(ctx, PG.x, PG.wy - 60, 46, '255,236,170', 0.18 + (reduceMotion ? 0 : Math.sin(now / 600) * 0.05));
         if (g.build >= 1) petals(p, now, 12);
       } else if (g.scene === 'finish') {
         onePillar(p, now, I, true); ctx.fillStyle = 'rgba(10,8,25,.55)'; ctx.fillRect(0, 0, W, H); petals(p, now, 14);
@@ -583,7 +665,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: truyền thuyết Chùa Một Cột" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: truyền thuyết Chùa Một Cột" />
         {scene === 'title' && <div className="absolute inset-x-[12%] top-[4%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.6vw, 42px)' }}>THE ONE PILLAR PAGODA</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.7vw, 19px)' }}>📍 Western part of Ha Noi · near Ho Chi Minh's Mausoleum</p>
@@ -662,7 +744,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
           <h2 className="font-pixel text-3xl text-yellow-300 flex-1">🖼️ Cài đặt ảnh</h2>
           <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] font-pixel text-2xl bg-slate-700" aria-label="Đóng">✕</button>
         </div>
-        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về tranh pixel mặc định). Ô nào để trống thì game tự vẽ tranh pixel.</p>
+        <p className="text-sm text-slate-300 mt-1">Chọn ảnh PNG/JPG từ máy hoặc dán link ảnh. Ảnh chỉ dùng tạm trong lần mở trang này (tải lại trang là về ảnh mặc định).</p>
         {note && <p className="mt-2 text-rose-300" role="alert">{note}</p>}
         <div className="grid gap-3 mt-3 sm:grid-cols-2">
           {Object.keys(DEFAULT_ASSETS).map(key => (
@@ -684,7 +766,7 @@ function AssetModal({ assets, setAssets, errors, onClose }) {
                 <button type="button" onClick={() => fromUrl(key)} className="min-h-[44px] px-3 font-pixel text-xl bg-slate-700 text-white">Dùng</button>
               </div>
               {assets[key] && <button type="button" onClick={() => { setAssets(a => ({ ...a, [key]: DEFAULT_ASSETS[key] })); Sound.play('click'); }}
-                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại tranh pixel</button>}
+                className="mt-2 w-full min-h-[40px] font-pixel text-lg bg-slate-800 text-slate-200">↺ Dùng lại ảnh mặc định</button>}
             </div>))}
         </div>
         <div className="flex justify-end mt-4"><button type="button" onClick={onClose} className="font-pixel text-2xl min-h-[48px] px-6 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">XONG</button></div>
@@ -962,6 +1044,7 @@ function useImages(assets) {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
       const im = new Image();
+      im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
