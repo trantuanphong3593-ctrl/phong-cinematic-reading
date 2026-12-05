@@ -327,6 +327,17 @@
       "hook_vi": "Gặp Lai – bạn người Tày ở Tuyên Quang: gọi đúng tên nhà sàn, khám phá bản làng 16 nóc nhà bên ruộng bậc thang và gảy đàn tính mở khoá văn hoá người Tày!",
       "cover": "cover.png",
       "intro": "game/lai-village.html"
+    },
+    {
+      "id": "bai-31",
+      "number": 31,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 3: Community service (Test Yourself · Workbook)",
+      "title": "Street Painting Festival",
+      "hook_vi": "Cầm hộp phấn đến lễ hội Lake Worth: tìm nguồn gốc nghệ thuật vẽ đường phố từ thế kỷ 16, rồi giữ nút vẽ tranh phấn khổng lồ cùng 600 họa sĩ!",
+      "cover": "cover.png",
+      "intro": "game/street-painting.html"
     }
   ]
 }
