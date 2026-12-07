@@ -349,6 +349,17 @@
       "hook_vi": "Lên xe khách đi cắm trại Ba Vì: khám phá Vườn Bách Thảo, đốt lửa trại ca hát, lên Đền Thượng nghe chuyện Sơn Tinh - Thủy Tinh và nếm cơm lam, gà đồi!",
       "cover": "cover.png",
       "intro": "game/ba-vi-camping.html"
+    },
+    {
+      "id": "bai-33",
+      "number": 33,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 5: Our customs and traditions (Reading · Workbook)",
+      "title": "Popular Traditions in Britain",
+      "hook_vi": "Khám phá lễ hội nước Anh: chạy đua tung bánh kếp ngày Shrove Tuesday, trang trí cây thông Giáng sinh và đón giao thừa với pháo hoa London Eye, chuông Big Ben!",
+      "cover": "cover.png",
+      "intro": "game/british-traditions.html"
     }
   ]
 }
