@@ -4,7 +4,8 @@
      → giữ nút nấu 4 món tiệc trưa → thiệp chúc thọ 2 ý nghĩa.
      Giọng AI Kokoro: bài đọc bf_emma, câu hướng dẫn af_heart; Binh An / ao dai viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá lễ mừng thọ" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (7/12/2026, tools/gen-longevity-img.py); ông, bà, cờ, hoa, hộp quà, gia đình 4 người, 4 món ăn là ảnh riêng (SPR).
+     Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
    Âm thanh retro tự tạo bằng Web Audio (chiêng, chuông, tách chụp ảnh, xèo xèo...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,18 +13,41 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_TEMPLE from './img/temple.webp';
+import IMG_FEAST from './img/feast.webp';
+import IMG_ELDERS from './img/elders.png';
+import IMG_GIFT from './img/gift.png';
+import IMG_GRANDPA from './img/grandpa.png';
+import IMG_GRANDMA from './img/grandma.png';
+import IMG_FLAG from './img/flag.png';
+import IMG_BOUQUET from './img/bouquet.png';
+import IMG_GIFTBOX from './img/giftbox.png';
+import IMG_FAM0 from './img/fam0.png';
+import IMG_FAM1 from './img/fam1.png';
+import IMG_FAM2 from './img/fam2.png';
+import IMG_FAM3 from './img/fam3.png';
+import IMG_DISH0 from './img/dish0.png';
+import IMG_DISH1 from './img/dish1.png';
+import IMG_DISH2 from './img/dish2.png';
+import IMG_DISH3 from './img/dish3.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/den-lang.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  villageTempleBg: '',      // đền làng Bình An ngày Tết (16:9)
-  homeFeastBg: '',          // bữa tiệc gia đình buổi trưa (16:9)
-  eldersPortrait: '',       // chân dung các cụ mặc áo dài — PNG tách nền
-  longevityGiftSprite: ''   // cờ thọ & bó hoa — PNG tách nền
+  villageTempleBg: IMG_TEMPLE,    // đình làng ngày Tết: đèn lồng, cờ, hoa mai đào, thảm đỏ (16:9) — ảnh Gemini 16-bit 7/12/2026
+  homeFeastBg: IMG_FEAST,         // nhà ngày Tết: bàn thờ, câu đối, bình mai; bàn ăn bên phải (16:9)
+  eldersPortrait: IMG_ELDERS,     // ông (áo dài xanh, khăn đóng) & bà (áo dài đỏ, khăn vấn) ngồi ghế chạm — PNG tách nền
+  longevityGiftSprite: IMG_GIFT   // cờ đỏ viền vàng & bó hoa — PNG tách nền
 };
+/* Ảnh Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ grandpa: IMG_GRANDPA, grandma: IMG_GRANDMA, flag: IMG_FLAG, bouquet: IMG_BOUQUET, giftbox: IMG_GIFTBOX, fam0: IMG_FAM0, fam1: IMG_FAM1, fam2: IMG_FAM2, fam3: IMG_FAM3, dish0: IMG_DISH0, dish1: IMG_DISH1, dish2: IMG_DISH2, dish3: IMG_DISH3 })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  villageTempleBg: { name: 'Đền làng Bình An ngày Tết', hint: 'Ảnh ngang 16:9 (vd 320x180); chừa trời phía trên cho tiêu đề' },
-  homeFeastBg: { name: 'Bữa tiệc gia đình buổi trưa', hint: 'Ảnh ngang 16:9; bàn tiệc ở nửa dưới (món ăn hiện trên bàn)' },
+  villageTempleBg: { name: 'Đền làng Bình An ngày Tết', hint: 'Ảnh ngang 16:9 (vd 640x360); chừa trời phía trên cho tiêu đề' },
+  homeFeastBg: { name: 'Bữa tiệc gia đình buổi trưa', hint: 'Ảnh ngang 16:9; bàn tiệc ở nửa dưới bên phải (món ăn hiện trên bàn)' },
   eldersPortrait: { name: 'Các cụ mặc áo dài (tách nền)', hint: 'PNG nền trong suốt; ông bà ngồi ghế' },
   longevityGiftSprite: { name: 'Cờ thọ & bó hoa (tách nền)', hint: 'PNG nền trong suốt, ảnh đứng' }
 };
@@ -305,7 +329,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -339,14 +363,41 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+/* Sprite: đáy giữa tại (x, by), cao h; flip < 0: lật ngang; breathe: thở nhẹ */
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+/* Người vẽ sẵn dáng sải bước nhìn ngang: thân trên nhún, phần dưới hông lắc nghiêng theo nhịp bước (như walker bài 3) */
+function walkerSprite(g, im, x, by, h, t, walking, hip = 0.58, ph0 = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, W0 = im.naturalWidth, H0 = im.naturalHeight, hs = H0 * hip, hd = h * hip;
+  const ph = walking && !reduceMotion ? t / 150 + ph0 : 0, bob = walking ? Math.abs(Math.sin(ph)) * 1.2 : 0, sk = walking ? Math.sin(ph) * 0.14 : 0;
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.save(); g.translate(x, by - h + hd); g.transform(1, 0, sk, 1, 0, 0); g.drawImage(im, 0, hs, W0, H0 - hs, -w / 2, 0, w, h - hd); g.restore();
+  g.drawImage(im, 0, 0, W0, hs + 1, x - w / 2, by - h - bob, w, hd + 1);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function softClouds(g, t, ys, a = 0.3) {
+  ys.forEach((y, i) => { const x = ((i * 157 + (reduceMotion ? 0 : t / 200)) % 440) - 60; g.save(); g.translate(x, y); g.scale(1, 0.32); glow(g, 0, 0, 34, '255,255,255', a); glow(g, 22, -10, 24, '255,255,255', a * 0.8); g.restore(); });
 }
 
-/* ========================= TRANH PIXEL BÀI 24 ========================= */
 function clouds(p, t, ys, speed = 120) {
   const { disc } = p;
   ys.forEach((y, i) => { const cx = ((i * 113 + t / speed) % 420) - 50; disc(cx, y, 18, 5, '#ffffff'); disc(cx + 12, y - 4, 11, 5, '#ffffff'); disc(cx - 12, y - 1, 9, 4, '#fff6e6'); });
@@ -407,7 +458,14 @@ function drawTempleFallback(p, t) {
   blossomTree(p, 26, 124, '#ffd23f', '#f4a300'); blossomTree(p, 294, 124, '#ffb3c6', '#ff7aa2');
   g.globalAlpha = 0.12; R(0, 0, W, H, '#ffe6a0'); g.globalAlpha = 1;
 }
-function temple(p, t, imgs) { if (imgs.villageTempleBg) cover(p.g, imgs.villageTempleBg, 0, 0, W, H); else drawTempleFallback(p, t); }
+/* Ảnh Gemini: đình làng — mây trôi, đèn lồng đỏ toả sáng nhấp nháy */
+const LANTERNS = [[49, 108], [66, 108], [95, 106], [121, 107], [152, 107], [194, 107], [219, 106], [253, 103], [266, 104], [294, 107]];
+function temple(p, t, imgs) {
+  const g = p.g, im = imgs.villageTempleBg;
+  if (!im) { drawTempleFallback(p, t); return; }
+  cover(g, im, 0, 0, W, H); softClouds(g, t, [10, 22], 0.2);
+  if (isDef(im, 'villageTempleBg')) LANTERNS.forEach(([x, y], i) => glow(g, x, y, 7, '255,120,70', 0.35 + (reduceMotion ? 0 : Math.sin(t / 300 + i * 1.7) * 0.15)));
+}
 
 /* Các cụ mặc áo dài ngồi ghế (tâm cx, đáy by): ông áo dài xanh + khăn đóng, bà áo dài đỏ + khăn vấn */
 function drawElder(p, x, by, coat, trim, hat, man) {
@@ -428,7 +486,16 @@ function drawEldersFallback(p, cx, by) {
   drawElder(p, cx - 20, by - 2, '#1f3f8a', '#c9a227', '#14245a', true);
   drawElder(p, cx + 20, by - 2, '#c81e2a', '#ffd166', '#6b1a3a', false);
 }
-function elders(p, imgs, cx, by, maxW = 110, maxH = 80) { if (imgs.eldersPortrait) contain(p.g, imgs.eldersPortrait, cx, by, maxW, maxH); else drawEldersFallback(p, cx, by); }
+function elders(p, imgs, cx, by, maxW = 110, maxH = 80, t = 0) {
+  const im = imgs.eldersPortrait, g = p.g;
+  if (!im) { drawEldersFallback(p, cx, by); return; }
+  if (!isDef(im, 'eldersPortrait') || !ready('grandpa')) { contain(g, im, cx, by, maxW, maxH); return; }
+  const h = maxH * 0.82;   // ông bà ngồi ghế, thở nhẹ
+  [['grandpa', cx - h * 0.38, 0], ['grandma', cx + h * 0.38, 1.6]].forEach(([k, x, ph]) => {
+    g.save(); g.translate(x, by); g.scale(1, 0.18); glow(g, 0, 0, h * 0.5, '0,0,0', 0.35); g.restore();
+    sprite(g, SPR[k], x, by, h, 1, 0, reduceMotion ? 0 : Math.sin(t / 700 + ph) * 0.012);
+  });
+}
 
 /* Cờ thọ đỏ chữ vàng + bó hoa */
 function drawGiftFallback(p, cx, by, t) {
@@ -447,10 +514,18 @@ function drawGiftFallback(p, cx, by, t) {
   R(bx - 4, by - 14, 9, 2, '#d6202a');
   [[-6, -40, '#ff7aa2'], [0, -45, '#ffd23f'], [6, -40, '#ffffff'], [-3, -35, '#d6202a'], [5, -34, '#ff9f1c'], [0, -37, '#ffb3c6']].forEach(([dx, dy, c]) => { disc(bx + dx, by + dy, 3, 3, c); P(bx + dx, by + dy, '#f4a300'); });
 }
-function gifts(p, imgs, cx, by, t, maxW = 80, maxH = 80) { if (imgs.longevityGiftSprite) contain(p.g, imgs.longevityGiftSprite, cx, by, maxW, maxH); else drawGiftFallback(p, cx, by, t); }
+function gifts(p, imgs, cx, by, t, maxW = 80, maxH = 80) {
+  const im = imgs.longevityGiftSprite, g = p.g;
+  if (!im) { drawGiftFallback(p, cx, by, t); return; }
+  if (!isDef(im, 'longevityGiftSprite') || !ready('flag')) { contain(g, im, cx, by, maxW, maxH); return; }
+  glow(g, cx, by - maxH * 0.45, maxH * 0.7, '255,220,120', 0.3);
+  sprite(g, SPR.flag, cx - maxW * 0.18, by, maxH * 0.95, 1, reduceMotion ? 0 : Math.sin(t / 420) * 0.04);   // cờ phấp phới
+  sprite(g, SPR.bouquet, cx + maxW * 0.26, by, maxH * 0.62);
+}
 /* Hộp quà bí mật (trước khi chọn) */
 function mysteryBox(p, cx, by, t) {
   const { R } = p, b = reduceMotion ? 0 : Math.round(Math.abs(Math.sin(t / 300)) * 3);
+  if (ready('giftbox')) { glow(p.g, cx, by - 16, 30, '255,220,120', 0.3); sprite(p.g, SPR.giftbox, cx, by - b, 34, 1, reduceMotion ? 0 : Math.sin(t / 300) * 0.05); return; }
   R(cx - 16, by - 26 - b, 32, 26, '#d6202a'); R(cx - 18, by - 32 - b, 36, 7, '#e8333c'); R(cx - 2, by - 32 - b, 5, 32, '#ffd166'); R(cx - 18, by - 16 - b, 36, 4, '#ffd166');
   R(cx - 8, by - 37 - b, 7, 5, '#ffd166'); R(cx + 2, by - 37 - b, 7, 5, '#ffd166');
 }
@@ -495,7 +570,27 @@ function drawFeastFallback(p, t) {
   R(60, 124, 200, 20, '#9a6232'); R(60, 124, 200, 2, '#b87a42'); R(60, 144, 200, 5, '#6b4423'); R(66, 149, 5, 20, '#5a3a1a'); R(249, 149, 5, 20, '#5a3a1a');
   disc(110, 128, 2, 2, '#f4f4f4'); disc(210, 128, 2, 2, '#f4f4f4');
 }
-function feast(p, t, imgs) { if (imgs.homeFeastBg) cover(p.g, imgs.homeFeastBg, 0, 0, W, H); else drawFeastFallback(p, t); }
+/* Ảnh Gemini: nhà ngày Tết — đèn lồng, khói hương bàn thờ; ông bà ngồi bên trái, gia đình đứng cạnh, món ăn hiện trên bàn bên phải */
+const FEAST_LANT = [[22, 32], [53, 30], [139, 28], [305, 36]];
+const DISH_IMG = [[210, 140], [240, 126], [270, 116], [270, 142]];
+function feast(p, t, imgs) {
+  const g = p.g, im = imgs.homeFeastBg;
+  if (!im) { drawFeastFallback(p, t); return false; }
+  cover(g, im, 0, 0, W, H);
+  if (!isDef(im, 'homeFeastBg')) return false;
+  FEAST_LANT.forEach(([x, y], i) => glow(g, x, y, 12, '255,120,70', 0.35 + (reduceMotion ? 0 : Math.sin(t / 320 + i * 1.3) * 0.12)));
+  if (!reduceMotion) for (let k = 0; k < 4; k++) { const a = ((t / 2200 + k / 4) % 1); glow(g, 207 + Math.sin(t / 500 + k) * 3, 34 - a * 26, 2 + a * 4, '235,235,240', 0.45 * (1 - a)); }   // khói hương
+  // gia đình đứng sau, ông bà ngồi phía trước bên trái
+  [['fam0', 22, 150, 64], ['fam1', 148, 150, 62], ['fam2', 128, 160, 48], ['fam3', 42, 162, 42]].forEach(([k, x, by, h], i) => { if (ready(k)) sprite(g, SPR[k], x, by, h, 1, 0, reduceMotion ? 0 : Math.sin(t / 650 + i) * 0.01); });
+  elders(p, imgs, 82, 178, 130, 82, t);
+  return true;
+}
+function dishImg(p, i, x, y, t) {
+  const g = p.g; if (!ready('dish' + i)) { drawDish(p, i, x, y, t); return; }
+  g.save(); g.translate(x, y + 2); g.scale(1, 0.25); glow(g, 0, 0, 16, '0,0,0', 0.3); g.restore();
+  sprite(g, SPR['dish' + i], x, y + 2, [20, 24, 20, 28][i]);
+  if (!reduceMotion) for (let k = 0; k < 2; k++) { const a = ((t / 1400 + k / 2 + i / 4) % 1); glow(g, x - 3 + k * 6, y - 14 - a * 14, 2 + a * 3, '255,255,255', 0.4 * (1 - a)); }
+}
 
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
@@ -560,12 +655,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = 0, lastDish = 0, sz = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'feast' && g.holding && g.cook < 1) {
         g.cook = Math.min(1, g.cook + dt / 5200);
         if (holdRef.current) holdRef.current.style.setProperty('--p', g.cook);
@@ -583,9 +678,9 @@ function Intro({ onLesson, imgs }) {
         ctx.save(); ctx.translate(sh, 0);
         temple(p, now, I);
         ctx.fillStyle = 'rgba(10,8,25,.35)'; ctx.fillRect(0, 0, W, H);
-        p.R(64, 166, 192, 6, '#b2242a');                                                   // thảm đỏ trước sân đền
-        if (g.photo) FAMILY.forEach(([x, c, h, s]) => drawFolk(p, x, 170, c, h, s));
-        elders(p, I, 150, 172, 120, 90);
+        if (!isDef(I.villageTempleBg, 'villageTempleBg')) p.R(64, 166, 192, 6, '#b2242a');   // thảm đỏ trước sân đền (ảnh mặc định đã có thảm)
+        if (g.photo) { if (ready('fam0')) [['fam0', 58, 64], ['fam1', 236, 62], ['fam2', 82, 50], ['fam3', 212, 44]].forEach(([k, x, h]) => { glow(ctx, x, 168, 12, '0,0,0', 0.25); sprite(ctx, SPR[k], x, 172, h); }); else FAMILY.forEach(([x, c, h, s]) => drawFolk(p, x, 170, c, h, s)); }
+        elders(p, I, 150, 174, 120, 90, now);
         if (g.gift) gifts(p, I, 272, 170, now, 76, 84); else mysteryBox(p, 272, 168, now);
         ctx.restore();
         if (g.photo) {
@@ -594,9 +689,9 @@ function Intro({ onLesson, imgs }) {
           else { ctx.fillStyle = '#fffbe8'; ctx.fillRect(0, 0, W, 5); ctx.fillRect(0, 0, 5, H); ctx.fillRect(W - 5, 0, 5, H); ctx.fillRect(0, H - 5, W, 5); }   // khung ảnh
         }
       } else if (g.scene === 'feast') {
-        feast(p, now, I);
+        const gem = feast(p, now, I);
         const d = g.cook >= 1 ? 4 : Math.floor(g.cook * 4);
-        for (let i = 0; i < d; i++) drawDish(p, i, DISH_AT[i][0], DISH_AT[i][1], now);
+        for (let i = 0; i < d; i++) { if (gem) dishImg(p, i, DISH_IMG[i][0], DISH_IMG[i][1], now); else drawDish(p, i, DISH_AT[i][0], DISH_AT[i][1], now); }
       } else if (g.scene === 'finish') {
         temple(p, now, I); ctx.fillStyle = 'rgba(10,8,25,.45)'; ctx.fillRect(0, 0, W, H); petals(p, now, 16);
       }
@@ -645,7 +740,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: lễ mừng thọ ở làng Bình An ngày Tết" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: lễ mừng thọ ở làng Bình An ngày Tết" />
         {scene === 'title' && <div className="absolute inset-x-[12%] top-[4%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.6vw, 42px)' }}>A LONGEVITY CELEBRATION</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Lễ mừng thọ làng Bình An · mùng 5 Tết</p>
@@ -1037,7 +1132,7 @@ function useImages(assets) {
     Object.keys(DEFAULT_ASSETS).forEach(key => {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
-      const im = new Image();
+      const im = new Image(); im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
