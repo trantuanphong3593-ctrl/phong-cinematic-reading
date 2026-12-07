@@ -6,6 +6,7 @@
    Phần 2: Game bài học "Khám phá lễ hội nước Anh" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
    Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (12/2026, tools/gen-brit-img.py); cây thông đã trang trí và người chạy nam là ảnh riêng (SPR).
      Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ. Bánh kếp, pháo hoa, đám đông vẽ bằng code.
+   Bài hát Auld Lang Syne (khổ 1 + điệp khúc, lời Burns 1788): nhạc 8-bit tự tạo + chữ karaoke — tự hát sau pháo hoa ở Intro, và khung "Hát theo" dưới bài đọc (Game Bài Học).
    Âm thanh retro tự tạo bằng Web Audio (bước chạy, tung bánh, chuông Giáng sinh, chuông Big Ben, pháo hoa, đúng/sai, nhạc chiến thắng). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -60,9 +61,26 @@ function saveProgress(part) {
 }
 const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ------------------------- Bài hát Auld Lang Syne (khổ 1 + điệp khúc) -------------------------
+   Mỗi nốt: [cao độ MIDI, số phách, chỉ số từ trong dòng | null = ngân tiếp]. Giai điệu theo bản phổ biến (giọng Fa trưởng). */
+const SONG = [
+  [[60, 1, 0], [65, 1.5, 1], [65, .5, 2], [65, 1, 2], [69, 1, 2], [67, 1.5, 3], [65, .5, 4], [67, 1, 4], [69, .5, 5], [67, .5, null], [65, 1.5, 6], [65, .5, 6], [69, 1, 7], [72, 1, 8], [74, 3, 9]],
+  [[74, 1, 0], [72, 1.5, 1], [69, .5, 2], [69, 1, 2], [65, 1, 2], [67, 1.5, 3], [65, .5, 4], [67, 1, 4], [69, .5, 5], [67, .5, null], [65, 1.5, 6], [62, .5, 7], [62, 1, 8], [60, 1, 9], [65, 3, 10]],
+  [[74, 1, 0], [72, 1.5, 1], [69, .5, null], [69, 1, 2], [65, 1, null], [67, 1.5, 3], [65, .5, 4], [67, 1, 5], [74, 1, 6], [72, 1.5, 7], [69, .5, null], [69, 1, 8], [72, 1, null], [74, 3, 9]],
+  [[74, 1, 0], [72, 1.5, 1], [69, .5, 2], [69, 1, 3], [65, 1, 4], [67, 1.5, 5], [65, .5, 5], [67, 1, 6], [69, .5, 7], [67, .5, null], [65, 1.5, 8], [62, .5, null], [62, 1, 9], [60, 1, null], [65, 3, 10]]
+];
+const SONG_BASS = [53, 48, 53, 46, 53, 48, 50, 53, 53, 48, 53, 46, 53, 48, 50, 53];   // gốc hợp âm mỗi ô nhịp: F C F B♭ · F C Dm F
+// Lời (Robert Burns, 1788) — mỗi câu nhạc chia 2 dòng chữ; cut = số từ của dòng đầu.
+const LYRICS = [
+  { w: ['Should', 'auld', 'acquaintance', 'be', 'forgot,', 'and', 'never', 'brought', 'to', 'mind?'], cut: 5, vi: ['Lẽ nào bạn cũ lại bị lãng quên,', 'chẳng bao giờ còn nhớ đến?'] },
+  { w: ['Should', 'auld', 'acquaintance', 'be', 'forgot,', 'and', 'days', "o'", 'auld', 'lang', 'syne?'], cut: 5, vi: ['Lẽ nào bạn cũ lại bị lãng quên,', 'cùng những ngày xưa thân thương?'] },
+  { w: ['For', 'auld', 'lang', 'syne,', 'my', 'dear,', 'for', 'auld', 'lang', 'syne,'], cut: 6, vi: ['Vì những ngày xưa ấy, bạn thân ơi,', 'vì những ngày xưa ấy,'] },
+  { w: ["We'll", 'take', 'a', 'cup', "o'", 'kindness', 'yet,', 'for', 'auld', 'lang', 'syne.'], cut: 7, vi: ['ta hãy cùng nâng chén tình thân,', 'vì những ngày xưa ấy.'] }
+];
+
 /* ------------------------- Âm thanh retro + giọng đọc ------------------------- */
 const Sound = (() => {
-  let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null;
+  let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null, song = null;
   const ctx = () => {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -141,7 +159,7 @@ const Sound = (() => {
     setMuted(m) {
       muted = m; store.set('rq-muted', m ? '1' : '0');
       if (master) master.gain.setTargetAtTime(m ? 0 : 0.45, ac.currentTime, 0.02);
-      if (m) { api.stopLoop(); api.stopVoice(); }
+      if (m) { api.stopLoop(); api.stopVoice(); api.songStop(); }
     },
     startLoop() { // tiếng nước khi giữ nút chèo
       if (!ctx() || muted || loop) return;
@@ -163,6 +181,33 @@ const Sound = (() => {
       if (!src) { fallback(); return; }
       try { voice = new Audio(src); voice.volume = 1; const p = voice.play(); if (p && p.catch) p.catch(() => { voice = null; }); } catch (e) { fallback(); }
     },
+    // Giai điệu Auld Lang Syne (dân ca Scotland, lời Robert Burns 1788 — phạm vi công cộng): nhạc 8-bit tự tạo.
+    // onStep(dòng, từ) gọi khi bắt đầu một âm tiết; onStep(-1) khi hết bài / dừng.
+    song(onStep) {
+      api.songStop(); if (!ctx()) return;
+      const bus = ac.createGain(); bus.gain.value = 1; bus.connect(master);
+      const q = 0.62, t0 = ac.currentTime + 0.15, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+      const note = (type, m, t, d, v) => {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.setValueAtTime(v * 0.8, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+        o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.02);
+      };
+      const timers = []; let beat = 0;
+      SONG.forEach((ln, li) => ln.forEach(([m, b, w]) => {
+        const t = t0 + beat * q; note('square', m, t, b * q * 0.92, 0.075); note('triangle', m + 12, t, b * q * 0.6, 0.025);
+        if (w != null && onStep) timers.push(setTimeout(() => onStep(li, w), (t - ac.currentTime) * 1000));
+        beat += b;
+      }));
+      SONG_BASS.forEach((r, k) => [0, 2].forEach(h => { const t = t0 + (1 + k * 4 + h) * q; note('triangle', r, t, q * 1.8, 0.11); note('square', r + 19, t + q, q * 0.5, 0.02); }));
+      timers.push(setTimeout(() => { if (song === cur) { song = null; onStep && onStep(-1); } }, (beat * q + 0.4) * 1000));
+      const cur = { bus, timers, onStep }; song = cur;
+    },
+    songStop() {
+      if (!song) return; const s = song; song = null; s.timers.forEach(clearTimeout);
+      try { s.bus.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(() => { try { s.bus.disconnect(); } catch (e) { /* bỏ qua */ } }, 300); } catch (e) { /* bỏ qua */ }
+      s.onStep && s.onStep(-1);
+    },
+    get singing() { return !!song; },
     stopVoice() { if (voice) { try { voice.pause(); } catch (e) { /* bỏ qua */ } voice = null; } try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } }
   };
   return api;
@@ -317,6 +362,39 @@ function Marked({ text }) {
   return <>{parts.map((p, i) => p[0] === '['
     ? <span key={i} className="text-yellow-300 font-bold underline decoration-2 decoration-yellow-300 underline-offset-4">{p.slice(1, -1)}</span>
     : <React.Fragment key={i}>{p}</React.Fragment>)}</>;
+}
+
+/* ------------------------- Hát theo Auld Lang Syne (karaoke) ------------------------- */
+function useSong() {
+  const [pos, setPos] = useState(null);   // null = đang dừng; { l, w } = câu / từ đang hát
+  const play = useCallback(() => { Sound.unlock(); Sound.stopVoice(); setPos({ l: 0, w: -1 }); Sound.song((l, w) => setPos(l < 0 ? null : { l, w })); }, []);
+  const stop = useCallback(() => { Sound.songStop(); setPos(null); }, []);
+  useEffect(() => () => Sound.songStop(), []);
+  return { pos, play, stop };
+}
+function LyricLine({ li, half, pos, dark }) {
+  const L = LYRICS[li], a = half ? L.cut : 0, b = half ? L.w.length : L.cut;
+  return <>{L.w.slice(a, b).map((t, k) => { const on = pos && pos.l === li && pos.w === a + k, done = pos && (pos.l > li || (pos.l === li && pos.w > a + k));
+    return <React.Fragment key={k}><span className={on ? 'bg-yellow-300 text-amber-950 rounded px-0.5' : done ? (dark ? 'text-yellow-200' : 'text-red-800') : ''}>{t}</span>{' '}</React.Fragment>; })}</>;
+}
+function SongBox() {
+  const { pos, play, stop } = useSong();
+  return (
+    <div className="mt-4 bg-[#0f1838] text-white border-4 border-slate-900 shadow-[4px_4px_0_#0f172a]" data-song>
+      <div className="flex items-center gap-2 px-3 py-1 border-b-4 border-slate-900 bg-red-300 text-red-950">
+        <h3 className="font-pixel text-2xl flex-1 leading-none">🎶 AULD LANG SYNE</h3>
+        <button type="button" onClick={pos ? stop : play} data-song-btn
+          className="font-pixel text-lg min-h-[40px] px-3 bg-yellow-300 text-amber-950 shadow-[0_0_0_2px_#000]">{pos ? '⏹ Dừng' : '▶ Hát theo'}</button>
+      </div>
+      <div className="px-3 py-2 text-[17px] leading-7">
+        <p className="text-xs text-slate-300 mb-1">Bài hát mọi người cùng hát lúc giao thừa (lời Robert Burns, 1788). <i>Auld lang syne</i> là tiếng Scotland, nghĩa là “ngày xưa thân thương”.</p>
+        {LYRICS.map((L, li) => <div key={li} className={li === 2 ? 'mt-3 pt-2 border-t-2 border-dashed border-slate-500' : li ? 'mt-2' : ''}>
+          {li === 2 && <p className="font-pixel text-base text-red-300 leading-none mb-1">Điệp khúc</p>}
+          {[0, 1].map(h => <p key={h} lang="en"><LyricLine li={li} half={h} pos={pos} dark /><span className="block text-[14px] leading-5 text-slate-300" lang="vi">{L.vi[h]}</span></p>)}
+        </div>)}
+      </div>
+    </div>
+  );
 }
 
 /* ========================= VẼ PIXEL ========================= */
@@ -578,6 +656,7 @@ function Intro({ onLesson, imgs }) {
   const [step, setStep] = useState('room');
   const [party, setParty] = useState(false);
   const [wrong, setWrong] = useState(false);
+  const song = useSong();
 
   const started = useRef(false); // trình duyệt chặn tiếng trước lần chạm đầu → chỉ đọc sau khi bấm
   const timers = useRef([]);
@@ -585,7 +664,7 @@ function Intro({ onLesson, imgs }) {
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
   const chain = (list, done) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (s.v ? (DUR[s.v] || 1800) : 1500) + 300; }); if (done) later(t, done); };
-  const go = useCallback(name => { clearLater(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
+  const go = useCallback(name => { clearLater(); Sound.songStop(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
 
   useEffect(() => {
     const g = G.current;
@@ -595,7 +674,7 @@ function Intro({ onLesson, imgs }) {
     if (scene === 'xmas') { g.deco = 0; g.decoT = 0; g.step = 'room'; g.fw = []; g.party = false; setDeco(false); setStep('room'); setParty(false); setWrong(false); chain([SUBS.c1, SUBS.c2]); }
     if (scene === 'finish') { say(SUBS.finish); saveProgress({ story: 1 }); Sound.play('fanfare'); }
   }, [scene, say]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { clearLater(); Sound.stopVoice(); Sound.stopLoop(); }, []);
+  useEffect(() => () => { clearLater(); Sound.stopVoice(); Sound.stopLoop(); Sound.songStop(); }, []);
 
   useEffect(() => {
     const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
@@ -678,7 +757,7 @@ function Intro({ onLesson, imgs }) {
     const g = G.current; g.party = true; g.fwNext = 0; setParty(true); setWrong(false); Sound.play('correct');
     [500, 2100, 3700, 5300].forEach(ms => later(ms, () => Sound.play('bigben')));
     [300, 900, 1500, 2600, 3300].forEach(ms => later(ms, () => Sound.play(ms % 2 ? 'firework' : 'crackle')));
-    later(400, () => chain([SUBS.n2, SUBS.hny]));
+    later(400, () => chain([SUBS.n2, SUBS.hny], () => song.play()));
   };
   const click = fn => () => { touch(); Sound.play('click'); fn(); };
 
@@ -707,6 +786,9 @@ function Intro({ onLesson, imgs }) {
         {scene === 'xmas' && step === 'room' && deco && <p className={`${okTag} left-[3%] top-[5%] max-w-[60%]`} data-deco style={{ fontSize: 'min(3vw, 21px)' }}>🎁 Traditional foods, best clothes &amp; family reunions!</p>}
         {scene === 'xmas' && step === 'london' && !party && <p className={`${okTag} left-1/2 -translate-x-1/2 top-[5%] text-center bg-white w-max max-w-[92%]`} style={{ fontSize: 'min(3vw, 21px)' }}>🕛 New Year's Eve:<br />where do crowds gather?</p>}
         {scene === 'xmas' && party && <p className={`${okTag} left-1/2 -translate-x-1/2 bottom-[30%] text-center w-max`} data-party style={{ fontSize: 'min(3.6vw, 26px)' }}>🎆 Auld Lang Syne! 🎶</p>}
+        {scene === 'xmas' && party && song.pos && <div className="absolute inset-x-[4%] bottom-[3%] bg-black/75 border-2 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel text-white leading-tight" data-karaoke style={{ fontSize: 'min(3.4vw, 24px)' }} lang="en">
+          🎤 <LyricLine li={song.pos.l} half={0} pos={song.pos} dark /><br /><LyricLine li={song.pos.l} half={1} pos={song.pos} dark />
+        </div>}
         {scene === 'finish' && (
           <div className="absolute inset-x-[5%] top-[7%] bg-[#fdf6e3] border-4 border-slate-900 shadow-[4px_4px_0_#000] px-3 py-2 pointer-events-none font-pixel flex flex-col" data-board>
             <p className="text-blue-900 leading-none" style={{ fontSize: 'min(4.2vw, 30px)' }}>🇬🇧 <b className="text-red-700">BRITISH TRADITIONS</b> · 3 truyền thống vàng</p>
@@ -739,6 +821,7 @@ function Intro({ onLesson, imgs }) {
             <button className={plain} data-p="square" onClick={() => pickPlace('square')}>TRAFALGAR SQUARE / PICCADILLY CIRCUS</button>
             <button className={`${plain} ${wrong ? 'ring-4 ring-rose-400' : ''}`} data-p="garden" onClick={() => pickPlace('garden')}>A SCHOOL GARDEN</button>
           </>}
+          {scene === 'xmas' && party && <button className={plain} data-sing onClick={() => { touch(); if (song.pos) song.stop(); else { clearLater(); Sound.stopVoice(); song.play(); } }}>{song.pos ? '⏹ STOP SONG' : '🎶 SING AULD LANG SYNE'}</button>}
           {scene === 'xmas' && party && <button className={gold} onClick={click(() => go('finish'))}>NEXT ▶</button>}
           {scene === 'finish' && <button className={gold} onClick={click(onLesson)}>VÀO GAME BÀI HỌC ▶</button>}
         </div>
@@ -819,7 +902,7 @@ function useReader(list) {
     const halt = () => { if (r.current.a) { try { r.current.a.pause(); } catch (e) { /* bỏ qua */ } r.current.a = null; } };
     const stop = () => { halt(); setCur(-1); };
     const playAt = i => {
-      halt();
+      halt(); Sound.songStop();
       if (i >= list.length || Sound.muted) { setCur(-1); return; }
       Sound.stopVoice();
       const a = new Audio(list[i]); r.current.a = a; setCur(i);
@@ -1017,6 +1100,7 @@ function Lesson({ onIntro }) {
         <div ref={scrollRef} className="overflow-y-auto px-4 py-3 max-h-[40vh] lg:max-h-[calc(100dvh-170px)]">
           <p className="text-xs text-slate-500 mb-2">Chạm từ <b className="underline">in đậm, gạch chân</b> để xem nghĩa.</p>
           <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} />
+          <SongBox />
         </div>
       </section>
 
@@ -1110,7 +1194,7 @@ function App() {
   const [modal, setModal] = useState(false);
   const switchTo = m => {
     if (m === mode) return;
-    Sound.play('swoosh'); Sound.stopVoice();
+    Sound.play('swoosh'); Sound.stopVoice(); Sound.songStop();
     if (reduceMotion) { setMode(m); return; }
     setShown(false);
     setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
