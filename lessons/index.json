@@ -360,6 +360,17 @@
       "hook_vi": "Khám phá lễ hội nước Anh: chạy đua tung bánh kếp ngày Shrove Tuesday, trang trí cây thông Giáng sinh và đón giao thừa với pháo hoa London Eye, chuông Big Ben!",
       "cover": "cover.png",
       "intro": "game/british-traditions.html"
+    },
+    {
+      "id": "bai-34",
+      "number": 34,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 5: Our customs and traditions (Reading · Workbook)",
+      "title": "Wedding Traditions around the World",
+      "hook_vi": "Du lịch vòng quanh thế giới xem phong tục cưới: uống chung cốc hai quai ở Pháp, thắp nến kết hoa ở Đức và tung mưa cánh hoa ở Ấn Độ!",
+      "cover": "cover.png",
+      "intro": "game/wedding-traditions.html"
     }
   ]
 }
