@@ -4,7 +4,8 @@
      → giữ nút học ở chùa (12 tuổi) mở 4 bài học → bảng 4 nét văn hóa.
      Giọng AI Kokoro: bài đọc bf_emma, câu hướng dẫn af_heart; Soc Trang / Tra Vinh / Can Tho viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá văn hóa Khmer" (Tailwind, 2 cột): Vòng 1 điền từ (8), Vòng 2 đọc hiểu nhanh (3).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (7/12/2026, tools/gen-khmer-img.py); đồng bằng, 3 biểu tượng nghề, 3 chú tiểu ngồi học là ảnh riêng (SPR).
+     Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
    Âm thanh retro tự tạo bằng Web Audio (chuông chùa ngũ cung 8-bit...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,17 +13,34 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_TEMPLE from './img/temple.webp';
+import IMG_SCHOOL from './img/school.webp';
+import IMG_DELTA from './img/delta.webp';
+import IMG_LIFE from './img/life.png';
+import IMG_BOY from './img/boy.png';
+import IMG_ICON0 from './img/icon0.png';
+import IMG_ICON1 from './img/icon1.png';
+import IMG_ICON2 from './img/icon2.png';
+import IMG_NOV0 from './img/novice0.png';
+import IMG_NOV1 from './img/novice1.png';
+import IMG_NOV2 from './img/novice2.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/chua-khmer.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  khmerTempleBg: '',     // chùa Khmer Nam Bộ (16:9)
-  templeSchoolBg: '',    // lớp học trong sân chùa (16:9)
-  mekongLifeSprite: '',  // biểu tượng nông nghiệp, đánh cá & thủ công — PNG tách nền (ngang)
-  khmerBoyPortrait: ''   // chân dung cậu bé Khmer 12 tuổi (vuông hoặc dọc)
+  khmerTempleBg: IMG_TEMPLE,     // chùa Khmer Nam Bộ, ao sen phía trước (16:9) — ảnh Gemini 16-bit 7/12/2026
+  templeSchoolBg: IMG_SCHOOL,    // lớp học trong sân chùa: cây bồ đề, bàn thấp, sân trống (16:9)
+  mekongLifeSprite: IMG_LIFE,    // 3 biểu tượng xếp ngang: bó lúa – cá & lưới – giỏ đan + khăn krama — PNG tách nền
+  khmerBoyPortrait: IMG_BOY      // chân dung cậu bé Khmer 12 tuổi áo vàng nghệ (vuông)
 };
+/* Ảnh Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ delta: IMG_DELTA, icon0: IMG_ICON0, icon1: IMG_ICON1, icon2: IMG_ICON2, novice0: IMG_NOV0, novice1: IMG_NOV1, novice2: IMG_NOV2 })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  khmerTempleBg: { name: 'Chùa Khmer Nam Bộ', hint: 'Ảnh ngang 16:9 (vd 320x180); chừa trời phía trên cho tiêu đề' },
+  khmerTempleBg: { name: 'Chùa Khmer Nam Bộ', hint: 'Ảnh ngang 16:9 (vd 640x360); tiêu đề đặt ở phía dưới' },
   templeSchoolBg: { name: 'Lớp học trong sân chùa', hint: 'Ảnh ngang 16:9' },
   mekongLifeSprite: { name: 'Làm ruộng, đánh cá & thủ công (tách nền)', hint: 'PNG nền trong suốt, 3 biểu tượng xếp ngang: ruộng – cá – thủ công' },
   khmerBoyPortrait: { name: 'Cậu bé Khmer 12 tuổi', hint: 'Ảnh vuông hoặc dọc, mặt ở giữa' }
@@ -306,7 +324,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -340,14 +358,41 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+/* Sprite: đáy giữa tại (x, by), cao h; flip < 0: lật ngang; breathe: thở nhẹ */
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+/* Người vẽ sẵn dáng sải bước nhìn ngang: thân trên nhún, phần dưới hông lắc nghiêng theo nhịp bước (như walker bài 3) */
+function walkerSprite(g, im, x, by, h, t, walking, hip = 0.58, ph0 = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, W0 = im.naturalWidth, H0 = im.naturalHeight, hs = H0 * hip, hd = h * hip;
+  const ph = walking && !reduceMotion ? t / 150 + ph0 : 0, bob = walking ? Math.abs(Math.sin(ph)) * 1.2 : 0, sk = walking ? Math.sin(ph) * 0.14 : 0;
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.save(); g.translate(x, by - h + hd); g.transform(1, 0, sk, 1, 0, 0); g.drawImage(im, 0, hs, W0, H0 - hs, -w / 2, 0, w, h - hd); g.restore();
+  g.drawImage(im, 0, 0, W0, hs + 1, x - w / 2, by - h - bob, w, hd + 1);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function softClouds(g, t, ys, a = 0.3) {
+  ys.forEach((y, i) => { const x = ((i * 157 + (reduceMotion ? 0 : t / 200)) % 440) - 60; g.save(); g.translate(x, y); g.scale(1, 0.32); glow(g, 0, 0, 34, '255,255,255', a); glow(g, 22, -10, 24, '255,255,255', a * 0.8); g.restore(); });
 }
 
-/* ========================= TRANH PIXEL BÀI 23 ========================= */
 function clouds(p, t, ys, speed = 120) {
   const { disc } = p;
   ys.forEach((y, i) => { const cx = ((i * 113 + t / speed) % 420) - 50; disc(cx, y, 18, 5, '#ffffff'); disc(cx + 12, y - 4, 11, 5, '#ffffff'); disc(cx - 12, y - 1, 9, 4, '#eef3fa'); });
@@ -386,7 +431,15 @@ function drawTempleFallback(p, t) {
   for (let k = 0; k < 26; k++) { const y = 143 + (k % 9) * 4, x = (hash(k, 3) * W + (reduceMotion ? 0 : t / (40 + k % 5 * 10))) % (W + 20) - 10; R(x, y, 8 + (k % 3) * 3, 1, '#9cd0ee'); }
   [[30, 170], [70, 162], [250, 166], [290, 172]].forEach(([x, y]) => { disc(x, y, 6, 2, '#3f8a3a'); P(x + 2, y - 3, '#f4a3c0'); P(x + 3, y - 3, '#f7c6d8'); });   // lá sen
 }
-function temple(p, t, imgs) { if (imgs.khmerTempleBg) cover(p.g, imgs.khmerTempleBg, 0, 0, W, H); else drawTempleFallback(p, t); }
+/* Ảnh Gemini: chùa + ao sen — mây trôi, tháp vàng lấp lánh, mặt ao gợn sáng */
+function temple(p, t, imgs) {
+  const g = p.g, im = imgs.khmerTempleBg;
+  if (!im) { drawTempleFallback(p, t); return; }
+  cover(g, im, 0, 0, W, H); softClouds(g, t, [14, 30], 0.22);
+  if (!isDef(im, 'khmerTempleBg')) return;
+  glow(g, 160, 10, 14, '255,236,150', 0.35 + (reduceMotion ? 0 : Math.sin(t / 400) * 0.2));   // ngọn tháp vàng
+  if (!reduceMotion) for (let k = 0; k < 22; k++) { const y = 160 + (k % 6) * 3, x = (hash(k, 3) * W + t / (40 + k % 5 * 8)) % W, a = 0.35 + 0.35 * Math.sin(t / 300 + k); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 4 + (k % 3) * 2, 0.7); }
+}
 /* Đồng bằng sông Cửu Long: ruộng lúa, sông, dừa */
 function drawDelta(p, t) {
   const { R, disc } = p;
@@ -416,7 +469,26 @@ function drawLifeFallback(p, cx, by, lit, t) {
   x = xs[2]; for (let y = by - 36; y < by - 8; y++) { const w = 22 + Math.round((y - (by - 36)) * 0.3); R(x - w, y, w * 2, 1, (y % 4 < 2) ? '#b8833a' : '#8a5a2a'); for (let k = -w; k < w; k += 6) P(x + k + (y % 4 < 2 ? 0 : 3), y, '#d9a85a'); }
   R(x - 26, by - 38, 52, 3, '#6b4423'); for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) R(x - 28 + k * 6, by - 60 + j * 6, 3, 3, (k + j) % 2 ? '#c83a3a' : '#ffffff');   // krama kẻ ô
 }
-function life(p, imgs, cx, by, lit, t) { if (imgs.mekongLifeSprite) contain(p.g, imgs.mekongLifeSprite, cx, by, 290, 90); else drawLifeFallback(p, cx, by, lit, t); }
+function life(p, imgs, cx, by, lit, t) {
+  const im = imgs.mekongLifeSprite, g = p.g;
+  if (!im) { drawLifeFallback(p, cx, by, lit, t); return; }
+  if (!isDef(im, 'mekongLifeSprite') || !ready('icon0')) { contain(g, im, cx, by, 290, 90); return; }
+  [cx - 92, cx, cx + 92].forEach((x, i) => {   // 3 thẻ nghề, thẻ đã chọn sáng vàng + nhún
+    const on = lit.includes(LIFE[i].k), b = on && !reduceMotion ? Math.abs(Math.sin(t / 260 + i)) * 2 : 0;
+    if (on) glow(g, x, by - 34, 52, '255,226,120', 0.45 + (reduceMotion ? 0 : Math.sin(t / 200 + i) * 0.1));
+    g.fillStyle = on ? 'rgba(255,248,214,.92)' : 'rgba(244,236,216,.78)'; g.fillRect(x - 38, by - 68, 76, 68);
+    g.strokeStyle = on ? '#d4a017' : '#8a7a5a'; g.lineWidth = 1.5; g.strokeRect(x - 38, by - 68, 76, 68);
+    g.globalAlpha = on ? 1 : 0.75; sprite(g, SPR['icon' + i], x, by - 6 - b, 52); g.globalAlpha = 1;
+  });
+}
+const RIVER = { y0: 134, y1: 148 };   // dải sông trên ảnh đồng bằng (đo trên ảnh)
+/* Đồng bằng sông Cửu Long (ảnh Gemini) — sông lấp lánh, mây trôi */
+function delta(p, t) {
+  const g = p.g;
+  if (!ready('delta')) { drawDelta(p, t); return; }
+  cover(g, SPR.delta, 0, 0, W, H); softClouds(g, t, [12, 28], 0.2);
+  if (!reduceMotion) for (let k = 0; k < 16; k++) { const y = RIVER.y0 + (k % 5) * ((RIVER.y1 - RIVER.y0) / 5), x = (hash(k, 7) * W + t / (50 + k % 4 * 10)) % W; g.fillStyle = `rgba(255,255,255,${0.3 + 0.3 * Math.sin(t / 280 + k)})`; g.fillRect(x, y, 5, 0.7); }
+}
 /* Sân chùa: tường chùa, cây bồ đề, bàn thấp, kinh lá buông, các cậu bé áo vàng nghệ ngồi học */
 function drawSchoolFallback(p, t, kids = true) {
   const { R, P, disc } = p;
@@ -432,7 +504,23 @@ function drawSchoolFallback(p, t, kids = true) {
     [-12, 12].forEach((dx, j) => { const bx = x + dx; R(bx - 7, y - 16, 14, 18, '#e8902a'); R(bx - 7, y - 16, 4, 18, '#c8701a'); disc(bx, y - 22, 6, 6, '#c98a5a'); R(bx - 4, y - 28, 8, 2, '#3a2a1a'); });
   });
 }
-function school(p, t, imgs, kids) { if (imgs.templeSchoolBg) cover(p.g, imgs.templeSchoolBg, 0, 0, W, H); else drawSchoolFallback(p, t, kids); }
+function school(p, t, imgs, kids) {
+  const g = p.g, im = imgs.templeSchoolBg;
+  if (!im) { drawSchoolFallback(p, t, kids); return; }
+  cover(g, im, 0, 0, W, H);
+  if (!reduceMotion) for (let k = 0; k < 8; k++) { const a = ((t / 5000 + k / 8) % 1); g.fillStyle = `rgba(255,240,180,${0.5 * Math.sin(a * Math.PI)})`; g.fillRect(250 + Math.sin(t / 900 + k) * 30, 20 + a * 90, 1.2, 1.2); }   // nắng lọt qua lá bồ đề
+}
+/* 3 chú tiểu ngồi học (ảnh Gemini): đọc kinh lá buông, gật nhẹ khi đang học; mỗi bài mở thì loé sáng */
+function novices(p, t, studying, flash) {
+  const g = p.g;
+  [[62, 0], [124, 1], [186, 2]].forEach(([x, i]) => {
+    const k = 'novice' + i; if (!ready(k)) return;
+    const nod = studying && !reduceMotion ? Math.sin(t / 380 + i * 1.3) * 0.025 : 0;
+    g.save(); g.translate(x, 178); g.scale(1, 0.18); glow(g, 0, 0, 30, '0,0,0', 0.35); g.restore();
+    sprite(g, SPR[k], x, 178, 62, 1, nod, reduceMotion ? 0 : Math.sin(t / 700 + i) * 0.008);
+  });
+  if (flash) { const a = Math.max(0, 1 - (t - flash) / 900); if (a > 0) glow(g, 124, 150, 90, '255,230,140', 0.45 * a); }
+}
 /* Chân dung cậu bé Khmer 12 tuổi: tóc đen ngắn, mặt tròn, áo vàng nghệ vắt vai */
 function drawBoyFallback(p, x, y, w, h) {
   const { R, disc, P } = p, cx = x + Math.round(w / 2);
@@ -480,7 +568,7 @@ const plainText = s => s.replace(/[[\]]/g, '');
 
 function Intro({ onLesson, imgs }) {
   const cvRef = useRef(null), holdRef = useRef(null);
-  const G = useRef({ scene: 'title', lit: [], study: 0, holding: false, fade: 0, next: null });
+  const G = useRef({ scene: 'title', lit: [], study: 0, holding: false, flash: 0, fade: 0, next: null });
   const imgsRef = useRef(imgs);
   useEffect(() => { imgsRef.current = imgs; }, [imgs]);
   const [scene, setScene] = useState('title');
@@ -508,19 +596,19 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, lastItems = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'school') {
         if (g.holding && g.study < 1) {
           g.study = Math.min(1, g.study + dt / 6000);
           const v = Math.floor(g.study * 100); if (v !== lastPct) { lastPct = v; setPct(v); }
           if (holdRef.current) holdRef.current.style.setProperty('--p', g.study);
           const n = g.study >= 1 ? 4 : Math.floor(g.study * 4 + 0.0001);
-          if (n > lastItems) { lastItems = n; setItems(n); Sound.play('penta', n - 1); }
+          if (n > lastItems) { lastItems = n; setItems(n); g.flash = now; Sound.play('penta', n - 1); }
           if (g.study >= 1) { g.holding = false; later(500, () => Sound.play('done')); clearLater(); chain([SUBS.learn, SUBS.behave, SUBS.folk]); }
         }
         if (g.study === 0) { lastItems = 0; lastPct = -1; }
@@ -528,10 +616,11 @@ function Intro({ onLesson, imgs }) {
       if (g.scene === 'title') {
         temple(p, now, I);
       } else if (g.scene === 'life') {
-        drawDelta(p, now); ctx.fillStyle = 'rgba(10,8,25,.3)'; ctx.fillRect(0, 0, W, H);
-        life(p, I, 160, 150, g.lit, now);
+        delta(p, now); ctx.fillStyle = 'rgba(10,8,25,.22)'; ctx.fillRect(0, 0, W, H);
+        life(p, I, 160, 176, g.lit, now);
       } else if (g.scene === 'school') {
-        school(p, now, I, true); ctx.fillStyle = 'rgba(10,8,25,.35)'; ctx.fillRect(0, 0, W, H);
+        school(p, now, I, true); ctx.fillStyle = 'rgba(10,8,25,.3)'; ctx.fillRect(0, 0, W, H);
+        if (isDef(I.templeSchoolBg, 'templeSchoolBg')) novices(p, now, g.holding, g.flash);
         p.R(84, 14, 224, 90, '#3a2410'); p.R(87, 17, 218, 84, '#f1e2b8');                                     // bảng bài học (lá buông)
         boyPic(p, I, 12, 22, 56, 66);
       } else if (g.scene === 'finish') {
@@ -575,8 +664,8 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: chùa Khmer và cuộc sống người Khmer ở đồng bằng sông Cửu Long" />
-        {scene === 'title' && <div className="absolute inset-x-[10%] top-[3%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: chùa Khmer và cuộc sống người Khmer ở đồng bằng sông Cửu Long" />
+        {scene === 'title' && <div className="absolute inset-x-[10%] bottom-[4%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.2vw, 40px)' }}>THE KHMER PEOPLE OF VIET NAM</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Người Khmer ở Việt Nam</p>
         </div>}
@@ -978,7 +1067,7 @@ function useImages(assets) {
     Object.keys(DEFAULT_ASSETS).forEach(key => {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
-      const im = new Image();
+      const im = new Image(); im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
