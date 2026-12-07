@@ -3,7 +3,8 @@
    Phần 1: Intro canvas 320x180 (4 cảnh): nước Anh + khay trà → chọn mốc mở tiệm đầu tiên (London 1860s) → giữ nút chiên + chọn topping → bảng 4 điểm vàng.
      Giọng AI Kokoro: bài đọc bf_isabella (Anh-Anh), câu hướng dẫn af_heart; mốc 1860s/19th viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá ẩm thực Anh Quốc" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (7/12/2026, tools/gen-fish-img.py); bếp chiên, cá sống/chín, 4 topping, 2 con cừu là ảnh riêng (SPR).
+     Canvas vẽ gấp đôi (K = 2). Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
    Âm thanh retro tự tạo bằng Web Audio (chuông cửa tiệm, chiên xèo xèo...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -11,17 +12,36 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_ENGLAND from './img/england.webp';
+import IMG_SHOP from './img/shop.webp';
+import IMG_KITCHEN from './img/kitchen.webp';
+import IMG_PLATE from './img/plate.png';
+import IMG_TEA from './img/tea.png';
+import IMG_FISHRAW from './img/fishraw.png';
+import IMG_FISHGOLD from './img/fishgold.png';
+import IMG_PEAS from './img/peas.png';
+import IMG_VINEGAR from './img/vinegar.png';
+import IMG_LEMON from './img/lemon.png';
+import IMG_KETCHUP from './img/ketchup.png';
+import IMG_SHEEP1 from './img/sheep1.png';
+import IMG_SHEEP2 from './img/sheep2.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  englandBg: '',        // cảnh quan nước Anh (16:9)
-  londonShopBg: '',     // tiệm Fish & Chips London 1860s (16:9)
-  fishChipsSprite: '',  // đĩa Fish & Chips nóng hổi — PNG tách nền (ngang)
-  teaSconesSprite: ''   // khay trà, scones và pudding — PNG tách nền (ngang)
+  englandBg: IMG_ENGLAND,      // đồi nước Anh, xa xa Luân Đôn + tháp đồng hồ (16:9) — ảnh Gemini 16-bit 7/12/2026
+  londonShopBg: IMG_SHOP,      // tiệm Fish & Chips London 1860s, bảng hiệu trống (chữ đặt bằng HTML)
+  fishChipsSprite: IMG_PLATE,  // đĩa Fish & Chips trên giấy báo — PNG tách nền
+  teaSconesSprite: IMG_TEA     // khay trà, scones và pudding — PNG tách nền
 };
+/* Ảnh Gemini dùng riêng trong game (không nằm trong modal ảnh) */
+const SPR = {};
+Object.entries({ kitchen: IMG_KITCHEN, fishraw: IMG_FISHRAW, fishgold: IMG_FISHGOLD, peas: IMG_PEAS, vinegar: IMG_VINEGAR, lemon: IMG_LEMON, ketchup: IMG_KETCHUP, sheep1: IMG_SHEEP1, sheep2: IMG_SHEEP2 })
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
+const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
+const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
-  englandBg: { name: 'Cảnh quan nước Anh', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
+  englandBg: { name: 'Cảnh quan nước Anh', hint: 'Ảnh ngang 16:9 (vd 640x360)' },
   londonShopBg: { name: 'Tiệm Fish & Chips London 1860s', hint: 'Ảnh ngang 16:9; bảng hiệu ở phía trên' },
   fishChipsSprite: { name: 'Đĩa Fish & Chips (tách nền)', hint: 'PNG nền trong suốt, ảnh ngang' },
   teaSconesSprite: { name: 'Khay trà, scones và pudding (tách nền)', hint: 'PNG nền trong suốt, ảnh ngang' }
@@ -297,7 +317,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp K lần
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -331,11 +351,39 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+/* Sprite: đáy giữa tại (x, by), cao h; flip < 0: lật ngang; breathe: thở nhẹ */
+function sprite(g, im, x, by, h, flip = 1, rot = 0, breathe = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, sy = 1 + breathe;
+  g.save(); g.translate(x, by); g.rotate(rot); g.scale(flip, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h * sy, w, h * sy);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+/* Người vẽ sẵn dáng sải bước nhìn ngang: thân trên nhún, phần dưới hông lắc nghiêng theo nhịp bước (như walker bài 3) */
+function walkerSprite(g, im, x, by, h, t, walking, hip = 0.58, ph0 = 0) {
+  if (!im || !im.complete || !im.naturalWidth) return;
+  const w = im.naturalWidth * h / im.naturalHeight, W0 = im.naturalWidth, H0 = im.naturalHeight, hs = H0 * hip, hd = h * hip;
+  const ph = walking && !reduceMotion ? t / 150 + ph0 : 0, bob = walking ? Math.abs(Math.sin(ph)) * 1.2 : 0, sk = walking ? Math.sin(ph) * 0.14 : 0;
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.save(); g.translate(x, by - h + hd); g.transform(1, 0, sk, 1, 0, 0); g.drawImage(im, 0, hs, W0, H0 - hs, -w / 2, 0, w, h - hd); g.restore();
+  g.drawImage(im, 0, 0, W0, hs + 1, x - w / 2, by - h - bob, w, hd + 1);
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function softClouds(g, t, ys, a = 0.3) {
+  ys.forEach((y, i) => { const x = ((i * 157 + (reduceMotion ? 0 : t / 200)) % 440) - 60; g.save(); g.translate(x, y); g.scale(1, 0.32); glow(g, 0, 0, 34, '255,255,255', a); glow(g, 22, -10, 24, '255,255,255', a * 0.8); g.restore(); });
 }
 
 /* ========================= TRANH PIXEL BÀI 18 ========================= */
@@ -360,7 +408,20 @@ function drawEnglandFallback(p, t) {
   // cừu
   [[60, 136], [90, 142], [130, 132]].forEach(([x, y], i) => { const b = reduceMotion ? 0 : Math.round(Math.sin(t / 600 + i)); disc(x, y + b, 5, 3, '#f8f8f2'); R(x + 4, y - 1 + b, 3, 3, '#333'); R(x - 3, y + 3 + b, 1, 2, '#333'); R(x + 2, y + 3 + b, 1, 2, '#333'); });
 }
-function england(p, t, imgs) { if (imgs.englandBg) cover(p.g, imgs.englandBg, 0, 0, W, H); else drawEnglandFallback(p, t); }
+/* Ảnh Gemini: đồi nước Anh + cừu gặm cỏ + khói bếp ống khói căn nhà tranh */
+function england(p, t, imgs) {
+  const g = p.g, im = imgs.englandBg;
+  if (!im) { drawEnglandFallback(p, t); return; }
+  cover(g, im, 0, 0, W, H); softClouds(g, t, [10, 22, 34], 0.22);
+  if (isDef(im, 'englandBg')) {
+    if (!reduceMotion) for (let k = 0; k < 5; k++) { const a = ((t / 2600 + k * 0.2) % 1); glow(g, 219 + a * 10 + Math.sin(t / 700 + k) * 2, 110 - a * 26, 3 + a * 5, '235,235,240', 0.45 * (1 - a)); }   // khói ống khói
+    const nib = reduceMotion ? 0 : Math.sin(t / 2400) * 6;   // cừu nhích từng bước rất chậm khi gặm cỏ
+    [['sheep1', 52 + nib, 170, 22, 1, 0], ['sheep2', 282, 174, 25, 1, 1.7]].forEach(([k, x, by, h, fl, ph]) => {
+      if (!ready(k)) return; g.save(); g.translate(x, by); g.scale(1, 0.2); glow(g, 0, 0, h * 0.8, '0,0,0', 0.3); g.restore();
+      sprite(g, SPR[k], x, by, h, fl, reduceMotion ? 0 : Math.sin(t / 500 + ph) * 0.03, reduceMotion ? 0 : Math.abs(Math.sin(t / 650 + ph)) * 0.03);
+    });
+  }
+}
 
 /* Khay trà, scones, pudding (tâm cx, đáy by) */
 function drawTeaFallback(p, cx, by, t) {
@@ -376,7 +437,13 @@ function drawTeaFallback(p, cx, by, t) {
   R(cx + 32, y - 10, 9, 10, '#7a3e1d'); R(cx + 31, y - 12, 11, 3, '#f4f0e0'); disc(cx + 36, y - 13, 1, 1, '#c0392b');
   if (!reduceMotion) { g.globalAlpha = 0.5; for (let k = 0; k < 3; k++) R(cx - 4 + k * 3 + Math.round(Math.sin(t / 300 + k)), y - 14 - ((t / 90 + k * 5) % 10), 1, 3, '#ffffff'); g.globalAlpha = 1; }
 }
-function tea(p, imgs, cx, by, t) { if (imgs.teaSconesSprite) contain(p.g, imgs.teaSconesSprite, cx, by, 96, 50); else drawTeaFallback(p, cx, by, t); }
+function tea(p, imgs, cx, by, t) {
+  const im = imgs.teaSconesSprite, g = p.g;
+  if (!im) { drawTeaFallback(p, cx, by, t); return; }
+  g.save(); g.translate(cx, by); g.scale(1, 0.2); glow(g, 0, 0, 50, '0,0,0', 0.35); g.restore();
+  sprite(g, im, cx, by, 44);
+  if (!reduceMotion) for (let k = 0; k < 4; k++) { const a = ((t / 1800 + k * 0.25) % 1); glow(g, cx - 18 + Math.sin(t / 400 + k) * 3, by - 40 - a * 22, 2 + a * 4, '255,255,255', 0.4 * (1 - a)); }   // hơi trà
+}
 
 /* Tiệm Fish & Chips London thập niên 1860: gạch đỏ, mái hiên xanh đậm, cửa kính, đèn khí, đá lát đường */
 function drawShopFallback(p, t) {
@@ -395,7 +462,16 @@ function drawShopFallback(p, t) {
   g.globalAlpha = 0.25 + (reduceMotion ? 0 : Math.sin(t / 300) * 0.05); disc(267, 56, 16, 16, '#ffe9a0'); g.globalAlpha = 1;
   R(0, 128, W, 52, '#6b6b70'); for (let y = 130; y < H; y += 7) for (let x = (y % 14); x < W; x += 14) R(x, y, 12, 5, '#7c7c82');   // đá lát
 }
-function shop(p, t, imgs) { if (imgs.londonShopBg) cover(p.g, imgs.londonShopBg, 0, 0, W, H); else drawShopFallback(p, t); }
+/* Ảnh Gemini: tiệm 1860s — đèn khí lập loè, cửa sổ toả ấm, chuông cửa rung khi chọn đúng */
+function shop(p, t, imgs, ring) {
+  const g = p.g, im = imgs.londonShopBg;
+  if (!im) { drawShopFallback(p, t); return; }
+  cover(g, im, 0, 0, W, H);
+  if (!isDef(im, 'londonShopBg')) return;
+  const f = reduceMotion ? 0 : Math.sin(t / 130) * 0.04 + Math.sin(t / 71) * 0.03;
+  glow(g, 295, 44, 34, '255,220,140', 0.4 + f); glow(g, 126, 104, 70, '255,200,120', 0.16 + f * 0.6);
+  if (ring) { const a = Math.max(0, 1 - (t - ring) / 1400); if (a > 0) { glow(g, 230, 85, 16, '255,230,120', 0.6 * a); g.strokeStyle = `rgba(255,240,170,${a})`; g.lineWidth = 0.8; for (let k = 1; k <= 3; k++) { g.beginPath(); g.arc(230, 85, k * 5 + (1 - a) * 8, -2.4, -0.7); g.stroke(); } } }
+}
 
 /* Đĩa Fish & Chips: cook 0 → 1 (sống nhạt → vàng giòn), topping */
 const RAW = '#f2e6c8', GOLD = '#d9902a';
@@ -414,9 +490,17 @@ function drawPlateFallback(p, cx, by, t, cook, tops) {
   if (tops.includes('ketchup')) { disc(cx + 30, y + 3, 6, 3, '#d62828'); R(cx + 27, y + 2, 3, 1, '#ff6b6b'); }
   if (tops.includes('vinegar')) { g.globalAlpha = 0.55; for (let k = 0; k < 7; k++) R(cx - 20 + k * 4, y - 16 + (k % 2) * 3, 1, 2, '#7a4a1a'); g.globalAlpha = 1; }
 }
-function plate(p, imgs, cx, by, t, cook, tops) {
-  if (imgs.fishChipsSprite) { p.g.globalAlpha = 0.35 + 0.65 * cook; contain(p.g, imgs.fishChipsSprite, cx, by, 110, 60); p.g.globalAlpha = 1; drawPlateTops(p, cx, by, tops); }
-  else drawPlateFallback(p, cx, by, t, cook, tops);
+function plate(p, imgs, cx, by, t, cook, tops, h = 50) {
+  const im = imgs.fishChipsSprite, g = p.g;
+  if (!im) { drawPlateFallback(p, cx, by, t, cook, tops); return; }
+  g.save(); g.translate(cx, by); g.scale(1, 0.2); glow(g, 0, 0, h * 1.1, '0,0,0', 0.35); g.restore();
+  g.globalAlpha = 0.3 + 0.7 * cook; sprite(g, im, cx, by, h); g.globalAlpha = 1;
+  if (cook >= 1 && !reduceMotion) for (let k = 0; k < 4; k++) { const a = ((t / 1500 + k * 0.25) % 1); glow(g, cx - 14 + k * 9 + Math.sin(t / 300 + k) * 2, by - h * 0.6 - a * 24, 2 + a * 4, '255,255,255', 0.45 * (1 - a)); }   // món nóng bốc hơi
+  // topping: ảnh Gemini đặt quanh đĩa (chưa có ảnh thì vẽ pixel lên đĩa)
+  const TP = { peas: [cx - 46, by + 2, 18], vinegar: [cx + 42, by, 30], lemon: [cx + 14, by - h * 0.42, 11], ketchup: [cx + 58, by + 3, 30] };
+  let miss = [];
+  tops.forEach(k => { const [x, y, hh] = TP[k]; if (ready(k)) sprite(g, SPR[k], x, y, hh); else miss.push(k); });
+  if (miss.length) drawPlateTops(p, cx, by, miss);
 }
 function drawPlateTops(p, cx, by, tops) {   // vẽ topping chồng lên ảnh đĩa của giáo viên
   const { R, disc } = p, y = by - 10;
@@ -426,7 +510,7 @@ function drawPlateTops(p, cx, by, tops) {   // vẽ topping chồng lên ảnh �
   if (tops.includes('vinegar')) R(cx - 54, y - 22, 6, 14, '#7a4a1a');
 }
 /* Bếp chiên: chảo dầu sủi bọt + khói */
-function drawKitchen(p, t, frying, cook) {
+function drawKitchenFallback(p, t, frying, cook) {
   const { R, disc, g } = p;
   R(0, 0, W, H, '#e9e2d0'); for (let y = 0; y < 120; y += 10) for (let x = (y / 10 % 2) * 10; x < W; x += 20) R(x, y, 19, 9, '#f4eedd');
   R(0, 120, W, 60, '#7a5a3a'); R(0, 120, W, 4, '#5a3e24');
@@ -435,6 +519,23 @@ function drawKitchen(p, t, frying, cook) {
   if (frying && !reduceMotion) for (let k = 0; k < 12; k++) { const ph = ((t / 180) + k / 12) % 1; disc(38 + hash(k, 2) * 74, 114 - ph * 12, 1 + (k % 2), 1 + (k % 2), '#ffe7a0'); }
   for (let k = 0; k < 4; k++) R(44 + k * 18, 102, 12, 5, mix(RAW, GOLD, cook));
   if (frying || cook > 0.95) { g.globalAlpha = 0.45; for (let k = 0; k < 5; k++) { const ph = ((t / 900) + k / 5) % 1; disc(50 + k * 14 + Math.sin(t / 300 + k) * 3, 92 - ph * 40, 4 + ph * 4, 3 + ph * 3, '#ffffff'); } g.globalAlpha = 1; }
+}
+
+/* Bếp ảnh Gemini: dầu sôi sủi bọt, 3 miếng cá từ trắng bột → vàng giòn, lửa lò, hơi nóng */
+const OIL = { x0: 50, x1: 116, y: 89 };
+function kitchen(p, t, frying, cook) {
+  const g = p.g;
+  if (!ready('kitchen')) { drawKitchenFallback(p, t, frying, cook); return; }
+  cover(g, SPR.kitchen, 0, 0, W, H);
+  const f = reduceMotion ? 0 : Math.sin(t / 90) * 0.05;
+  glow(g, 112, 142, 22, '255,140,40', (frying ? 0.55 : 0.3) + f);   // lửa trong lò
+  glow(g, 83, 88, 40, '255,190,80', 0.12 + (frying ? 0.1 : 0));
+  [0, 1, 2].forEach(i => {   // cá trong chảo
+    const x = 64 + i * 18, y = OIL.y + 2 + (i % 2), j = frying && !reduceMotion ? Math.sin(t / 70 + i * 2) * 0.6 : 0;
+    if (ready('fishraw')) { g.globalAlpha = 1 - cook; sprite(g, SPR.fishraw, x + j, y, 9, i % 2 ? -1 : 1, 0.05 * (i - 1)); g.globalAlpha = cook; sprite(g, SPR.fishgold, x + j, y, 9, i % 2 ? -1 : 1, 0.05 * (i - 1)); g.globalAlpha = 1; }
+  });
+  if (frying && !reduceMotion) for (let k = 0; k < 16; k++) { const ph = ((t / 160) + k / 16) % 1, x = OIL.x0 + hash(k, 2) * (OIL.x1 - OIL.x0), y = OIL.y + 5 - ph * 7; g.globalAlpha = 1 - ph; g.fillStyle = '#fff2b0'; g.fillRect(x, y, 1.2, 1.2); g.globalAlpha = 1; }
+  if (frying || cook > 0.95) for (let k = 0; k < 6; k++) { const a = ((t / 1100 + k / 6) % 1); glow(g, 60 + k * 10 + Math.sin(t / 300 + k) * 3, 82 - a * 50, 4 + a * 8, '255,255,255', 0.35 * (1 - a)); }
 }
 
 /* ========================= PHẦN 1: INTRO ========================= */
@@ -463,7 +564,7 @@ const plainText = s => s.replace(/[[\]]/g, '');
 
 function Intro({ onLesson, imgs }) {
   const cvRef = useRef(null), holdRef = useRef(null);
-  const G = useRef({ scene: 'title', cook: 0, holding: false, tops: [], shake: 0, fade: 0, next: null });
+  const G = useRef({ scene: 'title', cook: 0, holding: false, tops: [], shake: 0, ring: 0, fade: 0, next: null });
   const imgsRef = useRef(imgs);
   useEffect(() => { imgsRef.current = imgs; }, [imgs]);
   const [scene, setScene] = useState('title');
@@ -493,12 +594,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, siz = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'fry' && g.holding && g.cook < 1) {
         g.cook = Math.min(1, g.cook + dt / 4800);
         siz += dt; if (siz > 340) { siz = 0; Sound.play('sizzle'); }
@@ -507,13 +608,13 @@ function Intro({ onLesson, imgs }) {
         if (g.cook >= 1) { g.holding = false; Sound.play('done'); setCooked(true); clearLater(); chain([SUBS.served, SUBS.toppings, SUBS.choose]); }
       }
       if (g.scene === 'title') {
-        england(p, now, I); tea(p, I, 160, 172, now);
+        england(p, now, I); tea(p, I, 160, 176, now);
       } else if (g.scene === 'shop') {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
-        ctx.save(); ctx.translate(sh, 0); shop(p, now, I); ctx.restore();
+        ctx.save(); ctx.translate(sh, 0); shop(p, now, I, g.ring); ctx.restore();
       } else if (g.scene === 'fry') {
-        drawKitchen(p, now, g.holding, g.cook);
-        plate(p, I, 226, 160, now, g.cook, g.tops);
+        kitchen(p, now, g.holding, g.cook);
+        plate(p, I, 232, 168, now, g.cook, g.tops);
       } else if (g.scene === 'finish') {
         england(p, now, I); ctx.fillStyle = 'rgba(10,8,25,.5)'; ctx.fillRect(0, 0, W, H);
       }
@@ -536,7 +637,7 @@ function Intro({ onLesson, imgs }) {
     touch(); if (badge) return;
     clearLater();
     if (k === '1990s') { G.current.shake = performance.now(); setWrong90(true); Sound.play('wrong'); say(SUBS.late); return; }
-    setBadge(true); setWrong90(false); Sound.play('shopBell'); Sound.play('correct'); later(500, () => Sound.play('done'));
+    G.current.ring = performance.now(); setBadge(true); setWrong90(false); Sound.play('shopBell'); Sound.play('correct'); later(500, () => Sound.play('done'));
     chain([SUBS.shop, SUBS.national]);
   };
   const holdDown = e => {
@@ -563,12 +664,13 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: nước Anh và món cá, khoai tây chiên" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: nước Anh và món cá, khoai tây chiên" />
         {scene === 'title' && <div className="absolute inset-x-[8%] top-[22%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(6vw, 44px)' }}>ENGLAND &amp; FISH AND CHIPS</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Nước Anh &amp; món cá, khoai tây chiên</p>
         </div>}
-        {scene === 'shop' && <p className="absolute font-pixel text-[#f4ecd0] text-center pointer-events-none leading-none" style={{ left: '13.75%', width: '75%', top: '10.5%', fontSize: 'min(3.6vw, 26px)' }}>FISH &amp; CHIPS · LONDON</p>}
+        {scene === 'shop' && <p className="absolute font-pixel text-[#f4ecd0] text-center pointer-events-none leading-none drop-shadow-[2px_2px_0_#000]" data-sign
+          style={imgs.londonShopBg ? { left: '20%', width: '60%', top: '15.6%', fontSize: 'min(4vw, 30px)' } : { left: '13.75%', width: '75%', top: '10.5%', fontSize: 'min(3.6vw, 26px)' }}>FISH &amp; CHIPS · LONDON</p>}
         {scene === 'shop' && badge && <p className={`${okTag} left-1/2 -translate-x-1/2 top-[38%] text-center whitespace-nowrap`} data-badge style={{ fontSize: 'min(3.4vw, 24px)' }}>🏅 England's National Dish<br />&amp; Classic Takeaway</p>}
         {scene === 'fry' && <p className={`${tag} left-[2%] top-[3%]`} data-cook style={{ fontSize: 'min(3vw, 20px)' }}>🍳 {cooked ? 100 : pct}% {cooked ? '· HOT! 🔥' : ''}</p>}
         {scene === 'fry' && cooked && <div className="absolute right-[2%] top-[3%] flex flex-col items-end gap-1 pointer-events-none" data-tops>
@@ -961,7 +1063,7 @@ function useImages(assets) {
     Object.keys(DEFAULT_ASSETS).forEach(key => {
       const src = assets[key];
       if (!src) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: false })); return; }
-      const im = new Image();
+      const im = new Image(); im.__def = src === DEFAULT_ASSETS[key];
       im.onload = () => { if (alive) { setImgs(m => ({ ...m, [key]: im })); setErrors(e => ({ ...e, [key]: false })); } };
       im.onerror = () => { if (alive) { setImgs(m => ({ ...m, [key]: null })); setErrors(e => ({ ...e, [key]: true })); } };
       im.src = src;
