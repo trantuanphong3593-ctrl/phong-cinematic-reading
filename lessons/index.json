@@ -371,6 +371,17 @@
       "hook_vi": "Du lịch vòng quanh thế giới xem phong tục cưới: uống chung cốc hai quai ở Pháp, thắp nến kết hoa ở Đức và tung mưa cánh hoa ở Ấn Độ!",
       "cover": "cover.png",
       "intro": "game/wedding-traditions.html"
+    },
+    {
+      "id": "bai-35",
+      "number": 35,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 5: Food and drink (Reading · Workbook)",
+      "title": "Jungle Juice Bar - Green Blast",
+      "hook_vi": "Mở quầy nước Jungle Juice Bar: chọn mật ong thay đường, giữ nút xay ly Green Blast và săn giá học sinh, ưu đãi mua 2 tặng 1!",
+      "cover": "cover.png",
+      "intro": "game/jungle-juice-bar.html"
     }
   ]
 }
