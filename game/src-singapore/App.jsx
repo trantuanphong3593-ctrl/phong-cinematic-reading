@@ -4,7 +4,7 @@
      → mở 3 thẻ hoạt động (vườn Bách Thảo & phố người Hoa / Discovery Centre) → huy hiệu "Proud of myself" + 4 điểm chính.
      Giọng AI Kokoro: người kể bf_isabella, câu hướng dẫn af_heart.
    Phần 2: Game bài học "Nhật ký trại hè Singapore" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
-   Ảnh: DEFAULT_ASSETS (4 khoá; 3 ảnh Gemini nhúng sẵn từ src/img). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá; 4 ảnh Gemini nhúng sẵn từ src/img — Discovery Centre thêm 8/12/2026, có hiệu ứng địa cầu toả sáng, màn hình nhấp nháy, nhóm bạn đi vào sảnh). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
    Âm thanh retro tự tạo bằng Web Audio (chuông tàu điện ngầm, bước chân, tách chụp ảnh...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -19,10 +19,11 @@ import { WORDS } from './words.js';
 import IMG_CITY from './img/city.png';
 import IMG_BOTANIC from './img/botanic.png';
 import IMG_TEAM from './img/team.png';
+import IMG_DISCOVERY from './img/discovery.png';
 const DEFAULT_ASSETS = {
   singaporeCityBg: IMG_CITY,       // vịnh Marina: tượng Merlion, quốc kỳ, tàu điện trên cao (16:9)
   botanicChinatownBg: IMG_BOTANIC, // Vườn Bách Thảo & phố người Hoa (16:9)
-  discoveryCentreBg: '',           // phòng trưng bày tương tác Discovery Centre (16:9) — chưa có ảnh, tự vẽ pixel
+  discoveryCentreBg: IMG_DISCOVERY, // Discovery Centre: quả địa cầu phát sáng giữa sảnh, màn hình cảm ứng, mô hình hành tinh, xương khủng long (16:9) — ảnh Gemini 8/12
   campTeamSprite: IMG_TEAM         // nhóm 5 học sinh quốc tế cầm bản đồ — PNG tách nền
 };
 const ASSET_INFO = {
@@ -568,7 +569,29 @@ function drawDiscoveryFallback(p, t) {
   [[50, 150], [64, 152], [262, 150], [276, 152]].forEach(([x, by], i) => { R(x - 3, by - 16, 7, 9, ['#e23b3b', '#3fae49', '#f4a300', '#b07aff'][i]); R(x - 2, by - 22, 5, 6, '#e8b88a'); R(x - 3, by - 24, 7, 3, '#1a1a1a'); R(x - 2, by - 7, 2, 7, '#1a1a2a'); R(x + 1, by - 7, 2, 7, '#1a1a2a'); R(x + (i < 2 ? -4 : 4), by - 20, 2, 6, '#e8b88a'); });
   if (!reduceMotion) for (let i = 0; i < 8; i++) { const ph = ((t / 1500) + i / 8) % 1; P(120 + hash(i, 7) * 80, 130 - ph * 40, C[i % 4]); }
 }
-function discovery(p, t, imgs) { if (imgs.discoveryCentreBg) cover(p.g, imgs.discoveryCentreBg, 0, 0, W, H); else drawDiscoveryFallback(p, t); }
+/* Ánh sáng mềm toả ra (gradient), dùng cho màn hình và quả địa cầu trên ảnh Gemini */
+function softGlow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+const DC_SCREENS = [[10, 96], [48, 96], [218, 98], [312, 96], [17, 120], [62, 118], [294, 122]];   // màn hình cảm ứng trên ảnh Discovery Centre (khung 320x180)
+function discoveryFx(p, t) {   // hiệu ứng trên ảnh Gemini: địa cầu toả sáng + vòng quỹ đạo sáng chạy, màn hình nhấp nháy, bụi sáng bay
+  const g = p.g, rm = reduceMotion;
+  softGlow(g, 164, 86, 44, '120,200,255', 0.28 + (rm ? 0 : 0.1 * Math.sin(t / 500)));
+  if (!rm) for (let k = 0; k < 3; k++) {   // điểm sáng chạy trên vòng quỹ đạo quanh địa cầu
+    const a = t / 900 + k * 2.09, x = 164 + Math.cos(a) * 36, y = 92 + Math.sin(a) * 8;
+    softGlow(g, x, y, 5, '200,240,255', 0.8); g.fillStyle = '#ffffff'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+  DC_SCREENS.forEach(([x, y], i) => softGlow(g, x, y, 12, i % 2 ? '90,220,255' : '120,170,255', rm ? 0.18 : 0.12 + 0.12 * ((Math.sin(t / 380 + i * 1.7) + 1) / 2)));
+  if (!rm) for (let i = 0; i < 14; i++) {   // bụi sáng bay lên chậm
+    const ph = ((t / 6000) + hash(i, 4)) % 1, x = 40 + hash(i, 9) * 240 + Math.sin(t / 900 + i) * 3, y = 150 - ph * 110;
+    g.globalAlpha = Math.sin(ph * Math.PI) * 0.8; g.fillStyle = i % 3 ? '#bfe8ff' : '#fff6c0'; g.fillRect(Math.round(x), Math.round(y), 1, 1); g.globalAlpha = 1;
+  }
+}
+function discovery(p, t, imgs) {
+  if (imgs.discoveryCentreBg) { cover(p.g, imgs.discoveryCentreBg, 0, 0, W, H); if (imgs.discoveryCentreBg.src === IMG_DISCOVERY) discoveryFx(p, t); }
+  else drawDiscoveryFallback(p, t);
+}
 
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
@@ -665,7 +688,13 @@ function Intro({ onLesson, imgs }) {
         if (k >= 2 / 3 && k < 1) team(p, I, 236, 152, now, false, true);
         else if (k >= 1) team(p, I, 262, 152, now, false, false);
       } else if (g.scene === 'explore') {
-        if (g.bg === 'discovery') discovery(p, now, I); else botanic(p, now, I);
+        if (g.bg === 'discovery') {
+          discovery(p, now, I);
+          if (I.discoveryCentreBg) {   // cả nhóm đi vào sảnh rồi dừng lại ngắm địa cầu
+            const a = reduceMotion ? 1 : Math.min(1, (now - (g.bgT || now)) / 2600);
+            team(p, I, 20 + a * 74, 178, now, a < 1, false, 104, 58);
+          }
+        } else botanic(p, now, I);
       } else if (g.scene === 'finish') {
         city(p, now, I); ctx.fillStyle = 'rgba(10,8,25,.55)'; ctx.fillRect(0, 0, W, H);
         team(p, I, 262, 174, now, false, false, 60, 36);
@@ -696,7 +725,7 @@ function Intro({ onLesson, imgs }) {
   const openCard = c => {
     touch(); if (cards.includes(c.k)) return;
     const o = [...cards, c.k]; setCards(o); clearLater();
-    G.current.bg = c.k === 'c3' ? 'discovery' : 'botanic';
+    G.current.bg = c.k === 'c3' ? 'discovery' : 'botanic'; if (c.k === 'c3') G.current.bgT = performance.now();
     Sound.play('unlock'); later(200, () => Sound.play(c.k === 'c2' ? 'shutter' : 'sparkle'));
     chain([SUBS[c.k]], o.length === 3 ? () => { setAllCards(true); Sound.play('done'); } : null);
   };
