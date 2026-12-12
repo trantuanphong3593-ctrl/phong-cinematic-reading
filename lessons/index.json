@@ -382,6 +382,17 @@
       "hook_vi": "Mở quầy nước Jungle Juice Bar: chọn mật ong thay đường, giữ nút xay ly Green Blast và săn giá học sinh, ưu đãi mua 2 tặng 1!",
       "cover": "cover.png",
       "intro": "game/jungle-juice-bar.html"
+    },
+    {
+      "id": "bai-36",
+      "number": 36,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 3: Community service (Reading)",
+      "title": "Bright Future School - Community Service",
+      "hook_vi": "Ngày hội cộng đồng trường Bright Future: ghép 3 dự án đúng người được giúp, giữ nút đổi giấy lấy cây và thu hoạch rau tặng trường bạn!",
+      "cover": "cover.png",
+      "intro": "game/bright-future-fair.html"
     }
   ]
 }
