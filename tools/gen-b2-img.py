@@ -37,4 +37,8 @@ for sh, names in SHEETS.items():
     if not os.path.exists(D + sh + '_raw.png'): continue
     a = np.array(keyed_m(D + sh + '_raw.png'))   # không unstar: chỉ xoá góc có dấu sao; a[-6:, :, 3] = 0; hh, ww = a.shape[:2]; a[int(hh * 0.88):, int(ww * 0.93):, 3] = 0   # bỏ dấu sao Gemini góc phải dưới
     ps = pieces_x(Image.fromarray(a, 'RGBA')); print(sh, len(ps)); assert len(ps) == len(names), (sh, len(ps))
-    for p, nm in zip(ps, names): sv(p, nm)
+    if sh == 'akiko':   # giữ đúng tỉ lệ trong tờ: dáng giơ tay cao hơn 200 px, thân người vẫn bằng nhau (art-bai02.js tự tính)
+        k = 200 / tight(ps[0]).size[1]
+        for p, nm in zip(ps, names): sv(p, nm, round(tight(p).size[1] * k))
+    else:
+        for p, nm in zip(ps, names): sv(p, nm)

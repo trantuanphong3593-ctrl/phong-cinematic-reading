@@ -61,6 +61,7 @@
   function person(c, name, x, foot, h, t, st, o) {
     var im = img(name); if (!im) return false;
     o = o || {};
+    h = h * im.naturalHeight / 200;          // ảnh cao hơn 200 px (giơ tay) thì vẽ cao hơn tương ứng
     var w = im.naturalWidth * h / im.naturalHeight;
     var breath = (st && st.still) ? 0 : Math.sin(t * 2.2 + (o.ph || 0)) * 0.008;
     var bob = (st && st.talking && !st.still && o.talk !== false) ? (Math.floor(t * 6 + (o.ph || 0)) % 2 ? -0.6 : 0) : 0;
