@@ -299,7 +299,7 @@ function Intro({ onLesson, imgs }) {
           {[TASKS[2], TASKS[0], TASKS[1]].map(t => <span key={t.en} className="bg-amber-50 text-slate-900 border-2 border-black px-2">{t.icon} {t.en}</span>)}
         </div>}
         {scene === 'plan' && step !== 'prio' && step !== 'list' && step !== 'done' && <div className="absolute left-[3%] top-[4%] w-[52%] flex flex-col gap-1 font-pixel leading-tight pointer-events-none" data-prio style={{ fontSize: 'min(2.6vw, 18px)' }} lang="en">
-          <p className={`${okTag} static`} style={{ fontSize: 'min(3vw, 21px)' }}>🎯 PRIORITY LIST</p>
+          <p className={okTag.replace('absolute ', '')} style={{ fontSize: 'min(3vw, 21px)' }}>🎯 PRIORITY LIST</p>
           {TASKS.map((t, i) => <span key={t.en} className={`${t.c} border-2 border-black px-2 animate-[pop_.4s_ease-out_both]`} style={{ animationDelay: i * 0.15 + 's' }}>{i + 1}. {t.icon} {t.en} · <b>{t.tag}</b></span>)}
         </div>}
         {scene === 'plan' && (step === 'list' || step === 'done') && <div className="absolute left-[44%] right-[3%] top-[6%] bg-[#fffaf0] border-4 border-slate-900 shadow-[4px_4px_0_#000] px-2 py-1 font-pixel text-slate-900 leading-tight" data-todo style={{ fontSize: 'min(2.6vw, 18px)' }} lang="en">

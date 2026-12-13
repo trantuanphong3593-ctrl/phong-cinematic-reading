@@ -415,6 +415,17 @@
       "hook_vi": "Làm chủ thời gian với 5 chiến lược vàng: ưu tiên việc quan trọng, lập to-do list, dựng khiên chặn mạng xã hội và giữ nút nạp năng lượng!",
       "cover": "cover.png",
       "intro": "game/time-management.html"
+    },
+    {
+      "id": "bai-39",
+      "number": 39,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 3: Healthy living for teens (Test Yourself)",
+      "title": "London - Cosmopolitan Capital",
+      "hook_vi": "Khám phá London: chọn cây cầu cổ nhất, giữ nút đi tàu the Tube từ ngoại ô vào trung tâm và mở khoá 3 điểm nhấn của thành phố đa văn hoá!",
+      "cover": "cover.png",
+      "intro": "game/london.html"
     }
   ]
 }
