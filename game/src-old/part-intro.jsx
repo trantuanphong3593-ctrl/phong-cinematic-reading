@@ -9,7 +9,8 @@ function cached(key, fn) {
 const BRIDE = { x: 96, by: 176, h: 122 };           // cô dâu đứng bên trái, trước cửa sổ (phòng chuẩn bị)
 const BRIDE2 = { x: 160, by: 176, h: 116 };         // cô dâu giữa lễ đường
 const SLOTS = [176, 212, 248, 284].map(x => ({ x, y: 156 }));   // 4 ô báu vật hàng dưới bên phải
-const HAND = { x: 222, y: 16, w: 90, h: 74 };       // khung bàn tay sơn móng (cảnh lễ đường)
+const HAND = { x: 226, y: 10, w: 86, h: 92 };       // khung bàn tay sơn móng (cảnh lễ đường)
+const NAILS = [[-0.008, 0.203, 0.072, 0.275], [0.22, 0.05, 0.312, 0.141], [0.428, -0.005, 0.524, 0.082], [0.68, 0.05, 0.772, 0.134], [0.904, 0.374, 1.008, 0.46]];   // hộp 5 móng tay trên ảnh hand.png (tỉ lệ 0..1), trái → phải
 
 /* --- Phòng chuẩn bị cô dâu (dự phòng khi không có ảnh) --- */
 function drawRoom(p) {
@@ -75,6 +76,20 @@ function sparkles(g, t, x, y, r, n = 6) {
 function drawHand(g, t, prog) {
   const { x, y, w, h } = HAND;
   g.fillStyle = 'rgba(255,248,250,.92)'; g.fillRect(x, y, w, h); g.fillStyle = '#e8a0b8'; g.fillRect(x, y, w, 2); g.fillRect(x, y + h - 2, w, 2); g.fillRect(x, y, 2, h); g.fillRect(x + w - 2, y, 2, h);
+  if (ready('hand') && ready('nails')) {   // ảnh Gemini: bàn tay + lớp móng xanh, sơn lần lượt từng móng (trái → phải)
+    const hh = h - 8, hw = SPR.hand.naturalWidth * hh / SPR.hand.naturalHeight, hx0 = x + (w - hw) / 2, hy0 = y + 6;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(SPR.hand, hx0, hy0, hw, hh);
+    NAILS.forEach(([a, b, c, d], k) => {
+      const q = Math.max(0, Math.min(1, prog * 5 - k)); if (q <= 0) return;
+      g.save(); g.beginPath(); g.rect(hx0 + a * hw - 1, hy0 + b * hh - 1, (c - a) * hw + 2, (d - b) * hh + 2); g.clip();
+      g.globalAlpha = q; g.drawImage(SPR.nails, hx0, hy0, hw, hh); g.restore();
+      if (q < 1) { const nx = hx0 + (a + c) / 2 * hw, ny = hy0 + b * hh; g.fillStyle = '#5ab8e8'; g.fillRect(Math.round(nx) - 1, Math.round(ny) - 7, 2, 7); g.fillStyle = '#3a3a4a'; g.fillRect(Math.round(nx) - 1, Math.round(ny) - 12, 2, 5); }   // cọ sơn
+    });
+    g.imageSmoothingEnabled = false;
+    if (prog >= 1) sparkles(g, t, x + w / 2, y + 20, 26, 8);
+    return;
+  }
   const sk = '#f2c8a0', sd = '#d8a878', bx = x + 22, byy = y + 40;
   g.fillStyle = sk; g.fillRect(bx, byy, 40, 30); g.fillStyle = sd; g.fillRect(bx, byy + 28, 40, 2);
   const F = [[bx + 1, 26], [bx + 11, 32], [bx + 21, 30], [bx + 31, 24]];   // ngón tay: x, chiều cao
@@ -242,7 +257,7 @@ function Intro({ onLesson, imgs }) {
         {(scene === 'room' || scene === 'garden') && P && !locked && <p className={`${okTag} left-[3%] top-[4%] bg-white max-w-[66%]`} data-ask style={{ fontSize: 'min(3vw, 21px)' }} lang="en">{P.ask}</p>}
         {(scene === 'room' || scene === 'garden') && lastTag >= 0 && (locked || step === 'done1' || step === 'done2' || (scene === 'garden' && step === 'blue')) && (scene === 'room' ? lastTag < 2 : lastTag >= 2) &&
           <p className={`${okTag} left-[3%] top-[4%] max-w-[66%]`} data-tag={lastTag} style={{ fontSize: 'min(3vw, 21px)' }} lang="en">{TAGS[lastTag]}</p>}
-        {scene === 'garden' && (step === 'blue' || step === 'done2') && <p className="absolute font-pixel text-sky-900 bg-sky-100 border-2 border-sky-700 px-1 pointer-events-none leading-none" data-blue={pct} style={{ right: '4%', top: '52%', fontSize: 'min(2.4vw, 17px)' }} lang="en">💅 LIGHT BLUE · {step === 'done2' ? 100 : pct}%</p>}
+        {scene === 'garden' && (step === 'blue' || step === 'done2') && <p className="absolute font-pixel text-sky-900 bg-sky-100 border-2 border-sky-700 px-1 pointer-events-none leading-none" data-blue={pct} style={{ right: '4%', top: '58%', fontSize: 'min(2.4vw, 17px)' }} lang="en">💅 LIGHT BLUE · {step === 'done2' ? 100 : pct}%</p>}
         {scene === 'finish' && (
           <div className="absolute inset-x-[4%] top-[4%] bg-[#fffaf0] border-4 border-slate-900 shadow-[4px_4px_0_#000] px-2 py-1 pointer-events-none font-pixel" data-board>
             <p className="text-center leading-none text-rose-800" style={{ fontSize: 'min(3.8vw, 28px)' }}>💐 4 LUCKY THINGS FOR THE BRIDE</p>

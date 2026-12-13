@@ -20,6 +20,8 @@ assets='''import IMG_ROOM from './img/room.webp';
 import IMG_GARDEN from './img/garden.webp';
 import IMG_BRIDE from './img/bride.png';
 import IMG_ITEMS from './img/items.png';
+import IMG_HAND from './img/hand.png';
+import IMG_NAILS from './img/nails.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/bride.png') hoặc data URL. */
@@ -30,6 +32,8 @@ const DEFAULT_ASSETS = {
   luckyItemsSprite: IMG_ITEMS      // dải ngang 4 ô bằng nhau: Old (trang sức của mẹ), New (giày mới), Borrowed (khăn + nhẫn), Blue (sơn móng xanh)
 };
 const SPR = {};
+Object.entries({ hand: IMG_HAND, nails: IMG_NAILS })   // bàn tay cô dâu + lớp móng xanh nhạt (ảnh Gemini)
+  .forEach(([k, src]) => { if (typeof Image === 'undefined') return; const im = new Image(); im.src = src; SPR[k] = im; });
 const ready = k => SPR[k] && SPR[k].complete && SPR[k].naturalWidth > 0;
 const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
