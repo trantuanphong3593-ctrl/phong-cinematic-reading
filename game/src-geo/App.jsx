@@ -4,7 +4,8 @@
      Giọng AI Kokoro: Alice bf_isabella · Elena bf_emma · Nick bm_fable (giống bài 11) · Tommy bm_george; câu hướng dẫn af_heart.
      Tên Việt (Ganh Da Dia, Dak Lak, Ha Long Bay, Tuan Chau, Sa Pa) viết lại cách đọc khi tạo giọng (tools/viet.py).
    Phần 2: Game bài học "Thử thách Câu lạc bộ Địa lý" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (13/12/2026, tools/gen-geo-img.py) + Elena (SPR_ELENA, ảnh riêng); canvas vẽ gấp đôi (K = 2).
+     Ô ảnh nào giáo viên xoá / tải lỗi thì canvas tự vẽ pixel art như cũ.
    Âm thanh retro tự tạo bằng Web Audio (gõ cửa, tách máy chiếu, sóng biển...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,14 +13,19 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_CLUB from './img/club.webp';
+import IMG_GANH from './img/ganh.webp';
+import IMG_HALONG from './img/halong.webp';
+import IMG_ALICE from './img/alice.png';
+import IMG_ELENA from './img/elena.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  clubRoomBg: '',   // phòng Câu lạc bộ Địa lý (16:9)
-  ganhDaDiaBg: '',  // Gành Đá Đĩa (16:9)
-  haLongBayBg: '',  // Vịnh Hạ Long & đảo Tuần Châu (16:9)
-  alicePortrait: '' // chân dung Alice (vuông)
+  clubRoomBg: IMG_CLUB,      // phòng Câu lạc bộ Địa lý (16:9) — ảnh Gemini 16-bit (13/12/2026); cửa đo trên ảnh: DOOR_IMG
+  ganhDaDiaBg: IMG_GANH,     // Gành Đá Đĩa (16:9)
+  haLongBayBg: IMG_HALONG,   // Vịnh Hạ Long & đảo Tuần Châu (16:9); đảo lớn đo trên ảnh: ISLAND_IMG
+  alicePortrait: IMG_ALICE   // chân dung Alice (vuông)
 };
 const ASSET_INFO = {
   clubRoomBg: { name: 'Phòng Câu lạc bộ Địa lý', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -285,7 +291,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp đôi cho ảnh nét
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -319,12 +325,17 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
 }
+/* Ảnh Elena (Gemini, nền trong suốt) — không nằm trong modal; tải lỗi thì vẽ Elena pixel */
+const SPR_ELENA = (() => { if (typeof Image === 'undefined') return null; const im = new Image(); im.src = IMG_ELENA; return im; })();
+const elenaReady = () => SPR_ELENA && SPR_ELENA.complete && SPR_ELENA.naturalWidth > 0;
 
 
 /* ========================= TRANH PIXEL BÀI 13 ========================= */
@@ -370,9 +381,37 @@ function drawElena(p, cx, by, t) {
   const wave = reduceMotion ? 0 : Math.round(Math.sin(t / 200) * 2);
   R(cx + 8, y + 8 + wave, 3, 10, '#7ec8e3'); R(cx + 8, y + 5 + wave, 3, 3, '#f6d1a8');
 }
+/* Cửa ra vào & màn chiếu đo trên ảnh Gemini phòng CLB (khung 320x180) */
+const DOOR_IMG = { x: 282, y: 46, w: 17, h: 74 };     // cánh cửa (đáy bị bàn học che từ y ≈ 114)
+const DESK_TOP = 114;                                 // mép trên bàn học trước cửa: vẽ đè lại để Elena đứng sau bàn
+const SCREEN_IMG = { x: 159, y: 33, w: 70, h: 49 };
 function club(p, t, imgs, knock, open) {
-  if (imgs.clubRoomBg) { cover(p.g, imgs.clubRoomBg, 0, 0, W, H); if (open) drawElena(p, DOOR.x + 17, DOOR.y + DOOR.h, t); }
-  else drawClubFallback(p, t, knock, open);
+  const img = imgs.clubRoomBg;
+  if (!img) { drawClubFallback(p, t, knock, open); return; }
+  const g = p.g, D = DOOR_IMG, isDef = img.src === IMG_CLUB;
+  cover(g, img, 0, 0, W, H);
+  if (!isDef) { if (open) drawElena(p, DOOR.x + 17, DOOR.y + DOOR.h, t); return; }   // ảnh giáo viên tự cài: giữ cách cũ
+  const sx = img.width / W, sy = img.height / H, src = [D.x * sx, D.y * sy, D.w * sx, D.h * sy];
+  g.imageSmoothingEnabled = true;
+  if (open) {
+    const grd = g.createLinearGradient(D.x, 0, D.x + D.w, 0); grd.addColorStop(0, '#120c08'); grd.addColorStop(1, '#3a2a1c');
+    g.fillStyle = grd; g.fillRect(D.x, D.y, D.w, D.h);                                             // khung cửa tối
+    g.fillStyle = 'rgba(255,226,160,0.18)'; g.fillRect(D.x, D.y + D.h - 6, D.w, 6);                // vệt sáng hành lang dưới chân
+    const bob = reduceMotion ? 0 : Math.sin(t / 420) * 0.4;
+    if (elenaReady()) contain(g, SPR_ELENA, D.x + D.w / 2, D.y + D.h + bob, 34, D.h * 0.84);
+    else drawElena(p, D.x + D.w / 2, D.y + D.h, t);
+    g.imageSmoothingEnabled = true;                                                                // bàn học phía trước che chân
+    g.drawImage(img, (D.x - 10) * sx, DESK_TOP * sy, (D.w + 20) * sx, (D.y + D.h + 2 - DESK_TOP) * sy, D.x - 10, DESK_TOP, D.w + 20, D.y + D.h + 2 - DESK_TOP);
+    g.imageSmoothingEnabled = true; g.drawImage(img, ...src, D.x - D.w * 0.32, D.y - 1, D.w * 0.32, D.h + 2);   // cánh cửa mở hé (bản lề trái)
+    g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(D.x - D.w * 0.32, D.y - 1, D.w * 0.32, D.h + 2);
+  } else if (knock && !reduceMotion) {
+    const sh = Math.sin(t / 25) * 1.2;                                                              // cửa rung khi gõ
+    g.drawImage(img, ...src, D.x + sh, D.y, D.w, D.h);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 0.8;
+    for (let k = 0; k < 3; k++) { const a = -0.6 + k * 0.6, r0 = 5 + ((t / 60) % 4); g.beginPath(); g.moveTo(D.x - 3 - Math.cos(a) * r0, D.y + D.h * 0.45 + Math.sin(a) * r0); g.lineTo(D.x - 3 - Math.cos(a) * (r0 + 4), D.y + D.h * 0.45 + Math.sin(a) * (r0 + 4)); g.stroke(); }
+    g.lineWidth = 1;
+  }
+  g.imageSmoothingEnabled = false;
 }
 
 /* Chân dung Alice (khung 40 đơn vị) */
@@ -420,7 +459,10 @@ function drawGanhFallback(p, t) {
 function ganh(p, t, imgs) { if (imgs.ganhDaDiaBg) cover(p.g, imgs.ganhDaDiaBg, 0, 0, W, H); else drawGanhFallback(p, t); }
 
 /* Vịnh Hạ Long: nước xanh ngọc, núi đá vôi, thuyền buồm; đảo lớn Tuần Châu phía trước */
-const ISLAND = { x: 222, y: 128 };   // tâm đảo Tuần Châu (vị trí nút sáng)
+const ISLAND_FB = { x: 222, y: 128 };   // tâm đảo Tuần Châu trong tranh tự vẽ
+const ISLAND_IMG = { x: 246, y: 128 };  // tâm đảo lớn đo trên ảnh Gemini
+let ISLAND = ISLAND_IMG;                // vị trí nút sáng (đổi theo ảnh đang dùng, đặt mỗi khung hình)
+let SCREEN_NOW = { x: 118, y: 8, w: 110, h: 74 };   // màn chiếu đang dùng (nhãn PICTURE 3)
 function karst(p, cx, by, w, h, c, d) {
   const { R } = p;
   for (let y = 0; y < h; y++) { const k = y / h, ww = Math.round(w * (0.35 + 0.65 * Math.sqrt(k))); R(cx - ww / 2, by - h + y, ww, 1, y % 5 === 0 ? d : c); }
@@ -440,7 +482,7 @@ function drawHaLongFallback(p, t) {
     for (let k = 0; k < 14; k++) R(x + 1, y - 17 + k, 8 - Math.abs(k - 7) / 2, 1, k % 4 ? '#c0632f' : '#a14f25');
   });
   // đảo Tuần Châu lớn, có bãi cát và cây
-  const { x, y } = ISLAND;
+  const { x, y } = ISLAND_FB;
   for (let r = 0; r < 18; r++) { const w = Math.round(70 - Math.abs(r - 10) * 3.2); R(x - w / 2, y - 12 + r, w, 1, r < 4 ? '#3f8a4a' : r < 13 ? '#4f9a52' : '#f2d79a'); }
   for (let i = 0; i < 9; i++) disc(x - 26 + i * 6, y - 13 - (i % 3), 3, 3, '#2f7a3a');
   R(x - 30, y + 6, 60, 1, '#ffffff');
@@ -448,15 +490,15 @@ function drawHaLongFallback(p, t) {
 function haLong(p, t, imgs) { if (imgs.haLongBayBg) cover(p.g, imgs.haLongBayBg, 0, 0, W, H); else drawHaLongFallback(p, t); }
 
 /* Khung máy chiếu + hiệu ứng mờ (khảm điểm ảnh) theo độ nét f (0 → 1) */
-let _off = null, _tiny = null;
+let _off = null, _tiny = null;   // _off vẽ ở độ phân giải thật (K lần)
 function slide(p, t, f, drawFn) {
   const g = p.g;
-  if (!_off) { _off = document.createElement('canvas'); _off.width = W; _off.height = H; _tiny = document.createElement('canvas'); }
-  const o = _off.getContext('2d'); o.imageSmoothingEnabled = false; drawFn(pen(o), t);
-  if (f >= 0.999) g.drawImage(_off, 0, 0);
+  if (!_off) { _off = document.createElement('canvas'); _off.width = W * K; _off.height = H * K; _tiny = document.createElement('canvas'); }
+  const o = _off.getContext('2d'); o.setTransform(K, 0, 0, K, 0, 0); o.imageSmoothingEnabled = false; drawFn(pen(o), t);
+  if (f >= 0.999) g.drawImage(_off, 0, 0, W, H);
   else {
     const k = 0.03 + 0.97 * f * f, tw = Math.max(4, Math.round(W * k)), th = Math.max(3, Math.round(H * k));
-    _tiny.width = tw; _tiny.height = th; const q = _tiny.getContext('2d'); q.imageSmoothingEnabled = true; q.drawImage(_off, 0, 0, tw, th);
+    _tiny.width = tw; _tiny.height = th; const q = _tiny.getContext('2d'); q.imageSmoothingEnabled = true; q.drawImage(_off, 0, 0, W * K, H * K, 0, 0, tw, th);
     g.imageSmoothingEnabled = false; g.drawImage(_tiny, 0, 0, tw, th, 0, 0, W, H);
     g.fillStyle = `rgba(240,240,235,${0.35 * (1 - f)})`; g.fillRect(0, 0, W, H);
   }
@@ -531,12 +573,14 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, tick = 0, waveT = 0, knockT = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
+      ISLAND = I.haLongBayBg && I.haLongBayBg.src === IMG_HALONG ? ISLAND_IMG : ISLAND_FB;
+      SCREEN_NOW = I.clubRoomBg ? SCREEN_IMG : { x: 118, y: 8, w: 110, h: 74 };
       if (g.scene === 'focus' && g.holding && g.focus < 1) {
         g.focus = Math.min(1, g.focus + dt / 4200);
         tick += dt; if (tick > 260) { tick = 0; Sound.play('focus'); }
@@ -559,8 +603,9 @@ function Intro({ onLesson, imgs }) {
         if (g.tap && !g.isl) glowRing(p, ISLAND.x, ISLAND.y, now);
       } else if (g.scene === 'finish') {
         club(p, now, I, false, true);
-        p.R(118, 8, 110, 74, '#1b1533'); p.R(122, 12, 102, 66, '#2b2350');
-        for (let i = 0; i < 20; i++) p.P(124 + hash(i, 7) * 98, 14 + hash(7, i) * 62, (now / 200 + i) % 6 < 3 ? '#ffe27a' : '#6b5fa8');
+        const S = SCREEN_NOW;
+        p.R(S.x, S.y, S.w, S.h, '#1b1533'); p.R(S.x + 4, S.y + 4, S.w - 8, S.h - 8, '#2b2350');
+        for (let i = 0; i < 20; i++) p.P(S.x + 6 + hash(i, 7) * (S.w - 12), S.y + 6 + hash(7, i) * (S.h - 12), (now / 200 + i) % 6 < 3 ? '#ffe27a' : '#6b5fa8');
       }
       if (g.fade > 0) {
         g.fade += dt / 320;
@@ -612,7 +657,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: Câu lạc bộ Địa lý và các kỳ quan thiên nhiên Việt Nam" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: Câu lạc bộ Địa lý và các kỳ quan thiên nhiên Việt Nam" />
         {scene === 'title' && <div className="absolute left-[36%] right-[30%] top-[6%] text-center pointer-events-none font-pixel leading-none">
           <p className="text-slate-900 bg-white/80 border-2 border-slate-900 px-1" style={{ fontSize: 'min(2.6vw, 18px)' }}>GEOGRAPHY CLUB</p>
           <p className="text-yellow-300 drop-shadow-[3px_3px_0_#000] mt-[4%]" style={{ fontSize: 'min(5.6vw, 42px)' }}>NATURAL WONDERS OF VIET NAM</p>
@@ -632,7 +677,7 @@ function Intro({ onLesson, imgs }) {
           <p className={label} data-scenery style={{ ...pc(170, 24), fontSize: 'min(3vw, 22px)' }}>✨ Wonderful scenery</p>
         </>}
         {scene === 'finish' && <>
-          <p className="absolute font-pixel text-yellow-300 text-center pointer-events-none leading-tight" data-pic3 style={{ ...pc(122, 22), width: 102 / W * 100 + '%', fontSize: 'min(3.4vw, 24px)' }}>❓ PICTURE 3<br /><span className="text-white" style={{ fontSize: 'min(2.4vw, 16px)' }}>(Tommy asks...)</span></p>
+          <p className="absolute font-pixel text-yellow-300 text-center pointer-events-none leading-tight" data-pic3 style={{ ...pc(SCREEN_NOW.x + 4, SCREEN_NOW.y + 14), width: (SCREEN_NOW.w - 8) / W * 100 + '%', fontSize: 'min(3.4vw, 24px)' }}>❓ PICTURE 3<br /><span className="text-white" style={{ fontSize: 'min(2.4vw, 16px)' }}>(Tommy asks...)</span></p>
           <ul className="absolute left-[3%] right-[3%] bottom-[3%] grid grid-cols-2 gap-x-[3%] gap-y-1 bg-black/75 border-2 border-yellow-300 px-2 py-1 pointer-events-none font-pixel leading-tight" data-card style={{ fontSize: 'min(2.8vw, 20px)' }}>
             {CARD_WORDS.map(w => <li key={w.en}><b className="text-white underline decoration-yellow-300 decoration-2 underline-offset-4" lang="en">{w.en}</b> <b className="text-yellow-200">{w.vi}</b></li>)}
           </ul>
