@@ -3,7 +3,8 @@
    Phần 1: Intro canvas 320x180 (4 cảnh): Tràng An + thuyền gỗ → giữ nút chèo qua hang tối → chọn phim + chụp selfie → khung ảnh kỷ niệm.
      Giọng AI Kokoro af_heart; tên Trang An, Ninh Binh viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá Tràng An" (Tailwind, 2 cột): Vòng 1 điền từ (5), Vòng 2 đọc hiểu nhanh (3).
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (13/12/2026, tools/gen-trangan-img.py); canvas vẽ gấp đôi (K = 2).
+     Ô ảnh nào giáo viên xoá / tải lỗi thì canvas tự vẽ pixel art như cũ.
    Âm thanh retro tự tạo bằng Web Audio (mái chèo, tiếng vang trong hang, tách chụp ảnh...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -11,14 +12,18 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_TRANGAN from './img/trangan.webp';
+import IMG_CAVE from './img/cave.webp';
+import IMG_BOAT from './img/boat.png';
+import IMG_PHONE from './img/phone.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  trangAnBg: '',          // non nước Tràng An (16:9)
-  caveBg: '',             // hang nước tối (16:9)
-  woodenBoatSprite: '',   // thuyền gỗ chở học sinh — PNG tách nền (ngang)
-  cameraSelfieSprite: ''  // điện thoại chụp selfie — PNG tách nền (dọc)
+  trangAnBg: IMG_TRANGAN,          // non nước Tràng An (16:9) — ảnh Gemini 16-bit (13/12/2026)
+  caveBg: IMG_CAVE,                // hang nước tối, cửa hang sáng bên phải (16:9)
+  woodenBoatSprite: IMG_BOAT,      // thuyền gỗ: cô chèo đội nón lá + 2 học sinh (1 nam 1 nữ) áo phao cam — PNG tách nền, mũi hướng phải
+  cameraSelfieSprite: IMG_PHONE    // điện thoại chụp selfie — PNG tách nền (dọc)
 };
 const ASSET_INFO = {
   trangAnBg: { name: 'Non nước Tràng An', hint: 'Ảnh ngang 16:9 (vd 320x180); mặt sông ở phần dưới ảnh' },
@@ -297,7 +302,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp đôi cho ảnh nét
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -331,11 +336,27 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
+}
+/* Quầng sáng mềm (nắng, cửa hang) */
+function glow(g, x, y, r, rgb, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/* Lấp lánh trên mặt nước + vệt sóng sau thuyền */
+function waterSparkle(g, t, y0, y1, n) {
+  if (reduceMotion) return;
+  for (let k = 0; k < n; k++) { const x = hash(k, 7) * W, y = y0 + hash(7, k) * (y1 - y0), a = Math.sin(t / 400 + k * 1.7); if (a > 0.4) { g.fillStyle = `rgba(255,255,255,${((a - 0.4) * 1.4).toFixed(2)})`; g.fillRect(x, y, 3, 1); } }
+}
+function wake(g, cx, wy, t) {
+  if (reduceMotion) return;
+  for (let k = 0; k < 3; k++) { const q = ((t / 900) + k / 3) % 1; g.strokeStyle = `rgba(230,250,255,${(0.6 * (1 - q)).toFixed(2)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(cx - 40 - q * 24, wy + 3, 6 + q * 16, 1.5 + q * 2, 0, 0, Math.PI * 2); g.stroke(); }
 }
 
 /* ========================= TRANH PIXEL BÀI 17 ========================= */
@@ -392,7 +413,7 @@ function drawBoatFallback(p, cx, wy, t, rowing) {
   [[x + 14, '#1b1533'], [x + 30, '#6b3b1f']].forEach(([px, hair]) => { R(px, y - 18, 8, 12, '#f77f00'); R(px + 1, y - 24, 6, 6, '#f2c38a'); R(px, y - 26, 8, 3, hair); R(px + 2, y - 15, 4, 1, '#ffd166'); });
 }
 function boat(p, imgs, cx, wy, t, rowing) {
-  if (imgs.woodenBoatSprite) { const bob = reduceMotion ? 0 : Math.round(Math.sin(t / 380) * 1.5); contain(p.g, imgs.woodenBoatSprite, cx, wy + 4 + bob, 86, 44); }
+  if (imgs.woodenBoatSprite) { const bob = reduceMotion ? 0 : Math.sin(t / 380) * 1.5, rock = reduceMotion ? 0 : Math.sin(t / 520) * 0.02; wake(p.g, cx, wy + 2, t); p.g.save(); p.g.translate(cx, wy + 4); p.g.rotate(rock); contain(p.g, imgs.woodenBoatSprite, 0, bob, 118, 60); p.g.restore(); }
   else drawBoatFallback(p, cx, wy, t, rowing);
 }
 /* Điện thoại chụp selfie (tâm cx, đáy by) */
@@ -405,7 +426,7 @@ function drawPhoneFallback(p, cx, by, t) {
   // khung lấy nét
   [[x + 4, y + 7], [x + 24, y + 7], [x + 4, y + 43], [x + 24, y + 43]].forEach(([a, b], i) => { R(a, b, 4, 1, '#ffffff'); R(a + (i % 2 ? 3 : 0), b + (i > 1 ? -3 : 0), 1, 4, '#ffffff'); });
 }
-function phone(p, imgs, cx, by, t) { if (imgs.cameraSelfieSprite) contain(p.g, imgs.cameraSelfieSprite, cx, by, 50, 64); else drawPhoneFallback(p, cx, by, t); }
+function phone(p, imgs, cx, by, t) { if (imgs.cameraSelfieSprite) contain(p.g, imgs.cameraSelfieSprite, cx, by, 54, 72); else drawPhoneFallback(p, cx, by, t); }
 
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
@@ -460,12 +481,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, oar = 0, drip = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (g.scene === 'cave' && g.holding && g.row < 1) {
         g.row = Math.min(1, g.row + dt / 5200);
         oar += dt; if (oar > 520) { oar = 0; Sound.play('paddle'); }
@@ -476,22 +497,22 @@ function Intro({ onLesson, imgs }) {
       }
       if (started.current && g.scene === 'cave' && g.row > 0.15 && g.row < 0.85) { drip += dt; if (drip > 1800) { drip = 0; Sound.play('echo'); } }
       if (g.scene === 'title') {
-        trangAn(p, now, I); boat(p, I, 150 + Math.round(Math.sin(now / 2500) * 20), 140, now, false);
+        trangAn(p, now, I); if (I.trangAnBg) { glow(ctx, 250, 30, 70, '255,245,200', 0.22); waterSparkle(ctx, now, 128, 176, 40); } boat(p, I, 150 + Math.sin(now / 2500) * 20, 150, now, false);
       } else if (g.scene === 'cave') {
-        cave(p, now, I);
-        boat(p, I, 30 + g.row * 250, 140, now, g.holding);
+        cave(p, now, I); if (I.caveBg) { glow(ctx, 250, 96, 60 + g.row * 40, '255,250,220', 0.25 + g.row * 0.35); waterSparkle(ctx, now, 132, 176, 16); }
+        boat(p, I, 30 + g.row * 250, 150, now, g.holding);
         // bóng tối ở giữa hang, sáng dần khi ra cửa hang
         const dark = Math.sin(Math.PI * Math.min(1, g.row * 1.15)) * 0.65;
         ctx.fillStyle = `rgba(5,4,12,${dark.toFixed(2)})`; ctx.fillRect(0, 0, W, H);
         if (g.row >= 1) { ctx.globalAlpha = 0.18; p.R(0, 0, W, H, '#fff6c2'); ctx.globalAlpha = 1; }
       } else if (g.scene === 'film') {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
-        ctx.save(); ctx.translate(sh, 0); trangAn(p, now, I); boat(p, I, 120, 140, now, false); ctx.restore();
+        ctx.save(); ctx.translate(sh, 0); trangAn(p, now, I); if (I.trangAnBg) waterSparkle(ctx, now, 128, 176, 40); boat(p, I, 120, 150, now, false); ctx.restore();
         phone(p, I, 268, 150, now);
         if (g.flashT) { const k = (now - g.flashT) / 500; if (k < 1) { ctx.globalAlpha = 1 - k; p.R(0, 0, W, H, '#ffffff'); ctx.globalAlpha = 1; } }
       } else if (g.scene === 'finish') {
         ctx.fillStyle = '#1b1533'; ctx.fillRect(0, 0, W, H);
-        ctx.save(); ctx.beginPath(); ctx.rect(70, 14, 180, 110); ctx.clip(); ctx.translate(70, 14); ctx.scale(180 / W, 110 / H); trangAn(p, now, I); boat(p, I, 150, 140, now, false); ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(70, 14, 180, 110); ctx.clip(); ctx.translate(70, 14); ctx.scale(180 / W, 110 / H); trangAn(p, now, I); boat(p, I, 150, 150, now, false); ctx.restore();
         p.R(62, 6, 196, 4, '#fffbe8'); p.R(62, 6, 8, 150, '#fffbe8'); p.R(250, 6, 8, 150, '#fffbe8'); p.R(62, 124, 196, 32, '#fffbe8');   // khung ảnh polaroid
       }
       if (g.fade > 0) {
@@ -537,7 +558,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: chuyến đi Tràng An" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: chuyến đi Tràng An" />
         {scene === 'title' && <div className="absolute inset-x-[12%] top-[8%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(6.6vw, 50px)' }}>TRANG AN SCHOOL TRIP</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Chuyến đi Tràng An – Ninh Bình</p>
