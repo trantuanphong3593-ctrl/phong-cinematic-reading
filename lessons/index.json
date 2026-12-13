@@ -404,6 +404,17 @@
       "hook_vi": "Chuẩn bị cho cô dâu 4 món đồ may mắn: chọn đồ cũ, đồ mới, đồ đi mượn, giữ nút sơn móng tay xanh nhạt và xem MV “I Do” của 911!",
       "cover": "cover.png",
       "intro": "game/something-old-new.html"
+    },
+    {
+      "id": "bai-38",
+      "number": 38,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 3: Healthy living for teens (Reading · Workbook)",
+      "title": "Time Management Master",
+      "hook_vi": "Làm chủ thời gian với 5 chiến lược vàng: ưu tiên việc quan trọng, lập to-do list, dựng khiên chặn mạng xã hội và giữ nút nạp năng lượng!",
+      "cover": "cover.png",
+      "intro": "game/time-management.html"
     }
   ]
 }
