@@ -3,7 +3,8 @@
    Phần 1: Intro canvas 320x180 (4 cảnh): màn chia đôi → chọn 3 điều khám phá Hạ Long → chọn đồ + giữ nút đạp xe xuống dốc cát → bưu thiếp so sánh.
      Giọng AI Kokoro af_heart (người dẫn / hướng dẫn viên). Tên Việt (Quang Ninh, Mui Ne, Tuan Chau, Ha Long Bay) viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Hướng dẫn viên du lịch 16-bit" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (13/12/2026, tools/gen-trip-img.py); canvas vẽ gấp đôi (K = 2).
+     Ô ảnh nào giáo viên xoá / tải lỗi thì canvas tự vẽ pixel art như cũ.
    Âm thanh retro tự tạo bằng Web Audio (sóng biển, gió sa mạc...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -11,14 +12,18 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_HALONG from './img/halong.webp';
+import IMG_MUINE from './img/muine.webp';
+import IMG_SEAFOOD from './img/seafood.png';
+import IMG_RIDER from './img/rider.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  haLongBg: '',        // Vịnh Hạ Long & Tuần Châu (16:9)
-  muiNeBg: '',         // Đồi cát Mũi Né (16:9)
-  seafoodSprite: '',   // đĩa hải sản — PNG tách nền (ngang)
-  bikeRiderSprite: ''  // người đạp xe trên đồi cát — PNG tách nền (ngang)
+  haLongBg: IMG_HALONG,        // Vịnh Hạ Long & Tuần Châu (16:9) — ảnh Gemini 16-bit (13/12/2026)
+  muiNeBg: IMG_MUINE,          // Đồi cát Mũi Né (16:9); sườn dốc lớn từ trên trái xuống dưới phải (đường MUINE_RIDGE)
+  seafoodSprite: IMG_SEAFOOD,  // đĩa hải sản — PNG tách nền (ngang)
+  bikeRiderSprite: IMG_RIDER   // bạn nam đạp xe đỏ, mũ vàng, áo xanh lá — PNG tách nền, hướng phải
 };
 const ASSET_INFO = {
   haLongBg: { name: 'Vịnh Hạ Long & Tuần Châu', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -288,7 +293,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp đôi cho ảnh nét
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -322,12 +327,26 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
 }
+/* Quầng sáng mềm + lấp lánh trên mặt nước */
+function glow(g, x, y, r, rgb, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function waterSparkle(g, t, x0, x1, y0, y1, n) {
+  if (reduceMotion) return;
+  for (let k = 0; k < n; k++) { const x = x0 + hash(k, 7) * (x1 - x0), y = y0 + hash(7, k) * (y1 - y0), a = Math.sin(t / 400 + k * 1.7); if (a > 0.4) { g.fillStyle = `rgba(255,255,255,${((a - 0.4) * 1.4).toFixed(2)})`; g.fillRect(x, y, 3, 1); } }
+}
+/* Đường sống lưng đồi cát lớn trong ảnh Mũi Né (đo trên ảnh, khung 320x180) */
+const MUINE_RIDGE = [[0, 45], [40, 56], [80, 71], [120, 85], [160, 97], [200, 107], [240, 118], [280, 129], [320, 138]];
+function ridgeY(x) { const P = MUINE_RIDGE; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [a, b] = P[i - 1], [c, d] = P[i]; return b + (d - b) * (x - a) / (c - a); } return P[P.length - 1][1]; }
 
 /* ========================= TRANH PIXEL BÀI 14 ========================= */
 const ISLAND = { x: 222, y: 128 };   // tâm đảo Tuần Châu (vị trí nút sáng)
@@ -355,7 +374,7 @@ function drawHaLongFallback(p, t) {
   for (let i = 0; i < 9; i++) disc(x - 26 + i * 6, y - 13 - (i % 3), 3, 3, '#2f7a3a');
   R(x - 30, y + 6, 60, 1, '#ffffff');
 }
-function haLong(p, t, imgs) { if (imgs.haLongBg) cover(p.g, imgs.haLongBg, 0, 0, W, H); else drawHaLongFallback(p, t); }
+function haLong(p, t, imgs) { if (imgs.haLongBg) { cover(p.g, imgs.haLongBg, 0, 0, W, H); waterSparkle(p.g, t, 40, 230, 100, 175, 40); } else drawHaLongFallback(p, t); }
 
 /* Đồi cát Mũi Né: cát nhiều màu (trắng, vàng, đỏ) chuyển nhẹ, biển xa, diều bay */
 const SAND = ['#f6ead0', '#f2c86b', '#d9733f'];
@@ -394,7 +413,7 @@ function drawMuiNeFallback(p, t, warm = 0) {
   if (warm > 0) { g.globalAlpha = warm * 0.18; R(0, 0, W, H, '#ff8a3d'); g.globalAlpha = 1; }
 }
 function muiNe(p, t, imgs, warm = 0) {
-  if (imgs.muiNeBg) { cover(p.g, imgs.muiNeBg, 0, 0, W, H); kite(p, 150, 12, t, '#2f6fd6', 1); if (warm > 0) { p.g.globalAlpha = warm * 0.18; p.R(0, 0, W, H, '#ff8a3d'); p.g.globalAlpha = 1; } }
+  if (imgs.muiNeBg) { cover(p.g, imgs.muiNeBg, 0, 0, W, H); waterSparkle(p.g, t, 180, 320, 64, 80, 14); if (warm > 0) { p.g.globalAlpha = warm * 0.18; p.R(0, 0, W, H, '#ff8a3d'); p.g.globalAlpha = 1; } }
   else drawMuiNeFallback(p, t, warm);
 }
 
@@ -409,7 +428,7 @@ function drawRiderFallback(p, x, y, t, moving) {
   R(x + 12, y - 25, 6, 2, '#2fa86a'); R(x + 7, y - 15, 3, 8, '#2d3a64'); R(x + 10, y - 9 + spin, 3, 3, '#2d3a64');
 }
 function rider(p, imgs, x, y, t, moving) {
-  if (imgs.bikeRiderSprite) contain(p.g, imgs.bikeRiderSprite, x + 9, y, 46, 40); else drawRiderFallback(p, x, y, t, moving);
+  if (imgs.bikeRiderSprite) { const b = moving && !reduceMotion ? Math.sin(t / 70) * 0.6 : 0; contain(p.g, imgs.bikeRiderSprite, x + 9, y + 1 + b, 56, 46); } else drawRiderFallback(p, x, y, t, moving);
 }
 
 /* Đĩa hải sản (tâm cx, đáy by) */
@@ -426,7 +445,12 @@ function drawSeafoodFallback(p, cx, by, t) {
   disc(cx + 26, y - 8, 3, 3, '#9bd35a'); R(cx - 2, y - 12, 4, 2, '#2f8a3a');
   if (!reduceMotion) { g.globalAlpha = 0.45; for (let k = 0; k < 3; k++) R(cx - 6 + k * 6 + Math.round(Math.sin(t / 300 + k)), y - 18 - ((t / 90 + k * 5) % 10), 1, 3, '#ffffff'); g.globalAlpha = 1; }
 }
-function seafood(p, imgs, cx, by, t) { if (imgs.seafoodSprite) contain(p.g, imgs.seafoodSprite, cx, by, 90, 60); else drawSeafoodFallback(p, cx, by, t); }
+function seafood(p, imgs, cx, by, t) {
+  if (imgs.seafoodSprite) {
+    contain(p.g, imgs.seafoodSprite, cx, by, 96, 60);
+    if (!reduceMotion) { p.g.globalAlpha = 0.45; for (let k = 0; k < 3; k++) p.R(cx - 8 + k * 8 + Math.round(Math.sin(t / 300 + k)), by - 34 - ((t / 90 + k * 5) % 12), 1, 4, '#ffffff'); p.g.globalAlpha = 1; }   // hơi nóng
+  } else drawSeafoodFallback(p, cx, by, t);
+}
 
 /* Tim & sao bay lên */
 function bursts(p, list, t) {
@@ -464,8 +488,8 @@ const SUBS = {
   finish: { who: 'Hướng dẫn viên · Tour guide', v: 'n5', en: 'Ha Long Bay and Mui Ne: two amazing places to visit!', vi: 'Vịnh Hạ Long và Mũi Né: hai nơi tuyệt vời để đến thăm!' }
 };
 const DISCOVER = [
-  { k: 'caves', label: '🏝️ Islands & Caves', vi: 'Đảo & hang động', x: 70, y: 70 },
-  { k: 'beaches', label: '🏖️ Tuan Chau Beaches', vi: 'Bãi biển Tuần Châu', x: 222, y: 120 },
+  { k: 'caves', label: '🏝️ Islands & Caves', vi: 'Đảo & hang động', x: 118, y: 96 },     // cửa hang trong ảnh
+  { k: 'beaches', label: '🏖️ Tuan Chau Beaches', vi: 'Bãi biển Tuần Châu', x: 250, y: 150 },   // bãi cát Tuần Châu góc dưới phải
   { k: 'seafood', label: '🦀 Great Seafood', vi: 'Hải sản tuyệt ngon', x: 160, y: 150 }
 ];
 const POSTCARD = [
@@ -506,12 +530,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, waveT = 0, windT = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (started.current && (g.scene === 'title' || g.scene === 'halong')) { waveT += dt; if (waveT > 3200) { waveT = 0; Sound.play('wave'); } }
       if (g.scene === 'muine' && g.holding && g.ride < 1) {
         g.ride = Math.min(1, g.ride + dt / 4500);
@@ -532,8 +556,8 @@ function Intro({ onLesson, imgs }) {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
         ctx.save(); ctx.translate(sh, 0);
         muiNe(p, now, I, g.ride);
-        const x = 34 + g.ride * 240, y = slopeY(x + 9);
-        ctx.save(); ctx.translate(x + 9, y); ctx.rotate(Math.atan(0.32)); ctx.translate(-(x + 9), -y);
+        const x = 24 + g.ride * 250, sy = I.muiNeBg ? (q => ridgeY(q) + 3) : slopeY, y = sy(x + 9), ang = Math.atan2(sy(x + 15) - sy(x + 3), 12);
+        ctx.save(); ctx.translate(x + 9, y); ctx.rotate(I.muiNeBg ? ang : Math.atan(0.32)); ctx.translate(-(x + 9), -y);
         rider(p, I, x, y, now, g.holding); ctx.restore();
         if (g.holding && !reduceMotion) for (let i = 0; i < 6; i++) { ctx.globalAlpha = 0.6; p.R(x - 4 - i * 4 - ((now / 30) % 4), y - 2 - (i % 3) * 2, 2, 1, '#fff2d0'); ctx.globalAlpha = 1; }
         ctx.restore();
@@ -587,7 +611,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: Vịnh Hạ Long và đồi cát Mũi Né" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: Vịnh Hạ Long và đồi cát Mũi Né" />
         {scene === 'title' && <div className="absolute inset-x-[8%] top-[8%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(6.4vw, 48px)' }}>HA LONG BAY &amp; MUI NE</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Vịnh Hạ Long &amp; Đồi cát Mũi Né</p>

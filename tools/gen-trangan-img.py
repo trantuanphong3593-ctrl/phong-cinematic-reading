@@ -1,4 +1,4 @@
-# Bài 17 (Trang An School Trip): xử lý ảnh Gemini 12/12/2026 → game/src-trangan/img/
+# Bài 17 (Trang An School Trip): xử lý ảnh Gemini 13/12/2026 → game/src-trangan/img/
 # Ảnh gốc chụp từ Gemini (đoạn chat "SNES Science Centre") ở /home/claude/taimg (chụp 800x447):
 #   trangan_raw (non nước Tràng An), cave_raw (hang nước tối), boat_raw (thuyền: cô chèo + 2 học sinh, nền magenta), phone_raw (điện thoại, nền magenta).
 import sys, os; sys.path.insert(0, '/home/claude/taimg')
