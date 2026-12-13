@@ -1,7 +1,7 @@
 # Ghép 1 file HTML: JS (React đã gói) + CSS Tailwind + phông VT323 (base64) — không tải gì từ mạng.
 import base64, subprocess, pathlib
 r = lambda c: subprocess.run(c, shell=True, check=True)
-r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --outfile=build/app.js --log-level=warning')
+r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --loader:.png=dataurl --loader:.webp=dataurl --outfile=build/app.js --log-level=warning')
 r('npx tailwindcss -c tailwind.config.js -i src/input.css -o build/app.css --minify 2>/dev/null')
 F = '/home/claude/w6/fonts/'
 ranges = {

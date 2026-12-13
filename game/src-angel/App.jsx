@@ -4,7 +4,8 @@
      Giọng AI Kokoro af_heart (người dẫn); số 3,212 / 1,000 / 1937 và tên Churún Merú viết lại cách đọc (tools/viet.py).
      Chân dung phi công mặc định là bóng người đội mũ phi công (không vẽ gương mặt người thật); giáo viên có thể cài ảnh.
    Phần 2: Game bài học "Thám hiểm thác Angel" (Tailwind, 2 cột), nút Nghe cả bài.
-   Ảnh: DEFAULT_ASSETS (4 khoá). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
+   Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (13/12/2026, tools/gen-angel-img.py); canvas vẽ gấp đôi (K = 2).
+     Ô ảnh nào giáo viên xoá / tải lỗi thì canvas tự vẽ pixel art như cũ.
    Âm thanh retro tự tạo bằng Web Audio (động cơ máy bay, thác nước, lấp lánh...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -12,14 +13,18 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_JUNGLE from './img/jungle.webp';
+import IMG_FALLS from './img/falls.webp';
+import IMG_PLANE from './img/plane.png';
+import IMG_PILOT from './img/pilot.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  jungleBg: '',      // rừng rậm Venezuela (16:9)
-  angelFallsBg: '',  // thác Angel (16:9)
-  planeSprite: '',   // máy bay cánh quạt — PNG tách nền (ngang, mũi hướng phải)
-  pilotPortrait: ''  // chân dung phi công (vuông)
+  jungleBg: IMG_JUNGLE,      // rừng rậm Venezuela (16:9) — ảnh Gemini 16-bit (13/12/2026)
+  angelFallsBg: IMG_FALLS,   // thác Angel (16:9); vị trí dòng thác đo trên ảnh: FALL_IMG
+  planeSprite: IMG_PLANE,    // máy bay cánh quạt đỏ thập niên 1930 — PNG tách nền (ngang, mũi hướng phải)
+  pilotPortrait: IMG_PILOT   // phi công: BÓNG NGƯỜI ngược sáng, không vẽ gương mặt (Jimmie Angel là người thật)
 };
 const ASSET_INFO = {
   jungleBg: { name: 'Rừng rậm Venezuela', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -296,7 +301,7 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+const W = 320, H = 180, FLOOR = 132, K = 2;   // khung logic 320x180, canvas thật gấp đôi cho ảnh nét
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -330,11 +335,13 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h); g.imageSmoothingEnabled = false;
 }
 
 /* ========================= TRANH PIXEL BÀI 16 ========================= */
@@ -384,15 +391,25 @@ function drawFallsFallback(p, t) {
   // mây che đỉnh thác ("hanging from the clouds")
   g.globalAlpha = 0.92; clouds(p, t, [14, 22], 260); disc(FALL_X, 16, 30, 7, '#ffffff'); disc(FALL_X + 22, 12, 16, 5, '#f2f7ff'); g.globalAlpha = 1;
 }
-function sparkles(p, t, n = 14) {
+function sparkles(p, t, n = 14, f = { x: FALL_X, bot: FALL_BOT }) {
   for (let i = 0; i < n; i++) {
-    const life = ((t / 1300) + i / n) % 1, x = FALL_X - 34 + hash(i, 5) * 68, y = 150 - life * 34 - hash(5, i) * 10;
+    const life = ((t / 1300) + i / n) % 1, x = f.x - 34 + hash(i, 5) * 68, y = f.bot + 10 - life * 34 - hash(5, i) * 10;
     p.g.globalAlpha = Math.sin(life * Math.PI);
     p.R(x, y - 2, 1, 5, '#fff7c2'); p.R(x - 2, y, 5, 1, '#fff7c2'); p.P(x, y, '#ffffff');
   }
   p.g.globalAlpha = 1;
 }
-function falls(p, t, imgs) { if (imgs.angelFallsBg) cover(p.g, imgs.angelFallsBg, 0, 0, W, H); else drawFallsFallback(p, t); sparkles(p, t); }
+// Dòng thác trong ảnh Gemini (đo trên ảnh, khung 320x180): tâm x, đỉnh (dưới mây), chân thác
+const FALL_IMG = { x: 132, top: 32, bot: 144 };
+const fallOf = imgs => (imgs.angelFallsBg ? FALL_IMG : { x: FALL_X, top: FALL_TOP, bot: FALL_BOT });
+function falls(p, t, imgs) {
+  if (imgs.angelFallsBg) {
+    cover(p.g, imgs.angelFallsBg, 0, 0, W, H);
+    const f = FALL_IMG;   // nước chảy: vệt sáng trượt dọc dòng thác
+    if (!reduceMotion) for (let k = 0; k < 6; k++) { const q = ((t / 1100) + k / 6) % 1, y = f.top + q * (f.bot - f.top); p.g.fillStyle = `rgba(255,255,255,${(0.55 * Math.sin(q * Math.PI)).toFixed(2)})`; p.g.fillRect(f.x - 1.5, y, 3, 6); }
+  } else drawFallsFallback(p, t);
+  sparkles(p, t, 14, fallOf(imgs));
+}
 
 /* Máy bay cánh quạt nhìn ngang, mũi hướng phải (tâm cx, cy) */
 function drawPlaneFallback(p, cx, cy, t) {
@@ -405,7 +422,7 @@ function drawPlaneFallback(p, cx, cy, t) {
   R(x + 39, y + 3 + blade * 2, 1, 6 - blade * 2, '#333'); disc(x + 39, y + 8, 1, 1, '#555');
   R(x + 16, y + 14, 1, 3, '#333'); disc(x + 16, y + 17, 2, 2, '#222');
 }
-function plane(p, imgs, cx, cy, t) { if (imgs.planeSprite) { const c = p.g, s = 0; contain(c, imgs.planeSprite, cx, cy + 14, 56, 30 + s); } else drawPlaneFallback(p, cx, cy, t); }
+function plane(p, imgs, cx, cy, t) { if (imgs.planeSprite) { const c = p.g, tilt = reduceMotion ? 0 : Math.sin(t / 600) * 0.04; c.save(); c.translate(cx, cy); c.rotate(tilt); contain(c, imgs.planeSprite, 0, 17, 72, 40); c.restore(); } else drawPlaneFallback(p, cx, cy, t); }
 
 /* Chân dung phi công: mặc định là BÓNG NGƯỜI đội mũ phi công + kính (không vẽ gương mặt người thật) */
 function drawPilotFallback(p, x, y, s, t) {
@@ -424,8 +441,8 @@ function pilotPortrait(p, imgs, x, y, s, t) {
   else drawPilotFallback(p, x, y, s, t);
 }
 /* Thước đo độ cao bên phải thác (k: 0..1) */
-function ruler(p, k) {
-  const { R } = p, x = 220, top = FALL_TOP, bot = FALL_BOT + 10, h = Math.round((bot - top) * k);
+function ruler(p, k, f = { x: FALL_X, top: FALL_TOP, bot: FALL_BOT }) {
+  const { R } = p, FALL_X = f.x, x = f.x + 70, top = f.top, bot = f.bot + 10, h = Math.round((bot - top) * k);
   R(x - 1, top - 1, 10, bot - top + 2, '#1b1533'); R(x, top, 8, bot - top, '#f4f1e0');
   R(x, bot - h, 8, h, '#ffd166');
   for (let y = bot; y >= top; y -= 6) R(x, y, (bot - y) % 30 === 0 ? 8 : 4, 1, '#1b1533');
@@ -492,12 +509,12 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, propT = 0, waterT = 0, tick = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       const showPlane = g.scene === 'title' || (g.scene === 'fly' && g.phase !== 'measure');
       if (started.current && showPlane) { propT += dt; if (propT > 1400) { propT = 0; Sound.play('prop'); } }
       if (started.current && g.scene === 'fly' && g.phase === 'measure') { waterT += dt; if (waterT > 2600) { waterT = 0; Sound.play('water'); } }
@@ -512,7 +529,7 @@ function Intro({ onLesson, imgs }) {
         jungle(p, now, I);
         const x = ((now / 30) % 400) - 40; plane(p, I, x, 44 + Math.round(Math.sin(now / 500) * 3), now);
       } else if (g.scene === 'fly') {
-        if (g.phase === 'measure') { falls(p, now, I); ruler(p, g.measure); }
+        if (g.phase === 'measure') { falls(p, now, I); ruler(p, g.measure, fallOf(I)); }
         else {
           const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
           jungle(p, now, I);
@@ -570,7 +587,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: thác Angel ở Venezuela" />
+        <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: thác Angel ở Venezuela" />
         {scene === 'title' && <div className="absolute inset-x-[10%] top-[38%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(6.4vw, 48px)' }}>ANGEL FALLS - VENEZUELA</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Thác Angel – thác nước cao nhất thế giới</p>
