@@ -3,8 +3,8 @@
    Phần 1: Intro canvas 320x180 (4 cảnh): phòng chuẩn bị cô dâu (tiêu đề) → chọn lý do mang đồ cũ + đồ mới (mở khoá 2 ô báu vật)
      → lễ đường sân vườn: chọn đồ đi mượn + giữ nút sơn móng tay xanh nhạt (bàn tay pixel, lấp lánh) → bảng 4 món đồ + bài hát.
      Giọng AI Kokoro: bài đọc bf_emma, câu hướng dẫn af_heart (tools/gen-old.py).
-   Bài hát "Something Old, Something New": nhạc 8-bit tự sáng tác; lời là câu vè dân gian nước Anh (phạm vi công cộng) + 2 câu tự viết.
-     Có chữ karaoke ở cảnh cuối Intro và khung "Hát theo" dưới bài đọc.
+   Bài hát "I Do" (911): chỉ nhúng video YouTube do giáo viên chọn (không chép lời / giai điệu) — nút xem MV ở cảnh cuối Intro
+     và khung "Nghe bài hát" dưới bài đọc (bấm mới tải video).
    Phần 2: Game bài học "Giải mã 4 báu vật ngày cưới" (Tailwind, 2 cột): bài đọc 2 đoạn, 6 câu hỏi. Phần 3: Luyện tập (Practice.jsx).
    Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (12/2026, tools/gen-old-img.py). Canvas vẽ gấp đôi (K = 2).
      Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
@@ -61,27 +61,9 @@ function saveProgress(part) {
 }
 const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ------------------------- Bài hát "Something Old, Something New" (nhạc 8-bit tự sáng tác) -------------------------
-   Lời: câu vè dân gian nước Anh (thế kỷ 19, phạm vi công cộng) + 2 câu tự viết tóm ý nghĩa 4 món đồ.
-   Mỗi nốt: [cao độ MIDI, số phách, chỉ số từ trong dòng | null = ngân tiếp / âm tiết sau của cùng từ]. Giọng Đô trưởng. */
-const SONG = [
-  [[67, .5, 0], [67, .5, null], [72, 1, 1], [67, .5, 2], [67, .5, null], [76, 1, 3], [74, .5, 4], [72, .5, null], [71, .5, 5], [69, .5, null], [67, .5, 6], [69, .5, null], [72, 1, 7]],
-  [[64, .5, 0], [65, .5, 1], [67, .5, 2], [69, .25, null], [67, .25, null], [72, .5, 3], [71, .5, 4], [69, 1, 5], [65, .5, 6], [67, .5, null], [69, .5, 7], [71, .5, 8], [72, .5, 9], [74, .5, 10], [71, .5, 11], [72, 1, 12]],
-  [[67, .5, 0], [67, .5, null], [72, 1, 1], [67, .5, 2], [67, .5, null], [76, 1, 3], [74, .5, 4], [72, .5, null], [71, .5, 5], [69, .5, null], [67, .5, 6], [69, .5, null], [72, 1, 7]],
-  [[72, .5, 0], [71, .5, 1], [72, 1, 2], [74, .5, 3], [72, .5, null], [71, .5, 4], [69, .5, 5], [67, .5, 6], [69, .5, 7], [71, .5, 8], [74, .5, 9], [72, 2, 10]]
-];
-const SONG_ROOTS = [48, 53, 55, 48, 45, 53, 55, 48];   // gốc hợp âm mỗi ô nhịp (4 phách): C F G C · Am F G C
-// Mỗi câu nhạc chia 2 dòng chữ; cut = số từ của dòng đầu.
-const LYRICS = [
-  { w: ['Something', 'old,', 'something', 'new,', 'something', 'borrowed,', 'something', 'blue!'], cut: 4, vi: ['Một món cũ, một món mới,', 'một món đi mượn, một món màu xanh!'] },
-  { w: ['Old', 'for', 'family,', 'new', 'for', 'luck,', 'borrowed', 'for', 'friends,', 'and', 'blue', 'for', 'trust!'], cut: 6, vi: ['Đồ cũ nhớ gia đình, đồ mới mang may mắn,', 'đồ mượn – bạn bè giúp, màu xanh – niềm tin!'] },
-  { w: ['Something', 'old,', 'something', 'new,', 'something', 'borrowed,', 'something', 'blue!'], cut: 4, vi: ['Một món cũ, một món mới,', 'một món đi mượn, một món màu xanh!'] },
-  { w: ['Old', 'and', 'new,', 'borrowed', 'and', 'blue,', 'luck', 'and', 'love', 'for', 'you!'], cut: 6, vi: ['Cũ và mới, mượn và xanh,', 'chúc may mắn và yêu thương!'] }
-];
-
 /* ------------------------- Âm thanh retro + giọng đọc ------------------------- */
 const Sound = (() => {
-  let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null, song = null;
+  let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null;
   const ctx = () => {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -109,7 +91,6 @@ const Sound = (() => {
     plop: () => { tone('sine', 520, 180, 0.14, 0.14); noise(0.05, 2500, 1.5, 0.05, 0.03); },   // nguyên liệu rơi vào cối
     ice: () => [0, 0.07, 0.15, 0.24, 0.3, 0.41].forEach((d, i) => { tone('triangle', 2400 + i * 230, 2000, 0.07, 0.07, d); noise(0.03, 6000, 4, 0.05, d); }),   // đá rơi lách tách
     register: () => { tone('square', 1568, 0, 0.12, 0.09); tone('square', 2093, 0, 0.35, 0.09, 0.11); noise(0.18, 900, 0.7, 0.12, 0.2); tone('triangle', 260, 180, 0.12, 0.08, 0.2); },   // máy tính tiền "ka-ching"
-    brush: () => { noise(0.08, 5200, 2, 0.08); tone('sine', 1800 + Math.random() * 400, 2600, 0.06, 0.03); },   // cọ sơn móng quẹt nhẹ
     weddingBells: () => [[1047, 0], [1319, 0.18], [1568, 0.36], [2093, 0.54], [1568, 0.9], [1760, 1.08], [2093, 1.26]].forEach(([f, d]) => { tone('triangle', f, 0, 0.7, 0.13, d); tone('sine', f * 2, 0, 0.45, 0.04, d); tone('sine', f / 2, 0, 0.5, 0.05, d); }),   // chuông cưới 8-bit
     strike: () => { noise(0.09, 3800, 2, 0.35); noise(0.25, 1500, 0.8, 0.15, 0.06); tone('triangle', 300, 600, 0.2, 0.05, 0.06); },   // quẹt diêm
     flicker: () => noise(0.12, 900 + Math.random() * 400, 0.7, 0.05),   // lửa nến lách tách nhẹ
@@ -170,7 +151,7 @@ const Sound = (() => {
     setMuted(m) {
       muted = m; store.set('rq-muted', m ? '1' : '0');
       if (master) master.gain.setTargetAtTime(m ? 0 : 0.45, ac.currentTime, 0.02);
-      if (m) { api.stopLoop(); api.stopVoice(); api.songStop(); }
+      if (m) { api.stopLoop(); api.stopVoice(); }
     },
     startLoop() { // tiếng nước khi giữ nút chèo
       if (!ctx() || muted || loop) return;
@@ -192,33 +173,6 @@ const Sound = (() => {
       if (!src) { fallback(); return; }
       try { voice = new Audio(src); voice.volume = 1; const p = voice.play(); if (p && p.catch) p.catch(() => { voice = null; }); } catch (e) { fallback(); }
     },
-    // Bài hát Something Old, Something New: giai điệu tự sáng tác, nhạc 8-bit.
-    // onStep(dòng, từ) gọi khi bắt đầu một âm tiết; onStep(-1) khi hết bài / dừng.
-    song(onStep) {
-      api.songStop(); if (!ctx()) return;
-      const bus = ac.createGain(); bus.gain.value = 1; bus.connect(master);
-      const q = 0.5, t0 = ac.currentTime + 0.15, hz = m => 440 * Math.pow(2, (m - 69) / 12);
-      const note = (type, m, t, d, v) => {
-        const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.setValueAtTime(v * 0.8, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-        o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.02);
-      };
-      const timers = []; let beat = 0;
-      SONG.forEach((ln, li) => ln.forEach(([m, b, w]) => {
-        const t = t0 + beat * q; note('square', m, t, b * q * 0.92, 0.075); note('triangle', m + 12, t, b * q * 0.6, 0.025);
-        if (w != null && onStep) timers.push(setTimeout(() => onStep(li, w), (t - ac.currentTime) * 1000));
-        beat += b;
-      }));
-      for (let k = 0; k * 4 < beat; k++) { const r = SONG_ROOTS[k % SONG_ROOTS.length]; [0, 2].forEach(h => { const t = t0 + (k * 4 + h) * q; note('triangle', r, t, q * 1.8, 0.11); note('square', r + 16, t + q, q * 0.5, 0.02); }); }
-      timers.push(setTimeout(() => { if (song === cur) { song = null; onStep && onStep(-1); } }, (beat * q + 0.4) * 1000));
-      const cur = { bus, timers, onStep }; song = cur;
-    },
-    songStop() {
-      if (!song) return; const s = song; song = null; s.timers.forEach(clearTimeout);
-      try { s.bus.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(() => { try { s.bus.disconnect(); } catch (e) { /* bỏ qua */ } }, 300); } catch (e) { /* bỏ qua */ }
-      s.onStep && s.onStep(-1);
-    },
-    get singing() { return !!song; },
     stopVoice() { if (voice) { try { voice.pause(); } catch (e) { /* bỏ qua */ } voice = null; } try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } }
   };
   return api;
@@ -375,34 +329,31 @@ function Marked({ text }) {
     : <React.Fragment key={i}>{p}</React.Fragment>)}</>;
 }
 
-/* ------------------------- Hát theo Something Old, Something New (karaoke) ------------------------- */
-function useSong() {
-  const [pos, setPos] = useState(null);   // null = đang dừng; { l, w } = câu / từ đang hát
-  const play = useCallback(() => { Sound.unlock(); Sound.stopVoice(); setPos({ l: 0, w: -1 }); Sound.song((l, w) => setPos(l < 0 ? null : { l, w })); }, []);
-  const stop = useCallback(() => { Sound.songStop(); setPos(null); }, []);
-  useEffect(() => () => Sound.songStop(), []);
-  return { pos, play, stop };
-}
-function LyricLine({ li, half, pos, dark }) {
-  const L = LYRICS[li], a = half ? L.cut : 0, b = half ? L.w.length : L.cut;
-  return <>{L.w.slice(a, b).map((t, k) => { const on = pos && pos.l === li && pos.w === a + k, done = pos && (pos.l > li || (pos.l === li && pos.w > a + k));
-    return <React.Fragment key={k}><span className={on ? 'bg-yellow-300 text-amber-950 rounded px-0.5' : done ? (dark ? 'text-yellow-200' : 'text-red-800') : ''}>{t}</span>{' '}</React.Fragment>; })}</>;
-}
-function SongBox() {
-  const { pos, play, stop } = useSong();
+/* ------------------------- Bài hát "I Do" (911) qua YouTube -------------------------
+   Link do giáo viên cung cấp (13/12/2026). Chỉ nhúng video gốc trên YouTube, không chép lời hay giai điệu vào game. */
+const YT_ID = 'pBTp2RWxq-s';
+const YT_EMBED = 'https://www.youtube-nocookie.com/embed/' + YT_ID;
+const YT_LINK = 'https://www.youtube.com/watch?v=' + YT_ID;
+const YT_TITLE = 'YouTube: I Do – 911';
+function VideoBox() {
+  const [on, setOn] = useState(false);
   return (
-    <div className="mt-4 bg-[#0f1838] text-white border-4 border-slate-900 shadow-[4px_4px_0_#0f172a]" data-song>
+    <div className="mt-4 bg-[#1a0f2a] text-white border-4 border-slate-900 shadow-[4px_4px_0_#0f172a]" data-video>
       <div className="flex items-center gap-2 px-3 py-1 border-b-4 border-slate-900 bg-pink-300 text-pink-950">
-        <h3 className="font-pixel text-2xl flex-1 leading-none">🎶 SOMETHING OLD, SOMETHING NEW</h3>
-        <button type="button" onClick={pos ? stop : play} data-song-btn
-          className="font-pixel text-lg min-h-[40px] px-3 bg-yellow-300 text-amber-950 shadow-[0_0_0_2px_#000]">{pos ? '⏹ Dừng' : '▶ Hát theo'}</button>
+        <h3 className="font-pixel text-2xl flex-1 leading-none">🎵 BÀI HÁT “I DO” · 911</h3>
       </div>
-      <div className="px-3 py-2 text-[17px] leading-7">
-        <p className="text-xs text-slate-300 mb-1">Hát câu vè xưa của nước Anh về 4 món đồ may mắn của cô dâu (nhạc 8-bit tự sáng tác).</p>
-        {LYRICS.map((L, li) => <div key={li} className={li ? 'mt-2' : ''}>
-          
-          {[0, 1].map(h => <p key={h} lang="en"><LyricLine li={li} half={h} pos={pos} dark /><span className="block text-[14px] leading-5 text-slate-300" lang="vi">{L.vi[h]}</span></p>)}
-        </div>)}
+      <div className="px-3 py-2">
+        <p className="text-[15px] text-slate-200 mb-2">Bài hát đám cưới nổi tiếng của nhóm nhạc Anh 911, nhắc tới câu nói xưa <i lang="en">“Something old, something new, something borrowed, something blue”</i>. Bấm để xem video trên YouTube.</p>
+        <div className="relative w-full aspect-video bg-black border-2 border-slate-700">
+          {on
+            ? <iframe className="absolute inset-0 w-full h-full" src={YT_EMBED + '?autoplay=1&rel=0'} title={YT_TITLE} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            : <button type="button" data-video-play onClick={() => { Sound.stopVoice(); setOn(true); }} className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle,#4a1a3a,#0a0510)] hover:brightness-125">
+                <span className="w-16 h-12 rounded-xl bg-red-600 flex items-center justify-center text-3xl shadow-[0_0_0_3px_#000]">▶</span>
+                <span className="font-pixel text-xl">Xem MV “I Do” – 911</span>
+              </button>}
+        </div>
+        <a href={YT_LINK} target="_blank" rel="noopener noreferrer" data-yt-link className="inline-flex items-center min-h-[44px] mt-2 px-3 font-pixel text-lg bg-rose-600 text-white border-4 border-slate-900">Mở trên YouTube ↗</a>
+        <span className="text-xs text-slate-400 ml-2">Video không hiện? Bấm nút này để xem trên YouTube.</span>
       </div>
     </div>
   );
@@ -599,7 +550,7 @@ const SUBS = {
   a3: { who: 'Something borrowed', v: 'v4', en: 'Something borrowed, such as a friend’s [scarf] or ring, shows that the bride has friends and family who want to help her.', vi: 'Đồ đi mượn, như [khăn quàng] hay nhẫn của bạn, cho thấy cô dâu có bạn bè và gia đình muốn giúp đỡ mình.' },
   hold: { who: 'Something blue', v: 'n4', en: 'Hold the button to paint the bride’s nails [light blue]!', vi: 'Nhấn giữ nút để sơn móng tay cô dâu màu [xanh nhạt]!' },
   a4: { who: 'Something blue', v: 'v5', en: 'Something blue is a [sign of trust] between the [couple]. Today, some brides paint their nails light blue to follow this tradition.', vi: 'Đồ màu xanh là [dấu hiệu của sự tin tưởng] giữa [cặp đôi]. Ngày nay, một số cô dâu sơn móng tay xanh nhạt để theo truyền thống này.' },
-  fin: { who: 'Wedding day', v: 'n5', en: 'Now the bride has all [four lucky things]! Let’s sing the old saying!', vi: 'Giờ cô dâu đã có đủ [4 món đồ may mắn]! Cùng hát câu vè xưa nào!' }
+  fin: { who: 'Wedding day', v: 'n5', en: 'Now the bride has all [four lucky things]! Let’s watch the song “I Do”!', vi: 'Giờ cô dâu đã có đủ [4 món đồ may mắn]! Cùng xem bài hát “I Do” nào!' }
 };
 const plainText = s => s.replace(/[[\]]/g, '');
 // Các bước chọn: món k, câu hỏi, đáp án đúng, đáp án sai, nhãn mở khoá
@@ -620,7 +571,7 @@ function Intro({ onLesson, imgs }) {
   const [tags, setTags] = useState([]);         // nhãn đã mở khoá (chỉ số món)
   const [wrong, setWrong] = useState('');
   const [pct, setPct] = useState(0);
-  const song = useSong();
+  const [mv, setMv] = useState(false);   // khung xem MV YouTube ở cảnh cuối
 
   const started = useRef(false); // trình duyệt chặn tiếng trước lần chạm đầu → chỉ đọc sau khi bấm
   const timers = useRef([]);
@@ -629,7 +580,7 @@ function Intro({ onLesson, imgs }) {
   const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
   const [sub, setSub] = useState(SUBS.t1);
   const chain = (list, done) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (s.v ? (DUR[s.v] || 1800) : 1500) + 300; }); if (done) later(t, done); };
-  const go = useCallback(name => { clearLater(); song.stop(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = useCallback(name => { clearLater(); setMv(false); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const g = G.current;
@@ -637,7 +588,7 @@ function Intro({ onLesson, imgs }) {
     if (scene === 'title') chain([SUBS.t1, SUBS.go]);
     if (scene === 'room') { g.okT = []; setTags([]); setStep('old'); setLocked(false); setWrong(''); chain([SUBS.q1]); }
     if (scene === 'garden') { g.prog = 0; g.holding = false; g.doneT = 0; setPct(0); setStep('borrow'); setLocked(false); setWrong(''); setTags(t => t.filter(k => k < 2)); chain([SUBS.q3]); }
-    if (scene === 'finish') { saveProgress({ story: 1 }); Sound.play('weddingBells'); chain([SUBS.fin], () => song.play()); }
+    if (scene === 'finish') { saveProgress({ story: 1 }); Sound.play('weddingBells'); chain([SUBS.fin]); }
   }, [scene, say]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearLater(); Sound.stopVoice(); Sound.stopLoop(); }, []);
 
@@ -745,14 +696,14 @@ function Intro({ onLesson, imgs }) {
               {ITEMS.map(it => <li key={it.en} className="leading-tight text-slate-900 border-l-4 border-yellow-400 pl-1">{it.icon} <b lang="en">{it.en}</b>: <span className="text-rose-700" lang="en">{it.mean}</span><br /><span className="text-slate-600">{it.vi}</span></li>)}
             </ul>
           </div>)}
-        {scene === 'finish' && song.pos && <div className="absolute inset-x-[4%] bottom-[3%] bg-black/80 border-2 border-pink-300 px-2 py-1 text-center pointer-events-none font-pixel text-white leading-tight" data-karaoke style={{ fontSize: 'min(3.3vw, 24px)' }} lang="en">
-          <LyricLine li={song.pos.l} half={0} pos={song.pos} dark /><br /><LyricLine li={song.pos.l} half={1} pos={song.pos} dark />
+        {scene === 'finish' && mv && <div className="absolute inset-0 bg-black z-10" data-mv>
+          <iframe className="absolute inset-0 w-full h-full" src={YT_EMBED + '?autoplay=1&rel=0'} title={YT_TITLE} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         </div>}
       </div>
       <section className="bg-black border-t-4 border-white px-4 pt-3 pb-4 min-h-[160px]" aria-live="polite">
         <div className="flex items-start gap-2">
           <p className="font-pixel text-lg text-pink-300 leading-none mb-1 flex-1">{sub.who}</p>
-          {sub.v && <button type="button" onClick={() => { touch(); song.stop(); Sound.voice(sub.v, plainText(sub.en)); }}
+          {sub.v && <button type="button" onClick={() => { touch(); Sound.voice(sub.v, plainText(sub.en)); }}
             className="font-pixel text-lg min-h-[40px] px-2 bg-slate-800 text-white shadow-[0_0_0_2px_#fff]" aria-label="Nghe lại câu">🔁 Nghe</button>}
         </div>
         <p className="font-pixel text-[26px] leading-tight text-white" lang="en"><Marked text={sub.en} /></p>
@@ -770,7 +721,7 @@ function Intro({ onLesson, imgs }) {
               <span className="relative">HOLD TO PAINT NAILS LIGHT BLUE 💅 · {pct}%</span>
             </button>)}
           {scene === 'garden' && step === 'done2' && <button className={gold} onClick={click(() => go('finish'))}>FINISH ▶</button>}
-          {scene === 'finish' && <button className={plain} data-sing onClick={() => { touch(); if (song.pos) song.stop(); else { clearLater(); Sound.stopVoice(); song.play(); } }}>{song.pos ? '⏹ STOP SONG' : '🎶 SING THE OLD SAYING'}</button>}
+          {scene === 'finish' && <button className={plain} data-mv-btn onClick={() => { touch(); clearLater(); Sound.stopVoice(); setMv(m => !m); }}>{mv ? '✕ ĐÓNG VIDEO' : '🎵 XEM MV “I DO” (911)'}</button>}
           {scene === 'finish' && <button className={gold} onClick={click(onLesson)}>VÀO GAME BÀI HỌC ▶</button>}
         </div>
       </section>
@@ -1060,7 +1011,7 @@ function Lesson({ onIntro }) {
         <div ref={scrollRef} className="overflow-y-auto px-4 py-3 max-h-[40vh] lg:max-h-[calc(100dvh-170px)]">
           <p className="text-xs text-slate-500 mb-2">Chạm từ <b className="underline">in đậm, gạch chân</b> để xem nghĩa.</p>
           <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} />
-          <SongBox />
+          <VideoBox />
         </div>
       </section>
 

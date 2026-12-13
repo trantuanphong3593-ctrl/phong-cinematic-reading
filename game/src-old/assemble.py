@@ -8,8 +8,8 @@ header='''/* ===================================================================
    Phần 1: Intro canvas 320x180 (4 cảnh): phòng chuẩn bị cô dâu (tiêu đề) → chọn lý do mang đồ cũ + đồ mới (mở khoá 2 ô báu vật)
      → lễ đường sân vườn: chọn đồ đi mượn + giữ nút sơn móng tay xanh nhạt (bàn tay pixel, lấp lánh) → bảng 4 món đồ + bài hát.
      Giọng AI Kokoro: bài đọc bf_emma, câu hướng dẫn af_heart (tools/gen-old.py).
-   Bài hát "Something Old, Something New": nhạc 8-bit tự sáng tác; lời là câu vè dân gian nước Anh (phạm vi công cộng) + 2 câu tự viết.
-     Có chữ karaoke ở cảnh cuối Intro và khung "Hát theo" dưới bài đọc.
+   Bài hát "I Do" (911): chỉ nhúng video YouTube do giáo viên chọn (không chép lời / giai điệu) — nút xem MV ở cảnh cuối Intro
+     và khung "Nghe bài hát" dưới bài đọc (bấm mới tải video).
    Phần 2: Game bài học "Giải mã 4 báu vật ngày cưới" (Tailwind, 2 cột): bài đọc 2 đoạn, 6 câu hỏi. Phần 3: Luyện tập (Practice.jsx).
    Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (12/2026, tools/gen-old-img.py). Canvas vẽ gấp đôi (K = 2).
      Ô ảnh nào giáo viên xoá / tải lỗi thì vẫn dùng tranh pixel tự vẽ.
@@ -48,29 +48,39 @@ for v,f in [('IMG_BRIDE','bride.png'),('IMG_ITEMS','items.png'),('IMG_ROOM','roo
         assets=assets.replace(f"import {v} from './img/{f}';\n","").replace(v,"''")
 s=cut(s,"import IMG_BAR","/* ------------------------- Lưu trên máy",assets+'\n')
 s=s.replace("const LESSON_ID = 'bai-35';","const LESSON_ID = 'bai-37';").replace("const CLASSES = ['7/1', '7/3', '7/7', '7'];","const CLASSES = ['8'];")
-# bài hát: dữ liệu + Sound.song
-s=s.replace("/* ------------------------- Âm thanh retro + giọng đọc",open('part-song.jsx').read()+"\n/* ------------------------- Âm thanh retro + giọng đọc",1)
-i=b.index("    // Giai điệu Auld Lang Syne"); j=b.index("    get singing()",i); j=b.index('\n',j)+1
-songapi=b[i:j]
-songapi=songapi.replace("    // Giai điệu Auld Lang Syne (dân ca Scotland, lời Robert Burns 1788 — phạm vi công cộng): nhạc 8-bit tự tạo.","    // Bài hát Something Old, Something New: giai điệu tự sáng tác, nhạc 8-bit.")
-songapi=songapi.replace("const q = 0.62,","const q = 0.5,")
-songapi=songapi.replace("SONG_BASS.forEach((r, k) => [0, 2].forEach(h => { const t = t0 + (1 + k * 4 + h) * q; note('triangle', r, t, q * 1.8, 0.11); note('square', r + 19, t + q, q * 0.5, 0.02); }));",
- "for (let k = 0; k * 4 < beat; k++) { const r = SONG_ROOTS[k % SONG_ROOTS.length]; [0, 2].forEach(h => { const t = t0 + (k * 4 + h) * q; note('triangle', r, t, q * 1.8, 0.11); note('square', r + 16, t + q, q * 0.5, 0.02); }); }")
-assert 'SONG_ROOTS' in songapi
-s=s.replace("    stopVoice() {",songapi+"    stopVoice() {",1)
-s=s.replace("let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null;","let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null, song = null;")
-s=s.replace("      if (m) { api.stopLoop(); api.stopVoice(); }","      if (m) { api.stopLoop(); api.stopVoice(); api.songStop(); }")
-s=s.replace("    weddingBells:","""    brush: () => { noise(0.08, 5200, 2, 0.08); tone('sine', 1800 + Math.random() * 400, 2600, 0.06, 0.03); },   // cọ sơn móng quẹt nhẹ
-    weddingBells:""",1)
-# hook karaoke + SongBox
-i=b.index("/* ------------------------- Hát theo Auld Lang Syne"); j=b.index("/* ========================= VẼ PIXEL",i)
-box=b[i:j].replace("Hát theo Auld Lang Syne","Hát theo Something Old, Something New").replace("🎶 AULD LANG SYNE","🎶 SOMETHING OLD, SOMETHING NEW")
-box=box.replace("Bài hát mọi người cùng hát lúc giao thừa (lời Robert Burns, 1788). <i>Auld lang syne</i> là tiếng Scotland, nghĩa là “ngày xưa thân thương”.",
- "Hát câu vè xưa của nước Anh về 4 món đồ may mắn của cô dâu (nhạc 8-bit tự sáng tác).")
-box=box.replace("{li === 2 && <p className=\"font-pixel text-base text-red-300 leading-none mb-1\">Điệp khúc</p>}","")
-box=box.replace("li === 2 ? 'mt-3 pt-2 border-t-2 border-dashed border-slate-500' : ","")
-box=box.replace("bg-red-300 text-red-950","bg-pink-300 text-pink-950")
-s=s.replace("/* ========================= VẼ PIXEL",box+"/* ========================= VẼ PIXEL",1)
+# video YouTube "I Do" (911) — link do giáo viên cung cấp 13/12/2026
+video=r"""/* ------------------------- Bài hát "I Do" (911) qua YouTube -------------------------
+   Link do giáo viên cung cấp (13/12/2026). Chỉ nhúng video gốc trên YouTube, không chép lời hay giai điệu vào game. */
+const YT_ID = 'pBTp2RWxq-s';
+const YT_EMBED = 'https://www.youtube-nocookie.com/embed/' + YT_ID;
+const YT_LINK = 'https://www.youtube.com/watch?v=' + YT_ID;
+const YT_TITLE = 'YouTube: I Do – 911';
+function VideoBox() {
+  const [on, setOn] = useState(false);
+  return (
+    <div className="mt-4 bg-[#1a0f2a] text-white border-4 border-slate-900 shadow-[4px_4px_0_#0f172a]" data-video>
+      <div className="flex items-center gap-2 px-3 py-1 border-b-4 border-slate-900 bg-pink-300 text-pink-950">
+        <h3 className="font-pixel text-2xl flex-1 leading-none">🎵 BÀI HÁT “I DO” · 911</h3>
+      </div>
+      <div className="px-3 py-2">
+        <p className="text-[15px] text-slate-200 mb-2">Bài hát đám cưới nổi tiếng của nhóm nhạc Anh 911, nhắc tới câu nói xưa <i lang="en">“Something old, something new, something borrowed, something blue”</i>. Bấm để xem video trên YouTube.</p>
+        <div className="relative w-full aspect-video bg-black border-2 border-slate-700">
+          {on
+            ? <iframe className="absolute inset-0 w-full h-full" src={YT_EMBED + '?autoplay=1&rel=0'} title={YT_TITLE} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            : <button type="button" data-video-play onClick={() => { Sound.stopVoice(); setOn(true); }} className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle,#4a1a3a,#0a0510)] hover:brightness-125">
+                <span className="w-16 h-12 rounded-xl bg-red-600 flex items-center justify-center text-3xl shadow-[0_0_0_3px_#000]">▶</span>
+                <span className="font-pixel text-xl">Xem MV “I Do” – 911</span>
+              </button>}
+        </div>
+        <a href={YT_LINK} target="_blank" rel="noopener noreferrer" data-yt-link className="inline-flex items-center min-h-[44px] mt-2 px-3 font-pixel text-lg bg-rose-600 text-white border-4 border-slate-900">Mở trên YouTube ↗</a>
+        <span className="text-xs text-slate-400 ml-2">Video không hiện? Bấm nút này để xem trên YouTube.</span>
+      </div>
+    </div>
+  );
+}
+
+"""
+s=s.replace("/* ========================= VẼ PIXEL",video+"/* ========================= VẼ PIXEL",1)
 s=cut(s,"/* ========================= TRANH PIXEL BÀI 35","/* ========================= Cài đặt ảnh (Modal)",open('part-intro.jsx').read())
 s=cut(s,"/* ========================= PHẦN 2","// Giải thích tiếng Việt",open('part-data.jsx').read().rstrip()+'\n\n')
 old_p=s[s.index("function Passage("):s.index("const NQ = QUESTIONS.length;")]
@@ -92,8 +102,8 @@ s=s.replace("'Xuất sắc! Em đã thành nhân viên pha chế giỏi của Ju
 s=s.replace(">JUNGLE JUICE BAR</h1>",">SOMETHING OLD, SOMETHING NEW</h1>")
 s=s.replace("  const typeName = { tf: 'True / False', gap: 'Điền số / giờ', mc: 'Trắc nghiệm' }[Q.type];","  const typeName = { tf: 'True / False', gap: 'Điền từ', mc: 'Trắc nghiệm' }[Q.type];")
 s=s.replace("""          <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} />""","""          <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} />
-          <SongBox />""",1)
+          <VideoBox />""",1)
 s=s.replace("const PRACTICE_TEXTS = SENTENCES;","const PRACTICE_TEXTS = SENTENCES.slice(1);")
-for w in ['JUNGLE','Juice','juice','Green Blast','blender','honey','Auld','SONG_BASS']:
+for w in ['JUNGLE','Juice','juice','Green Blast','blender','honey','Auld','SONG','LYRICS','useSong']:
     print(w, len(re.findall(w,s)))
 open('src/App.jsx','w').write(s)

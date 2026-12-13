@@ -119,7 +119,7 @@ const SUBS = {
   a3: { who: 'Something borrowed', v: 'v4', en: 'Something borrowed, such as a friend’s [scarf] or ring, shows that the bride has friends and family who want to help her.', vi: 'Đồ đi mượn, như [khăn quàng] hay nhẫn của bạn, cho thấy cô dâu có bạn bè và gia đình muốn giúp đỡ mình.' },
   hold: { who: 'Something blue', v: 'n4', en: 'Hold the button to paint the bride’s nails [light blue]!', vi: 'Nhấn giữ nút để sơn móng tay cô dâu màu [xanh nhạt]!' },
   a4: { who: 'Something blue', v: 'v5', en: 'Something blue is a [sign of trust] between the [couple]. Today, some brides paint their nails light blue to follow this tradition.', vi: 'Đồ màu xanh là [dấu hiệu của sự tin tưởng] giữa [cặp đôi]. Ngày nay, một số cô dâu sơn móng tay xanh nhạt để theo truyền thống này.' },
-  fin: { who: 'Wedding day', v: 'n5', en: 'Now the bride has all [four lucky things]! Let’s sing the old saying!', vi: 'Giờ cô dâu đã có đủ [4 món đồ may mắn]! Cùng hát câu vè xưa nào!' }
+  fin: { who: 'Wedding day', v: 'n5', en: 'Now the bride has all [four lucky things]! Let’s watch the song “I Do”!', vi: 'Giờ cô dâu đã có đủ [4 món đồ may mắn]! Cùng xem bài hát “I Do” nào!' }
 };
 const plainText = s => s.replace(/[[\]]/g, '');
 // Các bước chọn: món k, câu hỏi, đáp án đúng, đáp án sai, nhãn mở khoá
@@ -140,7 +140,7 @@ function Intro({ onLesson, imgs }) {
   const [tags, setTags] = useState([]);         // nhãn đã mở khoá (chỉ số món)
   const [wrong, setWrong] = useState('');
   const [pct, setPct] = useState(0);
-  const song = useSong();
+  const [mv, setMv] = useState(false);   // khung xem MV YouTube ở cảnh cuối
 
   const started = useRef(false); // trình duyệt chặn tiếng trước lần chạm đầu → chỉ đọc sau khi bấm
   const timers = useRef([]);
@@ -149,7 +149,7 @@ function Intro({ onLesson, imgs }) {
   const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
   const [sub, setSub] = useState(SUBS.t1);
   const chain = (list, done) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (s.v ? (DUR[s.v] || 1800) : 1500) + 300; }); if (done) later(t, done); };
-  const go = useCallback(name => { clearLater(); song.stop(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = useCallback(name => { clearLater(); setMv(false); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const g = G.current;
@@ -157,7 +157,7 @@ function Intro({ onLesson, imgs }) {
     if (scene === 'title') chain([SUBS.t1, SUBS.go]);
     if (scene === 'room') { g.okT = []; setTags([]); setStep('old'); setLocked(false); setWrong(''); chain([SUBS.q1]); }
     if (scene === 'garden') { g.prog = 0; g.holding = false; g.doneT = 0; setPct(0); setStep('borrow'); setLocked(false); setWrong(''); setTags(t => t.filter(k => k < 2)); chain([SUBS.q3]); }
-    if (scene === 'finish') { saveProgress({ story: 1 }); Sound.play('weddingBells'); chain([SUBS.fin], () => song.play()); }
+    if (scene === 'finish') { saveProgress({ story: 1 }); Sound.play('weddingBells'); chain([SUBS.fin]); }
   }, [scene, say]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearLater(); Sound.stopVoice(); Sound.stopLoop(); }, []);
 
@@ -265,14 +265,14 @@ function Intro({ onLesson, imgs }) {
               {ITEMS.map(it => <li key={it.en} className="leading-tight text-slate-900 border-l-4 border-yellow-400 pl-1">{it.icon} <b lang="en">{it.en}</b>: <span className="text-rose-700" lang="en">{it.mean}</span><br /><span className="text-slate-600">{it.vi}</span></li>)}
             </ul>
           </div>)}
-        {scene === 'finish' && song.pos && <div className="absolute inset-x-[4%] bottom-[3%] bg-black/80 border-2 border-pink-300 px-2 py-1 text-center pointer-events-none font-pixel text-white leading-tight" data-karaoke style={{ fontSize: 'min(3.3vw, 24px)' }} lang="en">
-          <LyricLine li={song.pos.l} half={0} pos={song.pos} dark /><br /><LyricLine li={song.pos.l} half={1} pos={song.pos} dark />
+        {scene === 'finish' && mv && <div className="absolute inset-0 bg-black z-10" data-mv>
+          <iframe className="absolute inset-0 w-full h-full" src={YT_EMBED + '?autoplay=1&rel=0'} title={YT_TITLE} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         </div>}
       </div>
       <section className="bg-black border-t-4 border-white px-4 pt-3 pb-4 min-h-[160px]" aria-live="polite">
         <div className="flex items-start gap-2">
           <p className="font-pixel text-lg text-pink-300 leading-none mb-1 flex-1">{sub.who}</p>
-          {sub.v && <button type="button" onClick={() => { touch(); song.stop(); Sound.voice(sub.v, plainText(sub.en)); }}
+          {sub.v && <button type="button" onClick={() => { touch(); Sound.voice(sub.v, plainText(sub.en)); }}
             className="font-pixel text-lg min-h-[40px] px-2 bg-slate-800 text-white shadow-[0_0_0_2px_#fff]" aria-label="Nghe lại câu">🔁 Nghe</button>}
         </div>
         <p className="font-pixel text-[26px] leading-tight text-white" lang="en"><Marked text={sub.en} /></p>
@@ -290,7 +290,7 @@ function Intro({ onLesson, imgs }) {
               <span className="relative">HOLD TO PAINT NAILS LIGHT BLUE 💅 · {pct}%</span>
             </button>)}
           {scene === 'garden' && step === 'done2' && <button className={gold} onClick={click(() => go('finish'))}>FINISH ▶</button>}
-          {scene === 'finish' && <button className={plain} data-sing onClick={() => { touch(); if (song.pos) song.stop(); else { clearLater(); Sound.stopVoice(); song.play(); } }}>{song.pos ? '⏹ STOP SONG' : '🎶 SING THE OLD SAYING'}</button>}
+          {scene === 'finish' && <button className={plain} data-mv-btn onClick={() => { touch(); clearLater(); Sound.stopVoice(); setMv(m => !m); }}>{mv ? '✕ ĐÓNG VIDEO' : '🎵 XEM MV “I DO” (911)'}</button>}
           {scene === 'finish' && <button className={gold} onClick={click(onLesson)}>VÀO GAME BÀI HỌC ▶</button>}
         </div>
       </section>
