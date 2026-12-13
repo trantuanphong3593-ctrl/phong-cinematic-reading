@@ -393,6 +393,17 @@
       "hook_vi": "Ngày hội cộng đồng trường Bright Future: ghép 3 dự án đúng người được giúp, giữ nút đổi giấy lấy cây và thu hoạch rau tặng trường bạn!",
       "cover": "cover.png",
       "intro": "game/bright-future-fair.html"
+    },
+    {
+      "id": "bai-37",
+      "number": 37,
+      "grade": 8,
+      "level": "A2",
+      "unit": "Unit 5: Our customs and traditions (Reading)",
+      "title": "Something Old, Something New",
+      "hook_vi": "Chuẩn bị cho cô dâu 4 món đồ may mắn: chọn đồ cũ, đồ mới, đồ đi mượn, giữ nút sơn móng tay xanh nhạt và hát câu vè xưa của nước Anh!",
+      "cover": "cover.png",
+      "intro": "game/something-old-new.html"
     }
   ]
 }
