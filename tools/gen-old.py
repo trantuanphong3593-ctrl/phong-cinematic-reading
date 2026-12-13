@@ -28,7 +28,7 @@ VOICE = {'v1': (R, S[1]), 'v2': (R, ' '.join(S[2:4])), 'v3': (R, ' '.join(S[4:6]
  'n3': (N, "Which one is something borrowed?"),
  'w3': (N, "No! Something borrowed comes from a friend, like a friend's scarf or ring."),
  'n4': (N, "Hold the button to paint the bride's nails light blue!"),
- 'n5': (N, "Now the bride has all four lucky things! Let's sing the old saying!")}
+ 'n5': (N, "Now the bride has all four lucky things! Let's watch the song I Do!")}
 WORDS = ['brides', 'old saying', 'carry', 'jewellery', 'good luck', 'happy future', 'borrowed', 'scarf', 'sign of trust', 'couple']
 vs = {}
 for k, (v, t) in VOICE.items(): f = f'{d}/{k}.mp3'; make(f, SAY(t), v); vs[k] = f
