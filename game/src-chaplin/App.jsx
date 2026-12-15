@@ -372,8 +372,8 @@ function SendBox({ score, secs, sid, onNewSid }) {
    Thời phim câm, rạp có người đệm đàn trực tiếp; Chaplin tự soạn nhạc nền cho hầu hết phim của mình.
    "Tramp Rag" là giai điệu mới do Claude viết theo kiểu ragtime (không chép nhạc của Chaplin).
    YT_ID: chỉ điền ID video giáo viên gửi; để trống thì không hiện phần video. */
-const YT_ID = '';
-const YT_TITLE = '';
+const YT_ID = 'BNyh_Ys4vtY';   // link giáo viên gửi 15/12/2026: https://www.youtube.com/watch?v=BNyh_Ys4vtY
+const YT_TITLE = 'Xem video nhạc phim Charlie Chaplin';
 const PIANO = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84, 86, 88];   // phím trắng C4–E6 để vẽ phím sáng
 function useRag() {
   const [on, setOn] = useState(false), [note, setNote] = useState(0);
@@ -721,7 +721,8 @@ function Intro({ onLesson, imgs }) {
   const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
   const chain = (list, fin) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (s.v ? (DUR[s.v] || 1800) : 1500) + 300; }); if (fin) later(t, fin); };
   const rag = useRag();
-  const go = useCallback(name => { clearLater(); rag.stop(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
+  const [mv, setMv] = useState(false);   // khung xem video YouTube ở cảnh cuối
+  const go = useCallback(name => { clearLater(); rag.stop(); setMv(false); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
 
   useEffect(() => {
     const g = G.current;
@@ -822,6 +823,9 @@ function Intro({ onLesson, imgs }) {
         {scene === 'crank' && <p className={`${tag} left-[2%] top-[3%]`} data-films style={{ fontSize: 'min(3vw, 20px)' }}>🎞️ FILMS: {done ? '>70' : films} · {pct}%</p>}
         {scene === 'crank' && done && <div className={`${okTag} inset-x-[6%] top-[4%] text-center`} data-tramp style={{ fontSize: 'min(2.8vw, 20px)' }}>
           <p>🎩 &gt;70 FILMS — THE TRAMP</p><p>🎼 Composed background music for most of his films</p></div>}
+        {scene === 'finish' && mv && <div className="absolute inset-0 bg-black z-10" data-mv>
+          <iframe className="absolute inset-0 w-full h-full" src={'https://www.youtube-nocookie.com/embed/' + YT_ID + '?autoplay=1&rel=0'} title={YT_TITLE} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        </div>}
         {scene === 'finish' && rag.on && <div className="absolute inset-x-[4%] bottom-[3%] bg-black/70 border-2 border-yellow-300 p-1 pointer-events-none" data-rag-keys><Keys note={rag.note} on={rag.on} /><p className="font-pixel text-yellow-200 text-center leading-none mt-1" style={{ fontSize: 'min(2.4vw, 17px)' }} lang="en">🎹 “Tramp Rag” — silent-film piano (8-bit)</p></div>}
         {scene === 'finish' && (
           <div className="absolute inset-x-[4%] top-[4%] bg-[#fff8e8] border-4 border-[#5a3a1e] shadow-[4px_4px_0_#000] px-3 py-1 pointer-events-none font-pixel" data-board>
@@ -855,7 +859,8 @@ function Intro({ onLesson, imgs }) {
               <span className="relative">🎥 HOLD TO CRANK CAMERA · {pct}%</span>
             </button>)}
           {scene === 'crank' && done && <button className={gold} onClick={click(() => go('finish'))}>NEXT ▶</button>}
-          {scene === 'finish' && <button className={plain} data-rag-intro onClick={() => { touch(); clearLater(); rag.toggle(); }}>{rag.on ? '⏹ DỪNG NHẠC' : '🎹 NGHE NHẠC PHIM CÂM'}</button>}
+          {scene === 'finish' && YT_ID && <button className={plain} data-mv-btn onClick={() => { touch(); clearLater(); rag.stop(); Sound.stopVoice(); setMv(m => !m); }}>{mv ? '✕ ĐÓNG VIDEO' : '🎬 XEM VIDEO NHẠC PHIM'}</button>}
+          {scene === 'finish' && <button className={plain} data-rag-intro onClick={() => { touch(); clearLater(); setMv(false); rag.toggle(); }}>{rag.on ? '⏹ DỪNG NHẠC' : '🎹 NGHE NHẠC PHIM CÂM'}</button>}
           {scene === 'finish' && <button className={gold} onClick={click(() => { rag.stop(); onLesson(); })}>VÀO GAME BÀI HỌC ▶</button>}
         </div>
       </section>
