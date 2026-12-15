@@ -5,6 +5,8 @@
      → giữ nút quay máy quay phim (đếm >70 phim, nốt nhạc bay, nhạc ragtime 8-bit) → cúp vàng 1972 + bảng 4 điểm.
      Giọng AI Kokoro: người kể bm_fable, câu hướng dẫn af_heart; các năm viết lại cách đọc (tools/viet.py).
      Gã lang thang vẽ kiểu chung (mũ quả dưa, gậy, giày to), không phải chân dung người thật; cúp vàng kiểu chung, không vẽ tượng Oscar thật.
+   Nhạc phim câm (15/12/2026): "Tramp Rag" — piano ragtime 8-bit do Claude tự sáng tác (RAG, Sound.songStart) ở cảnh cuối Intro và khung
+     "Nhạc phim câm" dưới bài đọc; YT_ID = video YouTube nhạc phim Chaplin do giáo viên chọn (trống thì ẩn). Không chép giai điệu của Chaplin.
    Phần 2: Game bài học "Giải mã huyền thoại phim câm" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
    Ảnh: DEFAULT_ASSETS (4 khoá; 4 ảnh Gemini nhúng sẵn từ src/img). Chưa có ảnh → canvas tự vẽ pixel art. Có ảnh → vẽ ảnh, giữ nét pixel (imageSmoothingEnabled = false).
    Âm thanh retro tự tạo bằng Web Audio (chuông chùa ngũ cung, sóng nước, tiếng dựng chùa...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
@@ -56,7 +58,7 @@ const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-r
 
 /* ------------------------- Âm thanh retro + giọng đọc ------------------------- */
 const Sound = (() => {
-  let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null;
+  let ac = null, master = null, muted = store.get('rq-muted') === '1', loop = null, noiseBuf = null, voice = null, song = null;
   const ctx = () => {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -140,7 +142,7 @@ const Sound = (() => {
     setMuted(m) {
       muted = m; store.set('rq-muted', m ? '1' : '0');
       if (master) master.gain.setTargetAtTime(m ? 0 : 0.45, ac.currentTime, 0.02);
-      if (m) { api.stopLoop(); api.stopVoice(); }
+      if (m) { api.stopLoop(); api.stopVoice(); api.songStop(); }
     },
     startLoop() { // tiếng nước khi giữ nút chèo
       if (!ctx() || muted || loop) return;
@@ -151,6 +153,39 @@ const Sound = (() => {
       loop = { s, v };
     },
     stopLoop() { if (!loop) return; const l = loop; loop = null; l.v.gain.setTargetAtTime(0, ac.currentTime, 0.05); l.s.stop(ac.currentTime + 0.4); },
+    // Nhạc phim câm "Tramp Rag" (RAG ở dưới): lên lịch trước ~0,4 giây; onNote(i) báo nốt giai điệu đang vang để vẽ nốt nhảy
+    songStart(onNote) {
+      if (!ctx() || muted) return false;
+      api.songStop();
+      const e = RAG.eighth, bar = 8 * e, total = 16 * bar, sg = ac.createGain(); sg.gain.value = 1; sg.connect(master);   // nhánh riêng: dừng là ngắt
+      const key = (f, t, dur, vol) => {           // một phím piano: 2 dây lệch nhẹ + tiếng búa
+        [[1, 'triangle'], [1.006, 'square']].forEach(([k, ty], j) => {
+          const o = ac.createOscillator(), v = ac.createGain(); o.type = ty; o.frequency.setValueAtTime(f * k, t);
+          const g = vol * (j ? 0.22 : 1); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+          o.connect(v); v.connect(sg); o.start(t); o.stop(t + dur + 0.03);
+        });
+      };
+      let t0 = ac.currentTime + 0.08, loopN = 0;
+      const notes = []; let pos = 0; RAG.melody.forEach(([m, n], i) => { notes.push({ m, at: pos * e, len: n * e, i }); pos += n; });
+      const pending = [];
+      const schedule = () => {
+        const base = t0 + loopN * total;
+        RAG.chords.forEach((c, b) => {
+          const [bass, ch] = RAG.shapes[c], bt = base + b * bar;
+          key(midiHz(bass[0]), bt, e * 1.8, 0.16); key(midiHz(bass[1]), bt + 4 * e, e * 1.8, 0.14);
+          [2, 6].forEach(k => ch.forEach(m => key(midiHz(m), bt + k * e, e * 1.2, 0.045)));
+        });
+        notes.forEach(n => { if (n.m) { key(midiHz(n.m), base + n.at, Math.max(n.len, e) * 1.25, 0.09); key(midiHz(n.m + 12), base + n.at, n.len * 0.6, 0.012); }
+          pending.push(setTimeout(() => onNote && onNote(n.i, n.m), Math.max(0, (base + n.at - ac.currentTime) * 1000))); });
+        loopN++;
+      };
+      schedule();
+      const iv = setInterval(() => { if (t0 + loopN * total - ac.currentTime < 1.5) { pending.splice(0, pending.length - 200); schedule(); } }, 400);
+      song = { iv, pending, stopAt: () => { clearInterval(iv); pending.forEach(clearTimeout); sg.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(() => { try { sg.disconnect(); } catch (x) { /* bỏ qua */ } }, 300); } };
+      return true;
+    },
+    songStop() { if (!song) return; song.stopAt(); song = null; },
+    get songOn() { return !!song; },
     // Giọng AI (mp3 Kokoro af_heart); lỗi thì đọc bằng giọng của trình duyệt.
     voice(key, text) {
       api.stopVoice(); if (muted) return;
@@ -166,6 +201,29 @@ const Sound = (() => {
   };
   return api;
 })();
+
+
+/* ------------------------- Nhạc phim câm 8-bit "Tramp Rag" -------------------------
+   Giai điệu ragtime do Claude tự sáng tác (không chép nhạc phim của Chaplin): 16 ô nhịp, 2 đoạn A–B, piano "honky-tonk"
+   (2 dây lệch tiếng nhẹ) + tay trái oom-pah (bè trầm phách 1, 3 · hợp âm phách 2, 4). Lặp lại cho tới khi bấm dừng. */
+const RAG = {
+  eighth: 0.17,   // giây một móc đơn
+  // [nốt MIDI, số móc đơn] — 0 là lặng; mỗi ô nhịp 8 móc đơn
+  melody: [
+    [76, 1], [79, 1], [84, 2], [81, 1], [79, 1], [76, 2], [77, 1], [76, 1], [74, 2], [71, 2], [67, 2],
+    [72, 1], [76, 1], [79, 1], [84, 1], [83, 2], [81, 2], [79, 6], [0, 2],
+    [81, 1], [84, 1], [88, 2], [86, 1], [84, 1], [81, 2], [79, 1], [81, 1], [79, 1], [76, 1], [74, 4],
+    [76, 1], [79, 1], [77, 1], [74, 1], [72, 1], [71, 1], [74, 2], [72, 6], [0, 2],
+    [77, 1], [81, 1], [84, 2], [82, 1], [81, 1], [77, 2], [79, 1], [81, 1], [79, 2], [76, 2], [72, 2],
+    [74, 1], [77, 1], [81, 1], [79, 1], [77, 2], [74, 2], [76, 6], [0, 2],
+    [72, 1], [76, 1], [79, 2], [81, 1], [79, 1], [76, 2], [74, 1], [77, 1], [81, 2], [79, 2], [77, 2],
+    [76, 1], [79, 1], [84, 1], [83, 1], [81, 1], [79, 1], [74, 2], [72, 4], [84, 2], [0, 2]
+  ],
+  // hợp âm từng ô nhịp: [bè trầm (nốt gốc, nốt 5), hợp âm]
+  chords: ['C', 'G7', 'C', 'C', 'F', 'C', 'G7', 'C', 'F', 'C', 'Dm', 'C', 'C', 'Dm', 'G7', 'C'],
+  shapes: { C: [[36, 43], [60, 64, 67]], G7: [[43, 38], [59, 62, 65]], F: [[41, 36], [60, 65, 69]], Dm: [[38, 45], [62, 65, 69]] }
+};
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
 
 /* ------------------------- Gửi điểm (giống js/api.js của web) ------------------------- */
 const CLASSES = ['7/1', '7/3', '7/7', '7'];
@@ -306,6 +364,55 @@ function SendBox({ score, secs, sid, onNewSid }) {
             </label>)}
           <button type="submit" className="font-pixel text-2xl min-h-[48px] px-5 bg-emerald-300 text-emerald-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">GỬI ĐIỂM</button>
         </form>)}
+    </div>
+  );
+}
+
+/* ------------------------- Nhạc phim câm: piano 8-bit tự sáng tác + video YouTube giáo viên chọn -------------------------
+   Thời phim câm, rạp có người đệm đàn trực tiếp; Chaplin tự soạn nhạc nền cho hầu hết phim của mình.
+   "Tramp Rag" là giai điệu mới do Claude viết theo kiểu ragtime (không chép nhạc của Chaplin).
+   YT_ID: chỉ điền ID video giáo viên gửi; để trống thì không hiện phần video. */
+const YT_ID = '';
+const YT_TITLE = '';
+const PIANO = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84, 86, 88];   // phím trắng C4–E6 để vẽ phím sáng
+function useRag() {
+  const [on, setOn] = useState(false), [note, setNote] = useState(0);
+  const start = () => { Sound.unlock(); Sound.stopVoice(); if (Sound.songStart((i, m) => setNote(m))) setOn(true); };
+  const stop = () => { Sound.songStop(); setOn(false); setNote(0); };
+  useEffect(() => () => Sound.songStop(), []);
+  return { on, note, start, stop, toggle: () => (on ? stop() : start()) };
+}
+function Keys({ note, on }) {
+  return <div className="flex gap-[2px] h-10 items-stretch" aria-hidden="true" data-keys>
+    {PIANO.map(m => { const hit = on && (note === m || (!PIANO.includes(note) && note === m + 1)); return <span key={m} className={`flex-1 border-2 border-slate-900 rounded-b ${hit ? 'bg-yellow-300 translate-y-0.5' : 'bg-white'} transition-transform`} />; })}
+  </div>;
+}
+function MusicBox() {
+  const rag = useRag(), [vid, setVid] = useState(false);
+  return (
+    <div className="mt-4 bg-[#1a1208] text-white border-4 border-slate-900 shadow-[4px_4px_0_#0f172a]" data-music>
+      <div className="flex items-center gap-2 px-3 py-1 border-b-4 border-slate-900 bg-amber-300 text-amber-950">
+        <h3 className="font-pixel text-2xl flex-1 leading-none">🎹 NHẠC PHIM CÂM · <span lang="en">BACKGROUND MUSIC</span></h3>
+      </div>
+      <div className="px-3 py-2">
+        <p className="text-[15px] text-slate-200 mb-2">Thời phim câm, phim không có tiếng: trong rạp có người <b className="underline decoration-yellow-300 decoration-2 underline-offset-4">đệm đàn piano</b> trực tiếp theo từng cảnh. Charlie Chaplin còn tự <b className="underline decoration-yellow-300 decoration-2 underline-offset-4">soạn nhạc nền</b> <span lang="en">(<b>composed background music</b>)</span> cho hầu hết phim của mình. Nghe thử bản <i lang="en">“Tramp Rag”</i> — nhạc ragtime 8-bit kiểu rạp phim câm do web tự sáng tác.</p>
+        <Keys note={rag.note} on={rag.on} />
+        <button type="button" data-rag onClick={rag.toggle} className={`mt-2 inline-flex items-center min-h-[44px] px-3 font-pixel text-xl border-4 border-slate-900 ${rag.on ? 'bg-rose-600' : 'bg-emerald-600'} text-white`}>
+          {rag.on ? '⏹ DỪNG NHẠC' : '▶ NGHE “TRAMP RAG” (8-BIT)'}</button>
+        {YT_ID && <div className="mt-3" data-video>
+          <p className="text-[15px] text-slate-200 mb-2">🎬 Video nhạc phim Charlie Chaplin trên YouTube (thầy chọn):</p>
+          <div className="relative w-full aspect-video bg-black border-2 border-slate-700">
+            {vid
+              ? <iframe className="absolute inset-0 w-full h-full" src={'https://www.youtube-nocookie.com/embed/' + YT_ID + '?autoplay=1&rel=0'} title={YT_TITLE || 'YouTube'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+              : <button type="button" data-video-play onClick={() => { rag.stop(); Sound.stopVoice(); setVid(true); }} className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle,#3a2a12,#0a0805)] hover:brightness-125">
+                  <span className="w-16 h-12 rounded-xl bg-red-600 flex items-center justify-center text-3xl shadow-[0_0_0_3px_#000]">▶</span>
+                  <span className="font-pixel text-xl">{YT_TITLE || 'Xem video'}</span>
+                </button>}
+          </div>
+          <a href={'https://www.youtube.com/watch?v=' + YT_ID} target="_blank" rel="noopener noreferrer" data-yt-link className="inline-flex items-center min-h-[44px] mt-2 px-3 font-pixel text-lg bg-rose-600 text-white border-4 border-slate-900">Mở trên YouTube ↗</a>
+          <span className="text-xs text-slate-400 ml-2">Video không hiện? Bấm nút này để xem trên YouTube.</span>
+        </div>}
+      </div>
     </div>
   );
 }
@@ -613,7 +720,8 @@ function Intro({ onLesson, imgs }) {
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
   const chain = (list, fin) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (s.v ? (DUR[s.v] || 1800) : 1500) + 300; }); if (fin) later(t, fin); };
-  const go = useCallback(name => { clearLater(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
+  const rag = useRag();
+  const go = useCallback(name => { clearLater(); rag.stop(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
 
   useEffect(() => {
     const g = G.current;
@@ -714,6 +822,7 @@ function Intro({ onLesson, imgs }) {
         {scene === 'crank' && <p className={`${tag} left-[2%] top-[3%]`} data-films style={{ fontSize: 'min(3vw, 20px)' }}>🎞️ FILMS: {done ? '>70' : films} · {pct}%</p>}
         {scene === 'crank' && done && <div className={`${okTag} inset-x-[6%] top-[4%] text-center`} data-tramp style={{ fontSize: 'min(2.8vw, 20px)' }}>
           <p>🎩 &gt;70 FILMS — THE TRAMP</p><p>🎼 Composed background music for most of his films</p></div>}
+        {scene === 'finish' && rag.on && <div className="absolute inset-x-[4%] bottom-[3%] bg-black/70 border-2 border-yellow-300 p-1 pointer-events-none" data-rag-keys><Keys note={rag.note} on={rag.on} /><p className="font-pixel text-yellow-200 text-center leading-none mt-1" style={{ fontSize: 'min(2.4vw, 17px)' }} lang="en">🎹 “Tramp Rag” — silent-film piano (8-bit)</p></div>}
         {scene === 'finish' && (
           <div className="absolute inset-x-[4%] top-[4%] bg-[#fff8e8] border-4 border-[#5a3a1e] shadow-[4px_4px_0_#000] px-3 py-1 pointer-events-none font-pixel" data-board>
             <div className="flex flex-wrap justify-center gap-x-4 text-amber-950" style={{ fontSize: 'min(3.1vw, 23px)' }}>
@@ -746,7 +855,8 @@ function Intro({ onLesson, imgs }) {
               <span className="relative">🎥 HOLD TO CRANK CAMERA · {pct}%</span>
             </button>)}
           {scene === 'crank' && done && <button className={gold} onClick={click(() => go('finish'))}>NEXT ▶</button>}
-          {scene === 'finish' && <button className={gold} onClick={click(onLesson)}>VÀO GAME BÀI HỌC ▶</button>}
+          {scene === 'finish' && <button className={plain} data-rag-intro onClick={() => { touch(); clearLater(); rag.toggle(); }}>{rag.on ? '⏹ DỪNG NHẠC' : '🎹 NGHE NHẠC PHIM CÂM'}</button>}
+          {scene === 'finish' && <button className={gold} onClick={click(() => { rag.stop(); onLesson(); })}>VÀO GAME BÀI HỌC ▶</button>}
         </div>
       </section>
     </div>
@@ -1017,6 +1127,7 @@ function Lesson({ onIntro }) {
         <div ref={scrollRef} className="overflow-y-auto px-4 py-3 max-h-[40vh] lg:max-h-[calc(100dvh-170px)]">
           <p className="text-xs text-slate-500 mb-2">Chạm từ <b className="underline">in đậm, gạch chân</b> để xem nghĩa.</p>
           <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} />
+          <MusicBox />
         </div>
       </section>
 
