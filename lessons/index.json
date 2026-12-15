@@ -426,6 +426,17 @@
       "hook_vi": "Khám phá London: chọn cây cầu cổ nhất, giữ nút đi tàu the Tube từ ngoại ô vào trung tâm và mở khoá 3 điểm nhấn của thành phố đa văn hoá!",
       "cover": "cover.png",
       "intro": "game/london.html"
+    },
+    {
+      "id": "bai-40",
+      "number": 40,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Revision (Unit 1–5)",
+      "title": "Phu Quoc Island - TripXL Guide",
+      "hook_vi": "Lên kế hoạch du lịch Phú Quốc: giữ nút để bơi, lặn và nghỉ trên bãi biển, mở khoá chợ đêm hải sản, rồi chọn đúng 3 lời khuyên cho du khách!",
+      "cover": "cover.png",
+      "intro": "game/phu-quoc.html"
     }
   ]
 }
