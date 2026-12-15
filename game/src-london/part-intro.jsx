@@ -42,6 +42,9 @@ function drawLandmarks(p) {
   R(0, 140, W, 40, '#5a5a6a'); for (let x = 0; x < W; x += 24) R(x, 158, 12, 2, '#e8e8e8');
   [90, 236].forEach(x => { R(x, 104, 2, 36, '#222'); disc(x + 1, 102, 4, 4, '#ffe890'); });
 }
+// Đèn trong ảnh Gemini Big Ben / cung điện / phố nhà hát (15/12, khung 320x180): mặt đồng hồ, đèn đường, biển đèn nhà hát
+const LIGHTS_DEF = [[83, 61], [48, 119], [95, 127], [201, 118], [210, 103], [254, 66], [267, 99], [224, 100]];
+const LIGHTS_FB = Array.from({ length: 10 }, (_, k) => [20 + k * 31, 40 + (k % 3) * 18]);
 function thamesBg(p, I) { if (I.thamesBridgeBg) cover(p.g, I.thamesBridgeBg, 0, 0, W, H); else bgDraw(p.g, 'thames', drawThames); }
 function landBg(p, I) { if (I.londonLandmarksBg) cover(p.g, I.londonLandmarksBg, 0, 0, W, H); else bgDraw(p.g, 'land', drawLandmarks); }
 /* Sóng nước động trên mặt sông */
@@ -188,7 +191,8 @@ function Intro({ onLesson, imgs }) {
         if (S === 'bridges' && /^(commute|arrived|done)$/.test(st || '')) commute(ctx, I, now, g.prog, g.holding);
       } else if (S === 'city') {
         landBg(p, I);
-        if (!reduceMotion) for (let k = 0; k < 10; k++) { const q = (now / 900 + k * 0.37) % 1; glow(ctx, 20 + k * 31, 40 + (k % 3) * 18, 6 + 3 * Math.sin(q * 6.28), '255,230,140', 0.25); }   // ánh đèn lấp lánh
+        const LP = isDef(I.londonLandmarksBg, 'londonLandmarksBg') ? LIGHTS_DEF : LIGHTS_FB;   // ánh đèn lấp lánh đúng chỗ đèn trong ảnh
+        if (!reduceMotion) LP.forEach(([x, y], k) => { const q = (now / 900 + k * 0.37) % 1; glow(ctx, x, y, 6 + 3 * Math.sin(q * 6.28), '255,230,140', 0.3); });
         ctx.fillStyle = 'rgba(8,8,24,.45)'; ctx.fillRect(0, 108, W, H - 108);
         SLOT_XY.forEach(([x, y], k) => {
           const on = g.open[k];

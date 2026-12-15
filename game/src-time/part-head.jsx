@@ -16,14 +16,16 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import { WORDS } from './words.js';
+import IMG_DESK from './img/desk.webp';
+import IMG_BREAK from './img/break.webp';
 import IMG_PLANNER from './img/planner.png';
 import IMG_SHIELD from './img/shield.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/desk.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  studyDeskBg: '',                    // góc học tập & bảng kế hoạch (16:9) — chưa có ảnh: canvas tự vẽ
-  selfCareBreakBg: '',                // góc thư giãn & tự chăm sóc (16:9) — chưa có ảnh: canvas tự vẽ
+  studyDeskBg: IMG_DESK,              // góc học tập & bảng kế hoạch (16:9) — ảnh Gemini 15/12/2026
+  selfCareBreakBg: IMG_BREAK,         // góc thư giãn & tự chăm sóc (16:9) — ảnh Gemini 15/12/2026
   plannerSprite: IMG_PLANNER,         // sổ to-do list & đồng hồ cát — PNG tách nền
   blockDistractionSprite: IMG_SHIELD  // khiên chặn thông báo mạng xã hội — PNG tách nền
 };

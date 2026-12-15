@@ -9,7 +9,8 @@ function cached(key, fn) {
 const bgDraw = (g, key, fn) => g.drawImage(cached(key, fn), 0, 0, W, H);
 
 /* Vị trí trên ảnh mặc định (đo trên ảnh Gemini, khung 320x180); ảnh giáo viên tự cài dùng vị trí của tranh tự vẽ */
-const POS_DEF = { clock: { x: 64, y: 40, r: 13 }, planner: { x: 236, by: 150, h: 46 }, cup: { x: 160, y: 130 } };
+// Ảnh Gemini 15/12: đồng hồ treo tường (59, 43) — kim vẽ sẵn trong ảnh được che bằng mặt đồng hồ (cover) rồi vẽ kim chạy; mặt bàn trống bên phải (by 131)
+const POS_DEF = { clock: { x: 58.7, y: 42.9, r: 12, cover: '#dfd5c9', coverR: 10.5 }, planner: { x: 258, by: 131, h: 40 }, cup: { x: 275, y: 104 } };   // tách trà trên bàn tròn của ảnh góc thư giãn
 const POS_FB = { clock: { x: 64, y: 40, r: 13 }, planner: { x: 236, by: 150, h: 46 }, cup: { x: 210, y: 128 } };
 const posDesk = I => (isDef(I.studyDeskBg, 'studyDeskBg') ? POS_DEF : POS_FB);
 const posBreak = I => (isDef(I.selfCareBreakBg, 'selfCareBreakBg') ? POS_DEF : POS_FB);
@@ -50,6 +51,7 @@ function breakBg(p, I) { if (I.selfCareBreakBg) cover(p.g, I.selfCareBreakBg, 0,
 
 /* Kim giây đồng hồ: nhảy từng giây (tích tắc) */
 function clockHands(g, c, t) {
+  if (c.cover) { g.fillStyle = c.cover; g.beginPath(); g.arc(c.x, c.y, c.coverR, 0, 7); g.fill(); }
   const s = reduceMotion ? 0 : Math.floor(t / 1000), a = s / 60 * Math.PI * 2 - Math.PI / 2, m = (t / 60000 + 0.3) * Math.PI * 2 - Math.PI / 2;
   g.save(); g.lineCap = 'round';
   g.strokeStyle = '#222'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(c.x, c.y); g.lineTo(c.x + Math.cos(m) * c.r * 0.55, c.y + Math.sin(m) * c.r * 0.55); g.stroke();
@@ -290,7 +292,7 @@ function Intro({ onLesson, imgs }) {
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
         <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene} data-step={step} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: hành trình làm chủ thời gian với 5 chiến lược" />
-        {scene === 'title' && <div className="absolute left-[24%] right-[24%] top-[44%] bg-black/70 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none" data-title>
+        {scene === 'title' && <div className="absolute left-[18%] right-[32%] top-[40%] bg-black/70 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none" data-title>
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(4.6vw, 36px)' }}>TIME MANAGEMENT<br />MASTER ⏰</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.5vw, 18px)' }} lang="en">5 strategies to manage time effectively</p>
         </div>}
