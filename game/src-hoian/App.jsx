@@ -15,11 +15,15 @@ import { WORDS } from './words.js';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
+import IMG_STREET from './img/street.webp';   // Gemini 16/12
+import IMG_TANKY from './img/tanky.webp';     // Gemini 16/12
+import IMG_BOYS from './img/boys.png';        // Canva MAHd5DZA7Cg
+import IMG_GIRL from './img/girl.png';        // Canva MAHd5BnKTTU
 const DEFAULT_ASSETS = {
-  hoiAnBg: '',      // nền phố cổ Hội An (16:9)
-  tanKyHouseBg: '', // nền nhà cổ Tấn Ký (16:9)
-  boysSprite: '',   // nhóm bạn Phong, Nick, Khang — PNG tách nền (vuông)
-  girlPortrait: ''  // chân dung cô gái chỉ đường (vuông)
+  hoiAnBg: IMG_STREET,     // nền phố cổ Hội An (16:9)
+  tanKyHouseBg: IMG_TANKY, // nền nhà cổ Tấn Ký (16:9)
+  boysSprite: IMG_BOYS,    // nhóm bạn Phong, Nick, Khang — PNG tách nền
+  girlPortrait: IMG_GIRL   // chân dung cô gái chỉ đường (vuông)
 };
 const ASSET_INFO = {
   hoiAnBg: { name: 'Nền phố cổ Hội An', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -314,11 +318,12 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); g.imageSmoothingEnabled = false;
 }
 
 
@@ -368,6 +373,14 @@ function drawHoiAnFallback(p, t) {
   for (let y = 122; y < H; y += 6) for (let x = (y / 6 % 2) * 6; x < W; x += 12) R(x, y, 10, 1, '#b48f62');
   R(0, 120, W, 2, '#8a6a44');
 }
+/* Ảnh Gemini: hạt nắng chiều bay nhẹ + ánh đèn lồng ấm phập phồng */
+function streetFx(p, t) {
+  const { g } = p; if (reduceMotion) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.06 + 0.04 * Math.sin(t / 700); g.fillStyle = '#ffb347'; g.fillRect(0, 0, W, 70);
+  for (let i = 0; i < 14; i++) { const life = ((t / 5200) + i / 14) % 1; g.globalAlpha = 0.5 * Math.sin(life * Math.PI); g.fillStyle = '#fff1b8'; g.fillRect(hash(i, 9) * W + Math.sin(t / 900 + i) * 6, 110 - life * 90, 1.5, 1.5); }
+  g.restore();
+}
 function hoiAn(p, t, imgs) {
   if (imgs.hoiAnBg) cover(p.g, imgs.hoiAnBg, 0, 0, W, H); else drawHoiAnFallback(p, t);
 }
@@ -399,7 +412,7 @@ function drawBoysFallback(p, cx, by, t, walk) {
   R(cx - 6, y + 3, 5, 1, '#2fa86a'); R(cx + 2, y + 6, 4, 1, '#e63946'); R(cx - 4, y + 6, 1, 3, '#2f6fd6');
 }
 function boys(p, imgs, cx, by, t, walk) {
-  if (imgs.boysSprite) contain(p.g, imgs.boysSprite, cx, by, 96, 64); else drawBoysFallback(p, cx, by, t, walk);
+  if (imgs.boysSprite) contain(p.g, imgs.boysSprite, cx, by + (reduceMotion ? 0 : Math.round(Math.sin(t / 420) * 0.6)), 100, 66); else drawBoysFallback(p, cx, by, t, walk);
 }
 
 /* Chân dung cô gái địa phương chỉ đường (khung 40x40 đơn vị) */
@@ -453,7 +466,15 @@ function drawTanKyFallback(p, t) {
   });
 }
 function tanKy(p, t, imgs) {
-  if (imgs.tanKyHouseBg) cover(p.g, imgs.tanKyHouseBg, 0, 0, W, H); else drawTanKyFallback(p, t);
+  if (!imgs.tanKyHouseBg) return drawTanKyFallback(p, t);
+  cover(p.g, imgs.tanKyHouseBg, 0, 0, W, H);
+  if (reduceMotion) return;                       // 4 đèn lồng đỏ trong ảnh Gemini toả sáng phập phồng
+  const { g } = p; g.save(); g.globalCompositeOperation = 'lighter';
+  [[88, 95], [138, 95], [182, 95], [232, 95]].forEach(([x, y], i) => {
+    const r = 12 + Math.sin(t / 500 + i * 1.7) * 2, gr = g.createRadialGradient(x, y, 1, x, y, r);
+    gr.addColorStop(0, 'rgba(255,170,90,.45)'); gr.addColorStop(1, 'rgba(255,120,60,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  });
+  g.restore();
 }
 /* Ánh sáng toả ra (cảnh kết) */
 function glow(p, t, cx, cy) {
@@ -585,6 +606,7 @@ function Intro({ onLesson, imgs }) {
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);   // canvas vẽ gấp đôi (640x360) cho ảnh Gemini nét hơn
       ctx.imageSmoothingEnabled = false;
       // ---- Cập nhật: đi bộ theo đường ----
       if (g.walk) {
@@ -599,11 +621,11 @@ function Intro({ onLesson, imgs }) {
       // ---- Vẽ ----
       const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
       if (g.scene === 'title') {
-        hoiAn(p, now, I); lanternRow(p, now, 2, 14); lanternRow(p, now, 30, 10, 3);
+        hoiAn(p, now, I); if (!I.hoiAnBg) { lanternRow(p, now, 2, 14); lanternRow(p, now, 30, 10, 3); } else streetFx(p, now);
         boys(p, I, 160, 166, now, false);
       } else if (g.scene === 'lost') {
         if (g.phase === 'choose') {
-          hoiAn(p, now, I); lanternRow(p, now, 2, 14);
+          hoiAn(p, now, I); if (!I.hoiAnBg) lanternRow(p, now, 2, 14); else streetFx(p, now);
           ctx.fillStyle = 'rgba(15,10,30,.35)'; ctx.fillRect(0, 0, W, H);
           // cột biển chỉ đường
           p.R(158 + sh, 70, 4, 96, '#4a2a16');
@@ -678,7 +700,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: nhóm bạn đi tham quan phố cổ Hội An" />
+        <canvas ref={cvRef} width={W * 2} height={H * 2} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: nhóm bạn đi tham quan phố cổ Hội An" />
         {scene === 'title' && <div className="absolute inset-x-[14%] top-[22%] h-[30%] bg-black/45 pointer-events-none" />}
         {scene === 'title' && <p className="absolute inset-x-0 top-[25%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(9vw, 66px)' }}>LOST IN HOI AN</p>}
         {scene === 'title' && <p className="absolute inset-x-0 top-[44%] text-center font-pixel text-white drop-shadow-[2px_2px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(3.4vw, 24px)' }}>Lạc đường ở phố cổ Hội An</p>}
