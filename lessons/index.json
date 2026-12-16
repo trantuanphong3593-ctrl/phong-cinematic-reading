@@ -437,6 +437,17 @@
       "hook_vi": "Lên kế hoạch du lịch Phú Quốc: giữ nút để bơi, lặn và nghỉ trên bãi biển, mở khoá chợ đêm hải sản, rồi chọn đúng 3 lời khuyên cho du khách!",
       "cover": "cover.png",
       "intro": "game/phu-quoc.html"
+    },
+    {
+      "id": "bai-41",
+      "number": 41,
+      "grade": 6,
+      "level": "A1",
+      "unit": "Revision (Unit 1–5)",
+      "title": "Cozy Room Colour Designer",
+      "hook_vi": "Làm họa sĩ sơn nhà: chọn đúng màu cho phòng ăn, phòng ngủ, giữ nút sơn vàng làm sáng phòng học và chọn màu giúp phòng khách thư giãn!",
+      "cover": "cover.png",
+      "intro": "game/cozy-room-colours.html"
     }
   ]
 }

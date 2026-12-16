@@ -1,0 +1,31 @@
+# Ghép App.jsx bài 41 từ khung bài 37 (/home/claude/old/src/App.jsx) + part-head / part-intro / part-data
+s = open('/home/claude/old/src/App.jsx').read()
+def cut(s, a, b, new=''):
+    i = s.index(a); j = s.index(b, i); return s[:i] + new + s[j:]
+import os
+head = open('part-head.jsx').read()
+IM = [('ROOMS1', 'IMG_ROOMS1', 'rooms1.webp'), ('ROOMS2', 'IMG_ROOMS2', 'rooms2.webp'), ('CANS', 'IMG_CANS', 'cans.png'), ('PAINTER', 'IMG_PAINTER', 'painter.png')]
+imp = ''
+for mark, var, f in IM:
+    if os.path.exists('src/img/' + f): imp += f"import {var} from './img/{f}';\n"; head = head.replace(f"/*{mark}*/''", var)
+    else: head = head.replace(f"/*{mark}*/", '')
+head = head.replace('/*IMPORTS*/\n', imp)
+s = cut(s, '/* =====', '/* ------------------------- Lưu trên máy', head + '\n')
+s = s.replace("const LESSON_ID = 'bai-37';", "const LESSON_ID = 'bai-41';")
+s = s.replace("const CLASSES = ['8'];", "const CLASSES = ['6'];")
+FX = """    brush: () => { noise(0.16, 2600, 0.9, 0.05); tone('square', 320 + Math.random() * 60, 260, 0.06, 0.025, 0.02); },   // quét cọ sơn 8-bit "xoẹt"
+"""
+s = s.replace("    correct: () =>", FX + "    correct: () =>", 1)
+s = cut(s, '/* ------------------------- Bài hát "I Do"', '/* ========================= VẼ PIXEL')
+s = cut(s, '/* ========================= TRANH PIXEL BÀI 37', '/* ========================= Cài đặt ảnh (Modal)', open('part-intro.jsx').read() + '\n')
+s = cut(s, '/* ========================= PHẦN 2: GIẢI MÃ', 'const NQ = QUESTIONS.length;', open('part-data.jsx').read() + '\n')
+for a, b in [('          <VideoBox />\n', ''),
+             ('📜 Bài đọc · Something Old, Something New', '📜 Bài đọc · Colours for a Comfortable Home'),
+             ('💍 GIẢI MÃ 4 BÁU VẬT NGÀY CƯỚI', '🎨 CHUYÊN GIA PHỐI MÀU 16-BIT'),
+             ("Xuất sắc! Em đã giải mã đủ 4 báu vật ngày cưới.", "Xuất sắc! Em đã trở thành Chuyên gia phối màu cho ngôi nhà ấm cúng."),
+             ('>SOMETHING OLD, SOMETHING NEW</h1>', '>COZY ROOM COLOUR DESIGNER</h1>')]:
+    assert a in s, a; s = s.replace(a, b)
+for bad in ['VideoBox', 'YT_', 'bride', 'IMG_ROOM']:
+    if bad in s: print('CÒN', bad, s.count(bad))
+open('src/App.jsx', 'w').write(s)
+print(len(s.splitlines()), 'dòng')
