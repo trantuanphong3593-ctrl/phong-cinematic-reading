@@ -19,6 +19,7 @@ import IMG_PHONE from './img/phone.png';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
+import IMG_FILM from './img/film.png';   // Canva 16/12: bảng clapper, máy quay phim, đảo vách đá hình đầu lâu (biểu tượng phim Kong: Skull Island)
 const DEFAULT_ASSETS = {
   trangAnBg: IMG_TRANGAN,          // non nước Tràng An (16:9) — ảnh Gemini 16-bit (13/12/2026)
   caveBg: IMG_CAVE,                // hang nước tối, cửa hang sáng bên phải (16:9)
@@ -88,6 +89,7 @@ const Sound = (() => {
     canOpen: () => { tone('square', 900, 1800, 0.03, 0.15); noise(0.35, 5000, 0.8, 0.35, 0.03); noise(0.25, 2500, 1, 0.15, 0.08); }, // tách + xì
     kaching: () => { tone('square', 1319, 0, 0.08, 0.14); tone('square', 1976, 0, 0.35, 0.14, 0.09); noise(0.15, 6000, 1, 0.2, 0.09); }, // tính tiền
     step: () => tone('triangle', 220, 160, 0.06, 0.18),                // bước chân khi bưng khay
+    clap: () => { noise(0.05, 3000, 1.5, 0.6); tone('square', 900, 300, 0.05, 0.2); tone('sine', 120, 60, 0.18, 0.25, 0.01); },   // bảng clapper đập "cạch!"
     shutter: () => { noise(0.04, 4000, 2, 0.5); tone('square', 1800, 900, 0.03, 0.2); noise(0.05, 2500, 2, 0.4, 0.09); tone('sine', 2400, 0, 0.25, 0.05, 0.12); }, // tiếng chụp ảnh tách-tách + đèn flash
     jingle: () => [2093, 2637, 3136].forEach((f, i) => { tone('triangle', f, 0, 0.35, 0.12, i * 0.06); tone('square', f * 2, 0, 0.08, 0.03, i * 0.06); }), // chuông leng keng 8-bit
     firework: () => { tone('square', 300, 1400, 0.35, 0.05); noise(0.6, 600, 0.5, 0.55, 0.35); noise(0.9, 3000, 0.4, 0.18, 0.45); }, // pháo hoa: bay lên rồi nổ lách tách
@@ -426,6 +428,25 @@ function drawPhoneFallback(p, cx, by, t) {
   // khung lấy nét
   [[x + 4, y + 7], [x + 24, y + 7], [x + 4, y + 43], [x + 24, y + 43]].forEach(([a, b], i) => { R(a, b, 4, 1, '#ffffff'); R(a + (i % 2 ? 3 : 0), b + (i > 1 ? -3 : 0), 1, 4, '#ffffff'); });
 }
+/* Biểu tượng phim trường (Kong: Skull Island quay ở Tràng An): k = 0 clapper, 1 máy quay, 2 đảo đầu lâu — không vẽ nhân vật phim */
+function filmIcon(g, k, cx, by, h) {
+  const im = FILM_IMG; if (im && im.complete && im.naturalWidth) {
+    const cw = im.naturalWidth / 3, ch = im.naturalHeight, r = h / ch;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, k * cw, 0, cw, ch, cx - cw * r / 2, by - h, cw * r, h); g.imageSmoothingEnabled = false; return;
+  }
+  const s = h / 30, R = (a, b, w, hh, c) => { g.fillStyle = c; g.fillRect(cx + a * s, by + b * s, w * s, hh * s); };
+  if (k === 0) { R(-14, -18, 28, 18, '#222'); R(-14, -24, 28, 5, '#eee'); for (let i = 0; i < 4; i++) R(-12 + i * 7, -24, 3, 5, '#222'); R(-10, -12, 20, 2, '#eee'); }
+  else if (k === 1) { R(-12, -24, 20, 12, '#333'); R(8, -22, 6, 8, '#666'); R(-12, -30, 8, 8, '#555'); R(-2, -30, 8, 8, '#555'); R(-2, -12, 2, 12, '#777'); R(-10, -2, 18, 2, '#777'); }
+  else { R(-15, -6, 30, 6, '#3a8a4a'); R(-9, -24, 18, 18, '#9a9aa2'); R(-6, -20, 4, 4, '#222'); R(2, -20, 4, 4, '#222'); R(-2, -14, 3, 3, '#333'); }
+}
+const FILM_IMG = (() => { if (typeof Image === 'undefined') return null; const im = new Image(); im.src = IMG_FILM; return im; })();
+/* Dải phim chạy ngang trên + dưới khung (cảm giác phim trường) */
+function filmStrips(g, t, a) {
+  const off = reduceMotion ? 0 : (t / 40) % 16;
+  g.globalAlpha = a; g.fillStyle = '#111'; g.fillRect(0, 0, W, 9); g.fillRect(0, H - 9, W, 9);
+  g.fillStyle = '#f4efe0'; for (let x = -16 + off; x < W; x += 16) { g.fillRect(x, 2, 7, 5); g.fillRect(x, H - 7, 7, 5); }
+  g.globalAlpha = 1;
+}
 function phone(p, imgs, cx, by, t) { if (imgs.cameraSelfieSprite) contain(p.g, imgs.cameraSelfieSprite, cx, by, 54, 72); else drawPhoneFallback(p, cx, by, t); }
 
 /* ========================= PHẦN 1: INTRO ========================= */
@@ -475,7 +496,7 @@ function Intro({ onLesson, imgs }) {
     clearLater();
     if (scene === 'title') say(SUBS.title);
     if (scene === 'cave') { g.row = 0; g.holding = false; g.half = false; setPct(0); setRowed(false); chain([SUBS.boat, SUBS.row]); }
-    if (scene === 'film') { g.flashT = 0; setPicked(false); setWrongHP(false); setShot(false); say(SUBS.movie); }
+    if (scene === 'film') { g.flashT = 0; g.kongT = 0; setPicked(false); setWrongHP(false); setShot(false); say(SUBS.movie); }
     if (scene === 'finish') { say(SUBS.finish); saveProgress({ story: 1 }); }
   }, [scene, say]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
@@ -509,6 +530,16 @@ function Intro({ onLesson, imgs }) {
         const sh = g.shake && now - g.shake < 400 && !reduceMotion ? Math.round(Math.sin((now - g.shake) / 30) * 3) : 0;
         ctx.save(); ctx.translate(sh, 0); trangAn(p, now, I); if (I.trangAnBg) waterSparkle(ctx, now, 128, 176, 40); boat(p, I, 120, 150, now, false); ctx.restore();
         phone(p, I, 268, 150, now);
+        if (!g.kongT) filmIcon(ctx, 0, 38, 82 + (reduceMotion ? 0 : Math.sin(now / 400) * 2), 34);   // bảng clapper chờ chọn phim
+        else {   // chọn đúng: clapper đập, dải phim, đảo đầu lâu hiện trên trời, máy quay quay cảnh
+          const k = Math.min(1, (now - g.kongT) / 600), e = 1 - Math.pow(1 - k, 3);
+          filmStrips(ctx, now, e);
+          glow(ctx, 206, 46, 40 * e, '255,240,190', 0.35 * e);
+          ctx.globalAlpha = e; filmIcon(ctx, 2, 206, 74 - (1 - e) * 10, 44 * e + 1); ctx.globalAlpha = 1;
+          filmIcon(ctx, 1, 34, 150, 40);
+          const sn = now - g.kongT < 260 ? 0.6 : 1; ctx.save(); ctx.translate(72, 152); ctx.scale(sn, sn); filmIcon(ctx, 0, 0, 0, 26); ctx.restore();   // clapper đặt cạnh máy quay
+          if (!reduceMotion && now - g.kongT < 900) { ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - (now - g.kongT) / 900)})`; ctx.fillRect(0, 0, W, H); }
+        }
         if (g.flashT) { const k = (now - g.flashT) / 500; if (k < 1) { ctx.globalAlpha = 1 - k; p.R(0, 0, W, H, '#ffffff'); ctx.globalAlpha = 1; } }
       } else if (g.scene === 'finish') {
         ctx.fillStyle = '#1b1533'; ctx.fillRect(0, 0, W, H);
@@ -540,7 +571,7 @@ function Intro({ onLesson, imgs }) {
     touch(); if (picked) return;
     clearLater();
     if (k === 'hp') { G.current.shake = performance.now(); setWrongHP(true); Sound.play('wrong'); say(SUBS.notThat); return; }
-    setPicked(true); setWrongHP(false); Sound.play('correct'); chain([SUBS.kong, SUBS.selfie]);
+    G.current.kongT = performance.now(); setPicked(true); setWrongHP(false); Sound.play('clap'); later(180, () => Sound.play('correct')); chain([SUBS.kong, SUBS.selfie]);
   };
   const takeSelfie = () => {
     touch(); if (shot) return;
