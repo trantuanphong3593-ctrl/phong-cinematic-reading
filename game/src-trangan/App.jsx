@@ -89,6 +89,7 @@ const Sound = (() => {
     canOpen: () => { tone('square', 900, 1800, 0.03, 0.15); noise(0.35, 5000, 0.8, 0.35, 0.03); noise(0.25, 2500, 1, 0.15, 0.08); }, // tách + xì
     kaching: () => { tone('square', 1319, 0, 0.08, 0.14); tone('square', 1976, 0, 0.35, 0.14, 0.09); noise(0.15, 6000, 1, 0.2, 0.09); }, // tính tiền
     step: () => tone('triangle', 220, 160, 0.06, 0.18),                // bước chân khi bưng khay
+    roar: () => { noise(1.6, 180, 0.6, 0.35); tone('sawtooth', 110, 55, 1.4, 0.12, 0.05); tone('square', 70, 40, 1.5, 0.08, 0.1); noise(0.9, 500, 0.8, 0.1, 0.5); },   // tiếng gầm vọng từ núi xa
     clap: () => { noise(0.05, 3000, 1.5, 0.6); tone('square', 900, 300, 0.05, 0.2); tone('sine', 120, 60, 0.18, 0.25, 0.01); },   // bảng clapper đập "cạch!"
     shutter: () => { noise(0.04, 4000, 2, 0.5); tone('square', 1800, 900, 0.03, 0.2); noise(0.05, 2500, 2, 0.4, 0.09); tone('sine', 2400, 0, 0.25, 0.05, 0.12); }, // tiếng chụp ảnh tách-tách + đèn flash
     jingle: () => [2093, 2637, 3136].forEach((f, i) => { tone('triangle', f, 0, 0.35, 0.12, i * 0.06); tone('square', f * 2, 0, 0.08, 0.03, i * 0.06); }), // chuông leng keng 8-bit
@@ -440,6 +441,34 @@ function filmIcon(g, k, cx, by, h) {
   else { R(-15, -6, 30, 6, '#3a8a4a'); R(-9, -24, 18, 18, '#9a9aa2'); R(-6, -20, 4, 4, '#222'); R(2, -20, 4, 4, '#222'); R(-2, -14, 3, 3, '#333'); }
 }
 const FILM_IMG = (() => { if (typeof Image === 'undefined') return null; const im = new Image(); im.src = IMG_FILM; return im; })();
+/* Thông tin thật về phim (tra cứu 16/12/2026: VnExpress, Tuổi Trẻ News, VTV, Dân trí, Vietnam Tourism) */
+const MOVIE_FACTS = [
+  { icon: '🎥', en: 'Filmed in Vietnam in February 2016', vi: 'Quay ở Việt Nam tháng 2/2016' },
+  { icon: '🗺️', en: 'Trang An, Van Long, Tam Coc · Ha Long Bay · Quang Binh', vi: 'Tràng An, Vân Long, Tam Cốc (Ninh Bình) · vịnh Hạ Long · Quảng Bình' },
+  { icon: '🍿', en: 'In cinemas: March 2017', vi: 'Ra rạp tháng 3/2017' },
+  { icon: '🛖', en: 'A tribal village set was built at Trang An', vi: 'Phim trường "làng thổ dân" dựng ở Tràng An; mở cửa cho du khách từ 4/2017, tháo dỡ năm 2019 để giữ gìn di sản' }
+];
+/* Làng thổ dân phim trường (chòi tre lợp lá, tranh pixel chung) bên bờ trái */
+function huts(g, a) {
+  g.globalAlpha = a;
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  [[10, 128, 1], [34, 132, 0.8], [56, 129, 0.9]].forEach(([x, by, s]) => {
+    const w = 24 * s, h = 14 * s;
+    R(x + 3 * s, by - h, w - 6 * s, h, '#8a6a3a'); for (let i = 0; i < w - 6 * s; i += 3) R(x + 3 * s + i, by - h, 1, h, '#6a4a22');   // vách tre
+    for (let k = 0; k < 9 * s; k++) R(x + k * 1.2, by - h - 9 * s + k, w - k * 2.4, 1.2, k % 2 ? '#c8a050' : '#b08a3a');   // mái lá dốc
+    R(x + w / 2 - 3 * s, by - 8 * s, 6 * s, 8 * s, '#2a1a0a'); R(x + 2 * s, by, 2, 6 * s, '#5a3a1a'); R(x + w - 4 * s, by, 2, 6 * s, '#5a3a1a');   // cửa + cột sàn
+  });
+  g.globalAlpha = 1;
+}
+/* Đàn chim giật mình bay khỏi núi khi có tiếng gầm vọng từ xa */
+function birds(g, t, t0) {
+  const q = (t - t0) / 2600; if (q < 0 || q > 1 || reduceMotion) return;
+  g.fillStyle = '#1b1533';
+  for (let i = 0; i < 9; i++) {
+    const x = 150 + i * 9 + q * (90 + i * 12), y = 40 + (i % 3) * 6 - q * (50 + i * 3), f = Math.sin(t / 70 + i) > 0 ? 1 : 0;
+    g.fillRect(x - 3, y - f, 3, 1); g.fillRect(x, y, 1, 1); g.fillRect(x + 1, y - f, 3, 1);
+  }
+}
 /* Dải phim chạy ngang trên + dưới khung (cảm giác phim trường) */
 function filmStrips(g, t, a) {
   const off = reduceMotion ? 0 : (t / 40) % 16;
@@ -533,7 +562,7 @@ function Intro({ onLesson, imgs }) {
         if (!g.kongT) filmIcon(ctx, 0, 38, 82 + (reduceMotion ? 0 : Math.sin(now / 400) * 2), 34);   // bảng clapper chờ chọn phim
         else {   // chọn đúng: clapper đập, dải phim, đảo đầu lâu hiện trên trời, máy quay quay cảnh
           const k = Math.min(1, (now - g.kongT) / 600), e = 1 - Math.pow(1 - k, 3);
-          filmStrips(ctx, now, e);
+          filmStrips(ctx, now, e); huts(ctx, e); birds(ctx, now, g.kongT + 700);
           glow(ctx, 206, 46, 40 * e, '255,240,190', 0.35 * e);
           ctx.globalAlpha = e; filmIcon(ctx, 2, 206, 74 - (1 - e) * 10, 44 * e + 1); ctx.globalAlpha = 1;
           filmIcon(ctx, 1, 34, 150, 40);
@@ -571,7 +600,7 @@ function Intro({ onLesson, imgs }) {
     touch(); if (picked) return;
     clearLater();
     if (k === 'hp') { G.current.shake = performance.now(); setWrongHP(true); Sound.play('wrong'); say(SUBS.notThat); return; }
-    G.current.kongT = performance.now(); setPicked(true); setWrongHP(false); Sound.play('clap'); later(180, () => Sound.play('correct')); chain([SUBS.kong, SUBS.selfie]);
+    G.current.kongT = performance.now(); setPicked(true); setWrongHP(false); Sound.play('clap'); later(180, () => Sound.play('correct')); later(700, () => { G.current.shake = performance.now(); Sound.play('roar'); }); chain([SUBS.kong, SUBS.selfie]);
   };
   const takeSelfie = () => {
     touch(); if (shot) return;
@@ -614,6 +643,12 @@ function Intro({ onLesson, imgs }) {
         </div>
         <p className="font-pixel text-[26px] leading-tight text-white" lang="en"><Marked text={sub.en} /></p>
         <p className="font-pixel text-[21px] leading-tight text-indigo-200 mt-1"><Marked text={sub.vi} /></p>
+        {scene === 'film' && picked && <div className="mt-2 border-2 border-yellow-300 bg-slate-900 px-2 py-1" data-facts>
+          <p className="font-pixel text-lg text-yellow-300 leading-none mb-1">🎬 MOVIE FACTS · KONG: SKULL ISLAND</p>
+          <ul className="grid sm:grid-cols-2 gap-x-3 text-[14px] leading-snug text-white">
+            {MOVIE_FACTS.map(f => <li key={f.en}>{f.icon} <b lang="en">{f.en}</b> <span className="text-indigo-200">· {f.vi}</span></li>)}
+          </ul>
+        </div>}
         <div className="flex flex-wrap gap-3 justify-end mt-3">
           {scene === 'title' && <button className={gold} onClick={click(() => go('cave'))}>🚣 START TRIP</button>}
           {scene === 'cave' && !rowed && (
