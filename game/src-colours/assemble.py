@@ -30,14 +30,21 @@ for bad in ['VideoBox', 'YT_', 'bride', 'IMG_ROOM']:
 # Tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx chép vào src/Arena.jsx) — 18/12/2026
 ARENA = [
   ("import Practice from './Practice.jsx';", "import Practice from './Practice.jsx';\nimport Arena from './Arena.jsx';"),
-  ("location.hash === '#luyen-tap' ? 'practice' : 'intro'", "location.hash === '#luyen-tap' ? 'practice' : location.hash === '#dau-truong' ? 'arena' : 'intro'"),
-  ("mode === 'practice' ? '#luyen-tap' : '#intro'", "mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : '#intro'"),
+  ("location.hash === '#luyen-tap' ? 'practice' : 'intro'", "location.hash === '#luyen-tap' ? 'practice' : location.hash === '#dau-truong' ? 'arena' : location.hash === '#khu-vui-choi' ? 'arcade' : 'intro'"),
+  ("mode === 'practice' ? '#luyen-tap' : '#intro'", "mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : mode === 'arcade' ? '#khu-vui-choi' : '#intro'"),
   ("onClick={() => switchTo('practice')}>3. Luyện tập</button>", "onClick={() => switchTo('practice')}>3. Luyện tập</button>\n          <button type=\"button\" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>4. ⚔️<span className=\"hidden sm:inline\"> Đấu Trường</span><span className=\"hidden 2xl:inline\"> Hành Động</span></button>"),
   ("          : mode === 'practice'", "          : mode === 'arena'\n            ? <Arena lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} bg={imgs[Object.keys(DEFAULT_ASSETS)[0]]} Sound={Sound} />\n          : mode === 'practice'"),
+]
+# Tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade → src/arcade) — 18/12/2026
+ARENA += [
+  ("import Arena from './Arena.jsx';", "import Arena from './Arena.jsx';\nimport Arcade from './arcade/Hub.jsx';"),
+  ("> Hành Động</span></button>", "> Hành Động</span></button>\n          <button type=\"button\" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>5. 🕹️<span className=\"hidden sm:inline\"> Khu Vui Chơi</span></button>"),
+  ("          : mode === 'arena'\n", "          : mode === 'arcade'\n            ? <Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} Sound={Sound} />\n          : mode === 'arena'\n"),
 ]
 for a2, b2 in ARENA:
     assert s.count(a2) == 1, a2; s = s.replace(a2, b2)
 import shutil; shutil.copy('/home/claude/phong-cinematic-reading/tools/Arena.jsx', 'src/Arena.jsx')
-shutil.copytree('/home/claude/phong-cinematic-reading/tools/arena', 'src/arena', dirs_exist_ok=True)   # sprite xe tăng / võ sĩ (Canva)
+shutil.copytree('/home/claude/phong-cinematic-reading/tools/arena', 'src/arena', dirs_exist_ok=True)
+shutil.copytree('/home/claude/phong-cinematic-reading/tools/arcade', 'src/arcade', dirs_exist_ok=True)   # 5 mini-game + sprite Canva   # sprite xe tăng / võ sĩ (Canva)
 open('src/App.jsx', 'w').write(s)
 print(len(s.splitlines()), 'dòng')
