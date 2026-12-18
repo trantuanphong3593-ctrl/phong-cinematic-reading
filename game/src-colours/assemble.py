@@ -38,5 +38,6 @@ ARENA = [
 for a2, b2 in ARENA:
     assert s.count(a2) == 1, a2; s = s.replace(a2, b2)
 import shutil; shutil.copy('/home/claude/phong-cinematic-reading/tools/Arena.jsx', 'src/Arena.jsx')
+shutil.copytree('/home/claude/phong-cinematic-reading/tools/arena', 'src/arena', dirs_exist_ok=True)   # sprite xe tăng / võ sĩ (Canva)
 open('src/App.jsx', 'w').write(s)
 print(len(s.splitlines()), 'dòng')

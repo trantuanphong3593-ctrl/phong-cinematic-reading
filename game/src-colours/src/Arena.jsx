@@ -9,6 +9,30 @@
    Âm thanh: Web Audio tự tổng hợp (FIGHT!, đại bác, cầu lửa, laser, nổ, gạch vỡ, nạp Ultimate, nhạc chiến thắng). Không gửi điểm.
    ===================================================================== */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// Sprite Canva 18/12 (tools/gen-arena-img.py): xe tăng MAHeFLhkH74, võ sĩ 4 tư thế MAHeFFKjsp4; bản xanh = đổi màu bản đỏ. Thiếu ảnh → vẽ pixel bằng mã.
+import TANK_R from './arena/tank-red.png';
+import TANK_B from './arena/tank-blue.png';
+import FIGHT_R from './arena/fighter-red.png';
+import FIGHT_B from './arena/fighter-blue.png';
+const SPR = (() => {
+  if (typeof Image === 'undefined') return null;
+  const ld = src => { const im = new Image(); im.src = src; return im; };
+  return { tank: [ld(TANK_R), ld(TANK_B)], fighter: [ld(FIGHT_R), ld(FIGHT_B)] };
+})();
+const TINT = new Map();   // bản trắng (nhấp nháy khi trúng đòn) / bản tối (xe tăng cháy)
+function tinted(im, col) {
+  const key = im.src.slice(-40) + col; if (TINT.has(key)) return TINT.get(key);
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d');
+  q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height);
+  TINT.set(key, c); return c;
+}
+const ready = im => im && im.complete && im.naturalWidth > 0;
+/* Vẽ sprite: tâm dưới (cx, by), cao h; side 1 lật ngang (quay sang trái); k/n = ô thứ k trong dải n ô */
+function sprite(g, im, cx, by, h, side, k = 0, n = 1, mode = '') {
+  const cw = im.naturalWidth / n, ch = im.naturalHeight, r = h / ch, w = cw * r, src = mode ? tinted(im, mode) : im;
+  g.save(); g.translate(Math.round(cx), Math.round(by)); if (side) g.scale(-1, 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, k * cw, 0, cw, ch, -w / 2, -h, w, h); g.restore(); g.imageSmoothingEnabled = false;
+}
 
 const AW = 320, AH = 180, AK = 2, GROUND = 152, Q_TIME = 15000, LOCK = 2000;
 const P_COL = [{ main: '#e63946', dark: '#9d1c26', light: '#ff8a8a', name: 'PLAYER 1' }, { main: '#2f80e0', dark: '#1b4f99', light: '#8cc4ff', name: 'PLAYER 2' }];
@@ -90,6 +114,13 @@ function drawArenaBg(g, bg, t) {
   g.fillStyle = '#ffd166'; g.fillRect(0, GROUND, AW, 1);
 }
 function drawTank(g, x, side, col, st, t) {
+  const im = SPR && SPR.tank[side];
+  if (ready(im)) {
+    const rc = st.recoil ? -st.recoil * (side ? -1 : 1) : 0, bob = st.dead ? 0 : Math.round(Math.sin(t / 160 + side) * 0.5);
+    sprite(g, im, x + rc, GROUND + 1 + bob, 30, side, 0, 1, st.dead ? 'rgba(20,20,20,.75)' : st.flash ? '#ffffff' : '');
+    if (st.dead && Math.random() < 0.3) { g.fillStyle = 'rgba(80,80,80,.6)'; g.fillRect(x + (Math.random() - 0.5) * 16, GROUND - 26 - Math.random() * 14, 3, 3); }
+    return;
+  }
   const f = side === 0 ? 1 : -1, y = GROUND, R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + (f > 0 ? a : -a - w)), Math.round(y + b), w, h); };
   const white = st.flash, c1 = white ? '#fff' : col.main, c2 = white ? '#ddd' : col.dark, c3 = white ? '#fff' : col.light;
   if (st.dead) { R(-18, -8, 36, 8, '#2a2a2a'); R(-12, -14, 20, 6, '#3a3a3a'); return; }
@@ -100,6 +131,12 @@ function drawTank(g, x, side, col, st, t) {
   R(-4, -27, 2, 4, '#222'); R(-3, -29, 5, 2, c3);                                               // ăng-ten + cờ
 }
 function drawFighter(g, x, side, col, st, t) {
+  const im = SPR && SPR.fighter[side];
+  if (ready(im)) {
+    const k = st.pose === 'ko' ? 3 : st.pose === 'hit' ? 2 : st.pose === 'cast' ? 1 : 0, bob = st.pose === 'idle' ? Math.round(Math.sin(t / 220 + side) * 0.8) : 0;
+    sprite(g, im, x, GROUND + 1 + bob, 44, side, k, 4, st.flash ? '#ffffff' : '');
+    return;
+  }
   const f = side === 0 ? 1 : -1, by = GROUND, bob = st.pose === 'idle' ? Math.round(Math.sin(t / 220 + side) * 1) : 0;
   const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + (f > 0 ? a : -a - w)), Math.round(by + b), w, h); };
   const white = st.flash, gi = white ? '#fff' : col.main, gd = white ? '#ddd' : col.dark, skin = white ? '#fff' : '#f2c38a', hair = white ? '#fff' : '#2a1a10';
