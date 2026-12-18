@@ -14,11 +14,15 @@ import { WORDS } from './words.js';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
+import IMG_DAY from './img/day.webp';
+import IMG_NIGHT from './img/night.webp';
+import IMG_BIN from './img/bin.png';
+import IMG_SCOOTER from './img/scooter.png';
 const DEFAULT_ASSETS = {
-  streetDayBg: '',    // khu phố ban ngày (16:9)
-  streetNightBg: '',  // khu phố ban đêm (16:9)
-  trashBinSprite: '', // thùng rác — PNG tách nền (dọc)
-  scooterSprite: ''   // người lái xe máy an toàn — PNG tách nền (ngang, hướng sang phải)
+  streetDayBg: IMG_DAY,    // khu phố ban ngày (16:9)
+  streetNightBg: IMG_NIGHT,  // khu phố ban đêm (16:9)
+  trashBinSprite: IMG_BIN, // thùng rác — PNG tách nền (dọc)
+  scooterSprite: IMG_SCOOTER   // người lái xe máy an toàn — PNG tách nền (ngang, hướng sang phải)
 };
 const ASSET_INFO = {
   streetDayBg: { name: 'Khu phố ban ngày', hint: 'Ảnh ngang 16:9 (vd 320x180); mặt đường ở phần dưới ảnh' },
@@ -326,11 +330,12 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); g.imageSmoothingEnabled = false;
 }
 
 /* ========================= TRANH PIXEL BÀI 15 ========================= */
@@ -366,6 +371,10 @@ function drawStreetFallback(p, t, night = false) {
 function street(p, t, imgs, night = false) {
   const img = night ? imgs.streetNightBg : imgs.streetDayBg;
   if (img) cover(p.g, img, 0, 0, W, H); else drawStreetFallback(p, t, night);
+  if (img && night && !reduceMotion) {   // ảnh Gemini ban đêm: đèn đường (310, 38) toả sáng phập phồng
+    const g = p.g, r = 26 + Math.sin(t / 600) * 3, gr = g.createRadialGradient(310, 40, 1, 310, 40, r);
+    gr.addColorStop(0, 'rgba(255,236,160,.45)'); gr.addColorStop(1, 'rgba(255,236,160,0)'); g.fillStyle = gr; g.fillRect(310 - r, 40 - r, r * 2, r * 2);
+  }
   if (!night && !img) return;
 }
 /* Mẩu rác */
@@ -402,7 +411,7 @@ function drawNarrowFallback(p, t, imgs) {
   street(p, t, imgs, false);
   const { R, disc } = p;
   // mái hiên sạp hàng lấn ra
-  [[10, '#e63946'], [120, '#2a9d8f'], [214, '#f4a261']].forEach(([x, c]) => { for (let i = 0; i < 6; i++) R(x + i * 10, 112, 10, 8, i % 2 ? '#ffffff' : c); R(x, 120, 60, 2, '#555'); R(x + 2, 122, 2, 12, '#555'); R(x + 56, 122, 2, 12, '#555'); });
+  if (!imgs.streetDayBg) [[10, '#e63946'], [120, '#2a9d8f'], [214, '#f4a261']].forEach(([x, c]) => { for (let i = 0; i < 6; i++) R(x + i * 10, 112, 10, 8, i % 2 ? '#ffffff' : c); R(x, 120, 60, 2, '#555'); R(x + 2, 122, 2, 12, '#555'); R(x + 56, 122, 2, 12, '#555'); });
   // xe máy đỗ sát lề
   [40, 180, 290].forEach(x => { disc(x, 140, 3, 3, '#222'); disc(x + 12, 140, 3, 3, '#222'); R(x, 133, 13, 4, '#4a4e69'); R(x + 9, 129, 2, 5, '#333'); });
   // người đi bộ qua lại
@@ -504,6 +513,7 @@ function Intro({ onLesson, imgs }) {
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);   // canvas vẽ gấp đôi (640x360) cho ảnh nét hơn
       ctx.imageSmoothingEnabled = false;
       if (g.scene === 'drive' && g.holding && g.drive < 1) {
         g.drive = Math.min(1, g.drive + dt / 5200);
@@ -585,7 +595,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: khu phố văn minh" />
+        <canvas ref={cvRef} width={W * 2} height={H * 2} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: khu phố văn minh" />
         {scene === 'title' && <div className="absolute inset-x-[10%] top-[10%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(6vw, 44px)' }}>GOOD NEIGHBOURHOOD RULES</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.8vw, 19px)' }}>Quy tắc vàng của khu phố văn minh</p>
