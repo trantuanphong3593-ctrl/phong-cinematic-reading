@@ -1,5 +1,5 @@
 /* 🎣 SĂN CÁ KHỔNG LỒ — chơi đơn 10 lượt hoặc 2 đội (Đỏ / Xanh, mỗi đội 5 lượt, thay phiên); đúng → quăng cần; sai → đứt dây */
-import { React, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi } from './common.jsx';
+import { React, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const SEA = 98;   // mặt nước
 const CATCH = [   // ô trong catch.png, tên, kg, xác suất
@@ -10,17 +10,23 @@ const CATCH = [   // ô trong catch.png, tên, kg, xác suất
   { k: 4, name: 'Ngôi Sao May Mắn', icon: '⭐', w: () => 0, p: 0.12, star: true }
 ];
 const roll = () => { let r = Math.random(); for (const c of CATCH) { if ((r -= c.p) < 0) return c; } return CATCH[0]; };
+/* Mức độ: giây trả lời mỗi câu (0 = không giới hạn), xác suất hải âu (NPC phá đám) cướp cá vừa câu */
+const DIFF = [{ time: 0, gull: 0 }, { time: 20, gull: 0.06 }, { time: 12, gull: 0.14 }, { time: 8, gull: 0.24 }];
 const TIP = [114, 45];   // đầu cần câu (boat.png 150x92 vẽ cao 64, tâm x 80, đáy y 106: đầu cần ở (124, 4) trong ảnh)
 
-export default function Fishing({ lessonId, nextQ, sfx, onBack }) {
+export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 'fish' }) {
+  const D = byLv(level, DIFF);
   const cvRef = useRef(null);
   const [mode, setMode] = useState(null);   // 'solo' | 'teams'
   const [st, setSt] = useState(null);       // { turn, totals[2], turnsLeft, team, log[], over }
   const [q, setQ] = useState(null), [picked, setPicked] = useState(-1), [busy, setBusy] = useState(false);
-  const [hi, setHi] = useState(() => getHi(lessonId, 'fish')), [best, setBest] = useState(false);
-  const A = useRef({ phase: 'idle', t0: 0, item: null, parts: [], txt: '', txtT: 0 });
+  const [hi, setHi] = useState(() => getHi(lessonId, hiId)), [best, setBest] = useState(false);
+  const A = useRef({ phase: 'idle', t0: 0, item: null, parts: [], txt: '', txtT: 0, npc: '', npcT: 0, deadline: 0, gull: null });
+  const talk = t => { A.current.npc = t; A.current.npcT = performance.now(); };   // ông lão câu cá nói
+  const [left, setLeft] = useState(0);
+  const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? performance.now() + D.time * 1000 : 0; setLeft(D.time); };
 
-  const start = m => { sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); setQ(nextQ()); A.current.phase = 'idle'; };
+  const start = m => { sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
   const finishTurn = (s, kg, label) => {
     const totals = s.totals.slice(), turns = s.turns.slice(), team = s.team;
     totals[team] = label === 'star' ? totals[team] * 2 : totals[team] + kg; turns[team]--;
@@ -28,28 +34,31 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack }) {
     const ns = { ...s, totals, turns, team: over ? team : nextTeam, over };
     if (over) {
       sfx('win'); const sc = mode === 'solo' ? totals[0] : Math.max(totals[0], totals[1]);
-      if (mode === 'solo' && saveHi(lessonId, 'fish', sc)) { setHi(sc); setBest(true); }
+      if (mode === 'solo' && saveHi(lessonId, hiId, sc)) { setHi(sc); setBest(true); }
     }
     return ns;
   };
   const pick = i => {
-    if (!q || picked >= 0 || busy || st.over) return; setPicked(i); setBusy(true);
-    const good = i === q.good, a = A.current;
+    if (!q || picked >= 0 || busy || !st || st.over) return; setPicked(i); setBusy(true);
+    const good = i === q.good, a = A.current; a.deadline = 0;
     if (good) {
-      sfx('correct'); const item = roll(); const kg = item.w();
+      sfx('correct'); const item = roll(); let kg = item.w();
+      const stolen = (item.k === 0 || item.k === 1) && Math.random() < D.gull; if (stolen) kg = 0;
       a.phase = 'cast'; a.t0 = performance.now(); a.item = item; a.kg = kg; sfx('cast');
       setTimeout(() => sfx('splash'), 500); setTimeout(() => sfx('reel'), 1400);
       setTimeout(() => {
-        a.phase = 'show'; a.t0 = performance.now(); sfx(item.star ? 'star' : item.k === 3 ? 'wrong' : 'coin');
-        a.txt = item.star ? `${item.icon} ${item.name}: x2 TỔNG KG!` : `${item.icon} ${item.name}: ${kg} kg`; a.txtT = performance.now();
+        a.phase = 'show'; a.t0 = performance.now(); sfx(stolen ? 'wrong' : item.star ? 'star' : item.k === 3 ? 'wrong' : 'coin');
+        if (stolen) { a.gull = { t0: performance.now(), k: item.k }; a.txt = `🐦 Hải âu cướp mất ${item.name}!`; talk('Ối! Con hải âu tinh nghịch cướp cá rồi!'); }
+        else { a.txt = item.star ? `${item.icon} ${item.name}: x2 TỔNG KG!` : `${item.icon} ${item.name}: ${kg} kg`; talk(item.k === 2 ? 'Rương kho báu! Cháu giỏi quá!' : item.k === 1 ? 'Cá mập! Kéo mạnh tay vào!' : item.k === 3 ? 'Haha, chiếc giày rách! Lần sau may hơn.' : item.star ? 'Ngôi sao may mắn! Nhân đôi số kg!' : 'Một chú cá nhỏ, khá lắm!'); }
+        a.txtT = performance.now();
         setSt(s => { const ns = finishTurn(s, kg, item.star ? 'star' : ''); ns.log = [...s.log, { team: s.team, txt: a.txt }]; return ns; });
       }, 2300);
     } else {
-      sfx('wrong'); a.phase = 'snap'; a.t0 = performance.now(); setTimeout(() => sfx('snap'), 300);
+      sfx('wrong'); talk(i === -9 ? 'Hết giờ rồi, dây câu đứt mất!' : 'Sai rồi, đứt dây mất! Đọc kỹ câu hỏi nhé.'); a.phase = 'snap'; a.t0 = performance.now(); setTimeout(() => sfx('snap'), 300);
       a.txt = '✂️ ĐỨT DÂY! Không được cá'; a.txtT = performance.now() + 300;
       setTimeout(() => setSt(s => { const ns = finishTurn(s, 0, ''); ns.log = [...s.log, { team: s.team, txt: '✂️ Đứt dây' }]; return ns; }), 1200);
     }
-    setTimeout(() => { setBusy(false); setPicked(-1); A.current.phase = 'idle'; setQ(nextQ()); }, good ? 3600 : 2200);
+    setTimeout(() => { setBusy(false); setPicked(-1); A.current.phase = 'idle'; A.current.gull = null; ask(); }, good ? 3600 : 2200);
   };
 
   useLoop(cvRef, (g, now) => {
@@ -82,10 +91,16 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack }) {
       cell(g, SPR.catch, 5, a.item.k, 200, 62 + h / 2, h) || pixText(g, a.item.icon, 200, 62, 28, '#fff');
       if (Math.random() < 0.3) burst(a.parts, 200 + rnd(-20, 20), 50 + rnd(-10, 10), 1, ['#fff6c0', '#ffd166'], 0.6);
     }
+    if (a.deadline && now > a.deadline) { a.deadline = 0; pickRef.current(-9); }
+    if (a.deadline) { const l = Math.ceil((a.deadline - now) / 1000); if (l !== a.lastL) { a.lastL = l; setLeft(l); } }
+    if (a.gull) { const k = (now - a.gull.t0) / 1400, x = 180 + k * 200, y = 60 - Math.sin(k * Math.PI) * 30;   // hải âu sà xuống ngậm cá bay đi
+      cell(g, SPR.extra, 5, 2, x, y + 10, 18) || pixText(g, '🐦', x, y, 16, '#fff'); cell(g, SPR.catch, 5, a.gull.k, x + 4, y + 22, 12); }
+    drawNpc(g, NPC.fisher, a.npc, a.npcT, now, true);
     drawParts(g, a.parts, now);
     if (now - a.txtT < 2400 && now > a.txtT && a.txt) pixText(g, a.txt, CW / 2, 26, 18, a.phase === 'snap' ? '#ff8a8a' : '#ffd166');
   });
 
+  const pickRef = useRef(pick); pickRef.current = pick;
   const s = st, score = s ? (mode === 'solo' ? s.totals[0] : Math.max(s.totals[0], s.totals[1])) : 0;
   const winner = s && s.over && mode === 'teams' ? (s.totals[0] === s.totals[1] ? 'HOÀ!' : s.totals[0] > s.totals[1] ? '🔴 ĐỘI ĐỎ THẮNG!' : '🔵 ĐỘI XANH THẮNG!') : '';
   return (
@@ -105,7 +120,8 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack }) {
             <p className="text-yellow-300">{s.team === 0 ? '◀ LƯỢT ĐỎ' : 'LƯỢT XANH ▶'}</p>
             <p className={s.team === 1 ? 'text-sky-300 underline' : 'text-sky-300/60'} data-blue={s.totals[1]}>🔵 XANH {s.totals[1]} kg · còn {s.turns[1]}</p></>}
         </div>
-        <QBox q={q} onPick={pick} disabled={picked >= 0 || busy} reveal={picked >= 0} picked={picked} compact />
+        {D.time > 0 && <p className={`font-pixel text-xl text-center ${left <= 3 ? 'text-rose-400' : 'text-yellow-300'}`} data-fleft={left}>⏱ {busy ? '…' : `${left}s`}</p>}
+        <QBox q={q} onPick={pick} disabled={picked !== -1 || busy} reveal={picked !== -1} picked={picked} compact />
       </>}
     </Frame>
   );

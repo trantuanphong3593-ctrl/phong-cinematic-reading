@@ -9,6 +9,15 @@ import CATCH_IMG from './img/catch.png';   // cá nhỏ, cá mập, rương báu
 import BOAT_IMG from './img/boat.png';     // thuyền + bạn nhỏ cầm cần câu
 import SHOOT_IMG from './img/shooter.png'; // phi thuyền, thiên thạch, máy bay ta, máy bay địch
 import MOLE_IMG from './img/mole.png';     // chuột đội mũ, chuột choáng, búa gỗ
+import NPC_IMG from './img/npc.png';       // NPC dẫn chuyện: hiệp sĩ chỉ huy, ông lão câu cá, nữ thuyền trưởng vũ trụ, cậu phi công, cô nông dân
+import EXTRA_IMG from './img/extra.png';   // dơi, orc giáp, hải âu, đĩa bay, chuột vàng đội vương miện
+
+/* 4 mức độ dùng chung cho 5 game (mỗi game tự đổi thông số theo k = 0..3) */
+export const LEVELS = [
+  { id: 'de', name: 'DỄ', icon: '🐣' }, { id: 'tb', name: 'TRUNG BÌNH', icon: '🙂' },
+  { id: 'kho', name: 'KHÓ', icon: '😤' }, { id: 'sieu', name: 'SIÊU KHÓ', icon: '👹' }
+];
+export const byLv = (lv, arr) => arr[Math.max(0, Math.min(3, lv))];
 
 export const CW = 320, CH = 180, CK = 2, LETTERS = ['A', 'B', 'C', 'D'];
 export const rnd = (a, b) => a + Math.random() * (b - a);
@@ -37,7 +46,7 @@ export function useQuestions(questions, vocab) {
 }
 
 /* ---------- Điểm cao nhất ---------- */
-export const hiKey = (lessonId, game) => `rq-arcade-${lessonId}-${game}`;
+export const hiKey = (lessonId, game) => `rq-arcade-${lessonId}-${game}`;   // game có hậu tố mức độ, vd td-kho
 export const getHi = (lessonId, game) => { try { return +localStorage.getItem(hiKey(lessonId, game)) || 0; } catch (e) { return 0; } };
 export const saveHi = (lessonId, game, score) => { const h = getHi(lessonId, game); if (score > h) { try { localStorage.setItem(hiKey(lessonId, game), String(score)); } catch (e) { /* bỏ qua */ } return true; } return false; };
 
@@ -91,7 +100,7 @@ export function makeSfx(Sound) {
 
 /* ---------- Sprite ---------- */
 const load = src => { if (typeof Image === 'undefined') return null; const im = new Image(); im.src = src; return im; };
-export const SPR = { td: load(TD_IMG), catch: load(CATCH_IMG), boat: load(BOAT_IMG), shoot: load(SHOOT_IMG), mole: load(MOLE_IMG) };
+export const SPR = { td: load(TD_IMG), catch: load(CATCH_IMG), boat: load(BOAT_IMG), shoot: load(SHOOT_IMG), mole: load(MOLE_IMG), npc: load(NPC_IMG), extra: load(EXTRA_IMG) };
 export const ok = im => im && im.complete && im.naturalWidth > 0;
 /* Vẽ ô k của dải n ô, tâm dưới (cx, by), cao h (giữ tỉ lệ); flipY = lật dọc */
 export function cell(g, im, n, k, cx, by, h, opt = {}) {
@@ -106,7 +115,21 @@ export function pixText(g, txt, x, y, size, fill, stroke = '#000', align = 'cent
   g.font = `${size}px VT323, ui-monospace, monospace`; g.textAlign = align; g.textBaseline = 'middle';
   g.lineWidth = Math.max(2, size / 7); g.strokeStyle = stroke; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y);
 }
-export function hearts(g, n, x = 6, y = 6) { for (let i = 0; i < 3; i++) pixText(g, i < n ? '♥' : '♡', x + i * 11 + 4, y + 5, 14, i < n ? '#ff4d6d' : '#555', '#000', 'center'); }
+/* NPC nói: chân dung (ô k của npc.png) + bóng thoại góc dưới trái trong 2,6 giây kể từ t0 */
+export const NPC = { knight: 0, fisher: 1, captain: 2, pilot: 3, farmer: 4 };
+export function drawNpc(g, k, text, t0, now, top = false) {
+  if (!text || now - t0 > 2600 || now < t0) return;
+  const a = Math.min(1, (now - t0) / 150, (2600 - (now - t0)) / 250), y0 = top ? 16 : 180 - 40;
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = '#1b1533'; g.fillRect(3, y0, 36, 36); g.strokeStyle = '#ffd166'; g.lineWidth = 1; g.strokeRect(3.5, y0 + 0.5, 35, 35);
+  if (!cell(g, SPR.npc, 5, k, 21, y0 + 35, 33)) pixText(g, '🙂', 21, y0 + 18, 20, '#fff');
+  g.font = '11px VT323, monospace'; const words = String(text).split(' '), lines = ['']; words.forEach(w => { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (g.measureText(t).width > 200 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+  const w = Math.min(214, Math.max(...lines.map(l => g.measureText(l).width)) + 10), h = lines.length * 11 + 6;
+  g.fillStyle = 'rgba(255,250,235,.95)'; g.fillRect(43, y0 + 18 - h / 2, w, h); g.fillRect(40, y0 + 16, 4, 4);
+  g.fillStyle = '#1b1533'; g.textAlign = 'left'; g.textBaseline = 'top'; lines.forEach((l, i) => g.fillText(l, 48, y0 + 18 - h / 2 + 3 + i * 11));
+  g.restore();
+}
+export function hearts(g, n, x = 6, y = 6, max = 3) { for (let i = 0; i < max; i++) pixText(g, i < n ? '♥' : '♡', x + i * 11 + 4, y + 5, 14, i < n ? '#ff4d6d' : '#555', '#000', 'center'); }
 
 /* ---------- Vòng vẽ canvas: gọi draw(g, now, dt); gỡ khi rời game ---------- */
 export function useLoop(cvRef, draw) {

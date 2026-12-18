@@ -1,27 +1,31 @@
 /* 🔨 ĐẬP CHUỘT TỪ VỰNG — bãi cỏ 3x3, 60 giây, 3 tim; chuột đội mũ cầm biển A–D thò lên 2–3 giây; đập đúng +100 và nhanh dần; đập nhầm -1 tim */
-import { React, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, GameOver, getHi, saveHi, plain } from './common.jsx';
+import { React, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, GameOver, getHi, saveHi, plain, byLv, drawNpc, NPC } from './common.jsx';
 
 const HOLES = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => ({ x: 70 + c * 90, y: 62 + r * 46 })));
 const TIME = 60000;
+/* Mức độ: thời gian chuột thò lên ×, khoảng cách giữa 2 lần chuột ra ×, số tim, tỉ lệ chuột vàng (cầm đáp án đúng, +300) */
+const DIFF = [{ life: 1.45, pop: 1.3, lives: 5, gold: 0.22 }, { life: 1, pop: 1, lives: 3, gold: 0.15 }, { life: 0.75, pop: 0.8, lives: 3, gold: 0.12 }, { life: 0.55, pop: 0.6, lives: 2, gold: 0.1 }];
 
-export default function Whack({ lessonId, nextQ, sfx, onBack }) {
+export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 'whack' }) {
+  const D = byLv(level, DIFF);
   const cvRef = useRef(null);
-  const fresh = () => ({ lives: 3, score: 0, end: performance.now() + TIME, moles: [], parts: [], nextPop: 0, speed: 1, over: false, q: null, hammer: null, needGood: 0 });
+  const fresh = () => ({ npc: '', npcT: 0, lives: D.lives, score: 0, end: performance.now() + TIME, moles: [], parts: [], nextPop: 0, speed: 1, over: false, q: null, hammer: null, needGood: 0 });
   const G = useRef(fresh());
-  const [q, setQ] = useState(null), [hud, setHud] = useState({ lives: 3, score: 0, left: 60, over: false, best: false });
-  const [hi, setHi] = useState(() => getHi(lessonId, 'whack'));
+  const [q, setQ] = useState(null), [hud, setHud] = useState({ lives: D.lives, score: 0, left: 60, over: false, best: false });
+  const [hi, setHi] = useState(() => getHi(lessonId, hiId));
   const newQ = () => { const s = G.current, nq = nextQ(); s.q = nq; setQ(nq); s.moles = s.moles.filter(m => m.stun); s.needGood = performance.now() + 1200; };
-  const finish = () => { const s = G.current; if (s.over) return; s.over = true; sfx(s.lives > 0 ? 'win' : 'lose'); const best = saveHi(lessonId, 'whack', s.score); if (best) setHi(s.score); setHud(h => ({ ...h, over: true, best })); };
-  useEffect(() => { newQ(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const again = () => { G.current = fresh(); setHud({ lives: 3, score: 0, left: 60, over: false, best: false }); newQ(); };
+  const finish = () => { const s = G.current; if (s.over) return; s.over = true; sfx(s.lives > 0 ? 'win' : 'lose'); const best = saveHi(lessonId, hiId, s.score); if (best) setHi(s.score); setHud(h => ({ ...h, over: true, best })); };
+  const talk = t => { G.current.npc = t; G.current.npcT = performance.now(); };   // cô nông dân nói
+  useEffect(() => { newQ(); talk('Cô nông dân: Đập đúng chú chuột cầm đáp án đúng giúp cô nhé! Chuột vàng được +300!'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const again = () => { G.current = fresh(); setHud({ lives: D.lives, score: 0, left: 60, over: false, best: false }); newQ(); };
   const hit = e => {
     const s = G.current; if (s.over) return; const p = toCanvas(cvRef.current, e), now = performance.now();
     s.hammer = { x: p.x, y: p.y, t0: now };
     const m = s.moles.find(o => !o.stun && o.up > 0.4 && Math.abs(o.h.x - p.x) < 24 && p.y > o.h.y - 40 && p.y < o.h.y + 8);
     if (!m) { sfx('click'); return; }
     sfx('bonk');
-    if (m.i === s.q.good) { m.stun = now; s.score += 100; s.speed = Math.min(2, s.speed + 0.08); sfx('star'); burst(s.parts, m.h.x, m.h.y - 24, 14, ['#ffd166', '#fff']); s.msg = '+100 BỐP!'; s.msgT = now; setHud(h => ({ ...h, score: s.score })); setTimeout(() => { if (!G.current.over) newQ(); }, 700); }
-    else { m.stun = now; m.wrong = true; s.lives--; sfx('wrong'); s.msg = `SAI! ${LETTERS[m.i]}`; s.msgT = now; setHud(h => ({ ...h, lives: s.lives })); if (s.lives <= 0) finish(); }
+    if (m.i === s.q.good) { m.stun = now; const pts = m.gold ? 300 : 100; s.score += pts; talk(m.gold ? 'Chuột vàng! +300 điểm, giỏi quá!' : Math.random() < 0.4 ? 'Bốp! Đúng rồi!' : s.npc); s.speed = Math.min(2, s.speed + 0.08); sfx('star'); burst(s.parts, m.h.x, m.h.y - 24, 14, ['#ffd166', '#fff']); s.msg = m.gold ? '+300 CHUỘT VÀNG!' : '+100 BỐP!'; s.msgT = now; setHud(h => ({ ...h, score: s.score })); setTimeout(() => { if (!G.current.over) newQ(); }, 700); }
+    else { m.stun = now; m.wrong = true; s.lives--; sfx('wrong'); s.msg = `SAI! ${LETTERS[m.i]}`; talk('Sai rồi! Nhìn kỹ biển trên tay chuột.'); s.msgT = now; setHud(h => ({ ...h, lives: s.lives })); if (s.lives <= 0) finish(); }
   };
 
   useLoop(cvRef, (g, now, dt) => {
@@ -37,9 +41,10 @@ export default function Whack({ lessonId, nextQ, sfx, onBack }) {
       if (free.length) {
         const k = free[Math.floor(Math.random() * free.length)], hasGood = s.moles.some(m => m.i === s.q.good && !m.stun);
         const i = !hasGood && now > s.needGood ? s.q.good : Math.floor(Math.random() * s.q.opts.length);
-        s.moles.push({ k, h: HOLES[k], i, t0: now, life: rnd(2000, 3000) / s.speed, up: 0 });
+        const gold = i === s.q.good && Math.random() < D.gold;
+        s.moles.push({ k, h: HOLES[k], i, gold, t0: now, life: rnd(2000, 3000) * D.life * (gold ? 0.7 : 1) / s.speed, up: 0 });
       }
-      s.nextPop = now + rnd(450, 800) / s.speed;
+      s.nextPop = now + rnd(450, 800) * D.pop / s.speed;
     }
     // vẽ hang + chuột
     HOLES.forEach(h => { g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(h.x, h.y, 22, 7, 0, 0, 7); g.fill(); });
@@ -49,7 +54,7 @@ export default function Whack({ lessonId, nextQ, sfx, onBack }) {
       if (age > life || (m.stun && now - m.stun > 700)) { s.moles.splice(j, 1); continue; }
       const hgt = 36 * m.up;
       g.save(); g.beginPath(); g.rect(m.h.x - 30, m.h.y - 60, 60, 60); g.clip();
-      cell(g, SPR.mole, 3, m.stun && !m.wrong ? 1 : 0, m.h.x, m.h.y + 2 + (36 - hgt), 38) || (g.fillStyle = '#8a5a32', g.fillRect(m.h.x - 12, m.h.y - hgt, 24, hgt));
+      (m.gold && !m.stun ? cell(g, SPR.extra, 5, 4, m.h.x, m.h.y + 2 + (36 - hgt), 38) : cell(g, SPR.mole, 3, m.stun && !m.wrong ? 1 : 0, m.h.x, m.h.y + 2 + (36 - hgt), 38)) || (g.fillStyle = '#8a5a32', g.fillRect(m.h.x - 12, m.h.y - hgt, 24, hgt));
       g.restore();
       if (m.up > 0.5 && !m.stun) { g.fillStyle = '#f4e1b0'; g.fillRect(m.h.x - 8, m.h.y - hgt - 13, 16, 12); g.fillStyle = '#6a3a1a'; g.fillRect(m.h.x - 1, m.h.y - hgt - 2, 2, 4); pixText(g, LETTERS[m.i], m.h.x, m.h.y - hgt - 7, 13, '#7a2a10', '#f4e1b0'); }
       if (m.stun && !m.wrong) for (let k = 0; k < 3; k++) { const a = now / 150 + k * 2.1; pixText(g, '★', m.h.x + Math.cos(a) * 12, m.h.y - 34 + Math.sin(a) * 4, 10, '#ffd166'); }
@@ -59,7 +64,8 @@ export default function Whack({ lessonId, nextQ, sfx, onBack }) {
     // búa
     if (s.hammer && now - s.hammer.t0 < 250) { const k = (now - s.hammer.t0) / 250; cell(g, SPR.mole, 3, 2, s.hammer.x + 12, s.hammer.y + 14, 34, { rot: -0.9 + Math.min(1, k * 3) * 0.9 }); }
     drawParts(g, s.parts, now);
-    hearts(g, s.lives, 6, 1); pixText(g, `⏱ ${left}s`, CW / 2, 7, 14, left <= 10 ? '#ff8a8a' : '#fff'); pixText(g, `⭐ ${s.score}`, CW - 6, 7, 14, '#ffd166', '#000', 'right');
+    hearts(g, s.lives, 6, 1, D.lives);
+    drawNpc(g, NPC.farmer, s.npc, s.npcT, now); pixText(g, `⏱ ${left}s`, CW / 2, 7, 14, left <= 10 ? '#ff8a8a' : '#fff'); pixText(g, `⭐ ${s.score}`, CW - 6, 7, 14, '#ffd166', '#000', 'right');
     if (s.msg && now - s.msgT < 900) pixText(g, s.msg, CW / 2, 40, 20, s.msg[0] === '+' ? '#fff6a0' : '#ff8a8a');
   });
 
