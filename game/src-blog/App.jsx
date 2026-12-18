@@ -14,11 +14,15 @@ import { WORDS } from './words.js';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
+import IMG_BEACH from './img/beach.webp';
+import IMG_KHANG from './img/khang.png';
+import IMG_MARKET from './img/market.png';
+import IMG_CITY from './img/city.webp';
 const DEFAULT_ASSETS = {
-  daNangBeachBg: '',     // bãi biển & công viên Đà Nẵng (16:9)
-  khangPortrait: '',     // chân dung Khang (vuông)
-  localMarketSprite: '', // sạp chợ & món ăn địa phương — PNG tách nền (ngang)
-  busyStreetBg: ''       // phố đông & tòa nhà hiện đại (16:9)
+  daNangBeachBg: IMG_BEACH,     // bãi biển & công viên Đà Nẵng (16:9)
+  khangPortrait: IMG_KHANG,     // chân dung Khang (vuông)
+  localMarketSprite: IMG_MARKET, // sạp chợ & món ăn địa phương — PNG tách nền (ngang)
+  busyStreetBg: IMG_CITY       // phố đông & tòa nhà hiện đại (16:9)
 };
 const ASSET_INFO = {
   daNangBeachBg: { name: 'Biển & công viên Đà Nẵng', hint: 'Ảnh ngang 16:9 (vd 320x180)' },
@@ -321,11 +325,12 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h)); g.imageSmoothingEnabled = false;
 }
 
 /* ========================= TRANH PIXEL BÀI 12 ========================= */
@@ -420,7 +425,7 @@ function drawStreetLayer(p, t, k, imgs) {
   const a = imgs.busyStreetBg ? Math.min(1, k * 1.4) : 1;
   g.globalAlpha = a;
   if (!imgs.busyStreetBg) { R(0, 144, W, 36, '#3d4248'); for (let x = 0; x < W; x += 20) R(x + ((t / 30) % 20), 161, 10, 2, '#f4f4f4'); R(0, 144, W, 2, '#bfbfbf'); }
-  const n = Math.round(k * 16);
+  const n = imgs.busyStreetBg ? 0 : Math.round(k * 16);   // ảnh Gemini đã có sẵn xe cộ
   for (let i = 0; i < n; i++) {
     const lane = i % 2, sp = 0.03 + hash(i, 5) * 0.03, dir = lane ? -1 : 1, len = 360;
     let x = ((hash(5, i) * len + t * sp) % len); if (dir < 0) x = len - x; x -= 20;
@@ -506,6 +511,7 @@ function Intro({ onLesson, imgs }) {
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
       const I = imgsRef.current;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);   // canvas vẽ gấp đôi (640x360) cho ảnh nét hơn
       ctx.imageSmoothingEnabled = false;
       // tiếng sóng biển nhẹ ở cảnh biển
       if (started.current && (g.scene === 'title' || g.scene === 'likes')) { waveT += dt; if (waveT > 3200) { waveT = 0; Sound.play('wave'); } }
@@ -570,7 +576,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: khu phố của Khang ở Đà Nẵng" />
+        <canvas ref={cvRef} width={W * 2} height={H * 2} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: khu phố của Khang ở Đà Nẵng" />
         {scene === 'title' && <div className="absolute left-[33%] right-[2%] top-[6%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.4vw, 40px)' }}>KHANG'S BLOG:</p>
           <p className="text-white drop-shadow-[2px_2px_0_#000] mt-1" style={{ fontSize: 'min(5vw, 36px)' }}>MY NEIGHBOURHOOD</p>
