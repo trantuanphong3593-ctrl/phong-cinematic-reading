@@ -27,5 +27,16 @@ for a, b in [('          <VideoBox />\n', ''),
     assert a in s, a; s = s.replace(a, b)
 for bad in ['VideoBox', 'YT_', 'bride', 'IMG_ROOM']:
     if bad in s: print('CÒN', bad, s.count(bad))
+# Tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx chép vào src/Arena.jsx) — 18/12/2026
+ARENA = [
+  ("import Practice from './Practice.jsx';", "import Practice from './Practice.jsx';\nimport Arena from './Arena.jsx';"),
+  ("location.hash === '#luyen-tap' ? 'practice' : 'intro'", "location.hash === '#luyen-tap' ? 'practice' : location.hash === '#dau-truong' ? 'arena' : 'intro'"),
+  ("mode === 'practice' ? '#luyen-tap' : '#intro'", "mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : '#intro'"),
+  ("onClick={() => switchTo('practice')}>3. Luyện tập</button>", "onClick={() => switchTo('practice')}>3. Luyện tập</button>\n          <button type=\"button\" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>4. ⚔️<span className=\"hidden sm:inline\"> Đấu Trường</span><span className=\"hidden 2xl:inline\"> Hành Động</span></button>"),
+  ("          : mode === 'practice'", "          : mode === 'arena'\n            ? <Arena lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} bg={imgs[Object.keys(DEFAULT_ASSETS)[0]]} Sound={Sound} />\n          : mode === 'practice'"),
+]
+for a2, b2 in ARENA:
+    assert s.count(a2) == 1, a2; s = s.replace(a2, b2)
+import shutil; shutil.copy('/home/claude/phong-cinematic-reading/tools/Arena.jsx', 'src/Arena.jsx')
 open('src/App.jsx', 'w').write(s)
 print(len(s.splitlines()), 'dòng')
