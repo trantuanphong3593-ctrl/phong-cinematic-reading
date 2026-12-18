@@ -38,6 +38,13 @@ const AW = 320, AH = 180, AK = 2, GROUND = 152, Q_TIME = 15000, LOCK = 2000;
 const P_COL = [{ main: '#e63946', dark: '#9d1c26', light: '#ff8a8a', name: 'PLAYER 1' }, { main: '#2f80e0', dark: '#1b4f99', light: '#8cc4ff', name: 'PLAYER 2' }];
 const KEYS = [['1', '2', '3', '4'], ['7', '8', '9', '0']];
 const LETTERS = ['A', 'B', 'C', 'D'];
+/* Đấu với máy (máy là PLAYER 2 XANH): thời gian máy nghĩ (ms) và tỉ lệ máy chọn đúng */
+const LEVELS = [
+  { id: 'de', name: 'DỄ', icon: '🐣', min: 9000, max: 13000, acc: 0.5, note: 'máy nghĩ 9–13 giây, hay chọn sai' },
+  { id: 'tb', name: 'TRUNG BÌNH', icon: '🙂', min: 6000, max: 9500, acc: 0.7, note: 'máy nghĩ 6–9 giây' },
+  { id: 'kho', name: 'KHÓ', icon: '😤', min: 3500, max: 6000, acc: 0.85, note: 'máy nghĩ 3–6 giây, ít sai' },
+  { id: 'sieu', name: 'SIÊU KHÓ', icon: '👹', min: 1800, max: 3500, acc: 0.95, note: 'máy nghĩ 2–3 giây, gần như không sai' }
+];
 const rnd = (a, b) => a + Math.random() * (b - a);
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const plain = s => String(s).replace(/\*\*/g, '');
@@ -180,10 +187,14 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
   const [screen, setScreen] = useState('select');
   const [names, setNames] = useState(() => { try { return JSON.parse(localStorage.getItem('rq-arena-names')) || ['ĐỘI ĐỎ', 'ĐỘI XANH']; } catch (e) { return ['ĐỘI ĐỎ', 'ĐỘI XANH']; } });
   const [mode, setMode] = useState('tank');
+  const [vs, setVs] = useState(() => { try { return localStorage.getItem('rq-arena-vs') || '2p'; } catch (e) { return '2p'; } });   // '2p' | 'cpu'
+  const [level, setLevel] = useState(() => { try { return Math.min(3, +localStorage.getItem('rq-arena-level') || 0); } catch (e) { return 0; } });
+  const cpuRef = useRef({ on: false, lv: LEVELS[0] });
   const [q, setQ] = useState(null);
   const [hud, setHud] = useState({ hp: [100, 100], ult: [0, 0], lock: [0, 0], wrongI: [-1, -1], reveal: false, left: 15, winner: -1, msg: '' });
   const cvRef = useRef(null), bgRef = useRef(bg); bgRef.current = bg;
-  const S = useRef(null), timers = useRef([]), poolRef = useRef([]), namesRef = useRef(names); namesRef.current = names;
+  const S = useRef(null), timers = useRef([]), poolRef = useRef([]), namesRef = useRef(names);
+  const shownNames = vs === 'cpu' ? [names[0], `🤖 MÁY · ${LEVELS[level].name}`] : names; namesRef.current = shownNames;
   const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
   const clearT = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => () => clearT(), []);
@@ -192,16 +203,31 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     setHud(h => ({ ...h, hp: s.hp.slice(), ult: s.ult.slice(), lock: s.lock.slice(), ...extra }));
   }, []);
 
+  // Máy trả lời: đúng theo tỉ lệ của mức độ; sai thì chờ hết khoá rồi thử lại
+  const answerRef = useRef(null);
+  const cpuTry = (qid, delay) => later(delay, () => {
+    const s = S.current; if (!s || !s.open || s.over || s.qid !== qid || !cpuRef.current.on) return;
+    if (performance.now() < s.lock[1]) { cpuTry(qid, s.lock[1] - performance.now() + 50); return; }
+    const lv = cpuRef.current.lv, opts = s.q.opts, good = opts.indexOf(s.q.ans);
+    const bad = opts.map((_, i) => i).filter(i => i !== good);
+    const pick = Math.random() < lv.acc || !bad.length ? good : bad[Math.floor(Math.random() * bad.length)];
+    answerRef.current(1, pick, true);
+    if (pick !== good) cpuTry(qid, LOCK + rnd(lv.min, lv.max) * 0.4);
+  });
   const nextQuestion = useCallback(() => {
     const s = S.current; if (!s || s.over) return;
     if (!poolRef.current.length) poolRef.current = shuffle(pool0);
     const nq = poolRef.current.pop();
     s.q = nq; s.open = true; s.deadline = performance.now() + Q_TIME; s.lock = [0, 0]; s.lastTick = 99;
+    s.qid = (s.qid || 0) + 1;
+    if (cpuRef.current.on) { const lv = cpuRef.current.lv; cpuTry(s.qid, rnd(lv.min, lv.max)); }
     setQ(nq); sync({ wrongI: [-1, -1], reveal: false, left: 15, msg: '' });
   }, [pool0, sync]);
 
   const startBattle = useCallback(m => {
     clearT(); const md = m || mode; setMode(md);
+    cpuRef.current = { on: vs === 'cpu', lv: LEVELS[level] };
+    try { localStorage.setItem('rq-arena-vs', vs); localStorage.setItem('rq-arena-level', String(level)); } catch (e) { /* bỏ qua */ }
     try { localStorage.setItem('rq-arena-names', JSON.stringify(namesRef.current)); } catch (e) { /* bỏ qua */ }
     S.current = { mode: md, hp: [100, 100], hpShow: [100, 100], ult: [0, 0], lock: [0, 0], open: false, over: false, q: null, deadline: 0,
       proj: [], parts: [], shakeT: 0, shakeA: 0, flashT: 0, hitT: [0, 0], recoil: [0, 0], cast: [0, 0], beam: null, banner: { txt: 'READY?', t: performance.now(), col: '#fff' },
@@ -211,7 +237,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     sfx('ready');
     later(1100, () => { S.current.banner = { txt: 'FIGHT!', t: performance.now(), col: '#ffd166' }; sfx('fight'); });
     later(2000, () => nextQuestion());
-  }, [mode, pool0, sfx, nextQuestion]);
+  }, [mode, vs, level, pool0, sfx, nextQuestion]);
 
   const burst = (x, y, n, cols, sp = 1.6, size = 2) => { const s = S.current; for (let i = 0; i < n; i++) s.parts.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.3, sp * 0.4), life: rnd(400, 900), t0: performance.now(), col: cols[i % cols.length], size: Math.random() < 0.3 ? size + 1 : size, g: 0.05 }); };
   const posX = p => (S.current.mode === 'tank' ? (p ? 262 : 58) : (p ? 236 : 84));
@@ -247,8 +273,9 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     sync({});
   }, [sfx, sync]);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  const answer = useCallback((p, i) => {
+  const answer = useCallback((p, i, fromCpu) => {
     const s = S.current; if (!s || !s.open || s.over) return; const now = performance.now();
+    if (p === 1 && cpuRef.current.on && !fromCpu) return;
     if (now < s.lock[p] || i >= s.q.opts.length) return;
     if (s.q.opts[i] === s.q.ans) {
       s.open = false; attack(p);
@@ -262,6 +289,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     if (s.hp[p] <= 0) ko(p);
   }, [attack, sfx, sync, ko]);  // eslint-disable-line react-hooks/exhaustive-deps
 
+  answerRef.current = answer;
   // Khi 1 đòn đánh xong (đạn chạm / laser tắt) → câu tiếp theo
   const afterHit = useCallback(() => { later(900, () => { if (!S.current.over) nextQuestion(); }); }, [nextQuestion]);
   const afterRef = useRef(afterHit); afterRef.current = afterHit;
@@ -370,15 +398,27 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
   if (screen === 'select') return (
     <section className="max-w-4xl mx-auto p-3 sm:p-4" data-arena="select">
       <div className="border-4 border-white bg-black shadow-[8px_8px_0_#000] p-4">
-        <h2 className="font-pixel text-4xl sm:text-5xl text-center text-yellow-300 drop-shadow-[3px_3px_0_#c2410c] leading-none">⚔️ ĐẤU TRƯỜNG HÀNH ĐỘNG</h2>
+        <h2 data-vs-now={vs} className="font-pixel text-4xl sm:text-5xl text-center text-yellow-300 drop-shadow-[3px_3px_0_#c2410c] leading-none">⚔️ ĐẤU TRƯỜNG HÀNH ĐỘNG</h2>
         <p className="text-center text-slate-300 mt-2 text-[15px]">2 người / 2 đội thi trên cùng 1 màn hình · trả lời <b className="text-white">đúng và nhanh hơn</b> để tấn công · {pool0.length} câu hỏi từ bài học</p>
-        <div className="grid sm:grid-cols-2 gap-3 mt-4">
-          {[0, 1].map(p => (
-            <label key={p} className={`block border-4 p-2 ${p ? 'border-sky-400 bg-sky-950' : 'border-rose-400 bg-rose-950'}`}>
+        <div className="flex justify-center gap-2 mt-4" role="group" aria-label="Chọn đối thủ">
+          {[['2p', '👥 2 NGƯỜI / 2 ĐỘI'], ['cpu', '🤖 ĐẤU VỚI MÁY']].map(([v, t]) => <button key={v} type="button" data-vs={v} aria-pressed={vs === v} onClick={() => { sfx('click'); setVs(v); }}
+            className={`font-pixel text-2xl min-h-[48px] px-3 border-4 ${vs === v ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-slate-800 text-white border-slate-500'}`}>{t}</button>)}
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3 mt-3">
+          {[0, 1].map(p => (p === 1 && vs === 'cpu')
+            ? <div key={p} className="border-4 p-2 border-sky-400 bg-sky-950" data-cpu>
+                <span className="font-pixel text-2xl text-sky-300">PLAYER 2 🔵 XANH · 🤖 MÁY</span>
+                <div className="grid grid-cols-2 gap-1 mt-1">
+                  {LEVELS.map((lv, k) => <button key={lv.id} type="button" data-level={lv.id} aria-pressed={level === k} onClick={() => { sfx('click'); setLevel(k); }}
+                    className={`font-pixel text-xl min-h-[44px] px-2 border-2 ${level === k ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-black text-white border-sky-400'}`}>{lv.icon} {lv.name}</button>)}
+                </div>
+                <p className="text-[13px] text-sky-100 mt-1">Mức {LEVELS[level].name}: {LEVELS[level].note}.</p>
+              </div>
+            : <label key={p} className={`block border-4 p-2 ${p ? 'border-sky-400 bg-sky-950' : 'border-rose-400 bg-rose-950'}`}>
               <span className={`font-pixel text-2xl ${p ? 'text-sky-300' : 'text-rose-300'}`}>{P_COL[p].name} {p ? '🔵 XANH' : '🔴 ĐỎ'} · phím {KEYS[p].join(' ')}</span>
               <input data-name={p} value={names[p]} maxLength={14} onChange={e => { const n = names.slice(); n[p] = e.target.value.toUpperCase(); setNames(n); }}
                 className="mt-1 w-full font-pixel text-2xl bg-black text-white border-2 border-white px-2 min-h-[44px]" aria-label={`Tên đội ${p + 1}`} />
-            </label>))}
+            </label>)}
         </div>
         <p className="font-pixel text-2xl text-white mt-4 text-center">CHỌN CHẾ ĐỘ CHIẾN ĐẤU</p>
         <div className="grid sm:grid-cols-2 gap-3 mt-2">
@@ -406,16 +446,16 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     const base = p ? 'bg-sky-700 hover:bg-sky-600 border-sky-300' : 'bg-rose-700 hover:bg-rose-600 border-rose-300';
     const st = hud.reveal && ok ? 'bg-emerald-500 border-emerald-200 text-black' : hud.wrongI[p] === i ? 'bg-slate-700 border-slate-500 line-through opacity-70' : base;
     return (
-      <button key={i} type="button" data-p={p} data-i={i} data-ok={ok ? 1 : 0} disabled={!q || hud.reveal || hud.winner >= 0}
+      <button key={i} type="button" data-p={p} data-i={i} data-ok={ok ? 1 : 0} disabled={!q || hud.reveal || hud.winner >= 0 || (p === 1 && vs === 'cpu')}
         onClick={() => answer(p, i)} aria-label={`${P_COL[p].name} chọn ${LETTERS[i]}`}
         className={`w-full text-left border-2 px-2 py-1 min-h-[44px] text-white text-[14px] sm:text-[16px] leading-tight flex gap-2 items-center disabled:cursor-default ${st} ${locked ? 'opacity-40' : ''}`}>
         <span className="font-pixel text-xl bg-black/50 px-1 shrink-0">{KEYS[p][i]}·{LETTERS[i]}</span><span>{q ? plain(q.opts[i]) : '…'}</span>
       </button>);
   };
   return (
-    <section className="max-w-5xl mx-auto sm:p-3" data-arena="battle" data-hp1={hud.hp[0]} data-hp2={hud.hp[1]} data-ult1={hud.ult[0]} data-ult2={hud.ult[1]} data-winner={hud.winner}>
+    <section className="max-w-5xl mx-auto sm:p-3" data-arena="battle" data-vs={vs} data-hp1={hud.hp[0]} data-hp2={hud.hp[1]} data-ult1={hud.ult[0]} data-ult2={hud.ult[1]} data-winner={hud.winner}>
       <div className="relative w-full mx-auto aspect-video bg-black border-4 border-white shadow-[8px_8px_0_#000]" style={{ maxWidth: 'max(320px, calc((100dvh - 340px) * 16 / 9))' }}>
-        <canvas ref={cvRef} width={AW * AK} height={AH * AK} className="w-full h-full block pixelated" role="img" aria-label={`Đấu trường: ${names[0]} ${hud.hp[0]} HP, ${names[1]} ${hud.hp[1]} HP`} />
+        <canvas ref={cvRef} width={AW * AK} height={AH * AK} className="w-full h-full block pixelated" role="img" aria-label={`Đấu trường: ${shownNames[0]} ${hud.hp[0]} HP, ${shownNames[1]} ${hud.hp[1]} HP`} />
         {hud.winner >= 0 && <div className="absolute inset-x-0 bottom-[8%] flex justify-center gap-3" data-end>
           <button type="button" className={`${pix} text-2xl px-4 min-h-[48px] bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]`} onClick={() => { sfx('click'); startBattle(mode); }}>🔁 ĐẤU LẠI</button>
           <button type="button" className={`${pix} text-2xl px-4 min-h-[48px] bg-slate-800 text-white shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]`} onClick={() => { sfx('click'); clearT(); setScreen('select'); }}>🎮 CHỌN CHẾ ĐỘ</button>
@@ -432,7 +472,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
           {[0, 1].map(p => (
             <div key={p} className={`border-2 p-1 sm:p-2 ${p ? 'border-sky-400' : 'border-rose-400'}`}>
-              <p className={`font-pixel text-lg leading-none mb-1 ${p ? 'text-sky-300 text-right' : 'text-rose-300'}`}>{p ? '🔵' : '🔴'} {names[p]} · {KEYS[p].slice(0, n).join(' ')}</p>
+              <p className={`font-pixel text-lg leading-none mb-1 ${p ? 'text-sky-300 text-right' : 'text-rose-300'}`}>{p ? '🔵' : '🔴'} {shownNames[p]}{p === 1 && vs === 'cpu' ? '' : ` · ${KEYS[p].slice(0, n).join(' ')}`}</p>
               <div className="flex flex-col gap-1">{Array.from({ length: n }, (_, i) => optBtn(p, i))}</div>
             </div>))}
         </div>
