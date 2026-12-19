@@ -17,12 +17,13 @@ import * as FX_THUD from '../pixelfx/fx/impacts/blunt-hit.js';
 /* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
 import RED_IMG from './img/red.png';
 import BLUE_IMG from './img/blue.png';
-import KEEPER_IMG from './img/keeper.png';   // Canva MAHeK2U4VA4: 0 thủ môn đứng, 1 thủ môn bay người sang phải, 2 cúp vàng
-const SHEET = typeof Image === 'undefined' ? [] : [RED_IMG, BLUE_IMG, KEEPER_IMG].map(src => { const im = new Image(); im.src = src; return im; });
+import KEEPER_IMG from './img/keeper.png';
+import PEN_IMG from './img/pen.png';       // Canva MAHeLiw_mWw (sau lưng): 0 áo đỏ số 7 đứng, 1 số 7 sút chân phải (đứng bên trái bóng), 2 áo xanh nhạt số 10 đứng, 3 số 10 sút chân trái (đứng bên phải bóng)   // Canva MAHeK2U4VA4: 0 thủ môn đứng, 1 thủ môn bay người sang phải, 2 cúp vàng
+const SHEET = typeof Image === 'undefined' ? [] : [RED_IMG, BLUE_IMG, KEEPER_IMG, PEN_IMG].map(src => { const im = new Image(); im.src = src; return im; });
 /* vẽ ô k của đội t: tâm dưới (cx, by), cao h; trả false nếu ảnh chưa nạp (dùng hình vẽ tay) */
 function spr(g, t, k, cx, by, h, o = {}) {
   const im = SHEET[t]; if (!im || !im.complete || !im.naturalWidth) return false;
-  const cw = im.naturalWidth / (t === 2 ? 3 : 5), ch = im.naturalHeight, w = cw * h / ch;
+  const cw = im.naturalWidth / (t === 2 ? 3 : t === 3 ? 4 : 5), ch = im.naturalHeight, w = cw * h / ch;
   g.save(); g.translate(cx, by); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.alpha != null) g.globalAlpha = o.alpha;
   g.imageSmoothingEnabled = true; g.drawImage(im, k * cw, 0, cw, ch, -w / 2, -h, w, h); g.restore(); return true;
 }
@@ -387,9 +388,9 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     const B = s.ball; let bx = 160, by = 158, bs = 1;
     if (B) { const k = Math.min(1, (now - B.t0) / B.dur), e = B.saved ? Math.min(k, 0.85) : k; bx = B.x0 + (B.x - B.x0) * e; by = B.y0 + (B.y - B.y0) * e - Math.sin(e * Math.PI) * 18; bs = 1 - 0.45 * e; if (B.saved && k >= 0.85) { const r = (k - 0.85) / 0.15; by += r * 20; bx += (B.x < 160 ? -1 : 1) * r * 10; } }
     // cầu thủ sút (nhìn từ sau lưng)
-    const kk = s.kickT && now - s.kickT < 300;
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(140, 172, 26, 3);
-    spr(g, s.turn, 0, kk ? 157 : 152, 176, 48, { rot: kk ? -0.12 : 0 }) || player(g, kk ? 156 : 152, 174, COL[s.turn], now, kk ? 'kick' : 'back', { s: 1.5 });
+    const kk = s.kickT && now - s.kickT < 550;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(s.turn ? 154 : 140, 172, 26, 3);
+    spr(g, 3, s.turn * 2 + (kk ? 1 : 0), s.turn ? (kk ? 164 : 168) : (kk ? 156 : 152), 176, 50) || player(g, kk ? 156 : 152, 174, COL[s.turn], now, kk ? 'kick' : 'back', { s: 1.5 });
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(bx - 3 * bs, (B ? Math.max(by, B.y) : 158) + 3, 6 * bs, 2);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 3.2 * bs, 0, 7); g.fill(); g.fillStyle = '#222'; g.fillRect(bx - 1 * bs, by - 1 * bs, 2 * bs, 2 * bs);
     // bảng tỷ số + chấm từng lượt

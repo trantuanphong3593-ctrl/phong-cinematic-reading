@@ -22,6 +22,7 @@ def keyed(src):
     return a.astype(np.uint8), al
 def strip(name, n):
     a, al = keyed(D + name + '_raw.png')
+    if name == 'pen': al[68:81, 18:29] = False   # xoá quả bóng vẽ sẵn dưới chân ô 0 (game tự vẽ bóng)
     if name in ('red', 'blue', 'keeper'):   # bỏ vệt bóng mảnh dưới chân (cao ≤ 3 px)
         lab, k = ndimage.label(al)
         for i, sl in enumerate(ndimage.find_objects(lab), 1):
@@ -43,10 +44,13 @@ def strip(name, n):
         ys = np.where(al[:, x0:x1].any(1))[0]; objs.append(rgba[ys.min():ys.max() + 1, x0:x1])
     cw = max(o.shape[1] for o in objs) + 2; ch = max(o.shape[0] for o in objs) + 1; out = np.zeros((ch, cw * n, 4), np.uint8)
     for i, o in enumerate(objs): h, w = o.shape[:2]; xx = i * cw + (cw - w) // 2; out[ch - h - 1:ch - 1, xx:xx + w] = o
-    oo = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'juice', 'img') + '/') if name in ('pets1', 'pets2', 'eggs') else (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sports', 'img') + '/') if name in ('red', 'blue', 'keeper') else O; os.makedirs(oo, exist_ok=True)
+    oo = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'juice', 'img') + '/') if name in ('pets1', 'pets2', 'eggs') else (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sports', 'img') + '/') if name in ('red', 'blue', 'keeper', 'pen') else O; os.makedirs(oo, exist_ok=True)
+    if name == 'pen':   # số 10 sút chân TRÁI: lật ngang ô 3, rồi lật lại riêng vùng số áo cho số 10 không bị ngược
+        f = out[:, 3 * cw:4 * cw][:, ::-1].copy(); x0, x1 = cw - 31, cw - 20; f[14:25, x0:x1] = f[14:25, x0:x1][:, ::-1].copy(); out[:, 3 * cw:4 * cw] = f
     Image.fromarray(out, 'RGBA').save(oo + name + '.png'); print(name, out.shape[1], out.shape[0])
 # Thú cưng & trứng gacha (19/12 tối): pets1 (MAHeKgXo7pA, nền tím: mèo, corgi, rùa, cú, rồng con), pets2 (MAHeKvqXYZw, nền xanh: cá mập, cáo lửa, phượng hoàng, kỳ lân),
 #   eggs (MAHeKvHzEM4, nền xanh: trứng đồng, bạc, vàng, kim cương) → tools/juice/img/
+# Đá luân lưu (19/12 22h): pen (MAHeLiw_mWw, nền xanh, sau lưng): áo đỏ số 7 đứng, số 7 sút, áo xanh nhạt số 10 đứng, số 10 sút (lật thành chân trái) → tools/sports/img/pen.png
 # Đấu Trường Thể Thao (19/12 tối): keeper (MAHeK2U4VA4: thủ môn đứng, thủ môn bay người sang phải, cúp vàng) · red (MAHeK7SQNo4) / blue (MAHeKyfSp3A), nền xanh: cầu thủ sút phạt (sau lưng), chạy A, chạy B, ném rổ, đứng → tools/sports/img/
-for nm, n in [('mobs2', 4), ('boss2', 2), ('towers2', 3), ('pets1', 5), ('pets2', 4), ('eggs', 4), ('red', 5), ('blue', 5), ('keeper', 3)]:
+for nm, n in [('mobs2', 4), ('boss2', 2), ('towers2', 3), ('pets1', 5), ('pets2', 4), ('eggs', 4), ('red', 5), ('blue', 5), ('keeper', 3), ('pen', 4)]:
     if os.path.exists(D + nm + '_raw.png'): strip(nm, n)
