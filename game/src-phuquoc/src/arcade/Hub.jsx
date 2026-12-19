@@ -15,8 +15,8 @@ const GAMES = [
   { id: 'whack', C: Whack, icon: '🔨', name: 'ĐẬP CHUỘT TỪ VỰNG', en: 'WHACK-A-MOLE', desc: '60 giây! Đập thật nhanh chú chuột cầm biển đáp án đúng, đập nhầm mất tim.', col: 'from-amber-700 to-amber-950', unit: '' }
 ];
 
-export default function Arcade({ lessonId, questions, vocab, Sound, sentences }) {
-  setLesson(sentences, vocab);
+export default function Arcade({ lessonId, questions, vocab, Sound, sentences, evIdx = true }) {
+  setLesson(sentences, vocab, evIdx);
   const [game, setGame] = useState(null), [ver, setVer] = useState(0), [mode, setMode] = useState('q');
   const [level, setLevel] = useState(() => { try { return Math.min(3, +localStorage.getItem('rq-arcade-level') || 0); } catch (e) { return 0; } });
   const pickLv = k => { sfx('click'); setLevel(k); try { localStorage.setItem('rq-arcade-level', String(k)); } catch (e) { /* bỏ qua */ } };
