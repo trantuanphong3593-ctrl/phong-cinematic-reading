@@ -5,8 +5,32 @@
    Phím: TEAM RED 1 2 3 4 · TEAM BLUE 7 8 9 0 (chọn góc sút: 1 2 3 / 7 8 9). Âm thanh Web Audio tự tổng hợp, tắt theo nút 🔊 của bài. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Juice } from '../juice/Juice.jsx';
+/* Hiệu ứng pixel: thư viện pixelfx (MIT, github.com/patch-gg/pixelfx) — bản chép một phần trong ./pixelfx */
+import { createFrame, clearFrame, createFx, composite } from './pixelfx/core/index.js';
+import * as FX_POW from './pixelfx/fx/explosions/cartoon-pow.js';
+import * as FX_FIREWORK from './pixelfx/fx/explosions/firework-burst.js';
+import * as FX_BURST from './pixelfx/fx/pickups/collect-burst.js';
+import * as FX_FIREBALL from './pixelfx/fx/fire/fireball.js';
+import * as FX_CONFETTI from './pixelfx/fx/ui/confetti.js';
+import * as FX_POOF from './pixelfx/fx/spawn/poof.js';
+import * as FX_THUD from './pixelfx/fx/impacts/blunt-hit.js';
+/* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
+import RED_IMG from './img/red.png';
+import BLUE_IMG from './img/blue.png';
+const SHEET = typeof Image === 'undefined' ? [] : [RED_IMG, BLUE_IMG].map(src => { const im = new Image(); im.src = src; return im; });
+/* vẽ ô k của đội t: tâm dưới (cx, by), cao h; trả false nếu ảnh chưa nạp (dùng hình vẽ tay) */
+function spr(g, t, k, cx, by, h, o = {}) {
+  const im = SHEET[t]; if (!im || !im.complete || !im.naturalWidth) return false;
+  const cw = im.naturalWidth / 5, ch = im.naturalHeight, w = cw * h / ch;
+  g.save(); g.translate(cx, by); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.alpha != null) g.globalAlpha = o.alpha;
+  g.imageSmoothingEnabled = true; g.drawImage(im, k * cw, 0, cw, ch, -w / 2, -h, w, h); g.restore(); return true;
+}
+const TEAM_PAL = [['#3a0610', '#8d1b24', '#e63946', '#ff8a8a', '#ffd6d6', '#ffffff'], ['#06183a', '#173f86', '#2f7ff0', '#8ec5ff', '#d6ecff', '#ffffff']];
+const GOLD_PAL = ['#4a2c08', '#86520c', '#c48412', '#f0b424', '#ffe066', '#fff6c4', '#ffffff'];
 
 const AW = 320, AH = 180, AK = 2;
+const FXF = createFrame(AW, AH), FXI = typeof ImageData === 'undefined' ? null : new ImageData(AW, AH);
+const FXC = typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: AW, height: AH });
 const LEVELS = [
   { id: 'de', name: 'DỄ', icon: '🐣', min: 7000, max: 10000, acc: 0.5, note: 'máy nghĩ 7–10 giây, hay chọn sai' },
   { id: 'tb', name: 'TRUNG BÌNH', icon: '🙂', min: 4500, max: 7500, acc: 0.7, note: 'máy nghĩ 4–7 giây' },
@@ -161,6 +185,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const tName = t => (cpu && t === 1 ? `🤖 ${names[1]}` : names[t]);
   const floatT = (s, x, y, col, size = 20) => G.current && G.current.floats.push({ s, x, y, col, size, t0: performance.now() });
   const hype = v => { if (G.current) G.current.hype = Math.min(1, G.current.hype + v); };
+  /* thêm 1 hiệu ứng pixelfx: follow() trả vị trí mới mỗi khung (bám theo bóng / người chạy); life = giây rồi cho tắt dần */
+  const addFx = (mod, o = {}, follow = null, life = 0) => { const s = G.current; if (!s) return; s.fx.push({ fx: createFx(mod, { seed: Math.floor(Math.random() * 999), ...o }), follow, life, age: 0 }); };
   const sync = () => setUi(u => ({ ...u, ...(G.current ? { score: G.current.score.slice(), tick: (u.tick || 0) + 1 } : {}) }));
 
   /* ---------- Bắt đầu ---------- */
@@ -173,13 +199,14 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       // đua chạy
       pos: [0, 0], show: [0, 0], stun: [0, 0], boostT: [0, 0],
       // bóng rổ
-      qn: 0, streak: [0, 0], fire: [false, false], shots: [], swish: [0, 0] };
+      qn: 0, streak: [0, 0], fire: [false, false], shots: [], swish: [0, 0], fx: [] };
     setScreen('game'); setUi({ score: [0, 0] }); sfx('whistle');
     later(700, () => newQuestion());
   };
   const finish = winner => {
     const s = G.current; if (!s || s.over) return; s.over = true; s.winner = winner; clearAll();
-    sfx('whistle3'); later(900, () => { sfx('fanfare'); if (!(cpu && winner === 1)) Juice.win(); });
+    sfx('whistle3'); later(900, () => { sfx('fanfare'); if (!(cpu && winner === 1)) Juice.win();
+      if (winner < 2) { addFx(FX_CONFETTI, { x: 160, y: 178 }); addFx(FX_FIREWORK, { x: 80, y: 110 }); later(700, () => addFx(FX_FIREWORK, { x: 240, y: 110, palette: TEAM_PAL[winner] })); } });
     later(500, () => { setScreen('over'); setUi(u => ({ ...u, q: null, aim: false, score: s.score.slice() })); });
   };
 
@@ -228,6 +255,10 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     s.kickT = performance.now(); sfx('kick');
     later(650, () => {
       const r = s.ball.res; s.kicks[t].push(r === 'goal' ? 'G' : 'X');
+      const bx = s.ball.x, by = s.ball.y;
+      if (r === 'goal') { addFx(FX_BURST, { x: bx, y: by + 6, palette: TEAM_PAL[t] }); addFx(FX_FIREWORK, { x: rnd(40, 280), y: 82, palette: TEAM_PAL[t] }); }
+      else if (r === 'save') addFx(FX_POW, { x: bx, y: by + 10 });
+      else addFx(FX_POOF, { x: bx, y: by + 8 });
       if (r === 'goal') { s.score[t]++; s.net = performance.now(); sfx('net'); later(80, () => sfx('bigcheer')); floatT('GOAL!', 160, 70, '#ffd60a', 34); hype(0.8); }
       else if (r === 'save') { sfx('save'); later(100, () => sfx('cheer')); floatT('SAVED!', 160, 70, '#7df9ff', 28); hype(0.4); }
       else { sfx('miss'); sfx('boo'); floatT('MISS!', 160, 70, '#ff8a8a', 30); }
@@ -255,8 +286,9 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     if (ok) {
       const first = s.firstRight < 0; if (first) s.firstRight = t;
       s.pos[t] = Math.min(100, s.pos[t] + (first ? 14 : 7)); s.boostT[t] = now; sfx(first ? 'turbo' : 'correct');
+      if (first) addFx(FX_FIREBALL, { radius: 4, light: 0.8 }, () => ({ x: 30 + s.show[t] * 2.5 - 2, y: (t ? 150 : 114) - 12 }), 0.9);
       floatT(first ? 'TURBO!' : '+7m', 40 + s.show[t] * 2.5, t ? 128 : 92, first ? '#ffd60a' : '#9be7ff', first ? 24 : 16); hype(first ? 0.5 : 0.2);
-    } else { s.stun[t] = now + 1500; sfx('trip'); floatT('VẤP NGÃ!', 40 + s.show[t] * 2.5, t ? 128 : 92, '#ff8a8a', 18); }
+    } else { s.stun[t] = now + 1500; sfx('trip'); addFx(FX_THUD, { x: 30 + s.show[t] * 2.5 + 4, y: t ? 150 : 114 }); floatT('VẤP NGÃ!', 40 + s.show[t] * 2.5, t ? 128 : 92, '#ff8a8a', 18); }
     if (s.answered[0] && s.answered[1]) later(900, newQuestion);
   };
   /* ---------- 🏀 Bóng rổ ---------- */
@@ -264,7 +296,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     const s = G.current;
     if (ok) {
       s.streak[t]++; const onFire = s.streak[t] >= 3; if (onFire && !s.fire[t]) { s.fire[t] = true; floatT('🔥 ON FIRE!', t ? 240 : 80, 60, '#ff7b00', 22); sfx('fire'); }
-      s.shots.push({ t, make: true, fire: s.fire[t], pts: s.fire[t] ? 3 : 2, t0: performance.now(), dur: 900 }); sfx('throw');
+      const shot = { t, make: true, fire: s.fire[t], pts: s.fire[t] ? 3 : 2, t0: performance.now(), dur: 900 }; s.shots.push(shot); sfx('throw');
+      if (shot.fire) addFx(FX_FIREBALL, { radius: 3, light: 0.7 }, () => shot.cur, 0.9);
     } else { s.streak[t] = 0; s.fire[t] = false; s.shots.push({ t, make: false, t0: performance.now(), dur: 900 }); sfx('throw'); }
     if (s.answered[0] && s.answered[1]) later(1500, endBasQ);
   };
@@ -313,6 +346,13 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       const g = cv.getContext('2d'), now = performance.now(), dt = Math.min(50, now - last); last = now;
       g.setTransform(AK, 0, 0, AK, 0, 0); g.imageSmoothingEnabled = false; s.hype = Math.max(0.15, s.hype - dt / 4000);
       if (s.sport === 'pen') drawPen(g, s, now); else if (s.sport === 'run') drawRun(g, s, now, dt); else drawBas(g, s, now);
+      // lớp hiệu ứng pixelfx (vẽ vào khung 320×180 riêng rồi chồng lên)
+      if (s.fx && s.fx.length) {
+        clearFrame(FXF);
+        s.fx.forEach(o => { o.age += dt / 1000; if (o.follow) { const p = o.follow(); if (p) Object.assign(o.fx.options, p); } if (o.life && o.age > o.life) o.fx.stop(); o.fx.update(dt / 1000); o.fx.draw(FXF); });
+        s.fx = s.fx.filter(o => !o.fx.done());
+        composite(FXF, FXI.data, null); FXC.getContext('2d').putImageData(FXI, 0, 0); g.drawImage(FXC, 0, 0);
+      }
       // chữ bay
       s.floats = s.floats.filter(f => now - f.t0 < 1300);
       s.floats.forEach(f => { const k = (now - f.t0) / 1300; g.globalAlpha = 1 - k * k; txt(g, f.s, f.x, f.y - k * 26, f.size * (k < 0.12 ? 0.6 + k * 3.3 : 1), f.col); g.globalAlpha = 1; });
@@ -343,7 +383,9 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     const B = s.ball; let bx = 160, by = 158, bs = 1;
     if (B) { const k = Math.min(1, (now - B.t0) / B.dur), e = B.saved ? Math.min(k, 0.85) : k; bx = B.x0 + (B.x - B.x0) * e; by = B.y0 + (B.y - B.y0) * e - Math.sin(e * Math.PI) * 18; bs = 1 - 0.45 * e; if (B.saved && k >= 0.85) { const r = (k - 0.85) / 0.15; by += r * 20; bx += (B.x < 160 ? -1 : 1) * r * 10; } }
     // cầu thủ sút (nhìn từ sau lưng)
-    const kk = s.kickT && now - s.kickT < 300; player(g, kk ? 156 : 152, 174, COL[s.turn], now, kk ? 'kick' : 'back', { s: 1.5 });
+    const kk = s.kickT && now - s.kickT < 300;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(140, 172, 26, 3);
+    spr(g, s.turn, 0, kk ? 157 : 152, 176, 48, { rot: kk ? -0.12 : 0 }) || player(g, kk ? 156 : 152, 174, COL[s.turn], now, kk ? 'kick' : 'back', { s: 1.5 });
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(bx - 3 * bs, (B ? Math.max(by, B.y) : 158) + 3, 6 * bs, 2);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 3.2 * bs, 0, 7); g.fill(); g.fillStyle = '#222'; g.fillRect(bx - 1 * bs, by - 1 * bs, 2 * bs, 2 * bs);
     // bảng tỷ số + chấm từng lượt
@@ -352,7 +394,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       const r = s.kicks[t][i], x = t ? AW - 112 + i * 9 : 8 + i * 9, y = 20;
       g.fillStyle = r === 'G' ? '#2bff88' : r === 'X' ? '#ff3d3d' : '#555'; g.fillRect(x, y, 6, 6); g.fillStyle = '#000'; g.fillRect(x, y + 6, 6, 1);
     }
-    if (!s.over && s.phase !== 'fly') txt(g, `⚽ ${tName(s.turn)} SÚT`, 160, 128, 13, COL[s.turn].light);
+    if (!s.over && s.phase !== 'fly') txt(g, `⚽ ${tName(s.turn)} SÚT`, 160, 33, 12, COL[s.turn].light);
   }
   function drawRun(g, s, now, dt) {
     crowd(g, 16, 70, now, s.hype);
@@ -366,7 +408,9 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       const moving = s.show[t] < s.pos[t] - 0.05, stunned = now < s.stun[t], x = X(s.show[t]), y = t ? 150 : 114;
       if (moving && now - s.boostT[t] < 900) { for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 14 - k * 6, y - 18 + k * 4, 8, 1); } if (Math.random() < 0.5) s.parts.push({ x: x - 6, y: y - 2, vx: -0.4, vy: -0.1, c: '#d9a07a', t0: now, life: 400 }); }
       if (moving && Math.floor(now / 140) !== Math.floor((now - dt) / 140)) sfx('step');
-      player(g, x, y, COL[t], now, stunned ? 'fall' : moving || !s.over ? 'run' : 'stand', { s: 1.3, ph: t * 2, skin: t ? 2 : 0 });
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 9, y - 1, 18, 2);
+      const fr = 1 + (Math.floor((now + t * 70) / (moving ? 90 : 160)) % 2);
+      spr(g, t, fr, x, stunned ? y + 2 : y + 1, 40, { rot: stunned ? 1.35 : 0 }) || player(g, x, y, COL[t], now, stunned ? 'fall' : moving || !s.over ? 'run' : 'stand', { s: 1.3, ph: t * 2, skin: t ? 2 : 0 });
       if (stunned) txt(g, '💫', x + 6, y - 30, 10, '#fff');
       if (!s.over && before < 100 && s.show[t] >= 100 && s.winner < 0) { floatT('🏁 VỀ ĐÍCH!', X(100) - 20, y - 30, '#ffd60a', 18); finish(t); }
     }
@@ -388,7 +432,9 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     });
     // cầu thủ + bóng bay
     const SH = [{ x: 108, y: 160 }, { x: AW - 108, y: 160 }];
-    for (let t = 0; t < 2; t++) { const sh = s.shots.some(o => o.t === t && now - o.t0 < 300); player(g, SH[t].x, SH[t].y, COL[t], now, sh ? 'shoot' : 'stand', { s: 1.4, flip: t === 0, skin: t ? 3 : 1 });
+    for (let t = 0; t < 2; t++) { const sh = s.shots.some(o => o.t === t && now - o.t0 < 300);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(SH[t].x - 10, SH[t].y - 1, 20, 3);
+      spr(g, t, sh ? 3 : 4, SH[t].x, SH[t].y + 1 - (sh ? 6 : 0), sh ? 54 : 46) || player(g, SH[t].x, SH[t].y, COL[t], now, sh ? 'shoot' : 'stand', { s: 1.4, flip: t === 0, skin: t ? 3 : 1 });
       if (s.fire[t]) { for (let k = 0; k < 3; k++) { g.fillStyle = k ? '#ffd166' : '#ff5a1c'; g.fillRect(SH[t].x - 4 + rnd(-3, 3), SH[t].y - 44 - rnd(0, 6), 2, 3); } } }
     s.shots = s.shots.filter(o => now - o.t0 < o.dur + 600);
     s.shots.forEach(o => {
@@ -396,10 +442,12 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       let x = st.x + (ex - st.x) * k, y = st.y - 40 + (ey - st.y + 40) * k - Math.sin(k * Math.PI) * 50;
       if (k >= 1) { const r = Math.min(1, (now - o.t0 - o.dur) / 600); if (o.make) { y = ey + r * 30; x = ex; } else { x = ex + (o.t ? -1 : 1) * r * 30; y = ey - Math.sin(r * Math.PI) * 14 + r * 40; } }
       if (k >= 1 && !o.done) { o.done = true; const S = G.current;
+        addFx(o.make ? FX_BURST : FX_POOF, o.make ? { x: h.x, y: h.y + 4, palette: o.fire ? GOLD_PAL : TEAM_PAL[o.t] } : { x: ex, y: ey + 4 });
         if (o.make) { S.score[o.t] += o.pts; S.swish[o.t] = now; sfx('swish'); later(60, () => sfx('cheer')); floatT(o.fire ? 'FIRE SWISH! +3' : 'SWISH! +2', h.x + (o.t ? -40 : 40), 70, o.fire ? '#ff7b00' : '#ffd60a', 18); hype(0.6); }
         else { sfx('rim'); floatT('MISS!', h.x + (o.t ? -40 : 40), 70, '#ff8a8a', 18); }
         sync(); }
       if (o.fire && k < 1) for (let i = 1; i < 5; i++) { const kk = Math.max(0, k - i * 0.03), tx = st.x + (ex - st.x) * kk, ty = st.y - 40 + (ey - st.y + 40) * kk - Math.sin(kk * Math.PI) * 50; g.globalAlpha = 0.6 - i * 0.12; g.fillStyle = i % 2 ? '#ffd166' : '#ff5a1c'; g.fillRect(tx - 2, ty - 2, 4, 4); g.globalAlpha = 1; }
+      o.cur = { x, y, angle: Math.atan2(y - (o.py ?? y), x - (o.px ?? x - 1)) }; o.px = x; o.py = y;
       g.fillStyle = o.fire ? '#ff5a1c' : '#e8772e'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); g.fillStyle = '#4a2008'; g.fillRect(x - 3.5, y - 0.5, 7, 1); g.fillRect(x - 0.5, y - 3.5, 1, 7);
     });
     board(g, names, s.score[0], s.score[1], `CÂU ${Math.min(s.qn + 1, Math.max(8, s.qn + 1))}/8`, now);

@@ -21,7 +21,12 @@ def keyed(src):
         ed = al & ~ndimage.binary_erosion(al); al &= ~(ed & (a[..., 1] - a[..., 0] > 30) & (a[..., 1] - a[..., 2] > 30) & (bg[1] > 200))   # viền xanh lá (nền xanh)
     return a.astype(np.uint8), al
 def strip(name, n):
-    a, al = keyed(D + name + '_raw.png'); col = al.sum(0) > 0; segs = []; x = 0
+    a, al = keyed(D + name + '_raw.png')
+    if name in ('red', 'blue', 'keeper'):   # bỏ vệt bóng mảnh dưới chân (cao ≤ 3 px)
+        lab, k = ndimage.label(al)
+        for i, sl in enumerate(ndimage.find_objects(lab), 1):
+            if sl[0].stop - sl[0].start <= 3: al[lab == i] = False
+    col = al.sum(0) > 0; segs = []; x = 0
     while x < len(col):
         if col[x]:
             x0 = x
@@ -38,9 +43,10 @@ def strip(name, n):
         ys = np.where(al[:, x0:x1].any(1))[0]; objs.append(rgba[ys.min():ys.max() + 1, x0:x1])
     cw = max(o.shape[1] for o in objs) + 2; ch = max(o.shape[0] for o in objs) + 1; out = np.zeros((ch, cw * n, 4), np.uint8)
     for i, o in enumerate(objs): h, w = o.shape[:2]; xx = i * cw + (cw - w) // 2; out[ch - h - 1:ch - 1, xx:xx + w] = o
-    oo = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'juice', 'img') + '/') if name in ('pets1', 'pets2', 'eggs') else O; os.makedirs(oo, exist_ok=True)
+    oo = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'juice', 'img') + '/') if name in ('pets1', 'pets2', 'eggs') else (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sports', 'img') + '/') if name in ('red', 'blue', 'keeper') else O; os.makedirs(oo, exist_ok=True)
     Image.fromarray(out, 'RGBA').save(oo + name + '.png'); print(name, out.shape[1], out.shape[0])
 # Thú cưng & trứng gacha (19/12 tối): pets1 (MAHeKgXo7pA, nền tím: mèo, corgi, rùa, cú, rồng con), pets2 (MAHeKvqXYZw, nền xanh: cá mập, cáo lửa, phượng hoàng, kỳ lân),
 #   eggs (MAHeKvHzEM4, nền xanh: trứng đồng, bạc, vàng, kim cương) → tools/juice/img/
-for nm, n in [('mobs2', 4), ('boss2', 2), ('towers2', 3), ('pets1', 5), ('pets2', 4), ('eggs', 4)]:
+# Đấu Trường Thể Thao (19/12 tối): red (MAHeK7SQNo4) / blue (MAHeKyfSp3A), nền xanh: cầu thủ sút phạt (sau lưng), chạy A, chạy B, ném rổ, đứng → tools/sports/img/
+for nm, n in [('mobs2', 4), ('boss2', 2), ('towers2', 3), ('pets1', 5), ('pets2', 4), ('eggs', 4), ('red', 5), ('blue', 5), ('keeper', 3)]:
     if os.path.exists(D + nm + '_raw.png'): strip(nm, n)
