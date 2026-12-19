@@ -18,7 +18,7 @@ const store = {
 const LESSON_ID = (() => { const m = /[?&]id=(bai-0[1-3])\b/.exec(location.search); return m ? m[1] : 'bai-01'; })();
 const BASE = '../lessons/' + LESSON_ID + '/';
 // Bài đã bật tab 4 + 5 (giáo viên duyệt từng bài: bắt đầu bài 2, 19/12/2026). Nền Đấu Trường: ảnh Gemini của bài (nếu có).
-const GAMES_ON = { 'bai-02': 'img/campdawn.webp' };
+const GAMES_ON = { 'bai-01': '', 'bai-02': 'img/campdawn.webp', 'bai-03': 'img/city.webp' };   // 19/12: bật cả 3 bài
 const HAS_GAMES = LESSON_ID in GAMES_ON;
 const slug = w => String(w).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function saveProgress(part, total) {
