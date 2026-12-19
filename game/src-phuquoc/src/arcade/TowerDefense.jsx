@@ -1,5 +1,5 @@
 /* 🏰 THỦ THÀNH 16-BIT — đường ngoằn ngoèo, 6 ô đặt tháp, 3 loại tháp, 5 wave; trả lời câu hỏi để kiếm vàng */
-import { React, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, Juice, skinDraw, canvasSpot, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const PATH = [[-10, 38], [80, 38], [80, 118], [168, 118], [168, 46], [250, 46], [250, 112], [292, 112]];
 const SLOTS = [[40, 70], [120, 88], [122, 150], [205, 84], [210, 18], [212, 148]];
@@ -27,8 +27,8 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
   const [q, setQ] = useState(null), [picked, setPicked] = useState(-1);
   const [hi, setHi] = useState(() => getHi(lessonId, hiId));
   const sync = () => { const s = G.current; setHud(h => ({ ...h, gold: s.gold, castle: s.castle, wave: s.wave, waveOn: s.waveOn, over: s.over, win: s.win, score: s.kills * 10 + s.castle * 5 + (s.win ? 500 : 0) })); };
-  const say = m => { G.current.msg = m; G.current.msgT = performance.now(); };
-  const talk = t => { G.current.npc = t; G.current.npcT = performance.now(); };   // hiệp sĩ chỉ huy nói
+  const say = m => { G.current.msg = m; G.current.msgT = Juice.now(); };
+  const talk = t => { G.current.npc = t; G.current.npcT = Juice.now(); };   // hiệp sĩ chỉ huy nói
   useEffect(() => { talk('Hiệp sĩ: Trả lời đúng để kiếm vàng, xây tháp rồi bấm ▶ WAVE nhé!'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const end = win => {
@@ -36,11 +36,12 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     const score = s.kills * 10 + s.castle * 5 + (win ? 500 : 0), best = saveHi(lessonId, hiId, score); if (best) setHi(score);
     setHud(h => ({ ...h, over: true, win, score, best })); setQ(null);
   };
-  const startWave = () => { const s = G.current; if (s.waveOn || s.over || s.wave >= 5) return; s.wave++; s.waveOn = true; s.spawning = WAVES[s.wave - 1].count; s.nextSpawn = performance.now() + 400; sfx('wave'); say(`WAVE ${s.wave}!`); talk(s.wave === 2 ? 'Cẩn thận! Dơi bay rất nhanh!' : s.wave === 3 ? 'Orc giáp rất trâu, dùng Đại Bác!' : s.wave === 5 ? 'Quái trùm xuất hiện! Giữ vững thành!' : `Wave ${s.wave}! Giữ vững thành!`); sync(); };
+  const startWave = () => { const s = G.current; if (s.waveOn || s.over || s.wave >= 5) return; s.wave++; s.waveOn = true; s.spawning = WAVES[s.wave - 1].count; s.nextSpawn = Juice.now() + 400; sfx('wave'); say(`WAVE ${s.wave}!`); talk(s.wave === 2 ? 'Cẩn thận! Dơi bay rất nhanh!' : s.wave === 3 ? 'Orc giáp rất trâu, dùng Đại Bác!' : s.wave === 5 ? 'Quái trùm xuất hiện! Giữ vững thành!' : `Wave ${s.wave}! Giữ vững thành!`); sync(); };
   const earn = () => { if (G.current.over) return; sfx('click'); setPicked(-1); setQ(nextQ()); };
   const pick = i => {
     const s = G.current; if (!q || picked >= 0) return; setPicked(i);
-    if (i === q.good) { s.combo++; const g = 50 + (s.combo >= 2 ? 20 : 0); s.gold += g; sfx('coin'); say(`+${g} VÀNG${s.combo >= 2 ? ' · COMBO!' : ''}`); talk(s.combo >= 3 ? 'Xuất sắc! Chuỗi đúng liên tiếp!' : 'Tốt lắm! Kho vàng đầy thêm.'); }
+    if (i === q.good) { s.combo++; const mm = Juice.correct({ points: 50 + (s.combo >= 2 ? 20 : 0) }), g = (50 + (s.combo >= 2 ? 20 : 0)) * mm; s.gold += g; sfx('coin'); say(`+${g} VÀNG${s.combo >= 2 ? ' · COMBO!' : ''}`); talk(s.combo >= 3 ? 'Xuất sắc! Chuỗi đúng liên tiếp!' : 'Tốt lắm! Kho vàng đầy thêm.'); }
+    else if (!Juice.wrong()) { sfx('click'); say('🛡️ KHIÊN CHẶN! Giữ COMBO'); }
     else { s.combo = 0; sfx('wrong'); say('SAI RỒI! 0 VÀNG'); talk('Chưa đúng rồi, đọc lại bài nhé!'); }
     sync(); setTimeout(() => { setQ(null); setPicked(-1); }, i === q.good ? 500 : 1300);
   };
@@ -51,7 +52,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     const T = TOWERS.find(t => t.id === sel); if (s.gold < T.cost) { sfx('wrong'); say(`Cần ${T.cost} vàng — bấm ⚡ KIẾM VÀNG`); return; }
     s.gold -= T.cost; s.towers[k] = { ...T, x: SLOTS[k][0], y: SLOTS[k][1], cd: 0 }; sfx('build'); burst(s.parts, SLOTS[k][0], SLOTS[k][1] - 6, 12, ['#ddd', '#a8703a']); sync();
   };
-  const again = () => { G.current = fresh(); setQ(null); setPicked(-1); sync(); setHud(h => ({ ...h, over: false, win: false, best: false })); };
+  const again = () => { Juice.resetRun(); G.current = fresh(); setQ(null); setPicked(-1); sync(); setHud(h => ({ ...h, over: false, win: false, best: false })); };
   useEffect(() => { sync(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLoop(cvRef, (g, now, dt) => {
@@ -96,7 +97,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     }
     // vẽ tháp + quái (xếp theo y)
     const items = [];
-    s.towers.forEach(t => t && items.push({ y: t.y, f: () => { cell(g, SPR.td, 5, t.cell, t.x, t.y + 4, 30) || (g.fillStyle = '#777', g.fillRect(t.x - 7, t.y - 22, 14, 26)); } }));
+    s.towers.forEach(t => t && items.push({ y: t.y, f: () => { skinDraw(g, gg => cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4 }); } }));
     s.mobs.forEach(m => { const [x, y] = at(m.d); items.push({ y, f: () => {
       const K = KINDS[m.kind], h = m.boss ? 24 : K.h, bob = K.fly ? 6 + Math.sin(now / 90 + m.d) * 3 : Math.abs(Math.sin(now / 120 + m.d)) * 1.5, al = now - m.hitT < 80 ? 0.5 : 1;
       if (K.fly) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 4, y + 1, 8, 2); }
@@ -120,7 +121,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
 
   const score = hud.score;
   return (
-    <Frame title="🏰 THỦ THÀNH 16-BIT" onBack={onBack} score={score} hi={hi} cvRef={cvRef} onPointer={tap}
+    <Frame q={q} title="🏰 THỦ THÀNH 16-BIT" onBack={onBack} score={score} hi={hi} cvRef={cvRef} onPointer={tap}
       overlay={hud.over && <GameOver score={hud.score} best={hud.best} win={hud.win} onAgain={again} onBack={onBack} />}>
       {q ? <QBox q={q} onPick={pick} disabled={picked >= 0} reveal={picked >= 0} picked={picked} /> : (
         <div className="flex flex-wrap gap-2 items-center justify-center">

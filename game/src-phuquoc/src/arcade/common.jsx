@@ -13,6 +13,8 @@ import NPC_IMG from './img/npc.png';       // NPC dẫn chuyện: hiệp sĩ ch�
 import EXTRA_IMG from './img/extra.png';   // dơi, orc giáp, hải âu, đĩa bay, chuột vàng đội vương miện
 
 /* 4 mức độ dùng chung cho 5 game (mỗi game tự đổi thông số theo k = 0..3) */
+import { Juice, PowerBar, useJuice, skinDraw, canvasSpot } from '../juice/Juice.jsx';  // JUICE
+export { Juice, skinDraw, canvasSpot };
 export const LEVELS = [
   { id: 'de', name: 'DỄ', icon: '🐣' }, { id: 'tb', name: 'TRUNG BÌNH', icon: '🙂' },
   { id: 'kho', name: 'KHÓ', icon: '😤' }, { id: 'sieu', name: 'SIÊU KHÓ', icon: '👹' }
@@ -136,7 +138,7 @@ export function useLoop(cvRef, draw) {
   const fn = useRef(draw); fn.current = draw;
   useEffect(() => {
     const cv = cvRef.current, g = cv.getContext('2d'); let raf, last = 0;
-    const f = now => { const dt = last ? Math.min(50, now - last) : 16; last = now; g.setTransform(CK, 0, 0, CK, 0, 0); g.imageSmoothingEnabled = false; fn.current(g, now, dt); raf = requestAnimationFrame(f); };
+    let lastR = 0; const f = rnow => { const now = Juice.now(), dt = last ? Math.min(50, now - last) : 16, rdt = lastR ? Math.min(50, rnow - lastR) : 16; last = now; lastR = rnow; g.setTransform(CK, 0, 0, CK, 0, 0); g.imageSmoothingEnabled = false; fn.current(g, now, dt, rnow, rdt); raf = requestAnimationFrame(f); };
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
   }, [cvRef]);
 }
@@ -146,7 +148,7 @@ export function toCanvas(cv, e) {
   return { x: (p.clientX - r.left) * CW / r.width, y: (p.clientY - r.top) * CH / r.height };
 }
 /* Hạt nổ */
-export function burst(parts, x, y, n, cols, sp = 1.6) { const now = performance.now(); for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.2, sp * 0.6), life: rnd(350, 800), t0: now, col: cols[i % cols.length], s: Math.random() < 0.3 ? 3 : 2 }); }
+export function burst(parts, x, y, n, cols, sp = 1.6) { const now = Juice.now(); for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.2, sp * 0.6), life: rnd(350, 800), t0: now, col: cols[i % cols.length], s: Math.random() < 0.3 ? 3 : 2 }); }
 export function drawParts(g, parts, now) {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i], a = (now - p.t0) / p.life; if (a >= 1) { parts.splice(i, 1); continue; } p.vy += 0.04; p.x += p.vx; p.y += p.vy; g.globalAlpha = 1 - a; g.fillStyle = p.col; g.fillRect(p.x, p.y, p.s, p.s); }
   g.globalAlpha = 1;
@@ -157,7 +159,8 @@ export const BTN = 'font-pixel tracking-wide select-none active:translate-y-0.5 
 export const GOLD = `${BTN} bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,inset_3px_3px_0_#fff2b0,0_0_0_3px_#000]`;
 export const DARK = `${BTN} bg-indigo-800 text-white shadow-[inset_-3px_-3px_0_#1e1b4b,inset_3px_3px_0_#a5b4fc,0_0_0_3px_#000]`;
 /* Khung game: thanh trên (nút ⬅️ Đổi Game, tên, điểm, kỷ lục) + canvas + phần dưới */
-export function Frame({ title, onBack, score, hi, cvRef, onPointer, children, top, overlay, canvasProps = {} }) {
+export function Frame({ title, onBack, score, hi, cvRef, onPointer, children, top, overlay, canvasProps = {}, q, powers = true }) {
+  useJuice(); useEffect(() => { Juice.resetRun(); }, []);
   return (
     <section className="max-w-4xl mx-auto p-2 sm:p-3" data-game={title}>
       <div className="flex items-center gap-2 bg-black border-4 border-white border-b-0 px-2 py-1">
@@ -167,25 +170,28 @@ export function Frame({ title, onBack, score, hi, cvRef, onPointer, children, to
         <p className="font-pixel text-lg text-slate-400 hidden sm:block">🏆 {hi}</p>
       </div>
       {top}
-      <div className="relative w-full mx-auto aspect-video bg-black border-4 border-white" style={{ maxWidth: 'max(320px, calc((100dvh - 330px) * 16 / 9))' }}>
+      <div data-juice-frame className="relative w-full mx-auto aspect-video bg-black border-4 border-white" style={{ maxWidth: 'max(320px, calc((100dvh - 330px) * 16 / 9))' }}>
         <canvas ref={cvRef} width={CW * CK} height={CH * CK} className="w-full h-full block pixelated touch-none" onPointerDown={onPointer} {...canvasProps} />
+        {Juice.frozen() && <div className="absolute inset-0 pointer-events-none bg-cyan-300/20 shadow-[inset_0_0_0_4px_#bff3ff]" data-frozen />}
         {overlay}
       </div>
-      <div className="bg-black border-4 border-t-0 border-white px-2 py-2">{children}</div>
+      <div className="bg-black border-4 border-t-0 border-white px-2 py-2">{children}
+        {powers && <PowerBar className="mt-2" fiftyOk={!!q && q.opts.length > 2 && !q.hidden} onFifty={() => { if (q) q.hidden = Juice.hideFor(q.opts.length, q.good); }} />}</div>
     </section>
   );
 }
 /* Ô câu hỏi + đáp án (A–D). picked: chỉ số đã chọn; reveal: hiện đáp án đúng */
 export function QBox({ q, onPick, disabled, reveal, picked, compact }) {
-  if (!q) return null;
+  useJuice();
+  if (!q) return null; const hid = q.hidden || [];
   return (
     <div data-qbox>
       <p className={`text-white font-semibold text-center ${compact ? 'text-[15px]' : 'text-[17px] sm:text-[19px]'} mb-2`} lang="en" data-q>{plain(q.q)}</p>
       <div className={`grid ${q.opts.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2'} gap-1`}>
         {q.opts.map((o, i) => {
           const st = reveal && i === q.good ? 'bg-emerald-500 text-black border-emerald-200' : picked === i ? 'bg-rose-700 border-rose-300 text-white' : 'bg-slate-800 border-slate-400 text-white hover:bg-slate-700';
-          return <button key={i} type="button" data-i={i} data-ok={i === q.good ? 1 : 0} disabled={disabled} onClick={() => onPick && onPick(i)}
-            className={`text-left border-2 px-2 py-1 min-h-[44px] text-[14px] sm:text-[16px] leading-tight flex gap-2 items-center ${st}`}>
+          return <button key={i} type="button" data-i={i} data-ok={i === q.good ? 1 : 0} data-hidden={hid.includes(i) ? 1 : 0} disabled={disabled || hid.includes(i)} onClick={() => onPick && onPick(i)}
+            className={`text-left border-2 px-2 py-1 min-h-[44px] text-[14px] sm:text-[16px] leading-tight flex gap-2 items-center ${st} ${hid.includes(i) ? 'invisible' : ''}`}>
             <span className="font-pixel text-xl bg-black/50 px-1">{LETTERS[i]}</span><span>{plain(o)}</span></button>;
         })}
       </div>
@@ -194,17 +200,19 @@ export function QBox({ q, onPick, disabled, reveal, picked, compact }) {
 }
 /* Danh sách đáp án chỉ để đọc (cho game bắn / đập theo chữ A–D) */
 export function Legend({ q }) {
-  if (!q) return null;
+  useJuice();
+  if (!q) return null; const hid = q.hidden || [];
   return (
     <div data-legend>
       <p className="text-white font-semibold text-center text-[16px] sm:text-[18px] mb-1" lang="en" data-q>{plain(q.q)}</p>
       <div className={`grid ${q.opts.length > 2 ? 'grid-cols-2' : 'grid-cols-2'} gap-x-3 text-[14px] sm:text-[15px] text-slate-200`}>
-        {q.opts.map((o, i) => <p key={i} className="leading-tight"><b className="font-pixel text-lg text-yellow-300">{LETTERS[i]}.</b> {plain(o)}</p>)}
+        {q.opts.map((o, i) => <p key={i} className={`leading-tight ${hid.includes(i) ? 'line-through opacity-30' : ''}`}><b className="font-pixel text-lg text-yellow-300">{LETTERS[i]}.</b> {plain(o)}</p>)}
       </div>
     </div>
   );
 }
 export function GameOver({ score, best, win, onAgain, onBack, extra }) {
+  useEffect(() => { if (win || best) Juice.win(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2 text-center p-2" data-over>
       <p className={`font-pixel leading-none ${win ? 'text-yellow-300' : 'text-rose-400'}`} style={{ fontSize: 'min(9vw, 64px)' }}>{win ? 'VICTORY!' : 'GAME OVER'}</p>
