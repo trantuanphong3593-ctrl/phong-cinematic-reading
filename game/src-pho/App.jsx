@@ -7,6 +7,8 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
+import Arena from './Arena.jsx';            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
+import Arcade from './arcade/Hub.jsx';     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { WORDS } from './words.js';
 import shopImg from './img/shop.png';
 import nightImg from './img/night.png';
@@ -1035,7 +1037,7 @@ function Lesson({ onIntro }) {
 const PRACTICE_TEXTS = SENTENCES;
 
 function App() {
-  const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : location.hash === '#luyen-tap' ? 'practice' : 'intro'));
+  const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : location.hash === '#luyen-tap' ? 'practice' : location.hash === '#dau-truong' ? 'arena' : location.hash === '#khu-vui-choi' ? 'arcade' : 'intro'));
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
   const switchTo = m => {
@@ -1045,7 +1047,7 @@ function App() {
     setShown(false);
     setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
-  useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode]);
+  useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode]);
   const tab = active => `font-pixel text-xl sm:text-2xl min-h-[44px] px-3 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
   return (
     <div className="min-h-[100dvh] bg-[#07060f] text-slate-100 bg-dots">
@@ -1056,6 +1058,8 @@ function App() {
           <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>🎮 <span className="hidden sm:inline">Chơi </span>Intro</button>
           <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>📖 <span className="hidden sm:inline">Vào </span>Bài Học</button>
           <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>✏️ Luyện Tập</button>
+          <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
+          <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
         </nav>
         <button type="button" className="w-12 h-12 text-2xl bg-slate-800 shadow-[0_0_0_3px_#fff]" aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
@@ -1063,6 +1067,10 @@ function App() {
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
           ? <div className="max-w-4xl mx-auto sm:p-4"><div className="border-0 sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><Intro onLesson={() => switchTo('lesson')} /></div></div>
+          : mode === 'arena'
+            ? <Arena lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} bg={null} Sound={Sound} />
+          : mode === 'arcade'
+            ? <Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} Sound={Sound} />
           : mode === 'practice'
             ? <Practice lessonId={LESSON_ID} vocab={VOCAB} texts={PRACTICE_TEXTS} words={WORDS} Sound={Sound} onLesson={() => switchTo('lesson')} />
             : <Lesson onIntro={() => switchTo('intro')} />}

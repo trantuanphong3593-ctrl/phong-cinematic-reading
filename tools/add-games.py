@@ -15,7 +15,7 @@ if "import Arena from './Arena.jsx';" not in s:
     rep("import Practice from './Practice.jsx';", "import Practice from './Practice.jsx';\nimport Arena from './Arena.jsx';            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)\nimport Arcade from './arcade/Hub.jsx';     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)")
     rep("location.hash === '#luyen-tap' ? 'practice' :", "location.hash === '#luyen-tap' ? 'practice' : location.hash === '#dau-truong' ? 'arena' : location.hash === '#khu-vui-choi' ? 'arcade' :")
     rep("mode === 'practice' ? '#luyen-tap' :", "mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : mode === 'arcade' ? '#khu-vui-choi' :")
-    m = re.search(r"\n(\s*)<button[^\n]*switchTo\('practice'\)[^\n]*Luyện tập[^\n]*</button>", s); assert m, 'không thấy nút Luyện tập'
+    m = re.search(r"\n(\s*)<button[^\n]*switchTo\('practice'\)[^\n]*Luyện [tT]ập[^\n]*</button>", s); assert m, 'không thấy nút Luyện tập'
     ind = m.group(1)
     btns = (f"\n{ind}<button type=\"button\" className={{tab(mode === 'arena')}} aria-pressed={{mode === 'arena'}} onClick={{() => switchTo('arena')}}>4. ⚔️<span className=\"hidden sm:inline\"> Đấu Trường</span></button>"
             f"\n{ind}<button type=\"button\" className={{tab(mode === 'arcade')}} aria-pressed={{mode === 'arcade'}} onClick={{() => switchTo('arcade')}}>5. 🕹️<span className=\"hidden sm:inline\"> Khu Vui Chơi</span></button>")
