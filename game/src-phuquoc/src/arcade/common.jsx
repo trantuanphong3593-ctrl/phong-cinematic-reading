@@ -11,7 +11,10 @@ import BOAT_IMG from './img/boat.png';     // thuyền + bạn nhỏ cầm cần
 import SHOOT_IMG from './img/shooter.png'; // phi thuyền, thiên thạch, máy bay ta, máy bay địch
 import MOLE_IMG from './img/mole.png';     // chuột đội mũ, chuột choáng, búa gỗ
 import NPC_IMG from './img/npc.png';       // NPC dẫn chuyện: hiệp sĩ chỉ huy, ông lão câu cá, nữ thuyền trưởng vũ trụ, cậu phi công, cô nông dân
-import EXTRA_IMG from './img/extra.png';   // dơi, orc giáp, hải âu, đĩa bay, chuột vàng đội vương miện
+import EXTRA_IMG from './img/extra.png';
+import MOBS2_IMG from './img/mobs2.png';     // Thủ thành nâng cấp (Canva 19/12): goblin, bộ xương, bóng ma, nhện
+import BOSS2_IMG from './img/boss2.png';     // golem đá, rồng lửa (trùm wave 10)
+import TOWERS2_IMG from './img/towers2.png'; // tháp lửa, tháp sét, tháp phép   // dơi, orc giáp, hải âu, đĩa bay, chuột vàng đội vương miện
 
 /* 4 mức độ dùng chung cho 5 game (mỗi game tự đổi thông số theo k = 0..3) */
 import { Juice, PowerBar, useJuice, skinDraw, canvasSpot } from '../juice/Juice.jsx';  // JUICE
@@ -177,7 +180,7 @@ export function makeSfx(Sound) {
 
 /* ---------- Sprite ---------- */
 const load = src => { if (typeof Image === 'undefined') return null; const im = new Image(); im.src = src; return im; };
-export const SPR = { td: load(TD_IMG), catch: load(CATCH_IMG), boat: load(BOAT_IMG), shoot: load(SHOOT_IMG), mole: load(MOLE_IMG), npc: load(NPC_IMG), extra: load(EXTRA_IMG) };
+export const SPR = { td: load(TD_IMG), catch: load(CATCH_IMG), boat: load(BOAT_IMG), shoot: load(SHOOT_IMG), mole: load(MOLE_IMG), npc: load(NPC_IMG), extra: load(EXTRA_IMG), mobs2: load(MOBS2_IMG), boss2: load(BOSS2_IMG), towers2: load(TOWERS2_IMG) };
 export const ok = im => im && im.complete && im.naturalWidth > 0;
 /* Vẽ ô k của dải n ô, tâm dưới (cx, by), cao h (giữ tỉ lệ); flipY = lật dọc */
 export function cell(g, im, n, k, cx, by, h, opt = {}) {

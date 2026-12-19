@@ -11,10 +11,10 @@ const BASE_SLOTS = 6, SLOT_XU = 100, LV_EVERY = 5, NW = 10;
 const TOWERS = [
   { id: 'arrow', name: 'Tháp Cung', icon: '🏹', cost: 50, range: 56, rate: 520, dmg: 7, cell: 0, note: 'bắn nhanh' },
   { id: 'ice', name: 'Tháp Băng', icon: '❄️', cost: 80, range: 50, rate: 1000, dmg: 3, cell: 1, note: 'làm chậm' },
-  { id: 'fire', name: 'Tháp Lửa', icon: '🔥', cost: 100, range: 46, rate: 750, dmg: 3, spr: 'tFire', note: 'thiêu cháy 3 giây' },
+  { id: 'fire', name: 'Tháp Lửa', icon: '🔥', cost: 100, range: 46, rate: 750, dmg: 3, img: ['towers2', 3, 0], spr: 'tFire', note: 'thiêu cháy 3 giây' },
   { id: 'cannon', name: 'Đại Bác', icon: '💣', cost: 120, range: 62, rate: 1600, dmg: 20, cell: 2, note: 'nổ diện rộng' },
-  { id: 'bolt', name: 'Tháp Sét', icon: '⚡', cost: 140, range: 58, rate: 1250, dmg: 9, spr: 'tBolt', note: 'giật 3 quái, xuyên giáp' },
-  { id: 'magic', name: 'Tháp Phép', icon: '🔮', cost: 160, range: 82, rate: 1450, dmg: 26, spr: 'tMagic', note: 'tầm xa, bắn trúng bóng ma, xuyên giáp' }
+  { id: 'bolt', name: 'Tháp Sét', icon: '⚡', cost: 140, range: 58, rate: 1250, dmg: 9, img: ['towers2', 3, 1], spr: 'tBolt', note: 'giật 3 quái, xuyên giáp' },
+  { id: 'magic', name: 'Tháp Phép', icon: '🔮', cost: 160, range: 82, rate: 1450, dmg: 26, img: ['towers2', 3, 2], spr: 'tMagic', note: 'tầm xa, bắn trúng bóng ma, xuyên giáp' }
 ];
 const UP = [null, { k: 1, r: 0 }, { k: 1.5, r: 8 }, { k: 2.2, r: 14 }];   // hệ số sát thương & tầm theo cấp tháp
 const upCost = t => Math.round(t.cost * (t.lv === 1 ? 0.75 : 1));
@@ -26,16 +26,16 @@ const WAVES = Array.from({ length: NW }, (_, k) => { const n = k + 1; return { c
 const DIFF = [{ gold: 160, hp: 0.7, sp: 0.85, dmg: 0.7 }, { gold: 100, hp: 1, sp: 1, dmg: 1 }, { gold: 80, hp: 1.35, sp: 1.12, dmg: 1.2 }, { gold: 60, hp: 1.75, sp: 1.25, dmg: 1.5 }];
 /* Quái: img = ô trong ảnh Canva cũ; spr = sprite pixel vẽ bằng mã bên dưới. from = wave bắt đầu xuất hiện */
 const KINDS = {
-  slime: { hp: 1, sp: 1, h: 13, img: ['td', 3], from: 1, w: 3 },
-  bat: { hp: 0.5, sp: 1.8, h: 12, fly: true, img: ['extra', 0], from: 2, w: 2 },
-  goblin: { hp: 0.6, sp: 1.55, h: 13, spr: 'goblin', from: 2, w: 2 },
-  orc: { hp: 2.6, sp: 0.6, h: 17, img: ['extra', 1], from: 3, w: 1 },
-  skel: { hp: 1.1, sp: 1, h: 14, spr: 'skel', from: 4, w: 2, revive: true },
-  ghost: { hp: 0.9, sp: 1.15, h: 14, spr: 'ghost', fly: true, phase: true, from: 6, w: 2 },
-  spider: { hp: 1.2, sp: 1.1, h: 12, spr: 'spider', from: 7, w: 2, split: true },
-  golem: { hp: 4, sp: 0.45, h: 19, spr: 'golem', armor: 0.5, from: 8, w: 1 },
-  mini: { hp: 0.3, sp: 1.9, h: 7, spr: 'spider' },
-  dragon: { hp: 1, sp: 0.5, h: 34, spr: 'dragon', fly: true }
+  slime: { hp: 1, sp: 1, h: 13, img: ['td', 5, 3], from: 1, w: 3 },
+  bat: { hp: 0.5, sp: 1.8, h: 12, fly: true, img: ['extra', 5, 0], from: 2, w: 2 },
+  goblin: { hp: 0.6, sp: 1.55, h: 17, img: ['mobs2', 4, 0], spr: 'goblin', from: 2, w: 2 },
+  orc: { hp: 2.6, sp: 0.6, h: 17, img: ['extra', 5, 1], from: 3, w: 1 },
+  skel: { hp: 1.1, sp: 1, h: 17, img: ['mobs2', 4, 1], spr: 'skel', from: 4, w: 2, revive: true },
+  ghost: { hp: 0.9, sp: 1.15, h: 17, img: ['mobs2', 4, 2], spr: 'ghost', fly: true, phase: true, from: 6, w: 2 },
+  spider: { hp: 1.2, sp: 1.1, h: 15, img: ['mobs2', 4, 3], spr: 'spider', from: 7, w: 2, split: true },
+  golem: { hp: 4, sp: 0.45, h: 23, img: ['boss2', 2, 0], spr: 'golem', armor: 0.5, from: 8, w: 1 },
+  mini: { hp: 0.3, sp: 1.9, h: 9, img: ['mobs2', 4, 3], spr: 'spider' },
+  dragon: { hp: 1, sp: 0.5, h: 42, img: ['boss2', 2, 1], spr: 'dragon', fly: true }
 };
 const INTRO = { 2: 'Dơi bay và Goblin chạy rất nhanh!', 3: 'Orc giáp rất trâu, dùng Đại Bác!', 4: 'Bộ xương sống lại 1 lần đấy!', 5: 'Vua Orc tới! Chuẩn bị phá khiên!', 6: 'Bóng ma lúc ẩn lúc hiện — Tháp Phép bắn trúng cả khi ẩn!', 7: 'Nhện chết sẽ đẻ ra nhện con!', 8: 'Golem đá giáp dày — dùng Sét hoặc Phép!', 9: 'Sắp tới trùm cuối, xây thêm tháp!', 10: 'RỒNG LỬA — trùm cuối! Giữ vững thành!' };
 
@@ -194,14 +194,15 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     // vẽ tháp + quái (xếp theo y)
     const items = [];
     s.towers.forEach(t => t && items.push({ y: t.y, f: () => {
-      skinDraw(g, gg => (t.spr ? pix(gg, t.spr, t.x, t.y + 4, 30) : cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30)) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4 });
+      skinDraw(g, gg => (t.img ? cell(gg, SPR[t.img[0]], t.img[1], t.img[2], t.x, t.y + 4, 42) || pix(gg, t.spr, t.x, t.y + 4, 30) : cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30)) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4 });
       if (t.lv > 1) pixText(g, '★'.repeat(t.lv - 1), t.x, t.y + 8, 9, '#ffd166');
     } }));
     s.mobs.forEach(m => { const [x, y] = at(m.d); items.push({ y, f: () => {
       const K = KINDS[m.kind], h = m.boss && m.kind === 'orc' ? 32 : K.h, bob = K.fly ? 6 + Math.sin(now / 90 + m.d) * 3 : Math.abs(Math.sin(now / 120 + m.d)) * 1.5;
       const al = faded(m, now) ? 0.3 : now - m.hitT < 80 ? 0.5 : 1, flip = x > 170 && m.kind !== 'slime';
       if (K.fly) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 4, y + 1, 8, 2); }
-      const drawn = K.spr ? pix(g, K.spr, x, y + 3 - bob, h, { alpha: al, flipX: flip }) : cell(g, SPR[K.img[0]], 5, K.img[1], x, y + 3 - bob, h, { alpha: al, flipX: m.kind === 'orc' && x > 170 });
+      const fx = K.img && K.img[0] !== 'td' && K.img[0] !== 'extra' ? x > 170 : m.kind === 'orc' && x > 170;
+      const drawn = cell(g, SPR[K.img[0]], K.img[1], K.img[2], x, y + 3 - bob, h, { alpha: al, flipX: fx }) || (K.spr && pix(g, K.spr, x, y + 3 - bob, h, { alpha: al, flipX: flip }));
       if (!drawn) { g.fillStyle = m.kind === 'bat' ? '#a070d0' : m.kind === 'orc' ? '#4a7a3a' : '#7ee05a'; g.fillRect(x - 6, y - 8 - bob, 12, 10); }
       if (now < m.slowT) { g.fillStyle = 'rgba(155,231,255,.45)'; g.fillRect(x - h / 2, y - h, h, h); }
       if (now < m.burnT) { g.fillStyle = `rgba(255,122,26,${0.25 + 0.15 * Math.sin(now / 60)})`; g.fillRect(x - h / 3, y - h, h / 1.5, h); }
