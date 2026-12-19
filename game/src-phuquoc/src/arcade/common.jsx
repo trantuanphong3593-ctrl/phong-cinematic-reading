@@ -4,6 +4,7 @@
    và phím bấm riêng, gỡ sạch khi rời game. Sprite: Canva 18/12/2026, xử lý bằng tools/gen-arcade-img.py.
    ===================================================================== */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import TD_IMG from './img/td.png';         // tháp cung, tháp băng, tháp đại bác, quái slime, lâu đài
 import CATCH_IMG from './img/catch.png';   // cá nhỏ, cá mập, rương báu, giày rách, ngôi sao
 import BOAT_IMG from './img/boat.png';     // thuyền + bạn nhỏ cầm cần câu
@@ -30,14 +31,14 @@ export const plain = s => String(s).replace(/\*\*/g, '');
 export function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer });
-    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, ev: q.ev, explain: q.explain });
+    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain });
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
     const others = shuffle(words.filter(x => x !== w)).slice(0, 3); if (others.length < 3) return;
-    out.push({ q: `What does “${w}” mean?`, opts: shuffle([vocab[w].vi, ...others.map(o => vocab[o].vi)]), ans: vocab[w].vi });
-    out.push({ q: `Từ nào nghĩa là “${vocab[w].vi}”?`, opts: shuffle([w, ...others]), ans: w });
+    out.push({ q: `What does “${w}” mean?`, opts: shuffle([vocab[w].vi, ...others.map(o => vocab[o].vi)]), ans: vocab[w].vi, word: w, vi: vocab[w].vi });
+    out.push({ q: `Từ nào nghĩa là “${vocab[w].vi}”?`, opts: shuffle([w, ...others]), ans: w, word: w, vi: vocab[w].vi });
   });
   return out;
 }
@@ -45,6 +46,80 @@ export function useQuestions(questions, vocab) {
   const pool = useMemo(() => buildPool(questions, vocab), [questions, vocab]);
   const bag = useRef([]);
   return () => { if (!bag.current.length) bag.current = shuffle(pool); const q = bag.current.pop(); return { ...q, good: q.opts.indexOf(q.ans) }; };
+}
+
+/* ---------- 📒 SỔ TAY LỖI SAI: ghi câu trả lời sai trong lượt chơi, hiện câu dẫn chứng của bài đọc (tô màu) + giải thích, ôn lại nhanh ---------- */
+let TEXT = [], VOC = {};
+export const setLesson = (sents, vocab) => { TEXT = Array.isArray(sents) ? sents.map(x => plain(x)) : []; VOC = vocab || {}; };
+export const lessonText = () => TEXT;
+export const lessonVocab = () => VOC;
+const MISS = [];
+export function noteMiss(q) { if (!q || !q.opts || q.opts.length < 2 || MISS.some(m => m.q === q.q)) return; const ans = q.good != null && q.good >= 0 ? q.opts[q.good] : q.ans; MISS.push({ q: q.q, opts: q.opts.slice(), ans, ev: q.ev, explain: q.explain, word: q.word, vi: q.vi }); }
+export function wrongQ(q, o) { noteMiss(q); return Juice.wrong(o); }
+export function runReset() { MISS.length = 0; Juice.resetRun(); }
+export const missList = () => MISS.slice();
+const esc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function evidence(m) {
+  if (m.ev != null) { const r = [].concat(m.ev).map(i => TEXT[i]).filter(Boolean); if (r.length) return r; }
+  for (const k of [m.word, m.ans].filter(k => k && k.length > 2 && /[a-z]/i.test(k))) { const re = new RegExp('\\b' + esc(k) + '\\b', 'i'), f = TEXT.find(t => re.test(t)); if (f) return [f]; }
+  return [];
+}
+const terms = m => { const t = [m.ans, m.word]; String(m.explain || '').replace(/\(([A-Za-z][^)]*)\)/g, (_, x) => { t.push(x); return ''; }); return t.filter(x => x && /[a-z]/i.test(x) && x.length > 1); };
+export function Highlight({ text, words }) {
+  const ws = words.filter(w => new RegExp(esc(w), 'i').test(text)).sort((a, b) => b.length - a.length); if (!ws.length) return <>{text}</>;
+  return <>{text.split(new RegExp('(' + ws.map(esc).join('|') + ')', 'gi')).map((p, i) => (i % 2 ? <mark key={i} className="bg-yellow-300 text-black px-0.5">{p}</mark> : p))}</>;
+}
+const Rich = ({ s }) => <>{String(s).split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <b key={i} className="text-yellow-200">{p}</b> : p))}</>;
+const remix = m => { const opts = shuffle(m.opts); return { ...m, opts, good: opts.indexOf(m.ans) }; };
+function MissCard({ m, n }) {
+  const ev = evidence(m), tw = terms(m);
+  return (
+    <div className="border-2 border-slate-600 bg-slate-950 p-2" data-miss>
+      <p className="text-white font-semibold" lang="en">{n != null && <span className="font-pixel text-xl text-rose-300 mr-1">#{n}</span>}{plain(m.q)}</p>
+      <p className="text-emerald-300 text-[15px] mt-0.5">✅ Đáp án đúng: <b lang="en">{plain(m.ans)}</b>{m.vi && m.word && m.ans !== m.vi && !String(m.q).includes(m.vi) ? <span className="text-slate-300"> — nghĩa: {m.vi}</span> : null}</p>
+      {ev.length > 0 && <p className="text-slate-200 text-[15px] mt-1 border-l-4 border-yellow-300 pl-2" lang="en" data-ev>📖 {ev.map((t, i) => <span key={i}><Highlight text={t} words={tw} /> </span>)}</p>}
+      {m.explain && <p className="text-slate-300 text-[14px] mt-1">💡 <Rich s={m.explain} /></p>}
+    </div>
+  );
+}
+export function MistakeBook({ list, onClose }) {
+  const [mode, setMode] = useState('list'), [queue, setQueue] = useState([]), [pick, setPick] = useState(-1), [done, setDone] = useState(0);
+  useEffect(() => { const k = e => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
+  const review = () => { setQueue(shuffle(list).map(remix)); setPick(-1); setDone(0); setMode('review'); };
+  const cur = queue[0];
+  const choose = i => { if (pick >= 0 || !cur) return; setPick(i); if (i === cur.good) Juice.correct({ points: 0 }); else { Juice.miss(); Juice.boom(false); } };
+  const next = () => { const ok = pick === cur.good, rest = queue.slice(1), nq = ok ? rest : [...rest, remix(cur)]; if (ok) setDone(d => d + 1); setPick(-1); setQueue(nq); if (!nq.length) { setMode('done'); Juice.win(); } };
+  return createPortal(
+    <div className="fixed inset-0 z-[65] bg-black/85 flex items-center justify-center p-2" role="dialog" aria-modal="true" aria-label="Sổ tay lỗi sai" data-book-modal onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-slate-900 border-4 border-white shadow-[8px_8px_0_#000]">
+        <div className="sticky top-0 flex items-center gap-2 px-3 py-2 bg-indigo-950 border-b-4 border-white z-10">
+          <h2 className="font-pixel text-2xl text-yellow-300 flex-1">📒 SỔ TAY LỖI SAI {mode === 'review' ? `· ÔN LẠI (${done}/${list.length})` : `(${list.length})`}</h2>
+          <button type="button" className="font-pixel text-2xl min-w-[44px] min-h-[44px] bg-rose-600 text-white shadow-[0_0_0_3px_#fff]" onClick={onClose} aria-label="Đóng">✕</button>
+        </div>
+        {mode === 'list' && <div className="p-3 flex flex-col gap-2">
+          <p className="text-slate-300 text-[14px]">Đây là các câu em trả lời sai trong lượt vừa rồi. Đọc lại câu trong bài (phần tô vàng) rồi bấm <b>Ôn lại</b> để làm lại cho chắc nhé!</p>
+          {list.map((m, i) => <MissCard key={i} m={m} n={i + 1} />)}
+          <button type="button" className={`${GOLD} text-2xl self-center mt-1`} onClick={review} data-review>🔁 ÔN LẠI {list.length} CÂU · +10🪙/câu</button>
+        </div>}
+        {mode === 'review' && cur && <div className="p-3" data-review-q>
+          <p className="text-white font-semibold text-[18px] text-center mb-2" lang="en">{plain(cur.q)}</p>
+          <div className={`grid ${cur.opts.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2'} gap-1`}>
+            {cur.opts.map((o, i) => { const st = pick >= 0 && i === cur.good ? 'bg-emerald-500 text-black border-emerald-200' : pick === i ? 'bg-rose-700 border-rose-300 text-white' : 'bg-slate-800 border-slate-400 text-white hover:bg-slate-700';
+              return <button key={i} type="button" disabled={pick >= 0} data-ok={i === cur.good ? 1 : 0} onClick={() => choose(i)} className={`text-left border-2 px-2 py-1 min-h-[44px] text-[15px] leading-tight flex gap-2 items-center ${st}`}><span className="font-pixel text-xl bg-black/50 px-1">{LETTERS[i]}</span><span>{plain(o)}</span></button>; })}
+          </div>
+          {pick >= 0 && <div className="mt-2">
+            <p className={`font-pixel text-2xl ${pick === cur.good ? 'text-emerald-300' : 'text-rose-300'}`}>{pick === cur.good ? '✔ ĐÚNG RỒI!' : '✘ CHƯA ĐÚNG — câu này sẽ quay lại cuối lượt ôn'}</p>
+            <MissCard m={cur} />
+            <div className="text-center mt-2"><button type="button" className={`${GOLD} text-2xl`} onClick={next} data-next>TIẾP ▶</button></div>
+          </div>}
+        </div>}
+        {mode === 'done' && <div className="p-6 text-center" data-review-done>
+          <p className="font-pixel text-4xl text-yellow-300">🎉 ÔN XONG!</p>
+          <p className="text-white mt-1">Em đã làm đúng lại cả {list.length} câu. Giỏi lắm!</p>
+          <button type="button" className={`${GOLD} text-2xl mt-3`} onClick={onClose}>ĐÓNG</button>
+        </div>}
+      </div>
+    </div>, document.body);
 }
 
 /* ---------- Điểm cao nhất ---------- */
@@ -154,13 +229,26 @@ export function drawParts(g, parts, now) {
   g.globalAlpha = 1;
 }
 
+/* ---------- Boss: thanh máu trên cùng + ô điểm yếu mang chữ cái ---------- */
+export function bossBar(g, name, hp, max, now, hitT = 0) {
+  const w = 140, x = (CW - w) / 2; g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(x - 2, 1, w + 4, 15);
+  g.fillStyle = '#3a0a0a'; g.fillRect(x, 10, w, 4); g.fillStyle = now - hitT < 150 ? '#fff' : '#ff3d3d'; g.fillRect(x, 10, w * Math.max(0, hp) / max, 4);
+  for (let i = 1; i < max; i++) { g.fillStyle = '#000'; g.fillRect(x + w * i / max - 0.5, 10, 1, 4); }
+  pixText(g, `👑 ${name} ${Math.max(0, hp)}/${max}`, CW / 2, 5, 9, '#ffd166');
+}
+export function weakPoint(g, x, y, label, now, hidden) {
+  if (hidden) return; const p = 0.5 + 0.5 * Math.sin(now / 160);
+  g.fillStyle = '#1f2937'; g.fillRect(x - 8, y - 2, 16, 12); g.fillStyle = `rgba(255,${80 + 100 * p},60,1)`; g.fillRect(x - 6, y, 12, 8);
+  g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(x - 6, y + 11, 12, 11); pixText(g, label, x, y + 17, 14, '#ffd166');
+}
+
 /* ---------- Giao diện chung ---------- */
 export const BTN = 'font-pixel tracking-wide select-none active:translate-y-0.5 transition-transform min-h-[44px] px-3';
 export const GOLD = `${BTN} bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,inset_3px_3px_0_#fff2b0,0_0_0_3px_#000]`;
 export const DARK = `${BTN} bg-indigo-800 text-white shadow-[inset_-3px_-3px_0_#1e1b4b,inset_3px_3px_0_#a5b4fc,0_0_0_3px_#000]`;
 /* Khung game: thanh trên (nút ⬅️ Đổi Game, tên, điểm, kỷ lục) + canvas + phần dưới */
 export function Frame({ title, onBack, score, hi, cvRef, onPointer, children, top, overlay, canvasProps = {}, q, powers = true }) {
-  useJuice(); useEffect(() => { Juice.resetRun(); }, []);
+  useJuice(); useEffect(() => { runReset(); }, []);
   return (
     <section className="max-w-4xl mx-auto p-2 sm:p-3" data-game={title}>
       <div className="flex items-center gap-2 bg-black border-4 border-white border-b-0 px-2 py-1">
@@ -213,11 +301,14 @@ export function Legend({ q }) {
 }
 export function GameOver({ score, best, win, onAgain, onBack, extra }) {
   useEffect(() => { if (win || best) Juice.win(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [ml] = useState(() => missList()), [book, setBook] = useState(false);
   return (
     <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2 text-center p-2" data-over>
       <p className={`font-pixel leading-none ${win ? 'text-yellow-300' : 'text-rose-400'}`} style={{ fontSize: 'min(9vw, 64px)' }}>{win ? 'VICTORY!' : 'GAME OVER'}</p>
       {extra}
       <p className="font-pixel text-2xl text-white">⭐ {score} điểm {best ? '· 🏆 KỶ LỤC MỚI!' : ''}</p>
+      {ml.length ? <button type="button" className={`${DARK} text-xl`} onClick={() => setBook(true)} data-book>📒 Sổ tay lỗi sai ({ml.length}) · Ôn lại</button> : <p className="font-pixel text-xl text-emerald-300" data-nomiss>🌟 Không sai câu nào!</p>}
+      {book && <MistakeBook list={ml} onClose={() => setBook(false)} />}
       <div className="flex gap-2"><button type="button" className={`${GOLD} text-2xl`} onClick={onAgain}>🔁 CHƠI LẠI</button><button type="button" className={`${DARK} text-2xl`} onClick={onBack}>⬅️ Đổi Game</button></div>
     </div>
   );

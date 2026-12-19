@@ -1,5 +1,5 @@
 /* 🏰 THỦ THÀNH 16-BIT — đường ngoằn ngoèo, 6 ô đặt tháp, 3 loại tháp, 5 wave; trả lời câu hỏi để kiếm vàng */
-import { React, Juice, skinDraw, canvasSpot, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const PATH = [[-10, 38], [80, 38], [80, 118], [168, 118], [168, 46], [250, 46], [250, 112], [292, 112]];
 const SLOTS = [[40, 70], [120, 88], [122, 150], [205, 84], [210, 18], [212, 148]];
@@ -22,6 +22,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
   const cvRef = useRef(null);
   const fresh = () => ({ npc: '', npcT: 0, gold: D.gold, castle: 100, wave: 0, spawning: 0, nextSpawn: 0, mobs: [], towers: Array(6).fill(null), shots: [], parts: [], kills: 0, over: false, win: false, combo: 0, waveOn: false, shake: 0, msg: '', msgT: 0 });
   const G = useRef(fresh());
+  if (typeof window !== 'undefined' && /[?&]test\b/.test(location.search)) window.__test = G;   // chỉ dùng khi kiểm thử tự động
   const [hud, setHud] = useState({ gold: D.gold, castle: 100, wave: 0, waveOn: false, over: false, win: false, score: 0, best: false });
   const [sel, setSel] = useState('arrow');
   const [q, setQ] = useState(null), [picked, setPicked] = useState(-1);
@@ -40,9 +41,10 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
   const earn = () => { if (G.current.over) return; sfx('click'); setPicked(-1); setQ(nextQ()); };
   const pick = i => {
     const s = G.current; if (!q || picked >= 0) return; setPicked(i);
-    if (i === q.good) { s.combo++; const mm = Juice.correct({ points: 50 + (s.combo >= 2 ? 20 : 0) }), g = (50 + (s.combo >= 2 ? 20 : 0)) * mm; s.gold += g; sfx('coin'); say(`+${g} VÀNG${s.combo >= 2 ? ' · COMBO!' : ''}`); talk(s.combo >= 3 ? 'Xuất sắc! Chuỗi đúng liên tiếp!' : 'Tốt lắm! Kho vàng đầy thêm.'); }
-    else if (!Juice.wrong()) { sfx('click'); say('🛡️ KHIÊN CHẶN! Giữ COMBO'); }
-    else { s.combo = 0; sfx('wrong'); say('SAI RỒI! 0 VÀNG'); talk('Chưa đúng rồi, đọc lại bài nhé!'); }
+    if (i === q.good) { s.combo++; const mm = Juice.correct({ points: 50 + (s.combo >= 2 ? 20 : 0) }), g = (50 + (s.combo >= 2 ? 20 : 0)) * mm; s.gold += g; sfx('coin'); say(`+${g} VÀNG${s.combo >= 2 ? ' · COMBO!' : ''}`); talk(s.combo >= 3 ? 'Xuất sắc! Chuỗi đúng liên tiếp!' : 'Tốt lắm! Kho vàng đầy thêm.');
+      const b = s.mobs.find(m => m.boss && m.shield > 0); if (b) { b.shield--; const [bx, by] = at(b.d); burst(s.parts, bx, by - 14, 18, ['#7dd3fc', '#fff', '#a78bfa'], 2); sfx('ice'); if (b.shield) { say(`🛡️ KHIÊN VUA ORC -1 · còn ${b.shield}`); } else { say('💥 KHIÊN VUA ORC ĐÃ VỠ!'); talk('Khiên vỡ rồi! Các tháp, bắn hết sức!'); Juice.boom(true); sfx('boom'); Juice.float('💥 KHIÊN VỠ!', canvasSpot(cvRef.current, bx, by - 20), '#7dd3fc', 36); } } }
+    else if (!wrongQ(q)) { sfx('click'); say('🛡️ KHIÊN CHẶN! Giữ COMBO'); }
+    else { s.combo = 0; sfx('wrong'); const b = s.mobs.find(m => m.boss && m.shield > 0 && m.shield < 3); if (b) { b.shield = 3; say('SAI! KHIÊN VUA ORC HỒI ĐẦY'); talk('Ối, khiên hồi lại rồi! Đúng 3 câu liên tiếp nhé!'); } else { say('SAI RỒI! 0 VÀNG'); talk('Chưa đúng rồi, đọc lại bài nhé!'); } }
     sync(); setTimeout(() => { setQ(null); setPicked(-1); }, i === q.good ? 500 : 1300);
   };
   const tap = e => {
@@ -52,7 +54,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     const T = TOWERS.find(t => t.id === sel); if (s.gold < T.cost) { sfx('wrong'); say(`Cần ${T.cost} vàng — bấm ⚡ KIẾM VÀNG`); return; }
     s.gold -= T.cost; s.towers[k] = { ...T, x: SLOTS[k][0], y: SLOTS[k][1], cd: 0 }; sfx('build'); burst(s.parts, SLOTS[k][0], SLOTS[k][1] - 6, 12, ['#ddd', '#a8703a']); sync();
   };
-  const again = () => { Juice.resetRun(); G.current = fresh(); setQ(null); setPicked(-1); sync(); setHud(h => ({ ...h, over: false, win: false, best: false })); };
+  const again = () => { runReset(); G.current = fresh(); setQ(null); setPicked(-1); sync(); setHud(h => ({ ...h, over: false, win: false, best: false })); };
   useEffect(() => { sync(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLoop(cvRef, (g, now, dt) => {
@@ -69,7 +71,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     if (s.waveOn && s.spawning > 0 && now >= s.nextSpawn && !s.over) {
       const W = WAVES[s.wave - 1], boss = W.boss && s.spawning === 1, r = Math.random();
       const kind = boss ? 'orc' : s.wave >= 3 && r < 0.25 ? 'orc' : s.wave >= 2 && r < 0.55 ? 'bat' : 'slime', K = KINDS[kind], hp = W.hp * K.hp * D.hp * (boss ? 4 : 1);
-      s.mobs.push({ kind, d: 0, hp, max: hp, sp: W.speed * K.sp * D.sp * (boss ? 0.8 : 1), slowT: 0, boss, hitT: 0 }); s.spawning--; s.nextSpawn = now + W.gap;
+      s.mobs.push({ kind, d: 0, hp, max: hp, sp: W.speed * K.sp * D.sp * (boss ? 0.6 : 1), slowT: 0, boss, hitT: 0, shield: boss ? 3 : 0 }); if (boss) { sfx('wave'); say('👑 VUA ORC XUẤT HIỆN!'); talk('Vua Orc có KHIÊN! Bấm ⚡ và trả lời đúng 3 câu liên tiếp để phá khiên!'); Juice.boom(true); } s.spawning--; s.nextSpawn = now + W.gap;
     }
     // quái di chuyển
     s.mobs.forEach(m => { const slow = now < m.slowT ? 0.5 : 1; m.d += m.sp * slow * dt / 1000; });
@@ -91,7 +93,8 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
       g.fillStyle = b.kind === 'ice' ? '#9be7ff' : b.kind === 'cannon' ? '#222' : '#f5deb3'; g.fillRect(x - 1.5, y - 1.5, b.kind === 'cannon' ? 4 : 3, b.kind === 'cannon' ? 4 : 3);
       if (k >= 1) {
         s.shots.splice(i, 1);
-        if (b.kind === 'cannon') { s.mobs.forEach(m => { const [mx, my] = at(m.d); if (Math.hypot(mx - b.tx, my - b.ty) < 24) { m.hp -= b.dmg; m.hitT = now; } }); burst(s.parts, b.tx, b.ty, 20, ['#ffd166', '#ff7a1a', '#555']); sfx('boom'); }
+        if (b.kind === 'cannon') { s.mobs.forEach(m => { const [mx, my] = at(m.d); if (Math.hypot(mx - b.tx, my - b.ty) < 24 && !(m.shield > 0)) { m.hp -= b.dmg; m.hitT = now; } }); burst(s.parts, b.tx, b.ty, 20, ['#ffd166', '#ff7a1a', '#555']); sfx('boom'); }
+        else if (b.m.shield > 0) { burst(s.parts, b.tx, b.ty, 4, ['#7dd3fc', '#fff'], 0.8); }
         else { b.m.hp -= b.dmg; b.m.hitT = now; if (b.kind === 'ice') { b.m.slowT = now + 2000; burst(s.parts, b.tx, b.ty, 6, ['#9be7ff', '#fff'], 0.8); } }
       }
     }
@@ -99,11 +102,13 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     const items = [];
     s.towers.forEach(t => t && items.push({ y: t.y, f: () => { skinDraw(g, gg => cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4 }); } }));
     s.mobs.forEach(m => { const [x, y] = at(m.d); items.push({ y, f: () => {
-      const K = KINDS[m.kind], h = m.boss ? 24 : K.h, bob = K.fly ? 6 + Math.sin(now / 90 + m.d) * 3 : Math.abs(Math.sin(now / 120 + m.d)) * 1.5, al = now - m.hitT < 80 ? 0.5 : 1;
+      const K = KINDS[m.kind], h = m.boss ? 32 : K.h, bob = K.fly ? 6 + Math.sin(now / 90 + m.d) * 3 : Math.abs(Math.sin(now / 120 + m.d)) * 1.5, al = now - m.hitT < 80 ? 0.5 : 1;
       if (K.fly) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 4, y + 1, 8, 2); }
       const drawn = m.kind === 'slime' ? cell(g, SPR.td, 5, 3, x, y + 3 - bob, h, { alpha: al }) : cell(g, SPR.extra, 5, m.kind === 'bat' ? 0 : 1, x, y + 3 - bob, h, { alpha: al, flipX: m.kind === 'orc' && x > 170 });
       if (!drawn) { g.fillStyle = m.kind === 'bat' ? '#a070d0' : m.kind === 'orc' ? '#4a7a3a' : '#7ee05a'; g.fillRect(x - 6, y - 8 - bob, 12, 10); }
       if (now < m.slowT) { g.fillStyle = 'rgba(155,231,255,.45)'; g.fillRect(x - h / 2, y - h, h, h); }
+      if (m.boss) { const cy = y - h - 7 - bob; g.fillStyle = '#ffd166'; g.fillRect(x - 6, cy - 3, 12, 3); g.fillRect(x - 6, cy - 6, 2, 3); g.fillRect(x - 1, cy - 7, 2, 4); g.fillRect(x + 4, cy - 6, 2, 3); g.fillStyle = '#ff3d3d'; g.fillRect(x - 1, cy - 2, 2, 1); }
+      if (m.shield > 0) { const r = h * 0.75 + Math.sin(now / 150) * 1.5; g.strokeStyle = `rgba(125,211,252,${0.6 + 0.3 * Math.sin(now / 120)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y - h / 2, r, 0, 7); g.stroke(); g.fillStyle = 'rgba(125,211,252,.15)'; g.fill(); pixText(g, `🛡️${m.shield}`, x + r + 6, y - h, 10, '#bff3ff'); }
       g.fillStyle = '#000'; g.fillRect(x - 8, y - h - 4, 16, 3); g.fillStyle = '#ff4d4d'; g.fillRect(x - 8, y - h - 4, 16 * Math.max(0, m.hp) / m.max, 3);
     } }); });
     items.sort((a, b) => a.y - b.y).forEach(it => it.f());

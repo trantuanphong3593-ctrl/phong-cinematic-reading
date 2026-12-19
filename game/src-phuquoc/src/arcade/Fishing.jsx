@@ -1,5 +1,5 @@
 /* 🎣 SĂN CÁ KHỔNG LỒ — chơi đơn 10 lượt hoặc 2 đội (Đỏ / Xanh, mỗi đội 5 lượt, thay phiên); đúng → quăng cần; sai → đứt dây */
-import { React, Juice, skinDraw, canvasSpot, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const SEA = 98;   // mặt nước
 const CATCH = [   // ô trong catch.png, tên, kg, xác suất
@@ -26,7 +26,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
   const [left, setLeft] = useState(0);
   const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? Juice.now() + D.time * 1000 : 0; setLeft(D.time); };
 
-  const start = m => { Juice.resetRun(); sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
+  const start = m => { runReset(); sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
   const finishTurn = (s, kg, label) => {
     const totals = s.totals.slice(), turns = s.turns.slice(), team = s.team;
     totals[team] = label === 'star' ? totals[team] * 2 : totals[team] + kg; turns[team]--;
@@ -41,7 +41,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
   const pick = i => {
     if (!q || picked >= 0 || busy || !st || st.over) return; setPicked(i); setBusy(true);
     const a = A.current; a.deadline = 0; let good = i === q.good, mm = 1, blocked = false;
-    if (good) mm = Juice.correct({ quiet: true }); else if (i === -9) Juice.miss(); else blocked = !Juice.wrong();
+    if (good) mm = Juice.correct({ quiet: true }); else if (i === -9) { Juice.miss(); noteMiss(q); } else blocked = !wrongQ(q);
     if (good) {
       sfx('correct'); const item = roll(); let kg = item.w() * mm;
       const stolen = (item.k === 0 || item.k === 1) && Math.random() < D.gull; if (stolen) kg = 0;
