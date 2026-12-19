@@ -38,6 +38,9 @@ def strip(name, n):
         ys = np.where(al[:, x0:x1].any(1))[0]; objs.append(rgba[ys.min():ys.max() + 1, x0:x1])
     cw = max(o.shape[1] for o in objs) + 2; ch = max(o.shape[0] for o in objs) + 1; out = np.zeros((ch, cw * n, 4), np.uint8)
     for i, o in enumerate(objs): h, w = o.shape[:2]; xx = i * cw + (cw - w) // 2; out[ch - h - 1:ch - 1, xx:xx + w] = o
-    Image.fromarray(out, 'RGBA').save(O + name + '.png'); print(name, out.shape[1], out.shape[0])
-for nm, n in [('mobs2', 4), ('boss2', 2), ('towers2', 3)]:
+    oo = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'juice', 'img') + '/') if name in ('pets1', 'pets2', 'eggs') else O; os.makedirs(oo, exist_ok=True)
+    Image.fromarray(out, 'RGBA').save(oo + name + '.png'); print(name, out.shape[1], out.shape[0])
+# Thú cưng & trứng gacha (19/12 tối): pets1 (MAHeKgXo7pA, nền tím: mèo, corgi, rùa, cú, rồng con), pets2 (MAHeKvqXYZw, nền xanh: cá mập, cáo lửa, phượng hoàng, kỳ lân),
+#   eggs (MAHeKvHzEM4, nền xanh: trứng đồng, bạc, vàng, kim cương) → tools/juice/img/
+for nm, n in [('mobs2', 4), ('boss2', 2), ('towers2', 3), ('pets1', 5), ('pets2', 4), ('eggs', 4)]:
     if os.path.exists(D + nm + '_raw.png'): strip(nm, n)
