@@ -9,6 +9,10 @@
    Âm thanh: Web Audio tự tổng hợp (FIGHT!, đại bác, cầu lửa, laser, nổ, gạch vỡ, nạp Ultimate, nhạc chiến thắng). Không gửi điểm.
    ===================================================================== */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Juice, PowerBar, useJuice, skinDraw } from './juice/Juice.jsx';  // JUICE
+import { makeFxLayer } from './pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
+import * as FX from './pixelfx/fx.js';
+const AFX = makeFxLayer();
 // Sprite Canva 18/12 (tools/gen-arena-img.py): xe tăng MAHeFLhkH74, võ sĩ 4 tư thế MAHeFFKjsp4; bản xanh = đổi màu bản đỏ. Thiếu ảnh → vẽ pixel bằng mã.
 import TANK_R from './arena/tank-red.png';
 import TANK_B from './arena/tank-blue.png';
@@ -53,7 +57,7 @@ const plain = s => String(s).replace(/\*\*/g, '');
 function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: ['True', 'False'], ans: q.answer, tag: 'TRUE / FALSE' });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, tag: q.options && q.options.length > 2 ? 'TRUE / FALSE / NOT GIVEN' : 'TRUE / FALSE' });
     else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
   });
   const words = Object.keys(vocab || {});
@@ -182,6 +186,7 @@ function drawHud(g, S, names, t) {
 }
 
 function Arena({ lessonId, questions, vocab, bg, Sound }) {
+  useJuice();
   const pool0 = useMemo(() => buildPool(questions, vocab), [questions, vocab]);
   const sfx = useMemo(() => makeSfx(Sound), [Sound]);
   const [screen, setScreen] = useState('select');
@@ -207,7 +212,8 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
   const answerRef = useRef(null);
   const cpuTry = (qid, delay) => later(delay, () => {
     const s = S.current; if (!s || !s.open || s.over || s.qid !== qid || !cpuRef.current.on) return;
-    if (performance.now() < s.lock[1]) { cpuTry(qid, s.lock[1] - performance.now() + 50); return; }
+    if (Juice.frozen()) { cpuTry(qid, 300); return; }
+    if (Juice.now() < s.lock[1]) { cpuTry(qid, s.lock[1] - Juice.now() + 50); return; }
     const lv = cpuRef.current.lv, opts = s.q.opts, good = opts.indexOf(s.q.ans);
     const bad = opts.map((_, i) => i).filter(i => i !== good);
     const pick = Math.random() < lv.acc || !bad.length ? good : bad[Math.floor(Math.random() * bad.length)];
@@ -218,7 +224,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     const s = S.current; if (!s || s.over) return;
     if (!poolRef.current.length) poolRef.current = shuffle(pool0);
     const nq = poolRef.current.pop();
-    s.q = nq; s.open = true; s.deadline = performance.now() + Q_TIME; s.lock = [0, 0]; s.lastTick = 99;
+    nq.hidden = null; s.q = nq; s.open = true; s.deadline = Juice.now() + Q_TIME; s.lock = [0, 0]; s.lastTick = 99;
     s.qid = (s.qid || 0) + 1;
     if (cpuRef.current.on) { const lv = cpuRef.current.lv; cpuTry(s.qid, rnd(lv.min, lv.max)); }
     setQ(nq); sync({ wrongI: [-1, -1], reveal: false, left: 15, msg: '' });
@@ -230,34 +236,35 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     try { localStorage.setItem('rq-arena-vs', vs); localStorage.setItem('rq-arena-level', String(level)); } catch (e) { /* bỏ qua */ }
     try { localStorage.setItem('rq-arena-names', JSON.stringify(namesRef.current)); } catch (e) { /* bỏ qua */ }
     S.current = { mode: md, hp: [100, 100], hpShow: [100, 100], ult: [0, 0], lock: [0, 0], open: false, over: false, q: null, deadline: 0,
-      proj: [], parts: [], shakeT: 0, shakeA: 0, flashT: 0, hitT: [0, 0], recoil: [0, 0], cast: [0, 0], beam: null, banner: { txt: 'READY?', t: performance.now(), col: '#fff' },
+      proj: [], parts: [], shakeT: 0, shakeA: 0, flashT: 0, hitT: [0, 0], recoil: [0, 0], cast: [0, 0], beam: null, banner: { txt: 'READY?', t: Juice.now(), col: '#fff' },
       bricks: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]], winner: -1, koT: 0 };
-    poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
+    Juice.resetRun(['me', 'p2']); AFX.clear(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
     setHud({ hp: [100, 100], ult: [0, 0], lock: [0, 0], wrongI: [-1, -1], reveal: false, left: 15, winner: -1, msg: '' });
     sfx('ready');
-    later(1100, () => { S.current.banner = { txt: 'FIGHT!', t: performance.now(), col: '#ffd166' }; sfx('fight'); });
+    later(1100, () => { S.current.banner = { txt: 'FIGHT!', t: Juice.now(), col: '#ffd166' }; sfx('fight'); });
     later(2000, () => nextQuestion());
   }, [mode, vs, level, pool0, sfx, nextQuestion]);
 
-  const burst = (x, y, n, cols, sp = 1.6, size = 2) => { const s = S.current; for (let i = 0; i < n; i++) s.parts.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.3, sp * 0.4), life: rnd(400, 900), t0: performance.now(), col: cols[i % cols.length], size: Math.random() < 0.3 ? size + 1 : size, g: 0.05 }); };
+  const burst = (x, y, n, cols, sp = 1.6, size = 2) => { const s = S.current; for (let i = 0; i < n; i++) s.parts.push({ x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.3, sp * 0.4), life: rnd(400, 900), t0: Juice.now(), col: cols[i % cols.length], size: Math.random() < 0.3 ? size + 1 : size, g: 0.05 }); };
   const posX = p => (S.current.mode === 'tank' ? (p ? 262 : 58) : (p ? 236 : 84));
 
   const ko = useCallback(loser => {
-    const s = S.current; s.over = true; s.open = false; s.winner = 1 - loser; s.koT = performance.now();
-    s.banner = { txt: 'K.O.!', t: performance.now(), col: '#ff4d4d' }; sfx('boom');
-    later(1300, () => { s.banner = { txt: 'VICTORY!', t: performance.now(), col: '#ffd166' }; sfx('victory'); sync({ winner: s.winner, reveal: true }); });
+    const s = S.current; s.over = true; s.open = false; s.winner = 1 - loser; s.koT = Juice.now();
+    s.banner = { txt: 'K.O.!', t: Juice.now(), col: '#ff4d4d' }; sfx('boom'); AFX.add(FX.PLASMA, { x: posX(loser), y: GROUND });
+    later(1300, () => { if (!(cpuRef.current.on && s.winner === 1)) { Juice.win(); AFX.add(FX.CONFETTI, { x: 160, y: 178 }); } s.banner = { txt: 'VICTORY!', t: Juice.now(), col: '#ffd166' }; sfx('victory'); sync({ winner: s.winner, reveal: true }); });
   }, [sfx, sync]);
 
   const damage = useCallback((p, dmg, big) => {
-    const s = S.current, now = performance.now();
+    const s = S.current, now = Juice.now();
     s.hp[p] = Math.max(0, s.hp[p] - dmg); s.hitT[p] = now; s.shakeT = now; s.shakeA = big ? 6 : 3;
+    AFX.add(big ? FX.CRIT : FX.THUD, { x: posX(p), y: GROUND - (big ? 20 : 4) }); if (big) AFX.add(FX.FLASH, { x: 160, y: 90 });
     burst(posX(p), GROUND - 18, big ? 50 : 26, big ? ['#fff', '#ffd166', '#ff7a1a', '#ff3b3b'] : ['#ffd166', '#ff7a1a', '#fff'], big ? 2.6 : 1.8, big ? 3 : 2);
-    sfx('boom'); if (big) s.flashT = now;
+    sfx('boom'); if (big) { s.flashT = now; Juice.boom(true); }
     sync({}); if (s.hp[p] <= 0) ko(p);
   }, [sfx, sync, ko]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   const attack = useCallback(p => {
-    const s = S.current, now = performance.now(), tgt = 1 - p;
+    const s = S.current, now = Juice.now(), tgt = 1 - p;
     s.ult[p] += 34; const sup = s.ult[p] >= 100; if (sup) s.ult[p] = 0;
     const dir = p ? -1 : 1, x0 = posX(p) + dir * (s.mode === 'tank' ? 24 : 20), x1 = posX(tgt);
     if (sup) { s.banner = { txt: 'SUPER ULTIMATE!', t: now, col: p ? '#8cc4ff' : '#ff8a8a' }; sfx('ult'); s.flashT = now; }
@@ -274,14 +281,15 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
   }, [sfx, sync]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = useCallback((p, i, fromCpu) => {
-    const s = S.current; if (!s || !s.open || s.over) return; const now = performance.now();
+    const s = S.current; if (!s || !s.open || s.over) return; const now = Juice.now();
     if (p === 1 && cpuRef.current.on && !fromCpu) return;
-    if (now < s.lock[p] || i >= s.q.opts.length) return;
+    if (now < s.lock[p] || i >= s.q.opts.length || (p === 0 && s.q.hidden && s.q.hidden.includes(i))) return;
     if (s.q.opts[i] === s.q.ans) {
-      s.open = false; attack(p);
+      s.open = false; if (!fromCpu) Juice.correct({ who: p ? 'p2' : 'me' }); attack(p);
       sync({ reveal: true, msg: `${namesRef.current[p]} trả lời đúng!` });
       return;
     }
+    if (!fromCpu && !Juice.wrong({ who: p ? 'p2' : 'me' })) { setHud(h => ({ ...h, msg: '🛡️ Khiên đã chặn 1 lần sai — không mất HP!' })); return; }
     s.lock[p] = now + LOCK; s.ult[p] = 0; sfx('wrong');
     setHud(h => { const w = h.wrongI.slice(); w[p] = i; return { ...h, wrongI: w }; });
     s.hitT[p] = now; burst(posX(p), GROUND - 22, 10, ['#a78bfa', '#fff'], 1);
@@ -309,14 +317,14 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
   useEffect(() => {
     if (screen !== 'battle') return undefined;
     const cv = cvRef.current, g = cv.getContext('2d'); let raf, lastLeft = -1;
-    const frame = now => {
+    const frame = () => { const now = Juice.now();
       const s = S.current; if (!s) { raf = requestAnimationFrame(frame); return; }
       g.setTransform(AK, 0, 0, AK, 0, 0); g.imageSmoothingEnabled = false;
       // đồng hồ
       if (s.open) {
         const left = Math.max(0, Math.ceil((s.deadline - now) / 1000));
         if (left !== lastLeft) { lastLeft = left; setHud(h => ({ ...h, left })); if (left <= 3 && left > 0) sfx('tick'); }
-        if (now >= s.deadline) { s.open = false; sfx('timeup'); s.banner = { txt: 'TIME UP!', t: now, col: '#cbd5e1' }; setHud(h => ({ ...h, reveal: true, msg: 'Hết giờ! Không ai ghi điểm.' })); later(1500, () => nextQuestion()); }
+        if (now >= s.deadline) { s.open = false; Juice.miss({ who: 'me' }); Juice.miss({ who: 'p2' }); sfx('timeup'); s.banner = { txt: 'TIME UP!', t: now, col: '#cbd5e1' }; setHud(h => ({ ...h, reveal: true, msg: 'Hết giờ! Không ai ghi điểm.' })); later(1500, () => nextQuestion()); }
       }
       s.hpShow = s.hpShow.map((v, i) => v + (s.hp[i] - v) * 0.12);
       const sh = now - s.shakeT < 350 ? s.shakeA * (1 - (now - s.shakeT) / 350) : 0;
@@ -327,7 +335,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
         const hit = now - s.hitT[p] < 300, kb = hit ? (p ? 1 : -1) * 4 * (1 - (now - s.hitT[p]) / 300) : 0, dead = s.over && s.winner === 1 - p && now - s.koT > 200;
         const st = { flash: hit && Math.floor(now / 50) % 2 === 0, dead, recoil: now - s.recoil[p] < 160 ? 3 : 0, moving: false,
           pose: dead ? 'ko' : hit ? 'hit' : now - s.cast[p] < 400 ? 'cast' : 'idle' };
-        if (s.mode === 'tank') drawTank(g, posX(p) + kb, p, P_COL[p], st, now); else drawFighter(g, posX(p) + kb, p, P_COL[p], st, now);
+        const dr = gg => (s.mode === 'tank' ? drawTank(gg, posX(p) + kb, p, P_COL[p], st, now) : drawFighter(gg, posX(p) + kb, p, P_COL[p], st, now)); if (p === 0) skinDraw(g, dr, { x: posX(p) + kb, y: GROUND }); else dr(g);
         if (now < s.lock[p] && !s.over) pixText(g, `🔒 ${Math.ceil((s.lock[p] - now) / 1000)}`, posX(p), GROUND - 52, 12, '#c4b5fd');
       });
       // đạn / chưởng
@@ -379,6 +387,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
         g.globalAlpha = 1 - a; g.fillStyle = pt.col; g.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size); g.globalAlpha = 1; return true;
       });
       g.restore();
+      { const rn = performance.now(); AFX.draw(g, rn - (s.fxT || rn)); s.fxT = rn; }
       drawHud(g, s, namesRef.current, now);
       if (now - s.flashT < 260) { g.fillStyle = `rgba(255,255,255,${0.8 * (1 - (now - s.flashT) / 260)})`; g.fillRect(0, 0, AW, AH); }
       // chữ lớn
@@ -442,19 +451,20 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
 
   const left = hud.left, n = q ? q.opts.length : 4;
   const optBtn = (p, i) => {
-    const s = S.current, locked = s && performance.now() < s.lock[p], ok = q && q.opts[i] === q.ans;
+    const s = S.current, locked = s && Juice.now() < s.lock[p], ok = q && q.opts[i] === q.ans;
     const base = p ? 'bg-sky-700 hover:bg-sky-600 border-sky-300' : 'bg-rose-700 hover:bg-rose-600 border-rose-300';
     const st = hud.reveal && ok ? 'bg-emerald-500 border-emerald-200 text-black' : hud.wrongI[p] === i ? 'bg-slate-700 border-slate-500 line-through opacity-70' : base;
     return (
       <button key={i} type="button" data-p={p} data-i={i} data-ok={ok ? 1 : 0} disabled={!q || hud.reveal || hud.winner >= 0 || (p === 1 && vs === 'cpu')}
         onClick={() => answer(p, i)} aria-label={`${P_COL[p].name} chọn ${LETTERS[i]}`}
-        className={`w-full text-left border-2 px-2 py-1 min-h-[44px] text-white text-[14px] sm:text-[16px] leading-tight flex gap-2 items-center disabled:cursor-default ${st} ${locked ? 'opacity-40' : ''}`}>
+        className={`w-full text-left border-2 px-2 py-1 min-h-[44px] text-white text-[14px] sm:text-[16px] leading-tight flex gap-2 items-center disabled:cursor-default ${st} ${locked ? 'opacity-40' : ''} ${p === 0 && q && q.hidden && q.hidden.includes(i) ? 'invisible' : ''}`}>
         <span className="font-pixel text-xl bg-black/50 px-1 shrink-0">{KEYS[p][i]}·{LETTERS[i]}</span><span>{q ? plain(q.opts[i]) : '…'}</span>
       </button>);
   };
   return (
     <section className="max-w-5xl mx-auto sm:p-3" data-arena="battle" data-vs={vs} data-hp1={hud.hp[0]} data-hp2={hud.hp[1]} data-ult1={hud.ult[0]} data-ult2={hud.ult[1]} data-winner={hud.winner}>
-      <div className="relative w-full mx-auto aspect-video bg-black border-4 border-white shadow-[8px_8px_0_#000]" style={{ maxWidth: 'max(320px, calc((100dvh - 340px) * 16 / 9))' }}>
+      <div data-juice-frame className="relative w-full mx-auto aspect-video bg-black border-4 border-white shadow-[8px_8px_0_#000]" style={{ maxWidth: 'max(320px, calc((100dvh - 340px) * 16 / 9))' }}>
+        {Juice.frozen() && <div className="absolute inset-0 pointer-events-none bg-cyan-300/20 shadow-[inset_0_0_0_4px_#bff3ff]" data-frozen />}
         <canvas ref={cvRef} width={AW * AK} height={AH * AK} className="w-full h-full block pixelated" role="img" aria-label={`Đấu trường: ${shownNames[0]} ${hud.hp[0]} HP, ${shownNames[1]} ${hud.hp[1]} HP`} />
         {hud.winner >= 0 && <div className="absolute inset-x-0 bottom-[8%] flex justify-center gap-3" data-end>
           <button type="button" className={`${pix} text-2xl px-4 min-h-[48px] bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]`} onClick={() => { sfx('click'); startBattle(mode); }}>🔁 ĐẤU LẠI</button>
@@ -474,6 +484,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
             <div key={p} className={`border-2 p-1 sm:p-2 ${p ? 'border-sky-400' : 'border-rose-400'}`}>
               <p className={`font-pixel text-lg leading-none mb-1 ${p ? 'text-sky-300 text-right' : 'text-rose-300'}`}>{p ? '🔵' : '🔴'} {shownNames[p]}{p === 1 && vs === 'cpu' ? '' : ` · ${KEYS[p].slice(0, n).join(' ')}`}</p>
               <div className="flex flex-col gap-1">{Array.from({ length: n }, (_, i) => optBtn(p, i))}</div>
+              {p === 0 && vs === 'cpu' && <PowerBar className="mt-2" fiftyOk={!!q && q.opts.length > 2 && !q.hidden && !hud.reveal} onFifty={() => { if (q) q.hidden = Juice.hideFor(q.opts.length, q.opts.indexOf(q.ans)); }} />}
             </div>))}
         </div>
       </div>

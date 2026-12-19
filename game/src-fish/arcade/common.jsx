@@ -55,8 +55,9 @@ export function useQuestions(questions, vocab) {
 }
 
 /* ---------- 📒 SỔ TAY LỖI SAI: ghi câu trả lời sai trong lượt chơi, hiện câu dẫn chứng của bài đọc (tô màu) + giải thích, ôn lại nhanh ---------- */
-let TEXT = [], VOC = {};
-export const setLesson = (sents, vocab) => { TEXT = Array.isArray(sents) ? sents.map(x => plain(x)) : []; VOC = vocab || {}; };
+let TEXT = [], VOC = {}, USE_EV = true;
+/* useEv = false khi mảng câu không phải SENTENCES gốc (số thứ tự ev của câu hỏi không khớp) → tìm câu dẫn chứng theo từ khoá */
+export const setLesson = (sents, vocab, useEv = true) => { TEXT = Array.isArray(sents) ? sents.map(x => plain(typeof x === 'string' ? x : (x && (x.text || x.en || x.s)) || '')).filter(Boolean) : []; VOC = vocab || {}; USE_EV = useEv; };
 export const lessonText = () => TEXT;
 export const lessonVocab = () => VOC;
 const MISS = [];
@@ -66,7 +67,7 @@ export function runReset() { MISS.length = 0; Juice.resetRun(); }
 export const missList = () => MISS.slice();
 const esc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function evidence(m) {
-  if (m.ev != null) { const r = [].concat(m.ev).map(i => TEXT[i]).filter(Boolean); if (r.length) return r; }
+  if (USE_EV && m.ev != null) { const r = [].concat(m.ev).map(i => TEXT[i]).filter(Boolean); if (r.length) return r; }
   for (const k of [m.word, m.ans].filter(k => k && k.length > 2 && /[a-z]/i.test(k))) { const re = new RegExp('\\b' + esc(k) + '\\b', 'i'), f = TEXT.find(t => re.test(t)); if (f) return [f]; }
   return [];
 }

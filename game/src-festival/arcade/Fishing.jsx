@@ -1,5 +1,5 @@
 /* 🎣 SĂN CÁ KHỔNG LỒ — chơi đơn 10 lượt hoặc 2 đội (Đỏ / Xanh, mỗi đội 5 lượt, thay phiên); đúng → quăng cần; sai → đứt dây */
-import { React, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const SEA = 98;   // mặt nước
 const CATCH = [   // ô trong catch.png, tên, kg, xác suất
@@ -22,40 +22,44 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
   const [q, setQ] = useState(null), [picked, setPicked] = useState(-1), [busy, setBusy] = useState(false);
   const [hi, setHi] = useState(() => getHi(lessonId, hiId)), [best, setBest] = useState(false);
   const A = useRef({ phase: 'idle', t0: 0, item: null, parts: [], txt: '', txtT: 0, npc: '', npcT: 0, deadline: 0, gull: null });
-  const talk = t => { A.current.npc = t; A.current.npcT = performance.now(); };   // ông lão câu cá nói
+  const talk = t => { A.current.npc = t; A.current.npcT = Juice.now(); };   // ông lão câu cá nói
   const [left, setLeft] = useState(0);
-  const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? performance.now() + D.time * 1000 : 0; setLeft(D.time); };
+  const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? Juice.now() + D.time * 1000 : 0; setLeft(D.time); };
 
-  const start = m => { sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
+  const start = m => { runReset(); sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
   const finishTurn = (s, kg, label) => {
     const totals = s.totals.slice(), turns = s.turns.slice(), team = s.team;
     totals[team] = label === 'star' ? totals[team] * 2 : totals[team] + kg; turns[team]--;
     const nextTeam = mode === 'teams' ? (turns[1 - team] > 0 ? 1 - team : team) : 0, over = turns[0] <= 0 && turns[1] <= 0;
     const ns = { ...s, totals, turns, team: over ? team : nextTeam, over };
     if (over) {
-      sfx('win'); const sc = mode === 'solo' ? totals[0] : Math.max(totals[0], totals[1]);
+      sfx('win'); Juice.win(); const sc = mode === 'solo' ? totals[0] : Math.max(totals[0], totals[1]);
       if (mode === 'solo' && saveHi(lessonId, hiId, sc)) { setHi(sc); setBest(true); }
     }
     return ns;
   };
   const pick = i => {
     if (!q || picked >= 0 || busy || !st || st.over) return; setPicked(i); setBusy(true);
-    const good = i === q.good, a = A.current; a.deadline = 0;
+    const a = A.current; a.deadline = 0; let good = i === q.good, mm = 1, blocked = false;
+    if (good) mm = Juice.correct({ quiet: true }); else if (i === -9) { Juice.miss(); noteMiss(q); } else blocked = !wrongQ(q);
     if (good) {
-      sfx('correct'); const item = roll(); let kg = item.w();
+      sfx('correct'); const item = roll(); let kg = item.w() * mm;
       const stolen = (item.k === 0 || item.k === 1) && Math.random() < D.gull; if (stolen) kg = 0;
-      a.phase = 'cast'; a.t0 = performance.now(); a.item = item; a.kg = kg; sfx('cast');
-      setTimeout(() => sfx('splash'), 500); setTimeout(() => sfx('reel'), 1400);
+      a.phase = 'cast'; a.t0 = Juice.now(); a.item = item; a.kg = kg; sfx('cast');
+      setTimeout(() => { sfx('splash'); FXL.add(FX.SPLASH, { x: TIP[0], y: SEA + 6 }); }, 500); setTimeout(() => FXL.add(item.star ? FX.BURST : FX.SPLASH, { x: TIP[0], y: item.star ? SEA - 10 : SEA + 6 }), 1500); setTimeout(() => sfx('reel'), 1400);
       setTimeout(() => {
-        a.phase = 'show'; a.t0 = performance.now(); sfx(stolen ? 'wrong' : item.star ? 'star' : item.k === 3 ? 'wrong' : 'coin');
-        if (stolen) { a.gull = { t0: performance.now(), k: item.k }; a.txt = `🐦 Hải âu cướp mất ${item.name}!`; talk('Ối! Con hải âu tinh nghịch cướp cá rồi!'); }
-        else { a.txt = item.star ? `${item.icon} ${item.name}: x2 TỔNG KG!` : `${item.icon} ${item.name}: ${kg} kg`; talk(item.k === 2 ? 'Rương kho báu! Cháu giỏi quá!' : item.k === 1 ? 'Cá mập! Kéo mạnh tay vào!' : item.k === 3 ? 'Haha, chiếc giày rách! Lần sau may hơn.' : item.star ? 'Ngôi sao may mắn! Nhân đôi số kg!' : 'Một chú cá nhỏ, khá lắm!'); }
-        a.txtT = performance.now();
+        a.phase = 'show'; a.t0 = Juice.now(); sfx(stolen ? 'wrong' : item.star ? 'star' : item.k === 3 ? 'wrong' : 'coin');
+        if (stolen) { a.gull = { t0: Juice.now(), k: item.k }; a.txt = `🐦 Hải âu cướp mất ${item.name}!`; talk('Ối! Con hải âu tinh nghịch cướp cá rồi!'); }
+        else { if (mm > 1 && !item.star) Juice.float(`🔥 x2 = ${kg} kg!`, null, '#ffb703', 30); a.txt = item.star ? `${item.icon} ${item.name}: x2 TỔNG KG!` : `${item.icon} ${item.name}: ${kg} kg`; talk(item.k === 2 ? 'Rương kho báu! Cháu giỏi quá!' : item.k === 1 ? 'Cá mập! Kéo mạnh tay vào!' : item.k === 3 ? 'Haha, chiếc giày rách! Lần sau may hơn.' : item.star ? 'Ngôi sao may mắn! Nhân đôi số kg!' : 'Một chú cá nhỏ, khá lắm!'); }
+        a.txtT = Juice.now();
         setSt(s => { const ns = finishTurn(s, kg, item.star ? 'star' : ''); ns.log = [...s.log, { team: s.team, txt: a.txt }]; return ns; });
       }, 2300);
+    } else if (blocked) {
+      sfx('click'); talk('Khiên đã chặn! Không mất lượt, câu mới nhé.'); a.txt = '🛡️ KHIÊN CHẶN! Không mất lượt'; a.txtT = performance.now();
+      setTimeout(() => { setBusy(false); setPicked(-1); ask(); }, 900); return;
     } else {
-      sfx('wrong'); talk(i === -9 ? 'Hết giờ rồi, dây câu đứt mất!' : 'Sai rồi, đứt dây mất! Đọc kỹ câu hỏi nhé.'); a.phase = 'snap'; a.t0 = performance.now(); setTimeout(() => sfx('snap'), 300);
-      a.txt = '✂️ ĐỨT DÂY! Không được cá'; a.txtT = performance.now() + 300;
+      sfx('wrong'); talk(i === -9 ? 'Hết giờ rồi, dây câu đứt mất!' : 'Sai rồi, đứt dây mất! Đọc kỹ câu hỏi nhé.'); a.phase = 'snap'; a.t0 = Juice.now(); setTimeout(() => sfx('snap'), 300);
+      a.txt = '✂️ ĐỨT DÂY! Không được cá'; a.txtT = Juice.now() + 300;
       setTimeout(() => setSt(s => { const ns = finishTurn(s, 0, ''); ns.log = [...s.log, { team: s.team, txt: '✂️ Đứt dây' }]; return ns; }), 1200);
     }
     setTimeout(() => { setBusy(false); setPicked(-1); A.current.phase = 'idle'; A.current.gull = null; ask(); }, good ? 3600 : 2200);
@@ -72,7 +76,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
     for (let i = 0; i < 4; i++) { const x = ((now / (30 + i * 8) + i * 90) % 360) - 20, y = 125 + i * 12; g.fillStyle = 'rgba(10,30,70,.6)'; g.fillRect(x, y, 10, 4); g.fillRect(x - 3, y - 1, 3, 6); }
     // thuyền
     const bob = Math.sin(now / 500) * 1.5, by = SEA + 8 + bob;
-    if (!cell(g, SPR.boat, 1, 0, 80, by, 64)) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
+    if (!skinDraw(g, gg => cell(gg, SPR.boat, 1, 0, 80, by, 64), { x: 80, y: by })) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
     const tip = [TIP[0], TIP[1] + bob];
     // dây câu
     let hx = tip[0] + 40, hy = SEA + 30, cut = false;
@@ -104,7 +108,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
   const s = st, score = s ? (mode === 'solo' ? s.totals[0] : Math.max(s.totals[0], s.totals[1])) : 0;
   const winner = s && s.over && mode === 'teams' ? (s.totals[0] === s.totals[1] ? 'HOÀ!' : s.totals[0] > s.totals[1] ? '🔴 ĐỘI ĐỎ THẮNG!' : '🔵 ĐỘI XANH THẮNG!') : '';
   return (
-    <Frame title="🎣 SĂN CÁ KHỔNG LỒ" onBack={onBack} score={`${score} kg`} hi={`${hi} kg`} cvRef={cvRef}
+    <Frame q={q} title="🎣 SĂN CÁ KHỔNG LỒ" onBack={onBack} score={`${score} kg`} hi={`${hi} kg`} cvRef={cvRef}
       overlay={!mode ? (
         <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-3 p-2" data-fishmode>
           <p className="font-pixel text-3xl text-yellow-300 text-center">CHỌN CÁCH CHƠI</p>

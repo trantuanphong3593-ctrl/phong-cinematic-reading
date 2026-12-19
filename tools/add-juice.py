@@ -6,8 +6,8 @@ import os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 D = sys.argv[1]; S = os.path.join(D, 'src')
-os.makedirs(os.path.join(S, 'juice'), exist_ok=True)
-shutil.copy(os.path.join(ROOT, 'juice', 'Juice.jsx'), os.path.join(S, 'juice', 'Juice.jsx'))
+if os.path.isdir(os.path.join(S, 'juice')): shutil.rmtree(os.path.join(S, 'juice'))
+shutil.copytree(os.path.join(ROOT, 'juice'), os.path.join(S, 'juice'))   # Juice.jsx + ảnh thú cưng / trứng
 
 def patch(path, pairs, mark):
     p = os.path.join(S, path); s = open(p).read()
@@ -147,9 +147,13 @@ patch('Arena.jsx', [
 assert 'useJuice();' in open(os.path.join(S, 'Arena.jsx')).read(), 'Arena: chưa gắn useJuice'
 
 # ---------- App.jsx: thanh header + Game Bài Học (khung chung của các bài kiểu cũ) ----------
-patch('App.jsx', [
+HEAD = [
     ("import Arcade from './arcade/Hub.jsx';", "import Arcade from './arcade/Hub.jsx';\nimport { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE"),
-    (lambda s: re.sub(r"(\n(\s*)<button type=\"button\" className=\{icon\} onClick=\{\(\) => \{ Sound\.play\('click'\); setModal\(true\))", r"\n\2<JuiceHeader />\1", s, count=1)),
+    (lambda s: re.sub(r"(\n(\s*)<button type=\"button\" className=\{icon\} onClick=\{\(\) => \{ Sound\.play\('click'\); setModal\(true\))", r"\n\2<JuiceHeader />\1", s, count=1)
+        if "className={icon} onClick={() => { Sound.play('click'); setModal(true)" in s
+        else re.sub(r"(\n(\s*)<button type=\"button\"[^\n]*aria-pressed=\{muted\})", r"\n\2<JuiceHeader />\1", s, count=1)),
+]
+LESSON = [
     ("const [combo, setCombo] = useState(0);", "const [combo, setCombo] = useState(0);\n  const [hide, setHide] = useState([]), [blocked, setBlocked] = useState(false); useJuice(); useEffect(() => { Juice.resetRun(); }, []);"),
     (lambda s: re.sub(r"if \(ok\) \{ const c = combo \+ 1; setCombo\(c\); setBest\(b => Math\.max\(b, c\)\); setScore\(s => s \+ 100 \+ 50 \* \(c - 1\)\);",
                       "if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm);", s, count=1)),
@@ -158,16 +162,29 @@ patch('App.jsx', [
     ("setOver(true); setFocus(-1);", "setOver(true); setFocus(-1); if (hearts > 0) Juice.win();"),
     ("setIdx(0); setPicked(null);", "Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null);"),
     ("disabled={done} onClick={() => choose(o)} className={optCls(o)}", "disabled={done || hide.includes(i)} onClick={() => choose(o)} className={`${optCls(o)} ${hide.includes(i) ? 'invisible' : ''}`}"),
-    (lambda s: re.sub(r"(\n(\s*)<div className=\{Q\.type === 'mc' \? 'grid gap-2')", r"\n\2<PowerBar className='mb-3' freezeOk={false} fiftyOk={opts.length > 2 && !done && !hide.length} onFifty={() => setHide(Juice.hideFor(opts.length, opts.indexOf(Q.answer)))} />\1", s, count=1)),
+    (lambda s: re.sub(r"(\n(\s*)<div className=\{Q\.type === 'mc'[^?\n]*\? 'grid gap-2')", r"\n\2<PowerBar className='mb-3' freezeOk={false} fiftyOk={opts.length > 2 && !done && !hide.length} onFifty={() => setHide(Juice.hideFor(opts.length, opts.indexOf(Q.answer)))} />\1", s, count=1)),
     (": 'CHƯA ĐÚNG! −1 ♥'", ": blocked ? '🛡️ KHIÊN ĐÃ CHẶN! Không mất tim, giữ COMBO' : 'CHƯA ĐÚNG! −1 ♥'"),
     (lambda s: re.sub(r"(<span className=\{combo > 1 \? 'text-orange-300' : 'text-slate-400'\}>COMBO x\{combo\}</span>)", r"\1\n            {Juice.fever() && <span className='text-orange-400 animate-pulse' data-fever>🔥 FEVER x2</span>}", s, count=1)),
     ('<section className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000]">', '<section data-juice-frame className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000]">'),
-], 'JUICE')
-a = open(os.path.join(S, 'App.jsx')).read()
-for k in ['<JuiceHeader />', '<PowerBar', 'data-fever', 'mm = Juice.correct']:
-    assert k in a, 'App.jsx: thiếu ' + k
+]
+
+def apply(s, pairs):
+    for it in pairs:
+        if callable(it): t = it(s); assert t != s, 'regex không khớp'; s = t; continue
+        a, b = it; assert a in s, f'không thấy {a[:60]!r}'; s = s.replace(a, b, 1)
+    return s
+pa = os.path.join(S, 'App.jsx'); a = open(pa).read(); LESSON_OK = None
+if 'juice/Juice.jsx' not in a:
+    a = apply(a, HEAD)
+    try: a = apply(a, LESSON); LESSON_OK = True
+    except AssertionError as e: LESSON_OK = False; print('  ! Game Bài Học khác khung, chỉ gắn header + mini-game:', e)
+    open(pa, 'w').write(a)
+assert '<JuiceHeader />' in a, 'App.jsx: thiếu JuiceHeader'
+
 # Sổ tay lỗi sai + Xếp câu cần câu của bài đọc: truyền SENTENCES vào Khu Vui Chơi
-if 'const SENTENCES' in a and 'sentences={SENTENCES}' not in a:
-    a = a.replace('<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} Sound={Sound} />', '<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} sentences={SENTENCES} Sound={Sound} />')
-    open(os.path.join(S, 'App.jsx'), 'w').write(a)
-print('juice ok:', D, '· sentences:', 'sentences={SENTENCES}' in a)
+OLD = '<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} Sound={Sound} />'
+if OLD in a:
+    if 'const SENTENCES' in a: a = a.replace(OLD, '<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} sentences={SENTENCES} Sound={Sound} />')
+    elif 'const PRACTICE_TEXTS' in a: a = a.replace(OLD, '<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} sentences={PRACTICE_TEXTS} evIdx={false} Sound={Sound} />')
+    open(pa, 'w').write(a)
+print('juice ok:', D, '· game bài học:', {True: 'có', False: 'KHÔNG (khác khung)', None: 'đã có'}[LESSON_OK], '· câu:', 'SENTENCES' if 'sentences={SENTENCES}' in a else 'PRACTICE_TEXTS' if 'sentences={PRACTICE_TEXTS}' in a else 'không')

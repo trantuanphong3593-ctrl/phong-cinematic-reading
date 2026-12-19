@@ -68,7 +68,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
     s.rocks = opts.map((w, i) => ({ i, w, x: L[i], y: -12 - rnd(0, 24), vy: rnd(9, 12) * D.sp, rot: rnd(0, 6), spin: rnd(-1, 1) }));
   };
   const nextSentence = () => {
-    const s = G.current; if (!s.sents.length) s.sents = shuffle(sentencePool()); s.S = s.sents.pop() || { w: ['No', 'sentence', 'in', 'lesson'], ev: null }; s.idx = 0;
+    const s = G.current; if (!s.sents.length) s.sents = shuffle(sentencePool()); s.S = s.sents.pop() || { w: ['Read', 'the', 'passage', 'again'], ev: null }; s.idx = 0;
     setSent({ w: s.S.w, idx: 0, n: s.done + 1 }); wordRound();
   };
   const newRound = () => {
