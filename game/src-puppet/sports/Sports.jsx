@@ -31,6 +31,15 @@ const TEAM_PAL = [['#3a0610', '#8d1b24', '#e63946', '#ff8a8a', '#ffd6d6', '#ffff
 const GOLD_PAL = ['#4a2c08', '#86520c', '#c48412', '#f0b424', '#ffe066', '#fff6c4', '#ffffff'];
 
 const AW = 320, AH = 180, AK = 2;
+/* 🏀 Bóng rổ (19/12 khuya): câu 4 và 7 có 1 SỰ KIỆN NGẪU NHIÊN trong 1 lượt; câu 8 (câu cuối) mỗi đội đặt cược 25 / 50 / 100% điểm đang có
+   (ít nhất 2 điểm) trước khi thấy câu hỏi. Câu cuối: đáp án giấu đến khi cả 2 chốt; đúng → +điểm cược (ném bóng), sai / hết giờ → −điểm cược. */
+const BAS_EVENTS = [
+  { id: 'fast', label: '⚡ SIÊU TỐC: 7 GIÂY', banner: 'SPEED UP!', col: '#fde047', note: 'Câu này chỉ có 7 giây!' },
+  { id: 'dbl', label: '🌟 NHÂN ĐÔI ĐIỂM', banner: 'DOUBLE!', col: '#fbbf24', note: 'Ném trúng ở câu này được điểm x2!' },
+  { id: 'flip', label: '🔄 CƠ HỘI LẬT KÈO', banner: 'COMEBACK!', col: '#c4b5fd', note: 'Đội thấp điểm hơn ném trúng được x2!' }
+];
+const BETS = [25, 50, 100];
+const stakeOf = (score, pct) => Math.max(2, Math.round(score * pct / 100));
 const FXF = createFrame(AW, AH), FXI = typeof ImageData === 'undefined' ? null : new ImageData(AW, AH);
 const FXC = typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: AW, height: AH });
 const LEVELS = [
@@ -42,7 +51,7 @@ const LEVELS = [
 const SPORTS = [
   { id: 'pen', icon: '⚽', name: 'ĐÁ LUÂN LƯU 11M', desc: 'Mỗi đội 5 lượt sút luân phiên. Trả lời đúng → chọn góc sút Trái / Giữa / Phải. Sai → sút ra ngoài!' },
   { id: 'run', icon: '🏃', name: 'ĐUA CHẠY 100M', desc: 'Cả 2 đội cùng 1 câu. Đúng nhanh nhất → TURBO lao vọt lên. Sai → vấp ngã. Chạm đích trước thắng!' },
-  { id: 'bas', icon: '🏀', name: 'BÓNG RỔ 3 ĐIỂM', desc: '8 câu tính điểm. Đúng → ném bóng +2. Đúng 3 câu liên tiếp → 🔥 ON FIRE ném bóng lửa +3!' }
+  { id: 'bas', icon: '🏀', name: 'BÓNG RỔ 3 ĐIỂM', desc: '8 câu tính điểm. Đúng → ném bóng +2. Đúng 3 câu liên tiếp → 🔥 ON FIRE ném bóng lửa +3! Câu 4, 7 có SỰ KIỆN ngẫu nhiên; câu 8 mỗi đội ĐẶT CƯỢC điểm.' }
 ];
 const COL = [{ main: '#e63946', dark: '#8d1b24', light: '#ff8a8a', name: 'RED' }, { main: '#2f7ff0', dark: '#173f86', light: '#8ec5ff', name: 'BLUE' }];
 const KEYS = [['1', '2', '3', '4'], ['7', '8', '9', '0']];
@@ -201,7 +210,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       // đua chạy
       pos: [0, 0], show: [0, 0], stun: [0, 0], boostT: [0, 0],
       // bóng rổ
-      qn: 0, streak: [0, 0], fire: [false, false], shots: [], swish: [0, 0], fx: [] };
+      qn: 0, streak: [0, 0], fire: [false, false], shots: [], swish: [0, 0], fx: [], ev: null, betting: false, bet: [0, 0], betDone: false, final: null };
     setScreen('game'); setUi({ score: [0, 0] }); sfx('whistle');
     later(700, () => newQuestion());
   };
@@ -214,15 +223,56 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
 
   /* ---------- Câu hỏi ---------- */
   const newQuestion = () => {
+    const s = G.current; if (!s || s.over) return;
+    if (s.sport === 'bas') {
+      s.ev = null; const n = s.qn + 1;   // số thứ tự câu sắp hỏi
+      if (n === 8 && !s.betDone) {   // CÂU CUỐI: đặt cược trước
+        s.betting = true; s.bet = [0, 0]; s.q = null; floatT('FINAL BET!', 160, 96, '#ffd166', 30); sfx('fire');
+        setUi(u => ({ ...u, q: null, betting: true, bet: [0, 0], ev: null, score: s.score.slice() }));
+        if (cpu) later(rnd(1200, 2400), () => placeBet(1, Math.floor(Math.random() * BETS.length)));
+        return;
+      }
+      if (n === 4 || n === 7) {   // SỰ KIỆN NGẪU NHIÊN
+        const pool = BAS_EVENTS.filter(e => e.id !== 'flip' || s.score[0] !== s.score[1]), e = pool[Math.floor(Math.random() * pool.length)];
+        s.ev = { ...e, under: s.score[0] < s.score[1] ? 0 : 1 }; floatT(e.banner, 160, 96, e.col, 30); sfx('whistle');
+        setUi(u => ({ ...u, q: null, ev: { label: e.label, note: e.note + (e.id === 'flip' ? ` (${tName(s.ev.under)})` : '') } }));
+        later(1300, openQuestion); return;
+      }
+    }
+    openQuestion();
+  };
+  const openQuestion = () => {
     const s = G.current; if (!s || s.over) return; const q = nextQ(), qid = Math.random();
     s.q = q; s.qid = qid; s.answered = [false, false]; s.right = [false, false]; s.firstRight = -1;
-    const T = s.sport === 'pen' ? 15000 : s.sport === 'run' ? 10000 : 12000; s.deadline = performance.now() + T; s.qT = T;
-    setUi(u => ({ ...u, q, qid, picked: [-1, -1], aim: false, turn: s.turn, score: s.score.slice(), msg: '' }));
-    if (cpu) cpuThink(qid);
+    const fast = s.ev && s.ev.id === 'fast';
+    const T = s.sport === 'pen' ? 15000 : s.sport === 'run' ? 10000 : fast ? 7000 : 12000; s.deadline = performance.now() + T; s.qT = T;
+    setUi(u => ({ ...u, q, qid, picked: [-1, -1], aim: false, turn: s.turn, score: s.score.slice(), msg: '', final: !!s.final, reveal: false, ev: s.ev ? u.ev : null }));
+    if (cpu) cpuThink(qid, fast ? 0.5 : 1);
   };
-  const cpuThink = qid => {
+  const placeBet = (t, k) => {
+    const s = G.current; if (!s || s.over || !s.betting || s.bet[t]) return;
+    s.bet[t] = BETS[k]; sfx('correct'); setUi(u => ({ ...u, bet: s.bet.slice() }));
+    if (s.bet[0] && s.bet[1]) {
+      s.betting = false; s.betDone = true; s.final = { stake: [0, 1].map(i => stakeOf(s.score[i], s.bet[i])), res: [null, null] };
+      floatT('FINAL!', 160, 96, '#ffd166', 34); sfx('whistle');
+      setUi(u => ({ ...u, betting: false, stake: s.final.stake.slice() })); later(900, openQuestion);
+    }
+  };
+  /* chấm câu cuối: đúng → ném bóng +điểm cược; sai / hết giờ → −điểm cược */
+  const resolveFinal = () => {
+    const s = G.current; if (!s || s.over || !s.final || s.final.done) return; const f = s.final; f.done = true;
+    setUi(u => ({ ...u, reveal: true }));
+    [0, 1].forEach(t => later(300 + t * 700, () => {
+      const ok = f.res[t] === true;
+      if (!(cpu && t === 1)) { if (ok) Juice.correct({ who: t ? 'p2' : 'me', quiet: true }); else Juice.miss({ who: t ? 'p2' : 'me' }); }
+      if (ok) { s.shots.push({ t, make: true, fire: true, pts: f.stake[t], t0: performance.now(), dur: 900 }); sfx('throw'); }
+      else { s.shots.push({ t, make: false, t0: performance.now(), dur: 900 }); sfx('throw'); later(900, () => { s.score[t] = Math.max(0, s.score[t] - f.stake[t]); floatT(`−${f.stake[t]} ĐIỂM CƯỢC`, t ? 240 : 80, 92, '#ff8a8a', 16); sync(); }); }
+    }));
+    later(2900, () => { s.final = null; endBasQ(); });
+  };
+  const cpuThink = (qid, k = 1) => {
     const s = G.current; if (!s || s.sport === 'pen' && s.turn !== 1) return;
-    later(rnd(L.min, L.max) * (s.sport === 'pen' ? 0.6 : 1), () => {
+    later(rnd(L.min, L.max) * (s.sport === 'pen' ? 0.6 : 1) * k, () => {
       const c = G.current; if (!c || c.over || c.qid !== qid || c.answered[1]) return;
       const good = c.q.opts.indexOf(c.q.ans), i = Math.random() < L.acc ? good : shuffle(c.q.opts.map((_, k) => k).filter(k => k !== good))[0];
       answer(1, i, true);
@@ -234,7 +284,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     if (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask')) return;
     s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok;
     setUi(u => { const p = (u.picked || [-1, -1]).slice(); p[t] = i; return { ...u, picked: p }; });
-    if (!fromCpu) { if (ok) Juice.correct({ who: t ? 'p2' : 'me', quiet: true }); else Juice.miss({ who: t ? 'p2' : 'me' }); }
+    if (!fromCpu && !s.final) { if (ok) Juice.correct({ who: t ? 'p2' : 'me', quiet: true }); else Juice.miss({ who: t ? 'p2' : 'me' }); }   // câu cuối: chấm lúc cả 2 chốt
     if (s.sport === 'pen') penAnswer(t, ok);
     else if (s.sport === 'run') runAnswer(t, ok);
     else basAnswer(t, ok);
@@ -296,9 +346,12 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   /* ---------- 🏀 Bóng rổ ---------- */
   const basAnswer = (t, ok) => {
     const s = G.current;
+    if (s.final) { s.final.res[t] = ok; sfx('click'); if (s.answered[0] && s.answered[1]) later(400, resolveFinal); return; }
     if (ok) {
       s.streak[t]++; const onFire = s.streak[t] >= 3; if (onFire && !s.fire[t]) { s.fire[t] = true; floatT('🔥 ON FIRE!', t ? 240 : 80, 60, '#ff7b00', 22); sfx('fire'); }
-      const shot = { t, make: true, fire: s.fire[t], pts: s.fire[t] ? 3 : 2, t0: performance.now(), dur: 900 }; s.shots.push(shot); sfx('throw');
+      const mul = s.ev && (s.ev.id === 'dbl' || (s.ev.id === 'flip' && s.ev.under === t)) ? 2 : 1;
+      const shot = { t, make: true, fire: s.fire[t], pts: (s.fire[t] ? 3 : 2) * mul, t0: performance.now(), dur: 900 }; s.shots.push(shot); sfx('throw');
+      if (mul > 1) floatT('x2 ĐIỂM!', t ? 240 : 80, 76, s.ev.col, 18);
       if (shot.fire) addFx(FX_FIREBALL, { radius: 3, light: 0.7 }, () => shot.cur, 0.9);
     } else { s.streak[t] = 0; s.fire[t] = false; s.shots.push({ t, make: false, t0: performance.now(), dur: 900 }); sfx('throw'); }
     if (s.answered[0] && s.answered[1]) later(1500, endBasQ);
@@ -319,6 +372,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       if (s.sport === 'pen') {
         if (s.phase === 'ask' && now > s.deadline) { s.answered[s.turn] = true; floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18); sfx('wrong'); shoot(s.turn, -1); }
         if (s.phase === 'aim' && now > s.aimDeadline) shoot(s.turn, Math.floor(Math.random() * 3));
+      } else if (now > s.deadline && !(s.answered[0] && s.answered[1]) && s.final) {
+        [0, 1].forEach(t => { if (!s.answered[t]) s.final.res[t] = false; }); s.answered = [true, true]; floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18); resolveFinal();
       } else if (now > s.deadline && !(s.answered[0] && s.answered[1])) {
         s.answered = [true, true]; floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18); sfx('wrong');
         if (s.sport === 'run') later(700, newQuestion); else later(700, endBasQ);
@@ -334,7 +389,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     const kd = e => {
       const s = G.current; if (!s || e.repeat || e.target.tagName === 'INPUT') return;
       for (let t = 0; t < 2; t++) { const i = KEYS[t].indexOf(e.key); if (i < 0) continue; e.preventDefault();
-        if (s.sport === 'pen' && s.phase === 'aim') { if (i < 3 && t === s.turn && !(cpu && t === 1)) shoot(t, i); }
+        if (s.betting) { if (i < 3 && !(cpu && t === 1)) placeBet(t, i); }
+        else if (s.sport === 'pen' && s.phase === 'aim') { if (i < 3 && t === s.turn && !(cpu && t === 1)) shoot(t, i); }
         else answer(t, i); }
     };
     addEventListener('keydown', kd); return () => removeEventListener('keydown', kd);
@@ -448,7 +504,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       if (k >= 1) { const r = Math.min(1, (now - o.t0 - o.dur) / 600); if (o.make) { y = ey + r * 30; x = ex; } else { x = ex + (o.t ? -1 : 1) * r * 30; y = ey - Math.sin(r * Math.PI) * 14 + r * 40; } }
       if (k >= 1 && !o.done) { o.done = true; const S = G.current;
         addFx(o.make ? FX_BURST : FX_POOF, o.make ? { x: h.x, y: h.y + 4, palette: o.fire ? GOLD_PAL : TEAM_PAL[o.t] } : { x: ex, y: ey + 4 });
-        if (o.make) { S.score[o.t] += o.pts; S.swish[o.t] = now; sfx('swish'); later(60, () => sfx('cheer')); floatT(o.fire ? 'FIRE SWISH! +3' : 'SWISH! +2', h.x + (o.t ? -40 : 40), 70, o.fire ? '#ff7b00' : '#ffd60a', 18); hype(0.6); }
+        if (o.make) { S.score[o.t] += o.pts; S.swish[o.t] = now; sfx('swish'); later(60, () => sfx('cheer')); floatT(o.fire ? `FIRE SWISH! +${o.pts}` : `SWISH! +${o.pts}`, h.x + (o.t ? -40 : 40), 70, o.fire ? '#ff7b00' : '#ffd60a', 18); hype(0.6); }
         else { sfx('rim'); floatT('MISS!', h.x + (o.t ? -40 : 40), 70, '#ff8a8a', 18); }
         sync(); }
       if (o.fire && k < 1) for (let i = 1; i < 5; i++) { const kk = Math.max(0, k - i * 0.03), tx = st.x + (ex - st.x) * kk, ty = st.y - 40 + (ey - st.y + 40) * kk - Math.sin(kk * Math.PI) * 50; g.globalAlpha = 0.6 - i * 0.12; g.fillStyle = i % 2 ? '#ffd166' : '#ff5a1c'; g.fillRect(tx - 2, ty - 2, 4, 4); g.globalAlpha = 1; }
@@ -498,7 +554,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const s = G.current || {}, q = ui.q, picked = ui.picked || [-1, -1], over = screen === 'over';
   const optBtn = (t, i) => {
     const o = q.opts[i], done = picked[t] >= 0, mine = picked[t] === i, good = o === q.ans;
-    const st = done && mine ? (good ? 'bg-emerald-500 text-black border-emerald-200' : 'bg-rose-700 text-white border-rose-300') : 'bg-slate-800 text-white border-slate-500 hover:bg-slate-700';
+    const hid = ui.final && !ui.reveal;   // câu cuối: giấu đúng / sai đến khi cả 2 chốt
+    const st = done && mine ? (hid ? 'bg-yellow-300 text-black border-white' : good ? 'bg-emerald-500 text-black border-emerald-200' : 'bg-rose-700 text-white border-rose-300') : 'bg-slate-800 text-white border-slate-500 hover:bg-slate-700';
     const dis = done || over || (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask')) || (cpu && t === 1);
     return <button key={i} type="button" disabled={dis} onClick={() => answer(t, i)} data-t={t} data-ok={good ? 1 : 0}
       className={`text-left border-2 px-2 py-1 min-h-[44px] text-[14px] sm:text-[15px] leading-tight flex gap-2 items-center ${st} disabled:cursor-not-allowed`}>
@@ -508,8 +565,9 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     <div className="flex-1 border-4 p-2 min-w-0" style={{ borderColor: COL[t].main, background: COL[t].dark + '44' }} data-panel={t}>
       <p className="font-pixel text-xl leading-none mb-1" style={{ color: COL[t].light }}>{t ? '🔵' : '🔴'} {tName(t)}{s.sport === 'pen' && t === s.turn && !over ? ' · ĐANG SÚT' : ''}</p>
       {cpu && t === 1
-        ? <p className="font-pixel text-xl text-slate-300 py-2" data-cpu>{picked[1] >= 0 ? (q.opts[picked[1]] === q.ans ? '🤖 Máy trả lời ĐÚNG!' : '🤖 Máy trả lời SAI!') : s.sport === 'pen' && s.turn !== 1 ? '🧤 Máy đang bắt gôn' : '🤖 Máy đang nghĩ…'}</p>
-        : <div className="flex flex-col gap-1">{q.opts.map((_, i) => optBtn(t, i))}</div>}
+        ? <p className="font-pixel text-xl text-slate-300 py-2" data-cpu>{picked[1] >= 0 ? (ui.final && !ui.reveal ? '🤖 Máy đã chốt đáp án 🔒' : q.opts[picked[1]] === q.ans ? '🤖 Máy trả lời ĐÚNG!' : '🤖 Máy trả lời SAI!') : s.sport === 'pen' && s.turn !== 1 ? '🧤 Máy đang bắt gôn' : '🤖 Máy đang nghĩ…'}</p>
+        : <div className="flex flex-col gap-1">{q.opts.map((_, i) => optBtn(t, i))}{ui.final && !ui.reveal && picked[t] >= 0 && <p className="font-pixel text-lg text-yellow-300" data-locked={t}>🔒 ĐÃ CHỐT · chờ đội bạn</p>}</div>}
+      {ui.final && ui.stake && <p className="font-pixel text-lg text-amber-300 mt-1" data-stake={t}>💰 CƯỢC {ui.stake[t]} ĐIỂM</p>}
     </div>
   );
   const aimT = s.turn, canAim = ui.aim && !(cpu && aimT === 1);
@@ -528,8 +586,26 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
             </div>
           </div>)}
       </div>
+      {ui.ev && !over && s.sport === 'bas' && <div className="mt-2 mx-auto max-w-xl text-center border-4 border-yellow-300 bg-indigo-950 shadow-[0_0_0_3px_#000] px-2 py-1 animate-pulse" data-event={ui.ev.label} role="status">
+        <p className="font-pixel text-2xl text-yellow-300 leading-none">SỰ KIỆN: {ui.ev.label}</p><p className="text-[14px] text-white">{ui.ev.note}</p></div>}
+      {ui.betting && !over && (
+        <div className="mt-2 bg-slate-900 border-4 border-yellow-300 p-2" data-betting>
+          <p className="text-center font-pixel text-3xl text-yellow-300 leading-none">💰 CÂU CUỐI · ĐẶT CƯỢC</p>
+          <p className="text-center text-[14px] text-white mb-1">Mỗi đội chọn mức cược trước khi xem câu hỏi. Đúng → <b>+điểm cược</b>, sai → <b>−điểm cược</b> (ít nhất 2 điểm).</p>
+          <div className="flex flex-col sm:flex-row gap-2">{[0, 1].map(t => (
+            <div key={t} className="flex-1 border-4 p-2" style={{ borderColor: COL[t].main, background: COL[t].dark + '44' }} data-bet-panel={t}>
+              <p className="font-pixel text-xl leading-none mb-1" style={{ color: COL[t].light }}>{t ? '🔵' : '🔴'} {tName(t)} · {s.score ? s.score[t] : 0} điểm</p>
+              {cpu && t === 1
+                ? <p className="font-pixel text-xl text-slate-300 py-2">{ui.bet && ui.bet[1] ? `🤖 Máy cược ${ui.bet[1]}%` : '🤖 Máy đang chọn mức cược…'}</p>
+                : <div className="flex flex-col gap-1">{BETS.map((b, k) => <button key={b} type="button" data-bet={b} data-t={t} disabled={!!(ui.bet && ui.bet[t])} onClick={() => placeBet(t, k)}
+                    className={`${BTN} text-left text-xl ${ui.bet && ui.bet[t] === b ? 'bg-yellow-300 text-black' : ui.bet && ui.bet[t] ? 'bg-slate-800 text-slate-500' : 'bg-slate-800 text-white'}`}>
+                    {KEYS[t][k]}· CƯỢC {b}% ({stakeOf(s.score ? s.score[t] : 0, b)} điểm)</button>)}</div>}
+              {ui.bet && ui.bet[t] > 0 && !(cpu && t === 1) && <p className="font-pixel text-lg text-emerald-300">✅ ĐÃ CƯỢC {ui.bet[t]}%</p>}
+            </div>))}</div>
+        </div>)}
       {q && !over && (
         <div className="mt-2 bg-slate-900 border-4 border-white p-2" data-question>
+          {ui.final && <p className="text-center font-pixel text-xl text-amber-300 leading-none" data-final>💰 CÂU CUỐI · mỗi đội chốt 1 lần · đáp án giấu đến khi cả 2 chốt</p>}
           <p className="text-center text-[12px] text-slate-400 font-pixel leading-none">{q.tag} · ⏱ {ui.left ?? ''}s {s.sport === 'pen' ? '· đội đang sút trả lời' : '· cả 2 đội cùng trả lời'}</p>
           <p className="text-center text-white font-semibold text-[16px] sm:text-[18px] my-1" lang="en">{plain(q.q)}</p>
           {ui.aim ? (
