@@ -4,8 +4,9 @@
 Cách dùng: python3 tools/add-sports.py <thư mục dựng bài>   (chạy lại nhiều lần không sao)"""
 import os, re, shutil, sys
 ROOT = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[1]; S = os.path.join(D, 'src')
-os.makedirs(os.path.join(S, 'sports'), exist_ok=True)
-shutil.copy(os.path.join(ROOT, 'sports', 'Sports.jsx'), os.path.join(S, 'sports', 'Sports.jsx'))
+for sub in ('sports', 'pixelfx'):   # Sports.jsx + ảnh vận động viên; hiệu ứng pixelfx dùng chung (src/pixelfx)
+    if os.path.isdir(os.path.join(S, sub)): shutil.rmtree(os.path.join(S, sub))
+    shutil.copytree(os.path.join(ROOT, sub), os.path.join(S, sub))
 p = os.path.join(S, 'App.jsx'); s = open(p).read()
 if 'SPORTS-TAB' not in s:
     s = s.replace("import Arena from './Arena.jsx';", "import Arena from './Arena.jsx';\nimport Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Trường Thể Thao (tools/sports)", 1)
