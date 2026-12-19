@@ -158,13 +158,13 @@ export function DeckButton({ lessonId, deck, template }) {
 }
 
 /* Bài đọc chung cho đề tùy chỉnh: id 's' + i giống bài gốc (để cuộn tới & tô vàng câu chứa đáp án) */
-export function DeckPassage({ deck, marks = [], focus = -1, render }) {
+export function DeckPassage({ deck, marks = [], focus = -1, render, dark = false }) {   // dark: bài đọc nền tối (bài 4)
   return (
-    <div className="text-[18px] leading-8 text-slate-900" lang="en" data-deck-passage>
-      <h3 id="s0" className="font-pixel text-3xl text-sky-900 mb-2">{deck.title}</h3>
+    <div className={`text-[18px] leading-8 ${dark ? 'text-slate-100' : 'text-slate-900'}`} lang="en" data-deck-passage>
+      <h3 id="s0" className={`font-pixel text-3xl mb-2 ${dark ? 'text-yellow-200' : 'text-sky-900'}`}>{deck.title}</h3>
       <p>{deck.passage.map((t, k) => {
         const i = k + 1, on = marks.includes(i);
-        return <React.Fragment key={i}><span id={'s' + i} className={`${on ? 'bg-yellow-200' : ''} ${focus === i ? 'outline outline-4 outline-yellow-400 rounded' : ''} transition-colors`}>{render ? render(t) : t}</span>{' '}</React.Fragment>;
+        return <React.Fragment key={i}><span id={'s' + i} className={`${on ? (dark ? 'bg-yellow-300 text-slate-900' : 'bg-yellow-200') : ''} ${focus === i ? 'outline outline-4 outline-yellow-400 rounded' : ''} transition-colors`}>{render ? render(t) : t}</span>{' '}</React.Fragment>;
       })}</p>
     </div>
   );

@@ -28,7 +28,13 @@ hasS = sub('\nconst SENTENCES = [', '\nconst SENTENCES = DECK ? DECK.sentences :
 sub('\nconst QUESTIONS = [', '\nconst QUESTIONS = DECK ? DECK.questions : [', lit=True)
 sub('\nconst VOCAB = {', '\nconst VOCAB = DECK ? DECK.vocab : {', lit=True)
 sub('\nconst VOCAB_RE = /', '\nconst VOCAB_RE = DECK ? DECK.re : /', lit=True)
-sub('\nfunction Passage(', "\nfunction Passage(props) {   // DECK: đề tùy chỉnh → bài đọc chung\n  return DECK ? <DeckPassage deck={DECK} marks={props.marks} focus={props.focus} render={t => <Words text={t} onWord={props.onWord} />} /> : <PassageOrig {...props} />;\n}\nfunction PassageOrig(", lit=True)
+PN = 'Passage' if '\nfunction Passage(' in s else 'Letter'   # bài 5 Water Puppet: bài đọc là lá thư (Letter)
+pi = s.index(f'\nfunction {PN}('); body = s[pi:pi + 600]
+REN = ' render={t => <Words text={t} onWord={props.onWord} />}' if '\nfunction Words(' in s else ''   # bài 4 không có Words
+DARK = ' dark' if 'text-slate-100' in body else ''
+sub(f'\nfunction {PN}(', f"\nfunction {PN}(props) {{   // DECK: đề tùy chỉnh → bài đọc chung\n  return DECK ? <DeckPassage deck={{DECK}} marks={{props.marks}} focus={{props.focus}}{REN}{DARK} /> : <{PN}Orig {{...props}} />;\n}}\nfunction {PN}Orig(", lit=True)
+# bài hội thoại ghi cứng 6 câu → số câu thật (đề tùy chỉnh có thể khác 6)
+s = s.replace('Math.min(idx + 1, 6)}/6', 'Math.min(idx + 1, QUESTIONS.length)}/{QUESTIONS.length}').replace('{right}/6<', '{right}/{QUESTIONS.length}<').replace('right === 6 ?', 'right === QUESTIONS.length ?')
 sub(r"(<ReadBtn [^>]*/>)", r"{!DECK && \1}")
 s = re.sub(r">(📜[^<{]*)</h2>", lambda m: ">{DECK ? '📜 ' + DECK.title : " + json.dumps(m.group(1), ensure_ascii=False) + "}</h2>", s, count=1)
 sub('{attempt.sid && <SendBox', "{DECK && <p data-deck-nosend className=\"mt-3 text-[15px] text-amber-300\">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}\n            {attempt.sid && !DECK && <SendBox", lit=True)

@@ -13,7 +13,13 @@ if 'SPORTS-TAB' not in s:
     a = "location.hash === '#dau-truong' ? 'arena'"
     assert a in s, 'App.jsx: không thấy hash #dau-truong'
     s = s.replace(a, "location.hash === '#dau-truong' || location.hash === '#the-thao' ? 'arena'", 1)
-    m = re.search(r"\n(\s*)const \[mode, setMode\] = useState\(", s); assert m
+    m = re.search(r"\n(\s*)const \[mode, setMode\] = useState\(", s[s.index("\nfunction App("):]); assert m   # chỉ trong App (bài 10 có SongBox cũng dùng mode)
+    m = re.search(r"\n(\s*)const \[mode, setMode\] = useState\(", s[s.index("\nfunction App("):]); off = s.index("\nfunction App(")
+    class _M:
+        def __init__(s2, mm): s2.mm = mm
+        def start(s2): return off + s2.mm.start()
+        def group(s2, k): return s2.mm.group(k)
+    m = _M(m)
     s = s[:m.start()] + f"\n{m.group(1)}const [arenaSub, setArenaSub] = useState(() => (location.hash === '#the-thao' ? 'sport' : location.hash === '#dau-truong' ? 'action' : (store.get('rq-arena-sub') || 'action')));\n{m.group(1)}useEffect(() => {{ store.set('rq-arena-sub', arenaSub); }}, [arenaSub]);" + s[m.start():]
     m = re.search(r"\? <Arena lessonId=\{LESSON_ID\} questions=\{QUESTIONS\} vocab=\{VOCAB\} bg=\{([^}]*\}?)\} Sound=\{Sound\} />", s); assert m, 'App.jsx: không thấy <Arena>'
     arena = m.group(0)[2:]

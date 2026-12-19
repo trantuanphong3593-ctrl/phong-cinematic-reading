@@ -11,6 +11,7 @@ import Arena from './Arena.jsx';
 import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Trường Thể Thao (tools/sports)            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
+import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { WORDS } from './words.js';
 import shopImg from './img/shop.png';
 import nightImg from './img/night.png';
@@ -43,6 +44,7 @@ const store = {
 };
 /* Kết quả cho menu web chính (bài 4, lớp 7): rq-read-<id> = đã hoàn thành; rq-stars-<id>.game = số sao tốt nhất */
 const LESSON_ID = 'bai-04';
+const DECK = loadDeck(LESSON_ID);   // đề tùy chỉnh của giáo viên trên máy này (null = đề gốc)
 function saveProgress(part) {
   let s = {};
   try { s = JSON.parse(store.get('rq-stars-' + LESSON_ID) || '{}') || {}; } catch (e) { s = {}; }
@@ -805,7 +807,7 @@ function ReadBtn({ reader, scrollRef, idOf }) {
 const READING_CLS = 'bg-sky-300/40 outline outline-2 outline-sky-400 rounded';
 
 /* ========================= PHẦN 2: GAME BÀI HỌC ========================= */
-const SENTENCES = [
+const SENTENCES = DECK ? DECK.sentences : [
   'Pho is a special kind of traditional Vietnamese dish.',
   'Its main ingredients are rice noodles and slices of beef or chicken.',
   'It is one of the most common dishes you will find in Viet Nam.',
@@ -819,7 +821,7 @@ const SENTENCES = [
   'Tell me about a popular dish in your area!'
 ];
 const POSTED = 'Posted by Phong on Feb 22 at 5:30 pm.';
-const VOCAB = {
+const VOCAB = DECK ? DECK.vocab : {
   'traditional': { type: 'adj.', vi: 'truyền thống' },
   'ingredients': { type: 'n.', vi: 'nguyên liệu, thành phần (món ăn)' },
   'rice noodles': { type: 'n.', vi: 'bánh phở, sợi làm từ gạo' },
@@ -829,9 +831,9 @@ const VOCAB = {
   'boneless': { type: 'adj.', vi: 'không xương' },
   'late night snack': { type: 'n.', vi: 'bữa ăn khuya, món ăn khuya' }
 };
-const VOCAB_RE = /(late night snack|rice noodles|traditional|ingredients|slices|broth|stewing|boneless)/g;
+const VOCAB_RE = DECK ? DECK.re : /(late night snack|rice noodles|traditional|ingredients|slices|broth|stewing|boneless)/g;
 
-const QUESTIONS = [
+const QUESTIONS = DECK ? DECK.questions : [
   { type: 'tf', q: 'People in Viet Nam only eat pho for breakfast.', answer: 'False', ev: 3,
     explain: 'Sai. Bài viết: người ta ăn phở vào mọi lúc trong ngày, kể cả làm bữa ăn khuya (late night snack).' },
   { type: 'tf', q: 'The broth for pho is made by stewing beef or chicken bones for a long time.', answer: 'True', ev: 7,
@@ -846,7 +848,10 @@ const QUESTIONS = [
     explain: 'Có hai loại chính: phở bò (pho bo) và phở gà (pho ga).' }
 ];
 
-function Passage({ marks, focus, onWord, boxRef, cur }) {
+function Passage(props) {   // DECK: đề tùy chỉnh → bài đọc chung
+  return DECK ? <DeckPassage deck={DECK} marks={props.marks} focus={props.focus} dark /> : <PassageOrig {...props} />;
+}
+function PassageOrig({ marks, focus, onWord, boxRef, cur }) {
   return (
     <div ref={boxRef} className="text-[18px] leading-8 text-slate-100">
       {SENTENCES.map((s, i) => {
@@ -894,12 +899,19 @@ function WordPop({ pop, onClose }) {
   );
 }
 
+/* Huy hiệu hoàn hảo: danh sách bài đã sửa đúng hết câu sai (localStorage rq-perfect). Trả true nếu là lần đầu ở bài này. */
+function perfectAward(id) {
+  try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
+}
+/* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
 function Lesson({ onIntro }) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [wrongs, setWrongs] = useState([]), [rm, setRm] = useState(null);   // REMATCH: câu sai + vòng phục thù
   const [hide, setHide] = useState([]), [blocked, setBlocked] = useState(false); useJuice(); useEffect(() => { Juice.resetRun(); }, []);
   const [best, setBest] = useState(0);
   const [right, setRight] = useState(0);
@@ -912,7 +924,7 @@ function Lesson({ onIntro }) {
   const idOf = useCallback(i => 's' + i, []);
   const t0 = useRef(Date.now());
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const Q = QUESTIONS[idx];
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi];
   const done = picked !== null;
   const lastQ = idx === QUESTIONS.length - 1;
 
@@ -920,10 +932,11 @@ function Lesson({ onIntro }) {
   const closeWord = useCallback(() => setPop(null), []);
 
   const choose = opt => {
-    if (done || over) return;
+    if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
     setPicked(opt);
-    if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
+    if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
+    if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
     setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
@@ -935,16 +948,25 @@ function Lesson({ onIntro }) {
   };
   const next = () => {
     Sound.play('click');
+    if (rm && !rm.done) {   // vòng phục thù: đúng → bỏ khỏi hàng; sai → về cuối hàng
+      const q2 = picked === Q.answer ? rm.queue.slice(1) : [...rm.queue.slice(1), rm.queue[0]];
+      setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
+      if (!q2.length) { const first = perfectAward(LESSON_ID); if (first) Juice.addCoins(20); Juice.win(); Sound.play('done'); setRm({ ...rm, queue: [], tries: rm.tries + 1, done: true, bonus: first }); }
+      else setRm({ ...rm, queue: q2, tries: rm.tries + 1 });
+      return;
+    }
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
-      saveProgress({ quiz: { right, total: 6 }, stars: right >= 6 ? 3 : right >= 4 ? 2 : right >= 2 ? 1 : 0 });
+      !DECK && saveProgress({ quiz: { right, total: 6 }, stars: right >= 6 ? 3 : right >= 4 ? 2 : right >= 2 ? 1 : 0 });
       return;
     }
     setIdx(i => i + 1); setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
     requestAnimationFrame(() => qRef.current && qRef.current.focus());
   };
+  const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
+    setRm(null); setWrongs([]);
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -966,8 +988,8 @@ function Lesson({ onIntro }) {
       {/* Cột trái: bài đọc */}
       <section className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000] flex flex-col min-h-0">
         <header className="flex items-center justify-between gap-2 px-4 py-2 border-b-4 border-slate-700 bg-amber-900/60">
-          <h2 className="font-pixel text-2xl text-yellow-200">📜 Bài đọc · Pho</h2>
-          <ReadBtn reader={reader} scrollRef={scrollRef} idOf={idOf} />
+          <h2 className="font-pixel text-2xl text-yellow-200">{DECK ? '📜 ' + DECK.title : "📜 Bài đọc · Pho"}</h2>
+          {!DECK && <ReadBtn reader={reader} scrollRef={scrollRef} idOf={idOf} />}
         </header>
         <div ref={scrollRef} className="overflow-y-auto px-4 py-3 max-h-[38vh] lg:max-h-[calc(100dvh-170px)]" lang="en">
           <p className="text-xs text-slate-400 mb-2">Chạm từ <b className="underline">in đậm, gạch chân</b> để xem nghĩa.</p>
@@ -984,11 +1006,11 @@ function Lesson({ onIntro }) {
             <span className="text-white">ĐIỂM <b className="text-yellow-300">{score}</b></span>
             <span className={combo > 1 ? 'text-orange-300' : 'text-slate-400'}>COMBO x{combo}</span>
             {Juice.fever() && <span className='text-orange-400 animate-pulse' data-fever>🔥 FEVER x2</span>}
-            <span className="text-slate-400 ml-auto">Câu {Math.min(idx + 1, 6)}/6</span>
+            <span className="text-slate-400 ml-auto">{rm && !rm.done ? <span className="text-orange-300" data-rm-left={rm.queue.length}>🔥 PHỤC THÙ · còn {rm.queue.length} câu</span> : <>Câu {Math.min(idx + 1, QUESTIONS.length)}/{QUESTIONS.length}</>}</span>
           </div>
         </header>
 
-        {!over ? (
+        {!over || (rm && !rm.done) ? (
           <div className="p-4">
             <p className="font-pixel text-lg text-indigo-300">{typeName}</p>
             <h3 ref={qRef} tabIndex={-1} className="text-[20px] leading-snug font-semibold mt-1 mb-4 outline-none" lang="en">
@@ -996,7 +1018,7 @@ function Lesson({ onIntro }) {
                 ? Q.q.split('____').map((p, i, a) => <React.Fragment key={i}>{p}{i < a.length - 1 && <span className={`inline-block min-w-[90px] border-b-4 text-center mx-1 ${done ? (picked === Q.answer ? 'border-emerald-400 text-emerald-300' : 'border-rose-400 text-rose-300') : 'border-yellow-300'}`}>{done ? Q.answer : ' '}</span>}</React.Fragment>)
                 : Q.q}
             </h3>
-            <PowerBar className='mb-3' freezeOk={false} fiftyOk={opts.length > 2 && !done && !hide.length} onFifty={() => setHide(Juice.hideFor(opts.length, opts.indexOf(Q.answer)))} />
+            <PowerBar className='mb-3' freezeOk={false} fiftyOk={!(rm && !rm.done) && opts.length > 2 && !done && !hide.length} onFifty={() => setHide(Juice.hideFor(opts.length, opts.indexOf(Q.answer)))} />
             <div className={Q.type === 'mc' ? 'grid gap-2' : 'grid grid-cols-2 gap-2'} role="group" aria-label="Các lựa chọn">
               {opts.map((o, i) => (
                 <button key={o} type="button" disabled={done || hide.includes(i)} onClick={() => choose(o)} className={`${optCls(o)} ${hide.includes(i) ? 'invisible' : ''}`} lang="en">
@@ -1005,12 +1027,12 @@ function Lesson({ onIntro }) {
             </div>
             {done && (
               <div className={`mt-4 p-3 border-l-8 ${picked === Q.answer ? 'border-emerald-400 bg-emerald-950/60' : 'border-rose-400 bg-rose-950/60'}`} role="status">
-                <p className="font-pixel text-2xl">{picked === Q.answer ? (combo > 1 ? `CHÍNH XÁC! COMBO x${combo} 🔥` : 'CHÍNH XÁC! 🎉') : blocked ? '🛡️ KHIÊN ĐÃ CHẶN! Không mất tim, giữ COMBO' : 'CHƯA ĐÚNG! −1 ♥'}</p>
+                <p className="font-pixel text-2xl">{picked === Q.answer ? (combo > 1 ? `CHÍNH XÁC! COMBO x${combo} 🔥` : 'CHÍNH XÁC! 🎉') : blocked ? '🛡️ KHIÊN ĐÃ CHẶN! Không mất tim, giữ COMBO' : (rm && !rm.done ? 'CHƯA ĐÚNG! Câu này sẽ quay lại cuối hàng 🔁' : 'CHƯA ĐÚNG! −1 ♥')}</p>
                 <p className="text-[17px] mt-1">{Q.explain}</p>
                 <p className="text-sm text-yellow-200 mt-1">Câu bằng chứng đã được tô vàng trong bài đọc.</p>
                 <div className="flex justify-end mt-3">
                   <button type="button" onClick={next} className="font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5">
-                    {hearts <= 0 ? 'HẾT TIM · XEM KẾT QUẢ' : lastQ ? 'XEM KẾT QUẢ ▶' : 'CÂU TIẾP ▶'}
+                    {rm && !rm.done ? 'TIẾP TỤC ▶' : hearts <= 0 ? 'HẾT TIM · XEM KẾT QUẢ' : lastQ ? 'XEM KẾT QUẢ ▶' : 'CÂU TIẾP ▶'}
                   </button>
                 </div>
               </div>)}
@@ -1021,11 +1043,14 @@ function Lesson({ onIntro }) {
             <p className="text-5xl mt-2 tracking-widest" aria-label={stars + ' sao'}>{[0, 1, 2].map(i => <span key={i} className={i < stars ? 'text-yellow-300' : 'text-slate-600'}>★</span>)}</p>
             <dl className="grid grid-cols-3 gap-2 mt-4 font-pixel text-xl">
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Điểm</dt><dd className="text-3xl text-white">{score}</dd></div>
-              <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/6</dd></div>
+              <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{QUESTIONS.length}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === 6 ? 'Xuất sắc! Bạn đã là Chủ Quán Phở thực thụ.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt 6/6.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
-            {attempt.sid && <SendBox score={Math.round(right / 6 * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            <p className="mt-4 text-[17px]">{right === QUESTIONS.length ? 'Xuất sắc! Bạn đã là Chủ Quán Phở thực thụ.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt 6/6.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
+            {attempt.sid && !DECK && <SendBox score={Math.round(right / 6 * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
+            {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">
               <button type="button" onClick={restart} className="font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff]">↺ CHƠI LẠI THỬ THÁCH</button>
               <button type="button" onClick={() => { Sound.play('click'); onIntro(); }} className="font-pixel text-2xl min-h-[48px] px-5 bg-indigo-900 text-white shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">🎮 CHƠI INTRO</button>
@@ -1069,6 +1094,7 @@ function App() {
           <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
           <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
         </nav>
+        <DeckButton lessonId={LESSON_ID} deck={DECK} template={deckTemplate} />
         <JuiceHeader />
         <button type="button" className="w-12 h-12 text-2xl bg-slate-800 shadow-[0_0_0_3px_#fff]" aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
