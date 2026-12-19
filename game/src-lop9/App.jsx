@@ -5,9 +5,11 @@
    Phần 2: bài đọc + câu hỏi từng câu, 3 tim, combo, tô vàng câu chứa đáp án, gửi điểm.
    Phần 3: Practice.jsx dùng chung (4 dạng), giọng từng từ: lessons/<id>/audio/w-<từ>.mp3.
    ===================================================================== */
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import Practice from './Practice.jsx';
+import Arena from './Arena.jsx';            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
+import Arcade from './arcade/Hub.jsx';     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -15,6 +17,9 @@ const store = {
 };
 const LESSON_ID = (() => { const m = /[?&]id=(bai-0[1-3])\b/.exec(location.search); return m ? m[1] : 'bai-01'; })();
 const BASE = '../lessons/' + LESSON_ID + '/';
+// Bài đã bật tab 4 + 5 (giáo viên duyệt từng bài: bắt đầu bài 2, 19/12/2026). Nền Đấu Trường: ảnh Gemini của bài (nếu có).
+const GAMES_ON = { 'bai-02': 'img/campdawn.webp' };
+const HAS_GAMES = LESSON_ID in GAMES_ON;
 const slug = w => String(w).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function saveProgress(part, total) {
   let s = {};
@@ -518,7 +523,8 @@ function Lesson({ D, onStory, onPractice }) {
 const STORY_URL = '../lesson.html?id=' + LESSON_ID;
 function App() {
   const [D, setD] = useState(null), [err, setErr] = useState('');
-  const [mode, setMode] = useState(() => (location.hash === '#luyen-tap' ? 'practice' : 'lesson'));
+  const [mode, setMode] = useState(() => (location.hash === '#luyen-tap' ? 'practice' : HAS_GAMES && location.hash === '#dau-truong' ? 'arena' : HAS_GAMES && location.hash === '#khu-vui-choi' ? 'arcade' : 'lesson'));
+  const arenaBg = useMemo(() => { if (!HAS_GAMES || !GAMES_ON[LESSON_ID]) return null; const im = new Image(); im.src = BASE + GAMES_ON[LESSON_ID]; return im; }, []);
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
   useEffect(() => {
@@ -533,7 +539,7 @@ function App() {
     setShown(false);
     setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
-  useEffect(() => { try { history.replaceState(null, '', location.search + (mode === 'practice' ? '#luyen-tap' : '#bai-hoc')); } catch (e) { /* bỏ qua */ } }, [mode]);
+  useEffect(() => { try { history.replaceState(null, '', location.search + (mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : mode === 'arcade' ? '#khu-vui-choi' : '#bai-hoc')); } catch (e) { /* bỏ qua */ } }, [mode]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 flex items-center whitespace-pre ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
   const icon = 'font-pixel text-xl min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center whitespace-nowrap bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700';
   return (
@@ -545,6 +551,8 @@ function App() {
           <a href={STORY_URL} className={tab(false)}>{'1.\u00a0'}<span className="hidden sm:inline">{'Truyện\u00a0&\u00a0'}</span>{'Đọc sách'}</a>
           <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>{'2.\u00a0'}<span className="hidden sm:inline">{'Game\u00a0'}</span>{'Bài Học'}</button>
           <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>{'3.\u00a0Luyện tập'}</button>
+          {HAS_GAMES && <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>{'4.\u00a0⚔️'}<span className="hidden sm:inline">{'\u00a0Đấu Trường'}</span></button>}
+          {HAS_GAMES && <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>{'5.\u00a0🕹️'}<span className="hidden sm:inline">{'\u00a0Khu Vui Chơi'}</span></button>}
         </nav>
         <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
@@ -552,6 +560,10 @@ function App() {
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {err ? <p className="p-6 text-center text-rose-300 text-lg" role="alert">{err}</p>
           : !D ? <p className="p-6 text-center font-pixel text-2xl text-slate-300">Đang tải bài...</p>
+          : mode === 'arena'
+            ? <Arena lessonId={LESSON_ID} questions={D.qs} vocab={VOCAB} bg={arenaBg} Sound={Sound} />
+          : mode === 'arcade'
+            ? <Arcade lessonId={LESSON_ID} questions={D.qs} vocab={VOCAB} Sound={Sound} />
           : mode === 'practice'
             ? <Practice lessonId={LESSON_ID} vocab={VOCAB} texts={D.texts} words={D.words} Sound={Sound} onLesson={() => switchTo('lesson')} />
             : <Lesson D={D} onStory={STORY_URL} onPractice={() => switchTo('practice')} />}

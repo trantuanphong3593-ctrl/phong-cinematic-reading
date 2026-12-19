@@ -28,7 +28,7 @@ export const plain = s => String(s).replace(/\*\*/g, '');
 export function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: ['True', 'False'], ans: q.answer });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer });
     else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer });
   });
   const words = Object.keys(vocab || {});

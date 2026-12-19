@@ -53,7 +53,7 @@ const plain = s => String(s).replace(/\*\*/g, '');
 function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: ['True', 'False'], ans: q.answer, tag: 'TRUE / FALSE' });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, tag: q.options && q.options.length > 2 ? 'TRUE / FALSE / NOT GIVEN' : 'TRUE / FALSE' });
     else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
   });
   const words = Object.keys(vocab || {});
