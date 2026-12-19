@@ -11,7 +11,7 @@ shutil.copy(os.path.join(ROOT, 'juice', 'Juice.jsx'), os.path.join(S, 'juice', '
 
 def patch(path, pairs, mark):
     p = os.path.join(S, path); s = open(p).read()
-    if mark in s: return
+    if mark in s or 'runReset' in s: return   # đã có Juice (hoặc đã là bản arcade nâng cấp chép từ bài 40)
     for it in pairs:
         if callable(it): s = it(s); continue
         a, b = it
@@ -166,4 +166,8 @@ patch('App.jsx', [
 a = open(os.path.join(S, 'App.jsx')).read()
 for k in ['<JuiceHeader />', '<PowerBar', 'data-fever', 'mm = Juice.correct']:
     assert k in a, 'App.jsx: thiếu ' + k
-print('juice ok:', D)
+# Sổ tay lỗi sai + Xếp câu cần câu của bài đọc: truyền SENTENCES vào Khu Vui Chơi
+if 'const SENTENCES' in a and 'sentences={SENTENCES}' not in a:
+    a = a.replace('<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} Sound={Sound} />', '<Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} sentences={SENTENCES} Sound={Sound} />')
+    open(os.path.join(S, 'App.jsx'), 'w').write(a)
+print('juice ok:', D, '· sentences:', 'sentences={SENTENCES}' in a)

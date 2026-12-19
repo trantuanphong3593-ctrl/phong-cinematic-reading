@@ -12,7 +12,8 @@ import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
 import Arena from './Arena.jsx';            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
-import Arcade from './arcade/Hub.jsx';     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
+import Arcade from './arcade/Hub.jsx';
+import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { WORDS } from './words.js';
 import IMG_ENGLAND from './img/england.webp';
 import IMG_SHOP from './img/shop.webp';
@@ -932,6 +933,7 @@ function Lesson({ onIntro }) {
   const [hearts, setHearts] = useState(3);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [hide, setHide] = useState([]), [blocked, setBlocked] = useState(false); useJuice(); useEffect(() => { Juice.resetRun(); }, []);
   const [best, setBest] = useState(0);
   const [right, setRight] = useState(0);
   const [marks, setMarks] = useState([]);
@@ -949,7 +951,8 @@ function Lesson({ onIntro }) {
     if (done || over) return;
     const ok = opt === Q.answer;
     setPicked(opt);
-    if (ok) { const c = combo + 1; setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + 100 + 50 * (c - 1)); setRight(r => r + 1); Sound.play('correct'); }
+    if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
+    else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
     setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
     requestAnimationFrame(() => {
@@ -960,17 +963,17 @@ function Lesson({ onIntro }) {
   const next = () => {
     Sound.play('click');
     if (hearts <= 0 || lastQ) {
-      setOver(true); setFocus(-1); Sound.play(hearts > 0 ? 'done' : 'wrong');
+      setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
-    setIdx(i => i + 1); setPicked(null); setFocus(-1);
+    setIdx(i => i + 1); setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
     requestAnimationFrame(() => qRef.current && qRef.current.focus());
   };
   const restart = () => {
     Sound.play('click');
-    setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
+    Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
   };
   const optCls = opt => {
@@ -997,13 +1000,14 @@ function Lesson({ onIntro }) {
         </div>
       </section>
 
-      <section className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000]">
+      <section data-juice-frame className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000]">
         <header className="px-4 py-2 border-b-4 border-slate-700 bg-indigo-950">
           <h2 className="font-pixel text-2xl text-yellow-300">🐟 Khám phá ẩm thực Anh Quốc</h2>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-pixel text-xl mt-1" data-hud>
             <span aria-label={'Còn ' + hearts + ' tim'}>{[0, 1, 2].map(i => <span key={i} className={i < hearts ? 'text-rose-400' : 'text-slate-600'}>♥</span>)}</span>
             <span className="text-white">ĐIỂM <b className="text-yellow-300">{score}</b></span>
             <span className={combo > 1 ? 'text-orange-300' : 'text-slate-400'}>COMBO x{combo}</span>
+            {Juice.fever() && <span className='text-orange-400 animate-pulse' data-fever>🔥 FEVER x2</span>}
             <span className="text-slate-400 ml-auto">Câu {Math.min(idx + 1, NQ)}/{NQ}</span>
           </div>
         </header>
@@ -1015,15 +1019,16 @@ function Lesson({ onIntro }) {
                 ? Q.q.split('____').map((p, i, a) => <React.Fragment key={i}>{p}{i < a.length - 1 && <span className={`inline-block min-w-[90px] border-b-4 text-center mx-1 ${done ? (picked === Q.answer ? 'border-emerald-400 text-emerald-300' : 'border-rose-400 text-rose-300') : 'border-yellow-300'}`}>{done ? Q.answer : ' '}</span>}</React.Fragment>)
                 : Q.q}
             </h3>
+            <PowerBar className='mb-3' freezeOk={false} fiftyOk={opts.length > 2 && !done && !hide.length} onFifty={() => setHide(Juice.hideFor(opts.length, opts.indexOf(Q.answer)))} />
             <div className={Q.type === 'mc' ? 'grid gap-2' : 'grid grid-cols-2 gap-2'} role="group" aria-label="Các lựa chọn">
               {opts.map((o, i) => (
-                <button key={o} type="button" disabled={done} onClick={() => choose(o)} className={optCls(o)} lang="en">
+                <button key={o} type="button" disabled={done || hide.includes(i)} onClick={() => choose(o)} className={`${optCls(o)} ${hide.includes(i) ? 'invisible' : ''}`} lang="en">
                   {Q.type === 'mc' && <span className="font-pixel text-yellow-300 mr-2">{'ABCD'[i]}.</span>}{o}
                 </button>))}
             </div>
             {done && (
               <div className={`mt-4 p-3 border-l-8 ${picked === Q.answer ? 'border-emerald-400 bg-emerald-950/60' : 'border-rose-400 bg-rose-950/60'}`} role="status">
-                <p className="font-pixel text-2xl">{picked === Q.answer ? (combo > 1 ? `CHÍNH XÁC! COMBO x${combo} 🔥` : 'CHÍNH XÁC! 🎉') : 'CHƯA ĐÚNG! −1 ♥'}</p>
+                <p className="font-pixel text-2xl">{picked === Q.answer ? (combo > 1 ? `CHÍNH XÁC! COMBO x${combo} 🔥` : 'CHÍNH XÁC! 🎉') : blocked ? '🛡️ KHIÊN ĐÃ CHẶN! Không mất tim, giữ COMBO' : 'CHƯA ĐÚNG! −1 ♥'}</p>
                 <p className="text-[17px] mt-1"><Bold text={Q.explain} /></p>
                 <p className="text-sm text-yellow-200 mt-1">Câu chứa đáp án đã được tô vàng trong bài đọc.</p>
                 <div className="flex justify-end mt-3">
@@ -1108,6 +1113,7 @@ function App() {
           <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
           <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
         </nav>
+        <JuiceHeader />
         <button type="button" className={icon} onClick={() => { Sound.play('click'); setModal(true); }} aria-label="Cài đặt ảnh">🖼️<span className="hidden md:inline ml-1">Cài đặt ảnh</span></button>
         <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
@@ -1118,7 +1124,7 @@ function App() {
           : mode === 'arena'
             ? <Arena lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} bg={imgs[Object.keys(DEFAULT_ASSETS)[0]]} Sound={Sound} />
           : mode === 'arcade'
-            ? <Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} Sound={Sound} />
+            ? <Arcade lessonId={LESSON_ID} questions={QUESTIONS} vocab={VOCAB} sentences={SENTENCES} Sound={Sound} />
           : mode === 'practice'
             ? <Practice lessonId={LESSON_ID} vocab={VOCAB} texts={PRACTICE_TEXTS} words={WORDS} Sound={Sound} onLesson={() => switchTo('lesson')} />
             : <Lesson onIntro={() => switchTo('intro')} />}
