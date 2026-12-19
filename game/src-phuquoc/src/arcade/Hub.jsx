@@ -8,7 +8,7 @@ import SkyFighter from './SkyFighter.jsx';
 import Whack from './Whack.jsx';
 
 const GAMES = [
-  { id: 'td', C: TowerDefense, icon: '🏰', name: 'THỦ THÀNH 16-BIT', en: 'TOWER DEFENSE', desc: 'Trả lời đúng để kiếm vàng, xây tháp cung / băng / đại bác, giữ thành qua 5 wave. Wave 5: VUA ORC có khiên — đúng 3 câu liên tiếp mới phá được!', col: 'from-emerald-700 to-emerald-950', unit: '' },
+  { id: 'td', C: TowerDefense, icon: '🏰', name: 'THỦ THÀNH 16-BIT', en: 'TOWER DEFENSE', desc: 'Trả lời đúng để kiếm vàng, xây 6 loại tháp (cung, băng, lửa, đại bác, sét, phép), nâng cấp hoặc hủy tháp, mở thêm ô thủ. 10 wave với 8 loại quái; trùm VUA ORC (wave 5) và RỒNG LỬA (wave 10) có khiên!', col: 'from-emerald-700 to-emerald-950', unit: '' },
   { id: 'fish', C: Fishing, icon: '🎣', name: 'SĂN CÁ KHỔNG LỒ', en: 'FISHING FRENZY', desc: 'Đúng thì quăng cần: cá nhỏ, cá mập, rương báu… hay giày rách! Chơi đơn 10 lượt hoặc Đỏ vs Xanh.', col: 'from-sky-700 to-sky-950', unit: ' kg' },
   { id: 'meteor', C: Meteor, icon: '☄️', name: 'BẮN THIÊN THẠCH', en: 'METEOR SHOOTER', desc: 'Lái phi thuyền, bắn đúng thiên thạch mang đáp án đúng. Cứ 6 câu đúng, PHI THUYỀN MẸ xuất hiện! Chế độ 🧩 Xếp câu: bắn từ theo đúng thứ tự câu trong bài.', col: 'from-indigo-700 to-slate-950', unit: '', modes: [{ id: 'sent', name: '🧩 XẾP CÂU' }] },
   { id: 'sky', C: SkyFighter, icon: '✈️', name: 'BẮN MÁY BAY', en: 'SKY FIGHTER', desc: 'Bay né đạn, hạ đúng máy bay mang đáp án đúng. Cứ 6 câu đúng, PHÁO ĐÀI BAY xuất hiện! Chế độ 🔤 Đánh vần: bắn chữ cái ghép thành từ vựng.', col: 'from-cyan-700 to-blue-950', unit: '', modes: [{ id: 'spell', name: '🔤 ĐÁNH VẦN' }] },

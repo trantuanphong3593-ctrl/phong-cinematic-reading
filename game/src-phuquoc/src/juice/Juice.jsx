@@ -129,8 +129,8 @@ export function paintPet(cv, id, silhouette = false) {
 function drawPetCanvas() { if (!petCv) return; if (st.pet) paintPet(petCv, st.pet); placePet(); }
 function placePet() {
   if (!petWrap) return; const fr = frameEl();
-  if (fr) { const r = fr.getBoundingClientRect(), hd = document.querySelector('header.sticky, header[class*="sticky"]'), top = Math.max(r.top + 6, hd ? hd.getBoundingClientRect().bottom + 6 : 6), cx = r.left + r.width / 2;
-    feverEl.style.top = top + 'px'; feverEl.style.left = cx + 'px'; freezeEl.style.top = (top + 34) + 'px'; freezeEl.style.left = cx + 'px'; }
+  if (fr) { const r = fr.getBoundingClientRect(), hd = document.querySelector('header.sticky, header[class*="sticky"]'), top = Math.max(r.top + r.height * 0.09 + 4, hd ? hd.getBoundingClientRect().bottom + 6 : 6), cx = r.left + r.width / 2;
+    feverEl.style.visibility = fr.querySelector('[data-over],[data-end]') ? 'hidden' : 'visible'; feverEl.style.top = top + 'px'; feverEl.style.left = cx + 'px'; freezeEl.style.top = (top + 34) + 'px'; freezeEl.style.left = cx + 'px'; }
   const f = st.pet && fr;
   if (!f) { petWrap.style.display = 'none'; return; }
   const r = f.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 54;
