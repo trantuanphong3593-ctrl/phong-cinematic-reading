@@ -17,11 +17,12 @@ import * as FX_THUD from './pixelfx/fx/impacts/blunt-hit.js';
 /* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
 import RED_IMG from './img/red.png';
 import BLUE_IMG from './img/blue.png';
-const SHEET = typeof Image === 'undefined' ? [] : [RED_IMG, BLUE_IMG].map(src => { const im = new Image(); im.src = src; return im; });
+import KEEPER_IMG from './img/keeper.png';   // Canva MAHeK2U4VA4: 0 thủ môn đứng, 1 thủ môn bay người sang phải, 2 cúp vàng
+const SHEET = typeof Image === 'undefined' ? [] : [RED_IMG, BLUE_IMG, KEEPER_IMG].map(src => { const im = new Image(); im.src = src; return im; });
 /* vẽ ô k của đội t: tâm dưới (cx, by), cao h; trả false nếu ảnh chưa nạp (dùng hình vẽ tay) */
 function spr(g, t, k, cx, by, h, o = {}) {
   const im = SHEET[t]; if (!im || !im.complete || !im.naturalWidth) return false;
-  const cw = im.naturalWidth / 5, ch = im.naturalHeight, w = cw * h / ch;
+  const cw = im.naturalWidth / (t === 2 ? 3 : 5), ch = im.naturalHeight, w = cw * h / ch;
   g.save(); g.translate(cx, by); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.alpha != null) g.globalAlpha = o.alpha;
   g.imageSmoothingEnabled = true; g.drawImage(im, k * cw, 0, cw, ch, -w / 2, -h, w, h); g.restore(); return true;
 }
@@ -378,7 +379,10 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     // thủ môn (màu đội đang bắt)
     const K = s.keeper, kt = K.t0 ? Math.max(0, Math.min(1, (now - K.t0) / 380)) : 0, kc = COL[1 - s.turn];
     const kx = 160 + K.dive * 34 * kt, ky = 109 - (K.dive ? Math.sin(kt * Math.PI) * 8 : 0);
-    player(g, kx, ky, { main: '#f4d03f', dark: kc.dark }, now, K.dive ? 'dive' : 'stand', { gloves: true, ang: K.dive * kt * 1.2, s: 1.15 });
+    const diving = K.dive && kt > 0.15;
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(kx - 12, 109, 24, 2);
+    (diving ? spr(g, 2, 1, kx, ky + 4, 32, { flip: K.dive < 0 }) : spr(g, 2, 0, kx, 111, 32))
+      || player(g, kx, ky, { main: '#f4d03f', dark: kc.dark }, now, K.dive ? 'dive' : 'stand', { gloves: true, ang: K.dive * kt * 1.2, s: 1.15 });
     // bóng
     const B = s.ball; let bx = 160, by = 158, bs = 1;
     if (B) { const k = Math.min(1, (now - B.t0) / B.dur), e = B.saved ? Math.min(k, 0.85) : k; bx = B.x0 + (B.x - B.x0) * e; by = B.y0 + (B.y - B.y0) * e - Math.sin(e * Math.PI) * 18; bs = 1 - 0.45 * e; if (B.saved && k >= 0.85) { const r = (k - 0.85) / 0.15; by += r * 20; bx += (B.x < 160 ? -1 : 1) * r * 10; } }
@@ -514,9 +518,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
         <canvas ref={cvRef} width={AW * AK} height={AH * AK} className="w-full h-full block" style={{ imageRendering: 'pixelated' }} />
         {over && (
           <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 p-2 text-center" data-over data-winner={s.winner}>
-            <svg width="72" height="72" viewBox="0 0 18 18" style={{ imageRendering: 'pixelated' }} aria-hidden="true">
-              <path d="M5 2h8v1h3v3h-1v1h-1v1h-1v1h-1v2h-1v2h2v1h1v2H4v-2h1v-1h2v-2H6V9H5V8H4V7H3V6H2V3h3z" fill="#ffd60a" stroke="#7a5200" strokeWidth=".5" />
-              <rect x="7" y="4" width="1" height="3" fill="#fff8c0" /></svg>
+            <div aria-hidden="true" className="juice-pop hidden sm:block" style={{ height: 'clamp(54px, 20vw, 120px)', aspectRatio: '93 / 51', backgroundImage: `url(${KEEPER_IMG})`, backgroundSize: '300% 100%', backgroundPosition: '100% 0', backgroundRepeat: 'no-repeat', filter: 'drop-shadow(0 0 10px #ffd60a)' }} data-trophy />
             <p className="font-pixel text-4xl leading-none" style={{ color: s.winner === 2 ? '#fff' : COL[s.winner] ? COL[s.winner].light : '#fff' }}>{s.winner === 2 ? '🤝 HÒA!' : `🏆 ${tName(s.winner)} VÔ ĐỊCH!`}</p>
             <p className="font-pixel text-2xl text-white">{s.sport === 'run' ? `${Math.floor(s.show[0])}m – ${Math.floor(s.show[1])}m` : `${s.score[0]} – ${s.score[1]}`}</p>
             <div className="flex gap-2 flex-wrap justify-center">
