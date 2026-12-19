@@ -2,7 +2,7 @@
    hạ đúng: sóng xung kích +100; hạ nhầm hoặc trúng đạn: -1 tim, nhấp nháy bất tử 1,5 giây.
    Cứ 6 câu đúng → 👑 PHÁO ĐÀI BAY: 3 máu, bắn đúng tháp pháo mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🔤 Đánh vần: máy bay địch mang chữ cái; bắn theo đúng thứ tự để ghép thành từ vựng của bài (có nghĩa tiếng Việt gợi ý). */
-import { React, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 /* Mức độ: tốc độ địch ×, khoảng cách giữa 2 lần địch bắn ×, số tim, siêu khó: địch bắn 3 tia */
 const DIFF = [{ sp: 0.75, fire: 1.7, lives: 5, spread: false, nl: 2 }, { sp: 1, fire: 1, lives: 3, spread: false, nl: 3 }, { sp: 1.25, fire: 0.7, lives: 3, spread: false, nl: 3 }, { sp: 1.5, fire: 0.5, lives: 2, spread: true, nl: 4 }];
@@ -58,9 +58,9 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
   const hitLetter = (f, now) => {
     const s = G.current, W = s.W, at = canvasSpot(cvRef.current, f.x, f.y);
     if (f.i === s.q.good) {
-      const mm = Juice.correct({ points: 30, at }); addScore(30 * mm); sfx('correct'); W.k++; s.foes.forEach(o => burst(s.parts, o.x, o.y, 8, ['#ffd166', '#ff7a1a'], 1.2)); s.foes = []; s.ebul = [];
+      FXL.add(FX.BURST, { x: f.x, y: f.y + 4 }); const mm = Juice.correct({ points: 30, at }); addScore(30 * mm); sfx('correct'); W.k++; s.foes.forEach(o => burst(s.parts, o.x, o.y, 8, ['#ffd166', '#ff7a1a'], 1.2)); s.foes = []; s.ebul = [];
       if (W.k >= W.pos.length) {
-        s.done++; addScore(200 * Juice.mult()); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `ĐÚNG TỪ: ${W.w.toUpperCase()}!`; s.msgT = now; sfx('shock'); Juice.boom(true);
+        s.done++; FXL.add(FX.FIREWORK, { x: 160, y: 160 }); addScore(200 * Juice.mult()); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `ĐÚNG TỪ: ${W.w.toUpperCase()}!`; s.msgT = now; sfx('shock'); Juice.boom(true);
         Juice.float(`🔤 ${W.w} +${200 * Juice.mult()}`, null, '#fff6a0', 32); talk(['Đánh vần chuẩn quá!', 'Từ vựng đã vào túi!', 'Phi công chính tả số 1!'][Math.floor(Math.random() * 3)]);
         setSpell(x => ({ ...x, k: W.k })); setTimeout(() => { if (!G.current.over) nextWord(); }, 1300);
       } else { setSpell(x => ({ ...x, k: W.k })); setTimeout(() => { if (!G.current.over) spellRound(); }, 300); }
@@ -69,7 +69,7 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
   };
   const talk = t => { G.current.npc = t; G.current.npcT = Juice.now(); };   // cậu phi công nói
   const hurt = why => {
-    const s = G.current, now = Juice.now(); if (now < s.inv) return; s.lives--; s.inv = now + 1500; sfx('hurt'); s.msg = why; s.msgT = now; burst(s.parts, s.x, s.y - 10, 14, ['#ff4d4d', '#ffd166']);
+    const s = G.current, now = Juice.now(); if (now < s.inv) return; FXL.add(FX.THUD, { x: s.x, y: s.y }); s.lives--; s.inv = now + 1500; sfx('hurt'); s.msg = why; s.msgT = now; burst(s.parts, s.x, s.y - 10, 14, ['#ff4d4d', '#ffd166']);
     setHud(h => ({ ...h, lives: s.lives }));
     if (s.lives <= 0) { s.over = true; sfx('lose'); const best = saveHi(lessonId, hiId, s.score); if (best) setHi(s.score); setHud(h => ({ ...h, over: true, best })); }
   };
@@ -116,10 +116,10 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
         if (p) {
           s.bullets.splice(i, 1); const px = B.x + p.dx, py = B.y + 10, at = canvasSpot(cvRef.current, px, py);
           if (p.i === s.q.good) {
-            const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true); s.ebul = [];
+            FXL.add(FX.CRIT, { x: px, y: py }); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true); s.ebul = [];
             if (B.hp <= 0) {
               for (let k = 0; k < 6; k++) setTimeout(() => { burst(G.current.parts, B.x + rnd(-90, 90), B.y + rnd(-25, 15), 24, ['#ffd166', '#ff7a1a', '#fff', '#555'], 2.5); sfx('boom'); }, k * 140);
-              s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills = (s.bossKills || 0) + 1; addScore(500 * mm); s.wave = { x: B.x, y: B.y, t0: now }; s.msg = `👑 HẠ PHÁO ĐÀI BAY! +${500 * mm}`; s.msgT = now; sfx('win');
+              FXL.add(FX.PLASMA, { x: B.x, y: B.y + 30 }); FXL.add(FX.FIREWORK, { x: 90, y: 150 }); FXL.add(FX.FIREWORK, { x: 230, y: 150 }); s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills = (s.bossKills || 0) + 1; addScore(500 * mm); s.wave = { x: B.x, y: B.y, t0: now }; s.msg = `👑 HẠ PHÁO ĐÀI BAY! +${500 * mm}`; s.msgT = now; sfx('win');
               Juice.float(`💥 BOSS BỊ HẠ! +${500 * mm}`, canvasSpot(cvRef.current, 160, 60), '#ffd166', 40); talk('Pháo đài bay đã rơi! Bầu trời an toàn!'); setTimeout(() => { if (!G.current.over) newRound(); }, 1400);
             } else { s.msg = `TRÚNG THÁP PHÁO! BOSS CÒN ${B.hp}/3`; s.msgT = now; const nq = nextQ(); s.q = nq; setQ(nq); B.pts = mkPts(nq); }
           } else { p.dead = true; burst(s.parts, px, py, 10, ['#888', '#fff']); if (!wrongQ(s.q, { at })) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; } else { hurt(`SAI! ${LETTERS[p.i]} không đúng`); talk('Sai tháp pháo! Đọc kỹ câu hỏi nhé.'); } }
@@ -131,9 +131,9 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
       if (f && !s.over) {
         s.bullets.splice(i, 1); s.foes = s.foes.filter(o => o !== f); burst(s.parts, f.x, f.y, 20, ['#ffd166', '#ff7a1a', '#555', '#fff'], 2); sfx('boom');
         if (SPELL) { hitLetter(f, now); continue; }
-        if (f.i === s.q.good) { const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, f.x, f.y) }); s.score += 100 * mm; s.toBoss--; if (s.toBoss <= 0) talk('Cảnh báo! Pháo đài bay đang tới!'); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `+${100 * mm} HẠ ĐÚNG!`; Juice.boom(true); s.msgT = now; sfx('shock'); if (Math.random() < 0.5) talk(['Tuyệt vời! Bầu trời sạch bóng!', 'Ngắm bắn chuẩn quá!', 'Nhiệm vụ hoàn thành!'][Math.floor(Math.random() * 3)]); s.ebul = []; setHud(h => ({ ...h, score: s.score }));
+        if (f.i === s.q.good) { FXL.add(FX.CRIT, { x: f.x, y: f.y }); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, f.x, f.y) }); s.score += 100 * mm; s.toBoss--; if (s.toBoss <= 0) talk('Cảnh báo! Pháo đài bay đang tới!'); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `+${100 * mm} HẠ ĐÚNG!`; Juice.boom(true); s.msgT = now; sfx('shock'); if (Math.random() < 0.5) talk(['Tuyệt vời! Bầu trời sạch bóng!', 'Ngắm bắn chuẩn quá!', 'Nhiệm vụ hoàn thành!'][Math.floor(Math.random() * 3)]); s.ebul = []; setHud(h => ({ ...h, score: s.score }));
           s.foes.forEach(o => burst(s.parts, o.x, o.y, 10, ['#ffd166', '#ff7a1a'], 1.5)); s.foes = []; setTimeout(() => { if (!G.current.over) newRound(); }, 900); }
-        else if (!wrongQ(s.q, { at: canvasSpot(cvRef.current, f.x, f.y) })) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
+        else if ((FXL.add(FX.POOF, { x: f.x, y: f.y + 6 }), !wrongQ(s.q, { at: canvasSpot(cvRef.current, f.x, f.y) }))) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
         else { hurt(`SAI! ${LETTERS[f.i]} không đúng`); talk('Bắn nhầm máy bay rồi! Xem lại đáp án.'); }
       }
     }

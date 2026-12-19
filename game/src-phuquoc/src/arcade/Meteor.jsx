@@ -2,7 +2,7 @@
    Chế độ ❓ Trả lời câu hỏi: thiên thạch mang đáp án A–D rơi; trúng đúng +100; nhầm / để rơi đáp án đúng: -1 tim.
      Cứ 6 câu đúng → 👑 PHI THUYỀN MẸ: 3 máu, bắn đúng điểm yếu mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🧩 Xếp câu: mỗi thiên thạch mang 1 từ; bắn theo đúng thứ tự để ghép lại câu trong bài đọc. */
-import { React, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, shuffle, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC, bossBar, weakPoint, lessonText, DARK } from './common.jsx';
+import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, shuffle, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC, bossBar, weakPoint, lessonText, DARK } from './common.jsx';
 
 /* Mức độ: tốc độ rơi ×, số tim, đĩa bay UFO thả bom mỗi … ms (0 = không có), số thiên thạch-từ ở chế độ Xếp câu */
 const DIFF = [{ sp: 0.7, lives: 5, ufo: 0, nw: 2 }, { sp: 1, lives: 3, ufo: 0, nw: 3 }, { sp: 1.35, lives: 3, ufo: 9000, nw: 3 }, { sp: 1.8, lives: 2, ufo: 5500, nw: 4 }];
@@ -80,7 +80,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
     s.rocks = L.map((x, i) => ({ i, x: n === 2 ? 90 + i * 140 : x, y: -12 - rnd(0, 24), vy: rnd(10, 14) * D.sp, rot: rnd(0, 6), spin: rnd(-1, 1) }));
   };
   const hurt = why => {
-    const s = G.current; s.lives--; s.shake = Juice.now(); sfx('hurt'); s.msg = why; s.msgT = Juice.now();
+    const s = G.current; FXL.add(FX.THUD, { x: s.x, y: 170 }); s.lives--; s.shake = Juice.now(); sfx('hurt'); s.msg = why; s.msgT = Juice.now();
     setHud(h => ({ ...h, lives: s.lives }));
     if (s.lives <= 0) { s.over = true; sfx('lose'); const best = saveHi(lessonId, hiId, s.score); if (best) setHi(s.score); setHud(h => ({ ...h, over: true, best })); return true; }
     return false;
@@ -102,10 +102,10 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
   const hitWord = (r, now) => {
     const s = G.current, at = canvasSpot(cvRef.current, r.x, r.y);
     if (r.i === s.q.good) {
-      const mm = Juice.correct({ points: 50, at }); addScore(50 * mm); sfx('correct'); s.idx++;
+      FXL.add(FX.BURST, { x: r.x, y: r.y + 6 }); const mm = Juice.correct({ points: 50, at }); addScore(50 * mm); sfx('correct'); s.idx++;
       s.rocks.forEach(o => burst(s.parts, o.x, o.y, 8, ['#c08040', '#888'], 1)); s.rocks = [];
       if (s.idx >= s.S.w.length) {
-        s.done++; addScore(300 * Juice.mult()); s.flash = now; s.msg = 'HOÀN THÀNH CÂU!'; s.msgT = now; sfx('win'); Juice.boom(true);
+        s.done++; FXL.add(FX.FIREWORK, { x: 160, y: 160 }); addScore(300 * Juice.mult()); s.flash = now; s.msg = 'HOÀN THÀNH CÂU!'; s.msgT = now; sfx('win'); Juice.boom(true);
         Juice.float(`🧩 +${300 * Juice.mult()} CÂU HOÀN CHỈNH!`, null, '#7df9ff', 30); talk(['Tuyệt! Câu đã ghép xong!', 'Chính xác từng từ!', 'Đọc bài kỹ quá!'][Math.floor(Math.random() * 3)]);
         setSent(x => ({ ...x, idx: s.idx })); setTimeout(() => { if (!G.current.over) nextSentence(); }, 1400);
       } else { setSent(x => ({ ...x, idx: s.idx })); setTimeout(() => { if (!G.current.over) wordRound(); }, 350); }
@@ -144,10 +144,10 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
         if (p) {
           s.lasers.splice(i, 1); const px = B.x + p.dx, py = B.y + 14, at = canvasSpot(cvRef.current, px, py);
           if (p.i === s.q.good) {
-            const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true);
+            FXL.add(FX.CRIT, { x: px, y: py }); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true);
             if (B.hp <= 0) {
               for (let k = 0; k < 6; k++) setTimeout(() => { const c = G.current; burst(c.parts, B.x + rnd(-80, 80), B.y + rnd(-20, 10), 24, ['#ffd166', '#ff7a1a', '#fff', '#22d3ee'], 2.5); sfx('boom'); }, k * 140);
-              s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills++; s.bombs = []; addScore(500 * mm); s.flash = now; s.msg = `👑 HẠ PHI THUYỀN MẸ! +${500 * mm}`; s.msgT = now; sfx('win');
+              FXL.add(FX.PLASMA, { x: B.x, y: B.y + 30 }); FXL.add(FX.FIREWORK, { x: 90, y: 150 }); FXL.add(FX.FIREWORK, { x: 230, y: 150 }); s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills++; s.bombs = []; addScore(500 * mm); s.flash = now; s.msg = `👑 HẠ PHI THUYỀN MẸ! +${500 * mm}`; s.msgT = now; sfx('win');
               Juice.float(`💥 BOSS BỊ HẠ! +${500 * mm}`, canvasSpot(cvRef.current, 160, 60), '#ffd166', 40); talk('Hạ được phi thuyền mẹ rồi! Quá đỉnh!'); setTimeout(() => { if (!G.current.over) newRound(); }, 1400);
             } else { s.msg = `ĐIỂM YẾU! BOSS CÒN ${B.hp}/3`; s.msgT = now; const nq = nextQ(); s.q = nq; setQ(nq); B.pts = mkPts(nq); }
           } else { p.dead = true; burst(s.parts, px, py, 10, ['#888', '#fff']); if (!wrongQ(s.q, { at })) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; } else { hurt(`SAI! ${LETTERS[p.i]} không đúng`); talk('Sai điểm yếu! Đọc kỹ câu hỏi nhé.'); } }
@@ -159,8 +159,8 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
       if (r) {
         s.lasers.splice(i, 1); s.rocks = s.rocks.filter(x => x !== r); burst(s.parts, r.x, r.y, 22, ['#c08040', '#ffd166', '#ff7a1a', '#fff'], 2); sfx('boom');
         if (SENT) { hitWord(r, now); continue; }
-        if (r.i === s.q.good) { const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, r.x, r.y) }); addScore(100 * mm); s.toBoss--; s.flash = now; s.msg = s.toBoss <= 0 ? '⚠️ BOSS ĐANG ĐẾN!' : `+${100 * mm} CHÍNH XÁC!`; Juice.boom(false); s.msgT = now; sfx('correct'); if (Math.random() < 0.5) talk(['Chính xác! Tiếp tục nào!', 'Bắn đẹp lắm!', 'Phi thuyền an toàn!'][Math.floor(Math.random() * 3)]); s.rocks = []; setTimeout(() => { if (!G.current.over) newRound(); }, 700); }
-        else if (!wrongQ(s.q, { at: canvasSpot(cvRef.current, r.x, r.y) })) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
+        if (r.i === s.q.good) { FXL.add(FX.CRIT, { x: r.x, y: r.y }); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, r.x, r.y) }); addScore(100 * mm); s.toBoss--; s.flash = now; s.msg = s.toBoss <= 0 ? '⚠️ BOSS ĐANG ĐẾN!' : `+${100 * mm} CHÍNH XÁC!`; Juice.boom(false); s.msgT = now; sfx('correct'); if (Math.random() < 0.5) talk(['Chính xác! Tiếp tục nào!', 'Bắn đẹp lắm!', 'Phi thuyền an toàn!'][Math.floor(Math.random() * 3)]); s.rocks = []; setTimeout(() => { if (!G.current.over) newRound(); }, 700); }
+        else if ((FXL.add(FX.POOF, { x: r.x, y: r.y + 6 }), !wrongQ(s.q, { at: canvasSpot(cvRef.current, r.x, r.y) }))) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
         else { hurt(`SAI! ${LETTERS[r.i]} không đúng`); talk('Không phải đáp án đó! Đọc lại câu hỏi.'); }
       }
     }

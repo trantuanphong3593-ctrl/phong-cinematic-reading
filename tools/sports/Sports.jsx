@@ -5,15 +5,15 @@
    Phím: TEAM RED 1 2 3 4 · TEAM BLUE 7 8 9 0 (chọn góc sút: 1 2 3 / 7 8 9). Âm thanh Web Audio tự tổng hợp, tắt theo nút 🔊 của bài. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Juice } from '../juice/Juice.jsx';
-/* Hiệu ứng pixel: thư viện pixelfx (MIT, github.com/patch-gg/pixelfx) — bản chép một phần trong ./pixelfx */
-import { createFrame, clearFrame, createFx, composite } from './pixelfx/core/index.js';
-import * as FX_POW from './pixelfx/fx/explosions/cartoon-pow.js';
-import * as FX_FIREWORK from './pixelfx/fx/explosions/firework-burst.js';
-import * as FX_BURST from './pixelfx/fx/pickups/collect-burst.js';
-import * as FX_FIREBALL from './pixelfx/fx/fire/fireball.js';
-import * as FX_CONFETTI from './pixelfx/fx/ui/confetti.js';
-import * as FX_POOF from './pixelfx/fx/spawn/poof.js';
-import * as FX_THUD from './pixelfx/fx/impacts/blunt-hit.js';
+/* Hiệu ứng pixel: thư viện pixelfx (MIT, github.com/patch-gg/pixelfx) — bản chép một phần trong ../pixelfx */
+import { createFrame, clearFrame, createFx, composite } from '../pixelfx/core/index.js';
+import * as FX_POW from '../pixelfx/fx/explosions/cartoon-pow.js';
+import * as FX_FIREWORK from '../pixelfx/fx/explosions/firework-burst.js';
+import * as FX_BURST from '../pixelfx/fx/pickups/collect-burst.js';
+import * as FX_FIREBALL from '../pixelfx/fx/fire/fireball.js';
+import * as FX_CONFETTI from '../pixelfx/fx/ui/confetti.js';
+import * as FX_POOF from '../pixelfx/fx/spawn/poof.js';
+import * as FX_THUD from '../pixelfx/fx/impacts/blunt-hit.js';
 /* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
 import RED_IMG from './img/red.png';
 import BLUE_IMG from './img/blue.png';

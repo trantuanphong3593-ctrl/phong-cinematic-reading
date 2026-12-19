@@ -1,5 +1,5 @@
 /* 🎣 SĂN CÁ KHỔNG LỒ — chơi đơn 10 lượt hoặc 2 đội (Đỏ / Xanh, mỗi đội 5 lượt, thay phiên); đúng → quăng cần; sai → đứt dây */
-import { React, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const SEA = 98;   // mặt nước
 const CATCH = [   // ô trong catch.png, tên, kg, xác suất
@@ -46,7 +46,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
       sfx('correct'); const item = roll(); let kg = item.w() * mm;
       const stolen = (item.k === 0 || item.k === 1) && Math.random() < D.gull; if (stolen) kg = 0;
       a.phase = 'cast'; a.t0 = Juice.now(); a.item = item; a.kg = kg; sfx('cast');
-      setTimeout(() => sfx('splash'), 500); setTimeout(() => sfx('reel'), 1400);
+      setTimeout(() => { sfx('splash'); FXL.add(FX.SPLASH, { x: TIP[0], y: SEA + 6 }); }, 500); setTimeout(() => FXL.add(item.star ? FX.BURST : FX.SPLASH, { x: TIP[0], y: item.star ? SEA - 10 : SEA + 6 }), 1500); setTimeout(() => sfx('reel'), 1400);
       setTimeout(() => {
         a.phase = 'show'; a.t0 = Juice.now(); sfx(stolen ? 'wrong' : item.star ? 'star' : item.k === 3 ? 'wrong' : 'coin');
         if (stolen) { a.gull = { t0: Juice.now(), k: item.k }; a.txt = `🐦 Hải âu cướp mất ${item.name}!`; talk('Ối! Con hải âu tinh nghịch cướp cá rồi!'); }

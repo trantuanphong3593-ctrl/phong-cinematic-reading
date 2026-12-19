@@ -1,5 +1,5 @@
 /* 🔨 ĐẬP CHUỘT TỪ VỰNG — bãi cỏ 3x3, 60 giây, 3 tim; chuột đội mũ cầm biển A–D thò lên 2–3 giây; đập đúng +100 và nhanh dần; đập nhầm -1 tim */
-import { React, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, GameOver, getHi, saveHi, plain, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, GameOver, getHi, saveHi, plain, byLv, drawNpc, NPC } from './common.jsx';
 
 const HOLES = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => ({ x: 70 + c * 90, y: 62 + r * 46 })));
 const TIME = 60000;
@@ -25,8 +25,8 @@ export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 
     const m = s.moles.find(o => !o.stun && o.up > 0.4 && Math.abs(o.h.x - p.x) < 24 && p.y > o.h.y - 40 && p.y < o.h.y + 8);
     if (!m) { sfx('click'); return; }
     sfx('bonk');
-    if (m.i === s.q.good) { m.stun = now; const pts0 = m.gold ? 300 : 100, mm = Juice.correct({ points: pts0, at: canvasSpot(cvRef.current, m.h.x, m.h.y - 30) }), pts = pts0 * mm; s.score += pts; talk(m.gold ? 'Chuột vàng! +300 điểm, giỏi quá!' : Math.random() < 0.4 ? 'Bốp! Đúng rồi!' : s.npc); s.speed = Math.min(2, s.speed + 0.08); sfx('star'); burst(s.parts, m.h.x, m.h.y - 24, 14, ['#ffd166', '#fff']); s.msg = m.gold ? `+${pts} CHUỘT VÀNG!` : `+${pts} BỐP!`; s.msgT = now; setHud(h => ({ ...h, score: s.score })); setTimeout(() => { if (!G.current.over) newQ(); }, 700); }
-    else if (!wrongQ(s.q, { at: canvasSpot(cvRef.current, m.h.x, m.h.y - 30) })) { m.stun = now; m.wrong = true; s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
+    if (m.i === s.q.good) { FXL.add(m.gold ? FX.COINS : FX.POW, { x: m.h.x, y: m.h.y - (m.gold ? 2 : 14) }); m.stun = now; const pts0 = m.gold ? 300 : 100, mm = Juice.correct({ points: pts0, at: canvasSpot(cvRef.current, m.h.x, m.h.y - 30) }), pts = pts0 * mm; s.score += pts; talk(m.gold ? 'Chuột vàng! +300 điểm, giỏi quá!' : Math.random() < 0.4 ? 'Bốp! Đúng rồi!' : s.npc); s.speed = Math.min(2, s.speed + 0.08); sfx('star'); burst(s.parts, m.h.x, m.h.y - 24, 14, ['#ffd166', '#fff']); s.msg = m.gold ? `+${pts} CHUỘT VÀNG!` : `+${pts} BỐP!`; s.msgT = now; setHud(h => ({ ...h, score: s.score })); setTimeout(() => { if (!G.current.over) newQ(); }, 700); }
+    else if ((FXL.add(FX.POOF, { x: m.h.x, y: m.h.y - 4 }), !wrongQ(s.q, { at: canvasSpot(cvRef.current, m.h.x, m.h.y - 30) }))) { m.stun = now; m.wrong = true; s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
     else { m.stun = now; m.wrong = true; s.lives--; sfx('wrong'); s.msg = `SAI! ${LETTERS[m.i]}`; talk('Sai rồi! Nhìn kỹ biển trên tay chuột.'); s.msgT = now; setHud(h => ({ ...h, lives: s.lives })); if (s.lives <= 0) finish(); }
   };
 
