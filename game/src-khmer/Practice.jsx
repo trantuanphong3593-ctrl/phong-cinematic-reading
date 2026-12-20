@@ -5,6 +5,7 @@
    Chỉ luyện trên máy: không gửi điểm; kỷ lục lưu ở localStorage "rq-practice-<id bài>".
    Giọng đọc từng từ: words.js (mp3 Kokoro nhúng sẵn); thiếu thì đọc bằng giọng của trình duyệt.
    ===================================================================== */
+import { Gate } from './gate/Gate.jsx';   // GATE
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -238,7 +239,7 @@ export default function Practice({ lessonId, vocab, texts, words, Sound, onLesso
         </>}
         {mode === 'flash' && <Flash items={items} say={say} Sound={Sound} known={known} setKnown={k => save({ ...rec, flash: k })} onBack={() => setMode(null)} />}
         {mode && mode !== 'flash' && qs && <Quiz key={round} mode={mode} qs={qs} say={say} Sound={Sound} best={rec[mode]}
-          onDone={r => { if (rec[mode] == null || r > rec[mode]) save({ ...rec, [mode]: r }); }}
+          onDone={r => { Gate.mark(lessonId, 'practice'); if (rec[mode] == null || r > rec[mode]) save({ ...rec, [mode]: r }); }}
           onBack={again => { if (again) start(mode); else setMode(null); }} />}
       </section>
     </div>

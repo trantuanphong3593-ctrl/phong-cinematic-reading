@@ -18,6 +18,7 @@ import Arena from './Arena.jsx';
 import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Trường Thể Thao (tools/sports)            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
+import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { WORDS } from './words.js';
 import IMG_ONEPILLAR from './img/onepillar.webp';
@@ -56,6 +57,8 @@ const store = {
 const LESSON_ID = 'bai-27';
 const DECK = loadDeck(LESSON_ID);   // đề tùy chỉnh của giáo viên trên máy này (null = đề gốc)
 function saveProgress(part) {
+  if (part.story) Gate.mark(LESSON_ID, 'intro');   // GATE
+  if (part.quiz) Gate.mark(LESSON_ID, 'game');
   let s = {};
   try { s = JSON.parse(store.get('rq-stars-' + LESSON_ID) || '{}') || {}; } catch (e) { s = {}; }
   if (part.story) s.story = 1;
@@ -1094,6 +1097,7 @@ function App() {
   const [arenaSub, setArenaSub] = useState(() => (location.hash === '#the-thao' ? 'sport' : location.hash === '#dau-truong' ? 'action' : (store.get('rq-arena-sub') || 'action')));
   useEffect(() => { store.set('rq-arena-sub', arenaSub); }, [arenaSub]);
   const [mode, setMode] = useState(() => (location.hash === '#bai-hoc' ? 'lesson' : location.hash === '#luyen-tap' ? 'practice' : location.hash === '#dau-truong' || location.hash === '#the-thao' ? 'arena' : location.hash === '#khu-vui-choi' ? 'arcade' : 'intro'));
+  const gate = useGate(LESSON_ID);   // GATE: 3 tab đầu xong mới mở tab 4 + 5
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
@@ -1119,10 +1123,11 @@ function App() {
           <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>1. <span className="hidden sm:inline">Game </span>Intro</button>
           <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>2. <span className="hidden sm:inline">Game </span>Bài Học</button>
           <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>3. Luyện tập</button>
-          <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
-          <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
+          <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>{gate.ok ? '' : '🔒'}4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
+          <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>{gate.ok ? '' : '🔒'}5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
         </nav>
         <DeckButton lessonId={LESSON_ID} deck={DECK} template={deckTemplate} />
+        <GateToast />
         <JuiceHeader />
         <button type="button" className={icon} onClick={() => { Sound.play('click'); setModal(true); }} aria-label="Cài đặt ảnh">🖼️<span className="hidden md:inline ml-1">Cài đặt ảnh</span></button>
         <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
@@ -1131,6 +1136,8 @@ function App() {
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
           ? <div className="max-w-4xl mx-auto sm:p-4"><div className="sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><Intro imgs={imgs} onLesson={() => switchTo('lesson')} /></div></div>
+          : (mode === 'arena' || mode === 'arcade') && !gate.ok
+            ? <GateLock gate={gate} go={switchTo} Sound={Sound} />
           : mode === 'arena'
             ? <>
               <div className="max-w-5xl mx-auto px-2 pt-2 flex gap-2 justify-center" data-arena-switch>
