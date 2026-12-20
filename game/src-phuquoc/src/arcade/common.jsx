@@ -5,9 +5,9 @@
    ===================================================================== */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { makeFxLayer } from '../pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
+import { makeFxLayer, blit } from '../pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT); blit: vẽ 1 khung hiệu ứng dựng sẵn
 import * as FX from '../pixelfx/fx.js';
-export const FXL = makeFxLayer(); export { FX };   // 1 lớp hiệu ứng dùng chung cho game đang mở
+export const FXL = makeFxLayer(); export { FX, blit };   // 1 lớp hiệu ứng dùng chung cho game đang mở
 import TD_IMG from './img/td.png';         // tháp cung, tháp băng, tháp đại bác, quái slime, lâu đài
 import CATCH_IMG from './img/catch.png';   // cá nhỏ, cá mập, rương báu, giày rách, ngôi sao
 import BOAT_IMG from './img/boat.png';     // thuyền + bạn nhỏ cầm cần câu

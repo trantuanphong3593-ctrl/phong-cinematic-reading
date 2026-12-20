@@ -2,7 +2,7 @@
    hạ đúng: sóng xung kích +100; hạ nhầm hoặc trúng đạn: -1 tim, nhấp nháy bất tử 1,5 giây.
    Cứ 6 câu đúng → 👑 PHÁO ĐÀI BAY: 3 máu, bắn đúng tháp pháo mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🔤 Đánh vần: máy bay địch mang chữ cái; bắn theo đúng thứ tự để ghép thành từ vựng của bài (có nghĩa tiếng Việt gợi ý). */
-import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 /* Mức độ: tốc độ địch ×, khoảng cách giữa 2 lần địch bắn ×, số tim, siêu khó: địch bắn 3 tia */
 const DIFF = [{ sp: 0.75, fire: 1.7, lives: 5, spread: false, nl: 2 }, { sp: 1, fire: 1, lives: 3, spread: false, nl: 3 }, { sp: 1.25, fire: 0.7, lives: 3, spread: false, nl: 3 }, { sp: 1.5, fire: 0.5, lives: 2, spread: true, nl: 4 }];
@@ -109,7 +109,8 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
     }
     // đạn ta
     for (let i = s.bullets.length - 1; i >= 0; i--) {
-      const b = s.bullets[i]; b.y -= 0.35 * rdt; g.fillStyle = '#ffe066'; g.fillRect(b.x - 0.5, b.y, 1.5, 4);
+      const b = s.bullets[i]; b.y -= 0.35 * rdt;   // đạn dựng sẵn (pixelfx laser-bolt) thu nhỏ
+      if (!blit(g, 'laser', b.x, b.y + 2, { angle: -Math.PI / 2, scale: 0.38, t: rnow / 1000 })) { g.fillStyle = '#ffe066'; g.fillRect(b.x - 0.5, b.y, 1.5, 4); }
       if (b.y < -6) { s.bullets.splice(i, 1); continue; }
       if (B && !s.over && B.y >= 53) {
         const p = B.pts.find(o => !o.dead && Math.abs(B.x + o.dx - b.x) < 9 && b.y < B.y + 18 && b.y > B.y);

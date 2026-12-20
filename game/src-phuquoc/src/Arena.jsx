@@ -10,7 +10,7 @@
    ===================================================================== */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Juice, PowerBar, useJuice, skinDraw } from './juice/Juice.jsx';  // JUICE
-import { makeFxLayer } from './pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
+import { makeFxLayer, blit } from './pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
 import * as FX from './pixelfx/fx.js';
 const AFX = makeFxLayer();
 // Sprite Canva 18/12 (tools/gen-arena-img.py): xe tăng MAHeFLhkH74, võ sĩ 4 tư thế MAHeFFKjsp4; bản xanh = đổi màu bản đỏ. Thiếu ảnh → vẽ pixel bằng mã.
@@ -316,10 +316,10 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     if (s.mode === 'tank') {
       s.recoil[p] = now;
       if (sup) { s.proj.push({ kind: 'missile', p, x0, x1, y: GROUND - 18, t0: now + 250, dur: 900, broke: {}, mul }); later(250, () => sfx('missile')); }
-      else { s.proj.push({ kind: 'shell', p, x0, x1, y0: GROUND - 20, y1: GROUND - 14, t0: now, dur: 750, hitWall: false, mul }); sfx('cannon'); burst(x0, GROUND - 20, 8, ['#ddd', '#999'], 0.8); }
+      else { s.proj.push({ kind: 'shell', p, x0, x1, y0: GROUND - 20, y1: GROUND - 14, t0: now, dur: 750, hitWall: false, mul }); sfx('cannon'); AFX.sprite('muzzle', { x: x0, y: GROUND - 18, flip: !!p }); burst(x0, GROUND - 20, 8, ['#ddd', '#999'], 0.8); }
     } else {
       s.cast[p] = now;
-      if (sup) { s.beam = { p, t0: now + 250, dur: 900, mul }; later(250, () => sfx('laser')); }
+      if (sup) { s.beam = { p, t0: now + 250, dur: 900, mul }; later(250, () => sfx('laser')); AFX.sprite('strike', { x: posX(tgt), y: GROUND + 2, skip: 0.2 }); }   // tuyệt chiêu: sét giáng xuống đối thủ đúng lúc trừ máu (~0,55 giây)
       else { s.proj.push({ kind: 'fire', p, x0, x1, y: GROUND - 25, t0: now, dur: 550, mul }); sfx('fireball'); }
     }
     sync({});
@@ -344,6 +344,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     }
     if (!fromCpu && !Juice.wrong({ who: p ? 'p2' : 'me' })) { setHud(h => ({ ...h, msg: '🛡️ Khiên đã chặn 1 lần sai — không mất HP!' })); return; }
     s.lock[p] = now + LOCK; s.ult[p] = 0; sfx('wrong');
+    AFX.sprite('freeze', { x: posX(p), y: GROUND, scale: s.mode === 'tank' ? 1.1 : 1, flip: !!p });   // trả lời sai: bị đóng băng 2 giây (dựng sẵn)
     setHud(h => { const w = h.wrongI.slice(); w[p] = i; return { ...h, wrongI: w }; });
     s.hitT[p] = now; burst(posX(p), GROUND - 22, 10, ['#a78bfa', '#fff'], 1);
     s.hp[p] = Math.max(0, s.hp[p] - 10); sync({});
@@ -429,16 +430,23 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
             const bx = WALL.x + c * WALL.bw + 5;
             if ((dir > 0 ? x >= bx : x <= bx) && !pr.broke[c]) { pr.broke[c] = 1; for (let r = 0; r < WALL.rows; r++) { const yy = GROUND - (r + 0.5) * WALL.bh; if (Math.abs(yy - y) < 14 && s.bricks[c][r]) { s.bricks[c][r] = 0; burst(bx, yy, 14, ['#b8553a', '#6a2a1a', '#ffd166'], 2); } } sfx('brick'); }
           }
-          const L = 26; g.fillStyle = '#ddd'; g.fillRect(x - (dir > 0 ? L : 0), y - 4, L, 8); g.fillStyle = P_COL[pr.p].main; g.fillRect(x - (dir > 0 ? L : 0), y - 4, 6, 8);
-          g.fillStyle = '#ff3b3b'; g.fillRect(dir > 0 ? x : x - 6, y - 3, 6, 6);
+          const L = 26;   // tên lửa dựng sẵn (pixelfx rocket); không có ảnh thì vẽ khối như cũ
+          if (!blit(g, 'rocket', x, y, { flip: dir < 0, t: (now - pr.t0) / 1000 })) { g.fillStyle = '#ddd'; g.fillRect(x - (dir > 0 ? L : 0), y - 4, L, 8); g.fillStyle = P_COL[pr.p].main; g.fillRect(x - (dir > 0 ? L : 0), y - 4, 6, 8);
+          g.fillStyle = '#ff3b3b'; g.fillRect(dir > 0 ? x : x - 6, y - 3, 6, 6); }
           for (let i = 0; i < 3; i++) s.parts.push({ x: x - dir * L, y: y + rnd(-3, 3), vx: -dir * rnd(0.5, 1.5), vy: rnd(-0.3, 0.3), life: 350, t0: now, col: i ? '#ff7a1a' : '#ffd166', size: 3, g: 0 });
         } else if (pr.kind === 'fire') {
           const y = pr.y + Math.sin(now / 40) * 1, r = 6 + Math.sin(now / 50) * 1;
-          const gr = g.createRadialGradient(x, y, 1, x, y, r + 6); gr.addColorStop(0, '#fff6c0'); gr.addColorStop(0.4, '#ffb020'); gr.addColorStop(1, 'rgba(255,60,0,0)');
-          g.fillStyle = gr; g.fillRect(x - r - 6, y - r - 6, (r + 6) * 2, (r + 6) * 2);
+          if (!blit(g, 'fireball', x, y, { flip: !!pr.p, t: (now - pr.t0) / 1000, scale: 0.85 })) {   // cầu lửa dựng sẵn (pixelfx fireball)
+            const gr = g.createRadialGradient(x, y, 1, x, y, r + 6); gr.addColorStop(0, '#fff6c0'); gr.addColorStop(0.4, '#ffb020'); gr.addColorStop(1, 'rgba(255,60,0,0)');
+            g.fillStyle = gr; g.fillRect(x - r - 6, y - r - 6, (r + 6) * 2, (r + 6) * 2); }
           for (let i = 0; i < 2; i++) s.parts.push({ x: x - (pr.p ? -1 : 1) * 6, y: y + rnd(-3, 3), vx: (pr.p ? 1 : -1) * rnd(0.3, 1), vy: rnd(-0.4, 0.2), life: 300, t0: now, col: i ? '#ff7a1a' : '#ffd166', size: 2, g: -0.01 });
         }
-        if (k >= 1) { dmgRef.current(1 - pr.p, (pr.kind === 'missile' ? 40 : 20) * (pr.mul || 1), pr.kind === 'missile' || pr.mul > 1); afterRef.current(); return false; }
+        if (k >= 1) {
+          const tx = posX(1 - pr.p);   // hiệu ứng trúng đòn dựng sẵn: nổ lớn (tên lửa) / tia lửa (đạn pháo) / vệt chém (cầu lửa)
+          if (pr.kind === 'missile') AFX.sprite('boom', { x: tx, y: GROUND + 2, scale: 1.3 });
+          else if (pr.kind === 'shell') AFX.sprite('bulletHit', { x: tx, y: GROUND - 12, flip: !pr.p });
+          else AFX.sprite('slash', { x: tx, y: GROUND - 6, flip: !!pr.p });
+          dmgRef.current(1 - pr.p, (pr.kind === 'missile' ? 40 : 20) * (pr.mul || 1), pr.kind === 'missile' || pr.mul > 1); afterRef.current(); return false; }
         return true;
       });
       // laser tuyệt chiêu

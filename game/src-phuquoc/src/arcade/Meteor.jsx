@@ -2,7 +2,7 @@
    Chế độ ❓ Trả lời câu hỏi: thiên thạch mang đáp án A–D rơi; trúng đúng +100; nhầm / để rơi đáp án đúng: -1 tim.
      Cứ 6 câu đúng → 👑 PHI THUYỀN MẸ: 3 máu, bắn đúng điểm yếu mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🧩 Xếp câu: mỗi thiên thạch mang 1 từ; bắn theo đúng thứ tự để ghép lại câu trong bài đọc. */
-import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, shuffle, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC, bossBar, weakPoint, lessonText, DARK } from './common.jsx';
+import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, shuffle, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC, bossBar, weakPoint, lessonText, DARK } from './common.jsx';
 
 /* Mức độ: tốc độ rơi ×, số tim, đĩa bay UFO thả bom mỗi … ms (0 = không có), số thiên thạch-từ ở chế độ Xếp câu */
 const DIFF = [{ sp: 0.7, lives: 5, ufo: 0, nw: 2 }, { sp: 1, lives: 3, ufo: 0, nw: 3 }, { sp: 1.35, lives: 3, ufo: 9000, nw: 3 }, { sp: 1.8, lives: 2, ufo: 5500, nw: 4 }];
@@ -136,7 +136,8 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
     }
     // laser
     for (let i = s.lasers.length - 1; i >= 0; i--) {
-      const l = s.lasers[i]; l.y -= 0.32 * rdt; g.fillStyle = '#7df9ff'; g.fillRect(l.x - 1, l.y, 2, 7); g.fillStyle = '#fff'; g.fillRect(l.x - 0.5, l.y + 1, 1, 4);
+      const l = s.lasers[i]; l.y -= 0.32 * rdt;   // tia laser dựng sẵn (pixelfx laser-bolt), dựng đứng
+      if (!blit(g, 'laser', l.x, l.y + 2, { angle: -Math.PI / 2, scale: 0.6, t: rnow / 1000 })) { g.fillStyle = '#7df9ff'; g.fillRect(l.x - 1, l.y, 2, 7); g.fillStyle = '#fff'; g.fillRect(l.x - 0.5, l.y + 1, 1, 4); }
       if (l.y < -10) { s.lasers.splice(i, 1); continue; }
       if (s.over) continue;
       if (B && B.y >= 51) {
