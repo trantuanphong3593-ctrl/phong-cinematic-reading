@@ -22,6 +22,12 @@
  *   BAI_KHOI    bài thuộc khối nào, vd "bai-01:9,bai-04:7". Lớp chỉ được nộp bài đúng khối
  *               (khối của lớp = chữ số đầu của mã lớp: "7/3" → 7, "8" → 8). Bài không có trong BAI_KHOI thì không xét khối.
  *   Để trống = nhận mọi giá trị đúng định dạng.
+ *
+ * TIẾN ĐỘ MỞ KHÓA TAB 4 + 5 (20/12/2026) — trang "TienDo", mỗi học sinh × mỗi bài 1 dòng:
+ *   POST { action:"gate", classCode, studentNo | studentName, lessonId, steps:["intro","game","practice"] }
+ *        → gộp với tiến độ đã có (đã xong thì không bỏ), trả { ok:true, steps:{intro,game,practice,ok} }.
+ *   GET  ?tiendo=1&lop=7/1&stt=5  (lớp khác: &ten=Họ Tên) → { ok:true, progress:{ "bai-40":{intro:1,game:1,practice:1,ok:1}, ... } }
+ *   Cùng kiểm tra như nộp điểm: lớp / bài hợp lệ, đúng khối, STT có trong danh sách lớp.
  */
 
 var SHEET_NAME = 'Diem';
@@ -39,6 +45,7 @@ function doPost(e) {
     return reply_({ ok: false, error: 'Dữ liệu không phải JSON' });
   }
 
+  if (data && data.action === 'gate') return gatePost_(data);
   var check = validate_(data);
   if (check.error) return reply_({ ok: false, error: check.error });
   var row = check.row;
@@ -68,6 +75,7 @@ function doPost(e) {
  * Có ?lop=9/5: trả danh sách (STT, họ tên) của đúng lớp đó cho trang đăng nhập của web (học sinh chọn lớp rồi bấm vào tên). */
 function doGet(e) {
   var lop = e && e.parameter && e.parameter.lop;
+  if (e && e.parameter && e.parameter.tiendo) return gateGet_(e.parameter);
   if (lop == null) return reply_({ ok: true, msg: 'Máy nhận điểm đang chạy' });
   lop = String(lop).trim().toUpperCase();
   if (!/^[0-9A-Z][0-9A-Z\/._]{0,11}$/.test(lop)) return reply_({ ok: false, error: 'Mã lớp sai' });
@@ -194,3 +202,4 @@ function capQuyen() {
   getSheet_();
   Logger.log('Đã tạo trang ' + SHEET_NAME);
 }
+

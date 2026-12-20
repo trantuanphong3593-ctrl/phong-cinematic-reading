@@ -5,7 +5,9 @@
    Ghi nhớ trên máy theo TỪNG HỌC SINH đăng nhập (rq-who: lớp + số thứ tự, hoặc họ tên với lớp khác; chưa đăng nhập = "khách"):
    localStorage rq-gate-v1 = { "<bài>": { "<lớp|stt>": { intro: 1, game: 1, practice: 1, ok: 1 } } }. Đã mở khóa thì lần sau vào thẳng.
    Bài đã học trước khi có khóa: lần đầu trên máy, tiến độ cũ của máy (rq-stars-<bài>, rq-practice-<bài>) được tính cho học sinh đang dùng.
-   Giáo viên (?gv=1) hoặc máy đang dùng đề tùy chỉnh: không khóa. */
+   Giáo viên (?gv=1) hoặc máy đang dùng đề tùy chỉnh: không khóa.
+   ĐỒNG BỘ GOOGLE SHEET (20/12): học sinh đã đăng nhập → mỗi bước xong được gửi lên Apps Script (trang "TienDo"; hàng đợi rq-gate-out,
+   mất mạng thì tự gửi lại); mở bài mà máy này chưa mở khóa → hỏi máy chủ (?tiendo=1) để học ở máy khác rồi vẫn vào thẳng tab 4, 5. */
 import React, { useEffect, useState } from 'react';
 
 const KEY = 'rq-gate-v1', EVT = 'rq-gate';
@@ -31,6 +33,62 @@ const free = id => {   // giáo viên: ?gv=1 (máy nhớ, ?gv=0 để tắt) ho�
   } catch (e) { return false; }
 };
 
+/* ---- đồng bộ với Apps Script (cùng địa chỉ apiUrl trong ../site.json như phần gửi điểm) ---- */
+let API = null;
+const api = () => API || (API = fetch('../site.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
+  const u = String((j && j.apiUrl) || '').trim(); return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? u : '';
+}).catch(() => ''));
+function whoParams() {
+  const w = rd('rq-who') || {};
+  if (!w.lop || !(w.stt || w.ten)) return null;
+  return w.khac || !w.stt ? { classCode: String(w.lop), studentName: String(w.ten) } : { classCode: String(w.lop), studentNo: Number(w.stt) };
+}
+const OUT = 'rq-gate-out';
+let busy = false, timer = null;
+function queue(id) {   // gửi toàn bộ bước đã xong của học sinh đang đăng nhập ở bài id
+  const p = whoParams(); if (!p) return;
+  const r = ((rd(KEY) || {})[id] || {})[gateWho().key] || {}, steps = STEPS.filter(s => r[s.k]).map(s => s.k);
+  if (!steps.length) return;
+  const o = rd(OUT) || {}; o[gateWho().key + '#' + id] = { d: { action: 'gate', ...p, lessonId: id, steps }, tries: 0, next: 0 }; wr(OUT, o);
+  flush();
+}
+function flush() {
+  if (busy) return; clearTimeout(timer);
+  const o = rd(OUT) || {}, k = Object.keys(o).find(x => o[x].next <= Date.now());
+  if (!k) { const ks = Object.keys(o); if (ks.length) timer = setTimeout(flush, Math.max(1000, Math.min(...ks.map(x => o[x].next)) - Date.now())); return; }
+  busy = true;
+  api().then(u => {
+    if (!u) { const q = rd(OUT) || {}; delete q[k]; wr(OUT, q); return; }   // web chưa nối máy chủ: chỉ lưu trên máy
+    return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o[k].d), redirect: 'follow' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(res => { const q = rd(OUT) || {}; if (!q[k]) return;
+        if (res && res.retry) { q[k].tries++; q[k].next = Date.now() + Math.min(300000, 5000 * Math.pow(2, q[k].tries)); } else delete q[k];   // ok hoặc bị từ chối hẳn: bỏ khỏi hàng đợi
+        wr(OUT, q); });
+  }).catch(() => { const q = rd(OUT) || {}; if (q[k]) { q[k].tries++; q[k].next = Date.now() + Math.min(300000, 5000 * Math.pow(2, q[k].tries)); wr(OUT, q); } })
+    .finally(() => { busy = false; flush(); });
+}
+/* Hỏi máy chủ tiến độ của học sinh (mọi bài) rồi gộp vào máy; tối đa 1 lần / 60 giây / học sinh */
+function pull() {
+  const p = whoParams(); if (!p) return Promise.resolve(false);
+  const me = gateWho().key, tk = 'rq-gate-pull:' + me;
+  try { if (Date.now() - Number(sessionStorage.getItem(tk) || 0) < 60000) return Promise.resolve(null); sessionStorage.setItem(tk, String(Date.now())); } catch (e) { /* bỏ qua */ }
+  return api().then(u => {
+    if (!u) return false;
+    const q = 'tiendo=1&lop=' + encodeURIComponent(p.classCode) + (p.studentName ? '&ten=' + encodeURIComponent(p.studentName) : '&stt=' + p.studentNo);
+    return fetch(u + '?' + q, { redirect: 'follow' }).then(r => r.json()).then(res => {
+      if (!res || !res.ok || !res.progress) return null;
+      const all = rd(KEY) || {}; let changed = false;
+      Object.keys(res.progress).forEach(id => {
+        const sv = res.progress[id] || {}, les = all[id] || {}, r = { ...(les[me] || {}) };
+        ['intro', 'game', 'practice', 'ok'].forEach(x => { if (sv[x] && !r[x]) { r[x] = 1; changed = true; } });
+        les[me] = r; all[id] = les;
+      });
+      if (changed) { wr(KEY, all); try { window.dispatchEvent(new CustomEvent(EVT, { detail: { pulled: true } })); } catch (e) { /* bỏ qua */ } }
+      return res.progress;   // tiến độ máy chủ đang có
+    });
+  }).catch(() => null);
+}
+
 function record(id) {
   const all = rd(KEY) || {}, les = all[id] || {}, me = gateWho().key;
   if (!les[me] && !Object.keys(les).length) {   // tiến độ cũ của máy (trước khi có khóa) → tính cho người dùng đầu tiên
@@ -55,7 +113,17 @@ export const Gate = {
     if (!n.ok && STEPS.every(s => n[s.k])) { n.ok = 1; opened = true; }
     les[me] = n; all[id] = les; wr(KEY, all);
     try { window.dispatchEvent(new CustomEvent(EVT, { detail: { id, step, opened } })); } catch (e) { /* bỏ qua */ }
+    queue(id);   // gửi lên Google Sheet (nếu đã đăng nhập)
     return opened;
+  },
+  /* Khi mở bài: lấy tiến độ từ máy chủ (học ở máy khác), rồi gửi lên những bước máy này có mà máy chủ chưa có */
+  sync(id) {
+    if (!whoParams()) return;
+    flush();
+    pull().then(sv => {   // chỉ gửi khi máy này có bước mà máy chủ chưa có (vd bài học trước khi có đồng bộ)
+      if (!sv) return; const st = Gate.status(id), have = sv[id] || {};
+      if (STEPS.some(s => st[s.k] && !have[s.k])) queue(id);
+    });
   }
 };
 
@@ -63,6 +131,7 @@ try { if (/[?&]test/.test(location.search)) window.__gate = Gate; } catch (e) { 
 
 export function useGate(id) {
   const [st, setSt] = useState(() => Gate.status(id));
+  useEffect(() => { Gate.sync(id); }, [id]);
   useEffect(() => {
     const f = () => setSt(Gate.status(id));
     window.addEventListener(EVT, f); window.addEventListener('storage', f); window.addEventListener('focus', f);
@@ -96,7 +165,7 @@ export function GateLock({ gate, go, Sound }) {
               </li>);
           })}
         </ol>
-        <p className="text-[13px] text-slate-400 mt-3">Tiến độ của: <b>{gate.who}</b> (lưu trên máy này)</p>
+        <p className="text-[13px] text-slate-400 mt-3">Tiến độ của: <b>{gate.who}</b> ({gate.who.startsWith('Khách') ? 'lưu trên máy này' : 'lưu trên máy này và Google Sheet của thầy cô'})</p>
       </section>
     </div>
   );
