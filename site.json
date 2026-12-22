@@ -14,5 +14,12 @@
     "7",
     "8",
     "9"
-  ]
+  ],
+  "firebase": {
+    "apiKey": "AIzaSyAN7jmMpK8HdQi5YLq1JzFuZDxTaMSzvzI",
+    "authDomain": "phong-cinematic-reading.firebaseapp.com",
+    "databaseURL": "https://phong-cinematic-reading-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "projectId": "phong-cinematic-reading",
+    "appId": "1:53373434859:web:40938c4e19ce7ab9a737ae"
+  }
 }
