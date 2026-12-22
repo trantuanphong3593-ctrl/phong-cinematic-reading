@@ -196,7 +196,7 @@ function drawHud(g, S, names, t) {
 }
 
 function Arena({ lessonId, questions, vocab, bg, Sound }) {
-  useJuice();
+  useJuice(); useEffect(() => () => Juice.playing(false), []);
   const pool0 = useMemo(() => buildPool(questions, vocab), [questions, vocab]);
   const sfx = useMemo(() => makeSfx(Sound), [Sound]);
   const [screen, setScreen] = useState('select');
@@ -292,7 +292,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
       proj: [], parts: [], shakeT: 0, shakeA: 0, flashT: 0, hitT: [0, 0], recoil: [0, 0], cast: [0, 0], beam: null, banner: { txt: 'READY?', t: Juice.now(), col: '#fff' },
       bricks: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]], winner: -1, koT: 0, n: 0, ev: null, betting: false, bet: [0, 0], final: null, sudden: false };
     emit({ k: 'start', m: md });
-    Juice.resetRun(['me', 'p2']); AFX.clear(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
+    Juice.resetRun(['me', 'p2']); Juice.playing(true); Juice.skinClear(); AFX.clear(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
     setHud(HUD0);
     sfx('ready');
     later(1100, () => { S.current.banner = { txt: 'FIGHT!', t: Juice.now(), col: '#ffd166' }; sfx('fight'); });
@@ -312,7 +312,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     const s = S.current, now = Juice.now();
     s.hp[p] = Math.max(0, s.hp[p] - dmg); s.hitT[p] = now; s.shakeT = now; s.shakeA = big ? 6 : 3;
     AFX.add(big ? FX.CRIT : FX.THUD, { x: posX(p), y: GROUND - (big ? 20 : 4) }); if (big) AFX.add(FX.FLASH, { x: 160, y: 90 });
-    burst(posX(p), GROUND - 18, big ? 50 : 26, big ? ['#fff', '#ffd166', '#ff7a1a', '#ff3b3b'] : ['#ffd166', '#ff7a1a', '#fff'], big ? 2.6 : 1.8, big ? 3 : 2);
+    burst(posX(p), GROUND - 18, big ? 50 : 26, big ? ['#fff', '#ffd166', '#ff7a1a', '#ff3b3b'] : ['#ffd166', '#ff7a1a', '#fff'], big ? 2.6 : 1.8, big ? 3 : 2); if (p !== (nr.current.on ? nr.current.me : 0)) Juice.hit(posX(p), GROUND - 20);
     sfx('boom'); if (big) { s.flashT = now; Juice.boom(true); }
     sync({}); if (s.hp[p] <= 0) ko(p);
   }, [sfx, sync, ko]);  // eslint-disable-line react-hooks/exhaustive-deps
@@ -463,7 +463,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
         const hit = now - s.hitT[p] < 300, kb = hit ? (p ? 1 : -1) * 4 * (1 - (now - s.hitT[p]) / 300) : 0, dead = s.over && s.winner === 1 - p && now - s.koT > 200;
         const st = { flash: hit && Math.floor(now / 50) % 2 === 0, dead, recoil: now - s.recoil[p] < 160 ? 3 : 0, moving: false,
           pose: dead ? 'ko' : hit ? 'hit' : now - s.cast[p] < 400 ? 'cast' : 'idle' };
-        const dr = gg => (s.mode === 'tank' ? drawTank(gg, posX(p) + kb, p, P_COL[p], st, now) : drawFighter(gg, posX(p) + kb, p, P_COL[p], st, now)); if (p === 0) skinDraw(g, dr, { x: posX(p) + kb, y: GROUND }); else dr(g);
+        const dr = gg => (s.mode === 'tank' ? drawTank(gg, posX(p) + kb, p, P_COL[p], st, now) : drawFighter(gg, posX(p) + kb, p, P_COL[p], st, now)); if (p === (nr.current.on ? nr.current.me : 0)) skinDraw(g, dr, { x: posX(p) + kb, y: GROUND - 3, dx: p ? 1 : -1 }); else dr(g);
         if (now < s.lock[p] && !s.over) pixText(g, `🔒 ${Math.ceil((s.lock[p] - now) / 1000)}`, posX(p), GROUND - 52, 12, '#c4b5fd');
       });
       // đạn / chưởng
@@ -522,7 +522,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
         g.globalAlpha = 1 - a; g.fillStyle = pt.col; g.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size); g.globalAlpha = 1; return true;
       });
       g.restore();
-      { const rn = performance.now(); AFX.draw(g, rn - (s.fxT || rn)); s.fxT = rn; }
+      { const rn = performance.now(); AFX.draw(g, rn - (s.fxT || rn)); Juice.skinLayer(g); s.fxT = rn; }
       drawHud(g, s, namesRef.current, now);
       if (now - s.flashT < 260) { g.fillStyle = `rgba(255,255,255,${0.8 * (1 - (now - s.flashT) / 260)})`; g.fillRect(0, 0, AW, AH); }
       // chữ lớn

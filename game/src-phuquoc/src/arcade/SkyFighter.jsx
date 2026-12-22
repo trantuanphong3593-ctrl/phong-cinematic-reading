@@ -117,7 +117,7 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
         if (p) {
           s.bullets.splice(i, 1); const px = B.x + p.dx, py = B.y + 10, at = canvasSpot(cvRef.current, px, py);
           if (p.i === s.q.good) {
-            FXL.add(FX.CRIT, { x: px, y: py }); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true); s.ebul = [];
+            FXL.add(FX.CRIT, { x: px, y: py }); Juice.hit(px, py); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true); s.ebul = [];
             if (B.hp <= 0) {
               for (let k = 0; k < 6; k++) setTimeout(() => { burst(G.current.parts, B.x + rnd(-90, 90), B.y + rnd(-25, 15), 24, ['#ffd166', '#ff7a1a', '#fff', '#555'], 2.5); sfx('boom'); }, k * 140);
               FXL.add(FX.PLASMA, { x: B.x, y: B.y + 30 }); FXL.add(FX.FIREWORK, { x: 90, y: 150 }); FXL.add(FX.FIREWORK, { x: 230, y: 150 }); s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills = (s.bossKills || 0) + 1; addScore(500 * mm); s.wave = { x: B.x, y: B.y, t0: now }; s.msg = `👑 HẠ PHÁO ĐÀI BAY! +${500 * mm}`; s.msgT = now; sfx('win');
@@ -132,7 +132,7 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
       if (f && !s.over) {
         s.bullets.splice(i, 1); s.foes = s.foes.filter(o => o !== f); burst(s.parts, f.x, f.y, 20, ['#ffd166', '#ff7a1a', '#555', '#fff'], 2); sfx('boom');
         if (SPELL) { hitLetter(f, now); continue; }
-        if (f.i === s.q.good) { FXL.add(FX.CRIT, { x: f.x, y: f.y }); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, f.x, f.y) }); s.score += 100 * mm; s.toBoss--; if (s.toBoss <= 0) talk('Cảnh báo! Pháo đài bay đang tới!'); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `+${100 * mm} HẠ ĐÚNG!`; Juice.boom(true); s.msgT = now; sfx('shock'); if (Math.random() < 0.5) talk(['Tuyệt vời! Bầu trời sạch bóng!', 'Ngắm bắn chuẩn quá!', 'Nhiệm vụ hoàn thành!'][Math.floor(Math.random() * 3)]); s.ebul = []; setHud(h => ({ ...h, score: s.score }));
+        if (f.i === s.q.good) { FXL.add(FX.CRIT, { x: f.x, y: f.y }); Juice.hit(f.x, f.y); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, f.x, f.y) }); s.score += 100 * mm; s.toBoss--; if (s.toBoss <= 0) talk('Cảnh báo! Pháo đài bay đang tới!'); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `+${100 * mm} HẠ ĐÚNG!`; Juice.boom(true); s.msgT = now; sfx('shock'); if (Math.random() < 0.5) talk(['Tuyệt vời! Bầu trời sạch bóng!', 'Ngắm bắn chuẩn quá!', 'Nhiệm vụ hoàn thành!'][Math.floor(Math.random() * 3)]); s.ebul = []; setHud(h => ({ ...h, score: s.score }));
           s.foes.forEach(o => burst(s.parts, o.x, o.y, 10, ['#ffd166', '#ff7a1a'], 1.5)); s.foes = []; setTimeout(() => { if (!G.current.over) newRound(); }, 900); }
         else if ((FXL.add(FX.POOF, { x: f.x, y: f.y + 6 }), !wrongQ(s.q, { at: canvasSpot(cvRef.current, f.x, f.y) }))) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
         else { hurt(`SAI! ${LETTERS[f.i]} không đúng`); talk('Bắn nhầm máy bay rồi! Xem lại đáp án.'); }
@@ -140,7 +140,7 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
     }
     // máy bay địch
     s.foes.forEach(o => {
-      if (!s.over) { o.y += o.vy * dt / 1000; if (o.y > 200) o.y = -20; o.x = o.bx + Math.sin(now / 900 + o.ph) * o.amp;
+      if (!s.over) { o.y += o.vy * Juice.fall() * dt / 1000; if (o.y > 200) o.y = -20; o.x = o.bx + Math.sin(now / 900 + o.ph) * o.amp;
         if (now > o.shotT && o.y > 0 && o.y < 120) { o.shotT = now + rnd(2200, 4200) * D.fire; const dx = s.x - o.x, dy = s.y - o.y, d = Math.hypot(dx, dy) || 1, a0 = Math.atan2(dy, dx);
           (D.spread ? [-0.3, 0, 0.3] : [0]).forEach(da => s.ebul.push({ x: o.x, y: o.y + 8, vx: Math.cos(a0 + da) * 0.07, vy: Math.sin(a0 + da) * 0.07 })); } }
       cell(g, SPR.shoot, 4, 3, o.x, o.y + 11, 22) || (g.fillStyle = '#3a6a3a', g.fillRect(o.x - 10, o.y - 6, 20, 12));

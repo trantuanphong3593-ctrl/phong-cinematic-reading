@@ -145,7 +145,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
         if (p) {
           s.lasers.splice(i, 1); const px = B.x + p.dx, py = B.y + 14, at = canvasSpot(cvRef.current, px, py);
           if (p.i === s.q.good) {
-            FXL.add(FX.CRIT, { x: px, y: py }); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true);
+            FXL.add(FX.CRIT, { x: px, y: py }); Juice.hit(px, py); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true);
             if (B.hp <= 0) {
               for (let k = 0; k < 6; k++) setTimeout(() => { const c = G.current; burst(c.parts, B.x + rnd(-80, 80), B.y + rnd(-20, 10), 24, ['#ffd166', '#ff7a1a', '#fff', '#22d3ee'], 2.5); sfx('boom'); }, k * 140);
               FXL.add(FX.PLASMA, { x: B.x, y: B.y + 30 }); FXL.add(FX.FIREWORK, { x: 90, y: 150 }); FXL.add(FX.FIREWORK, { x: 230, y: 150 }); s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills++; s.bombs = []; addScore(500 * mm); s.flash = now; s.msg = `👑 HẠ PHI THUYỀN MẸ! +${500 * mm}`; s.msgT = now; sfx('win');
@@ -160,7 +160,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
       if (r) {
         s.lasers.splice(i, 1); s.rocks = s.rocks.filter(x => x !== r); burst(s.parts, r.x, r.y, 22, ['#c08040', '#ffd166', '#ff7a1a', '#fff'], 2); sfx('boom');
         if (SENT) { hitWord(r, now); continue; }
-        if (r.i === s.q.good) { FXL.add(FX.CRIT, { x: r.x, y: r.y }); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, r.x, r.y) }); addScore(100 * mm); s.toBoss--; s.flash = now; s.msg = s.toBoss <= 0 ? '⚠️ BOSS ĐANG ĐẾN!' : `+${100 * mm} CHÍNH XÁC!`; Juice.boom(false); s.msgT = now; sfx('correct'); if (Math.random() < 0.5) talk(['Chính xác! Tiếp tục nào!', 'Bắn đẹp lắm!', 'Phi thuyền an toàn!'][Math.floor(Math.random() * 3)]); s.rocks = []; setTimeout(() => { if (!G.current.over) newRound(); }, 700); }
+        if (r.i === s.q.good) { FXL.add(FX.CRIT, { x: r.x, y: r.y }); Juice.hit(r.x, r.y); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, r.x, r.y) }); addScore(100 * mm); s.toBoss--; s.flash = now; s.msg = s.toBoss <= 0 ? '⚠️ BOSS ĐANG ĐẾN!' : `+${100 * mm} CHÍNH XÁC!`; Juice.boom(false); s.msgT = now; sfx('correct'); if (Math.random() < 0.5) talk(['Chính xác! Tiếp tục nào!', 'Bắn đẹp lắm!', 'Phi thuyền an toàn!'][Math.floor(Math.random() * 3)]); s.rocks = []; setTimeout(() => { if (!G.current.over) newRound(); }, 700); }
         else if ((FXL.add(FX.POOF, { x: r.x, y: r.y + 6 }), !wrongQ(s.q, { at: canvasSpot(cvRef.current, r.x, r.y) }))) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
         else { hurt(`SAI! ${LETTERS[r.i]} không đúng`); talk('Không phải đáp án đó! Đọc lại câu hỏi.'); }
       }
@@ -168,7 +168,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
     if (s.q && s.q.hidden) s.rocks = s.rocks.filter(rk => !s.q.hidden.includes(rk.i));
     // thiên thạch
     for (let i = s.rocks.length - 1; i >= 0; i--) {
-      const r = s.rocks[i]; if (!s.over) { r.y += r.vy * dt / 1000; r.rot += r.spin * dt / 1000; }
+      const r = s.rocks[i]; if (!s.over) { r.y += r.vy * Juice.fall() * dt / 1000; r.rot += r.spin * dt / 1000; }
       if (!cell(g, SPR.shoot, 4, 1, r.x, r.y + 13, 26, { rot: r.rot })) { g.fillStyle = '#8a5a32'; g.beginPath(); g.arc(r.x, r.y, 12, 0, 7); g.fill(); }
       if (r.w) { const w = Math.max(16, r.w.length * 5.2 + 6); g.fillStyle = 'rgba(0,0,0,.8)'; g.fillRect(r.x - w / 2, r.y - 7, w, 13); g.strokeStyle = '#ffd166'; g.lineWidth = 1; g.strokeRect(r.x - w / 2 + 0.5, r.y - 6.5, w - 1, 12); pixText(g, r.w, r.x, r.y, 12, '#fff6a0'); }
       else { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(r.x - 7, r.y - 7, 14, 14); pixText(g, LETTERS[r.i], r.x, r.y, 16, '#ffd166'); }

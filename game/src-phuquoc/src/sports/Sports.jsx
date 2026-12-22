@@ -211,7 +211,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const start = op => {   // op: tên môn do chủ phòng gửi (máy khách)
     const remote = typeof op === 'string'; if (nr.current.guest && !remote) return; const sport = remote ? op : sport0; if (remote) setSport(op); emit({ k: 'start', sp: sport });
     clearAll(); try { if (!onl) localStorage.setItem('rq-sport-names', JSON.stringify(names)); localStorage.setItem('rq-arena-level', String(lv)); } catch (e) { /* bỏ qua */ }
-    poolRef.current = shuffle(pool0); Juice.resetRun(['me', 'p2']);
+    poolRef.current = shuffle(pool0); Juice.resetRun(['me', 'p2']); Juice.playing(true);
     G.current = { sport, score: [0, 0], floats: [], parts: [], hype: 0.3, winner: -1, over: false,
       // luân lưu
       turn: 0, kicks: [[], []], phase: 'ask', ball: null, keeper: { x: 160, dive: 0, t0: 0 }, net: 0,

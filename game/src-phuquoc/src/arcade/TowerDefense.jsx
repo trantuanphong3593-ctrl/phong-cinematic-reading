@@ -184,7 +184,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
         const sz = b.kind === 'cannon' || b.kind === 'magic' ? 4 : 3; g.fillRect(x - sz / 2, y - sz / 2, sz, sz); if (b.kind === 'magic') { g.fillStyle = 'rgba(192,132,252,.35)'; g.fillRect(x - 4, y - 4, 8, 8); } }
       if (k >= 1) {
         s.shots.splice(i, 1);
-        if (b.kind === 'cannon') { FXL.sprite('boom', { x: b.tx, y: b.ty + 8 }); s.mobs.forEach(m => { const [mx, my] = at(m.d); if (Math.hypot(mx - b.tx, my - b.ty) < 24) hit(m, b.dmg, 'cannon', now); }); burst(s.parts, b.tx, b.ty, 20, ['#ffd166', '#ff7a1a', '#555']); sfx('boom'); }
+        if (b.kind === 'cannon') { FXL.sprite('boom', { x: b.tx, y: b.ty + 8 }); Juice.hit(b.tx, b.ty); s.mobs.forEach(m => { const [mx, my] = at(m.d); if (Math.hypot(mx - b.tx, my - b.ty) < 24) hit(m, b.dmg, 'cannon', now); }); burst(s.parts, b.tx, b.ty, 20, ['#ffd166', '#ff7a1a', '#555']); sfx('boom'); }
         else if (b.m.shield > 0) { burst(s.parts, b.tx, b.ty, 4, ['#7dd3fc', '#fff'], 0.8); }
         else { hit(b.m, b.dmg, b.kind, now);
           if (b.kind === 'arrow') FXL.sprite('hitSpark', { x: b.tx, y: b.ty, angle: Math.atan2(b.ty - b.y, b.tx - b.x) });
@@ -202,7 +202,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     // vẽ tháp + quái (xếp theo y)
     const items = [];
     s.towers.forEach(t => t && items.push({ y: t.y, f: () => {
-      skinDraw(g, gg => (t.img ? cell(gg, SPR[t.img[0]], t.img[1], t.img[2], t.x, t.y + 4, 42) || pix(gg, t.spr, t.x, t.y + 4, 30) : cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30)) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4 });
+      skinDraw(g, gg => (t.img ? cell(gg, SPR[t.img[0]], t.img[1], t.img[2], t.x, t.y + 4, 42) || pix(gg, t.spr, t.x, t.y + 4, 30) : cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30)) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4, still: true });
       if (t.lv > 1) pixText(g, '★'.repeat(t.lv - 1), t.x, t.y + 8, 9, '#ffd166');
     } }));
     s.mobs.forEach(m => { const [x, y] = at(m.d); items.push({ y, f: () => {

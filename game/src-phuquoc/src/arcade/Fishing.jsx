@@ -76,7 +76,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
     for (let i = 0; i < 4; i++) { const x = ((now / (30 + i * 8) + i * 90) % 360) - 20, y = 125 + i * 12; g.fillStyle = 'rgba(10,30,70,.6)'; g.fillRect(x, y, 10, 4); g.fillRect(x - 3, y - 1, 3, 6); }
     // thuyền
     const bob = Math.sin(now / 500) * 1.5, by = SEA + 8 + bob;
-    if (!skinDraw(g, gg => cell(gg, SPR.boat, 1, 0, 80, by, 64), { x: 80, y: by })) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
+    if (!skinDraw(g, gg => cell(gg, SPR.boat, 1, 0, 80, by, 64), { x: 80, y: by, dx: -1 })) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
     const tip = [TIP[0], TIP[1] + bob];
     // dây câu
     let hx = tip[0] + 40, hy = SEA + 30, cut = false;
