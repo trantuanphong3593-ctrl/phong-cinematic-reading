@@ -22,4 +22,6 @@ ed('Arena.jsx',("if (p === 0) skinDraw(g, dr, { x: posX(p) + kb, y: GROUND }); e
  ("Juice.resetRun(['me', 'p2']); AFX.clear();","Juice.resetRun(['me', 'p2']); Juice.playing(true); Juice.skinClear(); AFX.clear();"),
  ("  useJuice();\n","  useJuice(); useEffect(() => () => Juice.playing(false), []);\n"))
 ed('sports/Sports.jsx',("poolRef.current = shuffle(pool0); Juice.resetRun(['me', 'p2']);","poolRef.current = shuffle(pool0); Juice.resetRun(['me', 'p2']); Juice.playing(true);"))
+ed('Practice.jsx',("import { Gate } from './gate/Gate.jsx';   // GATE","import { Gate } from './gate/Gate.jsx';   // GATE\nimport { Juice } from './juice/Juice.jsx';   // JUICE: luyện tập cộng Điểm Ấm + nhiệm vụ (không cộng xu)"),
+ ("    Sound.play(ok ? 'correct' : 'wrong');","    Sound.play(ok ? 'correct' : 'wrong'); if (ok) Juice.correct({ coins: false, quiet: true }); else Juice.miss();"))
 print('games2 ok')
