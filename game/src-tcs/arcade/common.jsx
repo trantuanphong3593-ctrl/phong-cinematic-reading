@@ -5,9 +5,9 @@
    ===================================================================== */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { makeFxLayer } from '../pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
+import { makeFxLayer, blit } from '../pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT); blit: vẽ 1 khung hiệu ứng dựng sẵn
 import * as FX from '../pixelfx/fx.js';
-export const FXL = makeFxLayer(); export { FX };   // 1 lớp hiệu ứng dùng chung cho game đang mở
+export const FXL = makeFxLayer(); export { FX, blit };   // 1 lớp hiệu ứng dùng chung cho game đang mở
 import TD_IMG from './img/td.png';         // tháp cung, tháp băng, tháp đại bác, quái slime, lâu đài
 import CATCH_IMG from './img/catch.png';   // cá nhỏ, cá mập, rương báu, giày rách, ngôi sao
 import BOAT_IMG from './img/boat.png';     // thuyền + bạn nhỏ cầm cần câu
@@ -220,7 +220,7 @@ export function useLoop(cvRef, draw) {
   const fn = useRef(draw); fn.current = draw;
   useEffect(() => {
     const cv = cvRef.current, g = cv.getContext('2d'); let raf, last = 0;
-    let lastR = 0; const f = rnow => { const now = Juice.now(), dt = last ? Math.min(50, now - last) : 16, rdt = lastR ? Math.min(50, rnow - lastR) : 16; last = now; lastR = rnow; g.setTransform(CK, 0, 0, CK, 0, 0); g.imageSmoothingEnabled = false; fn.current(g, now, dt, rnow, rdt); g.setTransform(CK, 0, 0, CK, 0, 0); FXL.draw(g, rdt); raf = requestAnimationFrame(f); };
+    let lastR = 0; const f = rnow => { const now = Juice.now(), dt = last ? Math.min(50, now - last) : 16, rdt = lastR ? Math.min(50, rnow - lastR) : 16; last = now; lastR = rnow; g.setTransform(CK, 0, 0, CK, 0, 0); g.imageSmoothingEnabled = false; fn.current(g, now, dt, rnow, rdt); g.setTransform(CK, 0, 0, CK, 0, 0); FXL.draw(g, rdt); Juice.skinLayer(g); raf = requestAnimationFrame(f); };
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
   }, [cvRef]);
 }
@@ -255,7 +255,7 @@ export const GOLD = `${BTN} bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px
 export const DARK = `${BTN} bg-indigo-800 text-white shadow-[inset_-3px_-3px_0_#1e1b4b,inset_3px_3px_0_#a5b4fc,0_0_0_3px_#000]`;
 /* Khung game: thanh trên (nút ⬅️ Đổi Game, tên, điểm, kỷ lục) + canvas + phần dưới */
 export function Frame({ title, onBack, score, hi, cvRef, onPointer, children, top, overlay, canvasProps = {}, q, powers = true }) {
-  useJuice(); useEffect(() => { runReset(); FXL.clear(); }, []);
+  useJuice(); useEffect(() => { runReset(); FXL.clear(); Juice.skinClear(); Juice.playing(true); return () => Juice.playing(false); }, []);
   return (
     <section className="max-w-4xl mx-auto p-2 sm:p-3" data-game={title}>
       <div className="flex items-center gap-2 bg-black border-4 border-white border-b-0 px-2 py-1">

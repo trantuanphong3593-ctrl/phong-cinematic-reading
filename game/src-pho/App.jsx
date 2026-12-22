@@ -1088,7 +1088,7 @@ function App() {
   const tab = active => `font-pixel text-xl sm:text-2xl min-h-[44px] px-3 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
   return (
     <div className="min-h-[100dvh] bg-[#07060f] text-slate-100 bg-dots">
-      <header className="sticky top-0 z-40 flex items-center gap-2 px-3 py-2 bg-black/90 border-b-4 border-white">
+      <header className="sticky top-0 z-40 flex flex-wrap items-center gap-2 px-3 py-2 bg-black/90 border-b-4 border-white">
         <a href="../index.html" className="font-pixel text-xl min-h-[44px] min-w-[44px] px-2 grid place-items-center bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700" aria-label="Về danh sách bài">◀<span className="hidden md:inline ml-1">Danh sách bài</span></a>
         <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden sm:block">PHỞ MASTER</h1>
         <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto sm:mr-0" aria-label="Chọn phần">

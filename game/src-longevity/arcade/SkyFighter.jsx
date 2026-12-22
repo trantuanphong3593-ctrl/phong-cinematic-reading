@@ -2,7 +2,7 @@
    hạ đúng: sóng xung kích +100; hạ nhầm hoặc trúng đạn: -1 tim, nhấp nháy bất tử 1,5 giây.
    Cứ 6 câu đúng → 👑 PHÁO ĐÀI BAY: 3 máu, bắn đúng tháp pháo mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🔤 Đánh vần: máy bay địch mang chữ cái; bắn theo đúng thứ tự để ghép thành từ vựng của bài (có nghĩa tiếng Việt gợi ý). */
-import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 /* Mức độ: tốc độ địch ×, khoảng cách giữa 2 lần địch bắn ×, số tim, siêu khó: địch bắn 3 tia */
 const DIFF = [{ sp: 0.75, fire: 1.7, lives: 5, spread: false, nl: 2 }, { sp: 1, fire: 1, lives: 3, spread: false, nl: 3 }, { sp: 1.25, fire: 0.7, lives: 3, spread: false, nl: 3 }, { sp: 1.5, fire: 0.5, lives: 2, spread: true, nl: 4 }];
@@ -109,14 +109,15 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
     }
     // đạn ta
     for (let i = s.bullets.length - 1; i >= 0; i--) {
-      const b = s.bullets[i]; b.y -= 0.35 * rdt; g.fillStyle = '#ffe066'; g.fillRect(b.x - 0.5, b.y, 1.5, 4);
+      const b = s.bullets[i]; b.y -= 0.35 * rdt;   // đạn dựng sẵn (pixelfx laser-bolt) thu nhỏ
+      if (!blit(g, 'laser', b.x, b.y + 2, { angle: -Math.PI / 2, scale: 0.38, t: rnow / 1000 })) { g.fillStyle = '#ffe066'; g.fillRect(b.x - 0.5, b.y, 1.5, 4); }
       if (b.y < -6) { s.bullets.splice(i, 1); continue; }
       if (B && !s.over && B.y >= 53) {
         const p = B.pts.find(o => !o.dead && Math.abs(B.x + o.dx - b.x) < 9 && b.y < B.y + 18 && b.y > B.y);
         if (p) {
           s.bullets.splice(i, 1); const px = B.x + p.dx, py = B.y + 10, at = canvasSpot(cvRef.current, px, py);
           if (p.i === s.q.good) {
-            FXL.add(FX.CRIT, { x: px, y: py }); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true); s.ebul = [];
+            FXL.add(FX.CRIT, { x: px, y: py }); Juice.hit(px, py); const mm = Juice.correct({ points: 200, at }); addScore(200 * mm); B.hp--; B.hitT = now; burst(s.parts, px, py, 26, ['#ff3d3d', '#ffd166', '#fff'], 2.2); sfx('boom'); Juice.boom(true); s.ebul = [];
             if (B.hp <= 0) {
               for (let k = 0; k < 6; k++) setTimeout(() => { burst(G.current.parts, B.x + rnd(-90, 90), B.y + rnd(-25, 15), 24, ['#ffd166', '#ff7a1a', '#fff', '#555'], 2.5); sfx('boom'); }, k * 140);
               FXL.add(FX.PLASMA, { x: B.x, y: B.y + 30 }); FXL.add(FX.FIREWORK, { x: 90, y: 150 }); FXL.add(FX.FIREWORK, { x: 230, y: 150 }); s.boss = null; s.toBoss = BOSS_EVERY; s.bossKills = (s.bossKills || 0) + 1; addScore(500 * mm); s.wave = { x: B.x, y: B.y, t0: now }; s.msg = `👑 HẠ PHÁO ĐÀI BAY! +${500 * mm}`; s.msgT = now; sfx('win');
@@ -131,7 +132,7 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
       if (f && !s.over) {
         s.bullets.splice(i, 1); s.foes = s.foes.filter(o => o !== f); burst(s.parts, f.x, f.y, 20, ['#ffd166', '#ff7a1a', '#555', '#fff'], 2); sfx('boom');
         if (SPELL) { hitLetter(f, now); continue; }
-        if (f.i === s.q.good) { FXL.add(FX.CRIT, { x: f.x, y: f.y }); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, f.x, f.y) }); s.score += 100 * mm; s.toBoss--; if (s.toBoss <= 0) talk('Cảnh báo! Pháo đài bay đang tới!'); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `+${100 * mm} HẠ ĐÚNG!`; Juice.boom(true); s.msgT = now; sfx('shock'); if (Math.random() < 0.5) talk(['Tuyệt vời! Bầu trời sạch bóng!', 'Ngắm bắn chuẩn quá!', 'Nhiệm vụ hoàn thành!'][Math.floor(Math.random() * 3)]); s.ebul = []; setHud(h => ({ ...h, score: s.score }));
+        if (f.i === s.q.good) { FXL.add(FX.CRIT, { x: f.x, y: f.y }); Juice.hit(f.x, f.y); const mm = Juice.correct({ points: 100, at: canvasSpot(cvRef.current, f.x, f.y) }); s.score += 100 * mm; s.toBoss--; if (s.toBoss <= 0) talk('Cảnh báo! Pháo đài bay đang tới!'); s.wave = { x: f.x, y: f.y, t0: now }; s.msg = `+${100 * mm} HẠ ĐÚNG!`; Juice.boom(true); s.msgT = now; sfx('shock'); if (Math.random() < 0.5) talk(['Tuyệt vời! Bầu trời sạch bóng!', 'Ngắm bắn chuẩn quá!', 'Nhiệm vụ hoàn thành!'][Math.floor(Math.random() * 3)]); s.ebul = []; setHud(h => ({ ...h, score: s.score }));
           s.foes.forEach(o => burst(s.parts, o.x, o.y, 10, ['#ffd166', '#ff7a1a'], 1.5)); s.foes = []; setTimeout(() => { if (!G.current.over) newRound(); }, 900); }
         else if ((FXL.add(FX.POOF, { x: f.x, y: f.y + 6 }), !wrongQ(s.q, { at: canvasSpot(cvRef.current, f.x, f.y) }))) { s.msg = '🛡️ KHIÊN CHẶN!'; s.msgT = now; }
         else { hurt(`SAI! ${LETTERS[f.i]} không đúng`); talk('Bắn nhầm máy bay rồi! Xem lại đáp án.'); }
@@ -139,7 +140,7 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
     }
     // máy bay địch
     s.foes.forEach(o => {
-      if (!s.over) { o.y += o.vy * dt / 1000; if (o.y > 200) o.y = -20; o.x = o.bx + Math.sin(now / 900 + o.ph) * o.amp;
+      if (!s.over) { o.y += o.vy * Juice.fall() * dt / 1000; if (o.y > 200) o.y = -20; o.x = o.bx + Math.sin(now / 900 + o.ph) * o.amp;
         if (now > o.shotT && o.y > 0 && o.y < 120) { o.shotT = now + rnd(2200, 4200) * D.fire; const dx = s.x - o.x, dy = s.y - o.y, d = Math.hypot(dx, dy) || 1, a0 = Math.atan2(dy, dx);
           (D.spread ? [-0.3, 0, 0.3] : [0]).forEach(da => s.ebul.push({ x: o.x, y: o.y + 8, vx: Math.cos(a0 + da) * 0.07, vy: Math.sin(a0 + da) * 0.07 })); } }
       cell(g, SPR.shoot, 4, 3, o.x, o.y + 11, 22) || (g.fillStyle = '#3a6a3a', g.fillRect(o.x - 10, o.y - 6, 20, 12));
@@ -154,12 +155,13 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
     // sóng xung kích
     if (s.wave) { const k = (now - s.wave.t0) / 600; if (k > 1) s.wave = null; else { g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(s.wave.x, s.wave.y, k * 220, 0, 7); g.stroke(); } }
     // máy bay ta
+    drawNpc(g, NPC.pilot, s.npc, s.npcT, now);   // vẽ trước phi thuyền
     if (!s.over && !(now < s.inv && Math.floor(now / 90) % 2)) skinDraw(g, gg => cell(gg, SPR.shoot, 4, 2, s.x, s.y, 24) || (gg.fillStyle = '#e63946', gg.fillRect(s.x - 8, s.y - 20, 16, 20)), { x: s.x, y: s.y });
     drawParts(g, s.parts, now);
     hearts(g, s.lives, 6, 6, D.lives);
     if (B) bossBar(g, 'PHÁO ĐÀI BAY', B.hp, B.max, now, B.hitT);
     else if (!SPELL) pixText(g, `BOSS: còn ${Math.max(0, s.toBoss)} câu`, CW - 6, 24, 10, '#c4b5fd', '#000', 'right');
-    drawNpc(g, NPC.pilot, s.npc, s.npcT, now); pixText(g, `⭐ ${s.score}`, CW - 6, 11, 14, '#ffd166', '#000', 'right');
+    pixText(g, `⭐ ${s.score}`, CW - 6, 11, 14, '#ffd166', '#000', 'right');
     if (s.msg && now - s.msgT < 1100) pixText(g, s.msg, CW / 2, 40, 18, s.msg[0] === '+' ? '#fff6a0' : '#ff8a8a');
   });
 

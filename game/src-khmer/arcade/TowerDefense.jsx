@@ -3,7 +3,7 @@
    - Ô khóa 🔒: mở bằng 🪙 xu chung, hoặc tự mở khi lên CẤP TRẢ LỜI (mỗi 5 câu đúng lên 1 cấp).
    - Quái: slime, dơi, goblin, orc, bộ xương (sống lại 1 lần), bóng ma (lúc ẩn lúc hiện), nhện (chết đẻ nhện con), golem đá (giáp dày).
    - Boss: wave 5 VUA ORC, wave 10 RỒNG LỬA — có khiên, phải đúng 3 câu liên tiếp mới phá được. */
-import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
+import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const PATH = [[-10, 38], [80, 38], [80, 118], [168, 118], [168, 46], [250, 46], [250, 112], [292, 112]];
 const SLOTS = [[40, 70], [120, 88], [122, 150], [205, 84], [210, 18], [212, 148], /* ô khóa */ [124, 52], [40, 152], [282, 80], [292, 30]];
@@ -169,20 +169,28 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
       if (!best) return; t.cd = t.rate; const [x, y] = at(best.d);
       if (t.id === 'bolt') {   // sét: đánh ngay quái đầu + 2 quái gần nó
         const [bx, by] = [x, y - 6], chain = [best, ...s.mobs.filter(m => m !== best && !faded(m, now)).map(m => { const [mx, my] = at(m.d); return { m, d: Math.hypot(mx - bx, my - by) }; }).filter(o => o.d < 42).sort((a, b) => a.d - b.d).slice(0, 2).map(o => o.m)];
-        let px = t.x, py = t.y - 26; chain.forEach(m => { const [mx, my] = at(m.d); s.bolts.push({ x1: px, y1: py, x2: mx, y2: my - 6, t0: now }); px = mx; py = my - 6; hit(m, dm, 'bolt', now); }); sfx('laser'); return;
+        let px = t.x, py = t.y - 26; chain.forEach(m => { const [mx, my] = at(m.d);   // tia sét dựng sẵn nối từng quái + tia chạm
+          if (!FXL.sprite('chain', { x: px, y: py, angle: Math.atan2(my - 6 - py, mx - px), len: Math.hypot(mx - px, my - 6 - py) }).name) s.bolts.push({ x1: px, y1: py, x2: mx, y2: my - 6, t0: now });
+          FXL.sprite('zap', { x: mx, y: my - 4, scale: 0.6 }); px = mx; py = my - 6; hit(m, dm, 'bolt', now); }); sfx('laser'); return;
       }
       s.shots.push({ kind: t.id, x: t.x, y: t.y - 16, tx: x, ty: y - 6, m: best, t0: now, dur: t.id === 'cannon' ? 420 : t.id === 'magic' ? 300 : 220, dmg: dm, lv: t.lv });
       sfx(t.id === 'cannon' ? 'cannon' : t.id === 'ice' ? 'ice' : 'arrow');
     });
     for (let i = s.shots.length - 1; i >= 0; i--) {
       const b = s.shots[i], k = Math.min(1, (now - b.t0) / b.dur), x = b.x + (b.tx - b.x) * k, y = b.y + (b.ty - b.y) * k - (b.kind === 'cannon' ? Math.sin(k * Math.PI) * 18 : 0);
-      g.fillStyle = b.kind === 'ice' ? '#9be7ff' : b.kind === 'cannon' ? '#222' : b.kind === 'fire' ? '#ff7a1a' : b.kind === 'magic' ? '#c084fc' : '#f5deb3';
-      const sz = b.kind === 'cannon' || b.kind === 'magic' ? 4 : 3; g.fillRect(x - sz / 2, y - sz / 2, sz, sz); if (b.kind === 'magic') { g.fillStyle = 'rgba(192,132,252,.35)'; g.fillRect(x - 4, y - 4, 8, 8); }
+      const ang = Math.atan2(b.ty - b.y, b.tx - b.x), st = (now - b.t0) / 1000;   // đạn dựng sẵn: giáo băng / cầu lửa / plasma
+      const drew = b.kind === 'ice' ? blit(g, 'iceLance', x, y, { angle: ang, t: st, scale: 0.75 }) : b.kind === 'fire' ? blit(g, 'fireball', x, y, { angle: ang, t: st, scale: 0.6 }) : b.kind === 'magic' ? blit(g, 'plasmaShot', x, y, { angle: ang, t: st, scale: 0.8 }) : false;
+      if (!drew) { g.fillStyle = b.kind === 'ice' ? '#9be7ff' : b.kind === 'cannon' ? '#222' : b.kind === 'fire' ? '#ff7a1a' : b.kind === 'magic' ? '#c084fc' : '#f5deb3';
+        const sz = b.kind === 'cannon' || b.kind === 'magic' ? 4 : 3; g.fillRect(x - sz / 2, y - sz / 2, sz, sz); if (b.kind === 'magic') { g.fillStyle = 'rgba(192,132,252,.35)'; g.fillRect(x - 4, y - 4, 8, 8); } }
       if (k >= 1) {
         s.shots.splice(i, 1);
-        if (b.kind === 'cannon') { FXL.add(FX.THUD, { x: b.tx, y: b.ty + 6 }); s.mobs.forEach(m => { const [mx, my] = at(m.d); if (Math.hypot(mx - b.tx, my - b.ty) < 24) hit(m, b.dmg, 'cannon', now); }); burst(s.parts, b.tx, b.ty, 20, ['#ffd166', '#ff7a1a', '#555']); sfx('boom'); }
+        if (b.kind === 'cannon') { FXL.sprite('boom', { x: b.tx, y: b.ty + 8 }); Juice.hit(b.tx, b.ty); s.mobs.forEach(m => { const [mx, my] = at(m.d); if (Math.hypot(mx - b.tx, my - b.ty) < 24) hit(m, b.dmg, 'cannon', now); }); burst(s.parts, b.tx, b.ty, 20, ['#ffd166', '#ff7a1a', '#555']); sfx('boom'); }
         else if (b.m.shield > 0) { burst(s.parts, b.tx, b.ty, 4, ['#7dd3fc', '#fff'], 0.8); }
         else { hit(b.m, b.dmg, b.kind, now);
+          if (b.kind === 'arrow') FXL.sprite('hitSpark', { x: b.tx, y: b.ty, angle: Math.atan2(b.ty - b.y, b.tx - b.x) });
+          if (b.kind === 'ice') FXL.sprite('snowBurst', { x: b.tx, y: b.ty + 4, scale: 0.7 });
+          if (b.kind === 'fire' && !b.m.burning) { const mm = b.m; mm.burning = true;   // lốc lửa nhỏ bám theo quái đang cháy
+            FXL.sprite('burn', { loop: true, follow: () => { if (!s.mobs.includes(mm) || Juice.now() > mm.burnT) { mm.burning = false; return null; } const [mx, my] = at(mm.d); return { x: mx, y: my + 2 }; } }); }
           if (b.kind === 'ice') { b.m.slowT = now + 2000; burst(s.parts, b.tx, b.ty, 6, ['#9be7ff', '#fff'], 0.8); }
           if (b.kind === 'fire') { b.m.burnT = now + 3000; b.m.burnD = 2.5 * UP[b.lv].k; burst(s.parts, b.tx, b.ty, 6, ['#ff7a1a', '#ffd166'], 0.8); }
           if (b.kind === 'magic') burst(s.parts, b.tx, b.ty, 10, ['#c084fc', '#fff', '#22d3ee'], 1.2); }
@@ -194,7 +202,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
     // vẽ tháp + quái (xếp theo y)
     const items = [];
     s.towers.forEach(t => t && items.push({ y: t.y, f: () => {
-      skinDraw(g, gg => (t.img ? cell(gg, SPR[t.img[0]], t.img[1], t.img[2], t.x, t.y + 4, 42) || pix(gg, t.spr, t.x, t.y + 4, 30) : cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30)) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4 });
+      skinDraw(g, gg => (t.img ? cell(gg, SPR[t.img[0]], t.img[1], t.img[2], t.x, t.y + 4, 42) || pix(gg, t.spr, t.x, t.y + 4, 30) : cell(gg, SPR.td, 5, t.cell, t.x, t.y + 4, 30)) || (gg.fillStyle = '#777', gg.fillRect(t.x - 7, t.y - 22, 14, 26)), { x: t.x, y: t.y + 4, still: true });
       if (t.lv > 1) pixText(g, '★'.repeat(t.lv - 1), t.x, t.y + 8, 9, '#ffd166');
     } }));
     s.mobs.forEach(m => { const [x, y] = at(m.d); items.push({ y, f: () => {
@@ -205,7 +213,7 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
       const drawn = cell(g, SPR[K.img[0]], K.img[1], K.img[2], x, y + 3 - bob, h, { alpha: al, flipX: fx }) || (K.spr && pix(g, K.spr, x, y + 3 - bob, h, { alpha: al, flipX: flip }));
       if (!drawn) { g.fillStyle = m.kind === 'bat' ? '#a070d0' : m.kind === 'orc' ? '#4a7a3a' : '#7ee05a'; g.fillRect(x - 6, y - 8 - bob, 12, 10); }
       if (now < m.slowT) { g.fillStyle = 'rgba(155,231,255,.45)'; g.fillRect(x - h / 2, y - h, h, h); }
-      if (now < m.burnT) { g.fillStyle = `rgba(255,122,26,${0.25 + 0.15 * Math.sin(now / 60)})`; g.fillRect(x - h / 3, y - h, h / 1.5, h); }
+      if (now < m.burnT && !m.burning) { g.fillStyle = `rgba(255,122,26,${0.25 + 0.15 * Math.sin(now / 60)})`; g.fillRect(x - h / 3, y - h, h / 1.5, h); }
       if (m.boss) { const cy = y - h - 7 - bob; g.fillStyle = '#ffd166'; g.fillRect(x - 6, cy - 3, 12, 3); g.fillRect(x - 6, cy - 6, 2, 3); g.fillRect(x - 1, cy - 7, 2, 4); g.fillRect(x + 4, cy - 6, 2, 3); g.fillStyle = '#ff3d3d'; g.fillRect(x - 1, cy - 2, 2, 1); }
       if (m.shield > 0) { const r = h * 0.75 + Math.sin(now / 150) * 1.5; g.strokeStyle = `rgba(125,211,252,${0.6 + 0.3 * Math.sin(now / 120)})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y - h / 2, r, 0, 7); g.stroke(); g.fillStyle = 'rgba(125,211,252,.15)'; g.fill(); pixText(g, `🛡️${m.shield}`, x + r + 6, y - h, 10, '#bff3ff'); }
       if (KINDS[m.kind].armor) { g.fillStyle = '#9ca3af'; g.fillRect(x + h / 2 - 2, y - h - 1, 3, 3); }

@@ -17,6 +17,7 @@ import * as FX_THUD from '../pixelfx/fx/impacts/blunt-hit.js';
 /* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
 import RED_IMG from './img/red.png';
 import BLUE_IMG from './img/blue.png';
+import { useOnline, OnlineLobby, OppBox } from '../online/Online.jsx';   // ONLINE: 2 máy qua Firebase
 import KEEPER_IMG from './img/keeper.png';
 import PEN_IMG from './img/pen.png';       // Canva MAHeLiw_mWw (sau lưng): 0 áo đỏ số 7 đứng, 1 số 7 sút chân phải (đứng bên trái bóng), 2 áo xanh nhạt số 10 đứng, 3 số 10 sút chân trái (đứng bên phải bóng)   // Canva MAHeK2U4VA4: 0 thủ môn đứng, 1 thủ môn bay người sang phải, 2 cúp vàng
 const SHEET = typeof Image === 'undefined' ? [] : [RED_IMG, BLUE_IMG, KEEPER_IMG, PEN_IMG].map(src => { const im = new Image(); im.src = src; return im; });
@@ -184,8 +185,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const poolRef = useRef([]);
   const nextQ = () => { if (!poolRef.current.length) poolRef.current = shuffle(pool0); const q = poolRef.current.pop(); return { ...q, opts: shuffle(q.opts) }; };
   const [screen, setScreen] = useState('select');   // select | game | over
-  const [names, setNames] = useState(() => { try { const n = JSON.parse(localStorage.getItem('rq-sport-names')); if (n && n.length === 2) return n; } catch (e) { /* bỏ qua */ } return ['TEAM RED', 'TEAM BLUE']; });
-  const [vs, setVs] = useState('2p'), [lv, setLv] = useState(() => { const v = +localStorage.getItem('rq-arena-level'); return v >= 0 && v < 4 ? v : 1; }), [sport, setSport] = useState('pen');
+  const [names0, setNames] = useState(() => { try { const n = JSON.parse(localStorage.getItem('rq-sport-names')); if (n && n.length === 2) return n; } catch (e) { /* bỏ qua */ } return ['TEAM RED', 'TEAM BLUE']; });
+  const [vs, setVs] = useState('2p'), [lv, setLv] = useState(() => { const v = +localStorage.getItem('rq-arena-level'); return v >= 0 && v < 4 ? v : 1; }), [sport0, setSport] = useState('pen'), sport = sport0;
   const [ui, setUi] = useState({});   // phần React: câu hỏi, đã chọn, nút góc sút...
   const cvRef = useRef(null), G = useRef(null), timers = useRef([]);
   const later = (ms, f) => { const t = setTimeout(f, ms); timers.current.push(t); return t; };
@@ -193,6 +194,12 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   useEffect(() => () => clearAll(), []);
   if (typeof window !== 'undefined' && /[?&]test\b/.test(location.search)) window.__sport = G;   // chỉ dùng khi kiểm thử tự động
   const cpu = vs === 'cpu', L = LEVELS[lv];
+  /* ONLINE: chủ phòng (đỏ, t = 0) chạy trận và phát lệnh; máy khách (xanh, t = 1) phát lại */
+  const net = useOnline('sport', lessonId), onl = vs === 'online', me = onl && net.guest ? 1 : 0, names = onl ? net.names : names0;
+  const nr = useRef({}); nr.current = { on: onl, host: onl && net.host, guest: onl && net.guest, me, send: net.send, delay: net.delay };
+  const emit = o => { if (nr.current.host) nr.current.send(o); };
+  const mine = t => (nr.current.on ? t === nr.current.me : !(cpu && t === 1));
+  const whoOf = t => (nr.current.on ? 'me' : t ? 'p2' : 'me');
   const tName = t => (cpu && t === 1 ? `🤖 ${names[1]}` : names[t]);
   const floatT = (s, x, y, col, size = 20) => G.current && G.current.floats.push({ s, x, y, col, size, t0: performance.now() });
   const hype = v => { if (G.current) G.current.hype = Math.min(1, G.current.hype + v); };
@@ -201,9 +208,10 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const sync = () => setUi(u => ({ ...u, ...(G.current ? { score: G.current.score.slice(), tick: (u.tick || 0) + 1 } : {}) }));
 
   /* ---------- Bắt đầu ---------- */
-  const start = () => {
-    clearAll(); try { localStorage.setItem('rq-sport-names', JSON.stringify(names)); localStorage.setItem('rq-arena-level', String(lv)); } catch (e) { /* bỏ qua */ }
-    poolRef.current = shuffle(pool0); Juice.resetRun(['me', 'p2']);
+  const start = op => {   // op: tên môn do chủ phòng gửi (máy khách)
+    const remote = typeof op === 'string'; if (nr.current.guest && !remote) return; const sport = remote ? op : sport0; if (remote) setSport(op); emit({ k: 'start', sp: sport });
+    clearAll(); try { if (!onl) localStorage.setItem('rq-sport-names', JSON.stringify(names)); localStorage.setItem('rq-arena-level', String(lv)); } catch (e) { /* bỏ qua */ }
+    poolRef.current = shuffle(pool0); Juice.playing(true, !cpu); Juice.resetRun(['me', 'p2']);
     G.current = { sport, score: [0, 0], floats: [], parts: [], hype: 0.3, winner: -1, over: false,
       // luân lưu
       turn: 0, kicks: [[], []], phase: 'ask', ball: null, keeper: { x: 160, dive: 0, t0: 0 }, net: 0,
@@ -214,57 +222,61 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     setScreen('game'); setUi({ score: [0, 0] }); sfx('whistle');
     later(700, () => newQuestion());
   };
-  const finish = winner => {
-    const s = G.current; if (!s || s.over) return; s.over = true; s.winner = winner; clearAll();
-    sfx('whistle3'); later(900, () => { sfx('fanfare'); if (!(cpu && winner === 1)) Juice.win();
+  const finish = (winner, op) => {
+    const s = G.current; if (!s || s.over || (nr.current.guest && !op)) return; emit({ k: 'fin', w: winner, sc: s.score, ps: s.pos }); s.over = true; s.winner = winner; clearAll();
+    sfx('whistle3'); later(900, () => { sfx('fanfare'); if (nr.current.on ? mine(winner) : !(cpu && winner === 1)) Juice.win();
       if (winner < 2) { addFx(FX_CONFETTI, { x: 160, y: 178 }); addFx(FX_FIREWORK, { x: 80, y: 110 }); later(700, () => addFx(FX_FIREWORK, { x: 240, y: 110, palette: TEAM_PAL[winner] })); } });
     later(500, () => { setScreen('over'); setUi(u => ({ ...u, q: null, aim: false, score: s.score.slice() })); });
   };
 
   /* ---------- Câu hỏi ---------- */
-  const newQuestion = () => {
-    const s = G.current; if (!s || s.over) return;
+  const newQuestion = op => {   // op: lệnh bet0 / ev từ chủ phòng
+    const s = G.current; op = op && op.k ? op : null; if (!s || s.over || (nr.current.guest && !op)) return;
+    if (op) s.qn = op.n - 1;
     if (s.sport === 'bas') {
       s.ev = null; const n = s.qn + 1;   // số thứ tự câu sắp hỏi
       if (n === 8 && !s.betDone) {   // CÂU CUỐI: đặt cược trước
-        s.betting = true; s.bet = [0, 0]; s.q = null; floatT('FINAL BET!', 160, 96, '#ffd166', 30); sfx('fire');
+        emit({ k: 'bet0', n }); s.betting = true; s.bet = [0, 0]; s.q = null; floatT('FINAL BET!', 160, 96, '#ffd166', 30); sfx('fire');
         setUi(u => ({ ...u, q: null, betting: true, bet: [0, 0], ev: null, score: s.score.slice() }));
         if (cpu) later(rnd(1200, 2400), () => placeBet(1, Math.floor(Math.random() * BETS.length)));
         return;
       }
       if (n === 4 || n === 7) {   // SỰ KIỆN NGẪU NHIÊN
-        const pool = BAS_EVENTS.filter(e => e.id !== 'flip' || s.score[0] !== s.score[1]), e = pool[Math.floor(Math.random() * pool.length)];
-        s.ev = { ...e, under: s.score[0] < s.score[1] ? 0 : 1 }; floatT(e.banner, 160, 96, e.col, 30); sfx('whistle');
+        const pool = BAS_EVENTS.filter(e => e.id !== 'flip' || s.score[0] !== s.score[1]), e = op ? BAS_EVENTS.find(x => x.id === op.id) : pool[Math.floor(Math.random() * pool.length)];
+        s.ev = { ...e, under: op ? op.u : s.score[0] < s.score[1] ? 0 : 1 }; emit({ k: 'ev', n, id: e.id, u: s.ev.under }); floatT(e.banner, 160, 96, e.col, 30); sfx('whistle');
         setUi(u => ({ ...u, q: null, ev: { label: e.label, note: e.note + (e.id === 'flip' ? ` (${tName(s.ev.under)})` : '') } }));
-        later(1300, openQuestion); return;
+        later(1300, () => openQuestion()); return;
       }
     }
     openQuestion();
   };
-  const openQuestion = () => {
-    const s = G.current; if (!s || s.over) return; const q = nextQ(), qid = Math.random();
+  const openQuestion = op => {
+    const s = G.current; if (!s || s.over || (nr.current.guest && !op)) return; const q = op ? op.q : nextQ(), qid = op ? op.id : Math.random();
+    emit({ k: 'q', id: qid, q: { q: q.q, opts: q.opts, ans: q.ans, tag: q.tag }, n: s.qn, tn: s.turn, sc: s.score, ps: s.pos, kk: s.kicks.map(k => k.join('')) });
     s.q = q; s.qid = qid; s.answered = [false, false]; s.right = [false, false]; s.firstRight = -1;
     const fast = s.ev && s.ev.id === 'fast';
-    const T = s.sport === 'pen' ? 15000 : s.sport === 'run' ? 10000 : fast ? 7000 : 12000; s.deadline = performance.now() + T; s.qT = T;
+    const T = (fast ? 0 : Juice.clock()) + (s.sport === 'pen' ? 15000 : s.sport === 'run' ? 10000 : fast ? 7000 : 12000); s.deadline = performance.now() + T; s.qT = T;
     setUi(u => ({ ...u, q, qid, picked: [-1, -1], aim: false, turn: s.turn, score: s.score.slice(), msg: '', final: !!s.final, reveal: false, ev: s.ev ? u.ev : null }));
     if (cpu) cpuThink(qid, fast ? 0.5 : 1);
   };
-  const placeBet = (t, k) => {
-    const s = G.current; if (!s || s.over || !s.betting || s.bet[t]) return;
+  const placeBet = (t, k, op) => {
+    const s = G.current; if (!s || s.over || !s.betting || s.bet[t] || !BETS[k]) return;
+    if (nr.current.on && !op) { if (t !== nr.current.me) return; if (nr.current.guest) { sfx('click'); nr.current.send({ k: 'bet', i: k }); return; } }
+    emit({ k: 'bet', t, i: k });
     s.bet[t] = BETS[k]; sfx('correct'); setUi(u => ({ ...u, bet: s.bet.slice() }));
     if (s.bet[0] && s.bet[1]) {
       s.betting = false; s.betDone = true; s.final = { stake: [0, 1].map(i => stakeOf(s.score[i], s.bet[i])), res: [null, null] };
       floatT('FINAL!', 160, 96, '#ffd166', 34); sfx('whistle');
-      setUi(u => ({ ...u, betting: false, stake: s.final.stake.slice() })); later(900, openQuestion);
+      setUi(u => ({ ...u, betting: false, stake: s.final.stake.slice() })); later(900, () => openQuestion());
     }
   };
   /* chấm câu cuối: đúng → ném bóng +điểm cược; sai / hết giờ → −điểm cược */
-  const resolveFinal = () => {
-    const s = G.current; if (!s || s.over || !s.final || s.final.done) return; const f = s.final; f.done = true;
+  const resolveFinal = op => {
+    const s = G.current; if (!s || s.over || !s.final || s.final.done || (nr.current.guest && op !== true)) return; emit({ k: 'res' }); const f = s.final; f.done = true;
     setUi(u => ({ ...u, reveal: true }));
     [0, 1].forEach(t => later(300 + t * 700, () => {
       const ok = f.res[t] === true;
-      if (!(cpu && t === 1)) { if (ok) Juice.correct({ who: t ? 'p2' : 'me', quiet: true }); else Juice.miss({ who: t ? 'p2' : 'me' }); }
+      if (mine(t)) { if (ok) Juice.correct({ who: whoOf(t), quiet: true }); else Juice.miss({ who: whoOf(t) }); }
       if (ok) { s.shots.push({ t, make: true, fire: true, pts: f.stake[t], t0: performance.now(), dur: 900 }); sfx('throw'); }
       else { s.shots.push({ t, make: false, t0: performance.now(), dur: 900 }); sfx('throw'); later(900, () => { s.score[t] = Math.max(0, s.score[t] - f.stake[t]); floatT(`−${f.stake[t]} ĐIỂM CƯỢC`, t ? 240 : 80, 92, '#ff8a8a', 16); sync(); }); }
     }));
@@ -278,13 +290,18 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       answer(1, i, true);
     });
   };
-  const answer = (t, i, fromCpu = false) => {
+  const answer = (t, i, fromCpu = false, op = false) => {
     const s = G.current; if (!s || s.over || !s.q || s.answered[t] || i >= s.q.opts.length) return;
+    if (nr.current.on && !op) {
+      if (t !== nr.current.me || (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask'))) return;
+      if (nr.current.guest) { nr.current.send({ k: 'a', i, id: s.qid }); return; }
+      const id = s.qid; later(s.sport === 'pen' ? 0 : nr.current.delay(), () => { if (G.current && G.current.qid === id) latest.current.answer(0, i, false, true); }); return;   // hoãn bằng độ trễ mạng cho công bằng
+    }
     if (cpu && t === 1 && !fromCpu) return;
     if (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask')) return;
-    s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok;
+    emit({ k: 'a', t, i }); s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok;
     setUi(u => { const p = (u.picked || [-1, -1]).slice(); p[t] = i; return { ...u, picked: p }; });
-    if (!fromCpu && !s.final) { if (ok) Juice.correct({ who: t ? 'p2' : 'me', quiet: true }); else Juice.miss({ who: t ? 'p2' : 'me' }); }   // câu cuối: chấm lúc cả 2 chốt
+    if (mine(t) && !s.final) { if (ok) Juice.correct({ who: whoOf(t), quiet: true }); else Juice.miss({ who: whoOf(t) }); }   // câu cuối: chấm lúc cả 2 chốt
     if (s.sport === 'pen') penAnswer(t, ok);
     else if (s.sport === 'run') runAnswer(t, ok);
     else basAnswer(t, ok);
@@ -297,11 +314,13 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     sfx('correct'); s.phase = 'aim'; s.aimDeadline = performance.now() + 6000; setUi(u => ({ ...u, aim: true }));
     if (cpu && t === 1) later(rnd(500, 1100), () => shoot(1, Math.floor(Math.random() * 3)));
   };
-  const shoot = (t, side) => {   // side: 0 trái, 1 giữa, 2 phải, -1 sai → sút ra ngoài
+  const shoot = (t, side, op) => {   // side: 0 trái, 1 giữa, 2 phải, -1 sai → sút ra ngoài; op: cú sút do chủ phòng tính
     const s = G.current; if (!s || s.over || (s.phase !== 'aim' && s.phase !== 'ask') || t !== s.turn) return;
+    if (nr.current.guest && !op) { if (t === nr.current.me && side >= 0 && s.phase === 'aim') nr.current.send({ k: 's', i: side, id: s.qid }); return; }
     s.phase = 'fly'; setUi(u => ({ ...u, aim: false }));
-    const kd = Math.floor(Math.random() * 3), saved = side >= 0 && kd === side && Math.random() < 0.5;
-    const target = side < 0 ? (Math.random() < 0.5 ? { x: Math.random() < 0.5 ? 92 : 228, y: rnd(66, 96) } : { x: rnd(120, 200), y: 52 }) : { x: [122, 160, 198][side], y: [92, 84, 92][side] + rnd(-6, 6) };
+    const kd = op ? op.kd : Math.floor(Math.random() * 3), saved = op ? op.sv : side >= 0 && kd === side && Math.random() < 0.5;
+    const target = op ? op.tg : side < 0 ? (Math.random() < 0.5 ? { x: Math.random() < 0.5 ? 92 : 228, y: rnd(66, 96) } : { x: rnd(120, 200), y: 52 }) : { x: [122, 160, 198][side], y: [92, 84, 92][side] + rnd(-6, 6) };
+    emit({ k: 'sh', t, i: side, kd, sv: saved, tg: target });
     s.ball = { x0: 160, y0: 158, ...target, t0: performance.now(), dur: 650, saved, res: side < 0 ? 'miss' : saved ? 'save' : 'goal' };
     s.keeper = { x: 160, dive: [-1, 0, 1][kd], t0: performance.now() + 120 };
     s.kickT = performance.now(); sfx('kick');
@@ -318,7 +337,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     });
   };
   const nextKick = () => {
-    const s = G.current; if (!s || s.over) return;
+    const s = G.current; if (!s || s.over || nr.current.guest) return;
     const [a, b] = s.kicks.map(k => k.length), [ga, gb] = s.score, R = 5;
     // kết thúc sớm trong 5 lượt đầu
     if (a <= R && b <= R) {
@@ -341,12 +360,12 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       if (first) addFx(FX_FIREBALL, { radius: 4, light: 0.8 }, () => ({ x: 30 + s.show[t] * 2.5 - 2, y: (t ? 150 : 114) - 12 }), 0.9);
       floatT(first ? 'TURBO!' : '+7m', 40 + s.show[t] * 2.5, t ? 128 : 92, first ? '#ffd60a' : '#9be7ff', first ? 24 : 16); hype(first ? 0.5 : 0.2);
     } else { s.stun[t] = now + 1500; sfx('trip'); addFx(FX_THUD, { x: 30 + s.show[t] * 2.5 + 4, y: t ? 150 : 114 }); floatT('VẤP NGÃ!', 40 + s.show[t] * 2.5, t ? 128 : 92, '#ff8a8a', 18); }
-    if (s.answered[0] && s.answered[1]) later(900, newQuestion);
+    if (s.answered[0] && s.answered[1]) later(900, () => newQuestion());
   };
   /* ---------- 🏀 Bóng rổ ---------- */
   const basAnswer = (t, ok) => {
     const s = G.current;
-    if (s.final) { s.final.res[t] = ok; sfx('click'); if (s.answered[0] && s.answered[1]) later(400, resolveFinal); return; }
+    if (s.final) { s.final.res[t] = ok; sfx('click'); if (s.answered[0] && s.answered[1]) later(400, () => resolveFinal()); return; }
     if (ok) {
       s.streak[t]++; const onFire = s.streak[t] >= 3; if (onFire && !s.fire[t]) { s.fire[t] = true; floatT('🔥 ON FIRE!', t ? 240 : 80, 60, '#ff7b00', 22); sfx('fire'); }
       const mul = s.ev && (s.ev.id === 'dbl' || (s.ev.id === 'flip' && s.ev.under === t)) ? 2 : 1;
@@ -357,27 +376,59 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     if (s.answered[0] && s.answered[1]) later(1500, endBasQ);
   };
   const endBasQ = () => {
-    const s = G.current; if (!s || s.over || s.basDone === s.qid) return; s.basDone = s.qid; s.qn++;
+    const s = G.current; if (!s || s.over || nr.current.guest || s.basDone === s.qid) return; s.basDone = s.qid; s.qn++;
     if (s.qn >= 8 && s.score[0] !== s.score[1]) return finish(s.score[0] > s.score[1] ? 0 : 1);
     if (s.qn >= 11) return finish(2);
     if (s.qn >= 8) floatT('SUDDEN DEATH!', 160, 100, '#ffd166', 20);
     newQuestion();
   };
 
+  /* ONLINE: nhận lệnh */
+  const timeOut = () => {   // hết giờ câu hỏi
+    const s = G.current; emit({ k: 'to' }); floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18);
+    if (s.sport === 'pen') { s.answered[s.turn] = true; sfx('wrong'); if (!nr.current.guest) shoot(s.turn, -1); return; }
+    if (s.final) { [0, 1].forEach(t => { if (!s.answered[t]) s.final.res[t] = false; }); s.answered = [true, true]; resolveFinal(); return; }
+    s.answered = [true, true]; sfx('wrong'); later(700, () => (s.sport === 'run' ? newQuestion() : endBasQ()));
+  };
+  const latest = useRef({}); latest.current = { answer, timeOut, shoot };
+  net.onMsg(o => {
+    const s = G.current;
+    if (o.k === 'gone' || (o.k === 'menu' && nr.current.guest)) { clearAll(); G.current = null; setUi({}); setScreen('select'); return; }
+    if (nr.current.host) {
+      if (!s || !Number.isInteger(o.i) || o.i < 0) return;
+      if (o.k === 'a' && o.id === s.qid) answer(1, o.i, false, true);
+      else if (o.k === 'bet') placeBet(1, o.i, true);
+      else if (o.k === 's' && o.id === s.qid && s.phase === 'aim' && o.i < 3) shoot(1, o.i);
+      return;
+    }
+    if (o.k === 'start') { if (SPORTS.some(x => x.id === o.sp)) start(o.sp); return; }
+    if (!s) return;
+    if (o.k === 'q') {
+      s.score = o.sc.slice(); s.pos = o.ps.slice(); s.qn = o.n; s.turn = o.tn; s.kicks = (o.kk || ['', '']).map(k => k.split('')); if (s.ev && s.evN !== o.n) s.ev = null;
+      if (s.sport === 'pen') { s.phase = 'ask'; s.ball = null; s.keeper = { x: 160, dive: 0, t0: 0 }; sfx('whistle'); }
+      if (s.sport === 'bas' && s.qn >= 8) floatT('SUDDEN DEATH!', 160, 100, '#ffd166', 20);
+      if (s.final && s.final.done) s.final = null;
+      openQuestion(o);
+    } else if (o.k === 'bet0' || o.k === 'ev') { newQuestion(o); s.evN = s.qn; }
+    else if (o.k === 'bet') placeBet(o.t, o.i, true);
+    else if (o.k === 'a') answer(o.t, o.i, false, true);
+    else if (o.k === 'sh') shoot(o.t, o.i, o);
+    else if (o.k === 'to') timeOut();
+    else if (o.k === 'res') resolveFinal(true);
+    else if (o.k === 'fin') { s.score = o.sc.slice(); s.pos = o.ps.slice(); finish(o.w, true); }
+  });
+
   /* hết giờ câu hỏi */
   useEffect(() => {
     if (screen !== 'game') return;
     const iv = setInterval(() => {
       const s = G.current; if (!s || s.over || !s.q) return; const now = performance.now();
-      if (s.sport === 'pen') {
-        if (s.phase === 'ask' && now > s.deadline) { s.answered[s.turn] = true; floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18); sfx('wrong'); shoot(s.turn, -1); }
-        if (s.phase === 'aim' && now > s.aimDeadline) shoot(s.turn, Math.floor(Math.random() * 3));
-      } else if (now > s.deadline && !(s.answered[0] && s.answered[1]) && s.final) {
-        [0, 1].forEach(t => { if (!s.answered[t]) s.final.res[t] = false; }); s.answered = [true, true]; floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18); resolveFinal();
-      } else if (now > s.deadline && !(s.answered[0] && s.answered[1])) {
-        s.answered = [true, true]; floatT('HẾT GIỜ!', 160, 110, '#ff8a8a', 18); sfx('wrong');
-        if (s.sport === 'run') later(700, newQuestion); else later(700, endBasQ);
-      }
+      const grace = nr.current.host ? nr.current.delay() + 150 : 0;   // online: chờ thêm độ trễ mạng
+      if (nr.current.guest) { /* máy khách đợi lệnh của chủ phòng */ }
+      else if (s.sport === 'pen') {
+        if (s.phase === 'ask' && now > s.deadline + grace) latest.current.timeOut();
+        if (s.phase === 'aim' && now > s.aimDeadline + grace) latest.current.shoot(s.turn, Math.floor(Math.random() * 3));
+      } else if (now > s.deadline + grace && !(s.answered[0] && s.answered[1])) latest.current.timeOut();
       setUi(u => ({ ...u, left: Math.max(0, Math.ceil(((s.phase === 'aim' ? s.aimDeadline : s.deadline) - now) / 1000)) }));
     }, 250);
     return () => clearInterval(iv);
@@ -388,6 +439,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     if (screen !== 'game') return;
     const kd = e => {
       const s = G.current; if (!s || e.repeat || e.target.tagName === 'INPUT') return;
+      if (nr.current.on) { const i = Math.max(KEYS[0].indexOf(e.key), KEYS[1].indexOf(e.key)), t = nr.current.me; if (i < 0) return; e.preventDefault();
+        if (s.betting) placeBet(t, i); else if (s.sport === 'pen' && s.phase === 'aim') { if (i < 3 && t === s.turn) shoot(t, i); } else answer(t, i); return; }
       for (let t = 0; t < 2; t++) { const i = KEYS[t].indexOf(e.key); if (i < 0) continue; e.preventDefault();
         if (s.betting) { if (i < 3 && !(cpu && t === 1)) placeBet(t, i); }
         else if (s.sport === 'pen' && s.phase === 'aim') { if (i < 3 && t === s.turn && !(cpu && t === 1)) shoot(t, i); }
@@ -521,32 +574,34 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
       <div className="bg-slate-900 border-4 border-white shadow-[8px_8px_0_#000] p-3 sm:p-4">
         <h2 className="font-pixel text-3xl text-yellow-300 text-center leading-none">🏆 ĐẤU TRƯỜNG THỂ THAO 16-BIT</h2>
         <p className="text-center text-slate-300 text-[14px] mt-1">Trả lời câu hỏi đọc hiểu & từ vựng của bài để ghi bàn, tăng tốc, ném rổ!</p>
-        <div className="grid sm:grid-cols-2 gap-2 mt-3">
+        {!onl && <div className="grid sm:grid-cols-2 gap-2 mt-3">
           {[0, 1].map(t => (
             <label key={t} className="block border-4 p-2" style={{ borderColor: COL[t].main, background: COL[t].dark + '55' }}>
               <span className="font-pixel text-xl" style={{ color: COL[t].light }}>{t ? '🔵 Tên đội 2' : '🔴 Tên đội 1'} {t === 1 && cpu ? '(máy)' : ''} · phím {KEYS[t].join(' ')}</span>
               <input type="text" maxLength={14} value={names[t]} data-name={t} onChange={e => { const n = names.slice(); n[t] = e.target.value.toUpperCase(); setNames(n); }}
                 className="mt-1 w-full font-pixel text-2xl bg-black text-white border-2 border-slate-500 px-2 py-1 uppercase" />
             </label>))}
-        </div>
+        </div>}
         <div className="flex flex-wrap gap-2 justify-center mt-3">
-          <button type="button" className={`${BTN} ${vs === '2p' ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); setVs('2p'); }} data-vs="2p">👥 2 ĐỘI CÙNG MÁY</button>
-          <button type="button" className={`${BTN} ${vs === 'cpu' ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); setVs('cpu'); }} data-vs="cpu">🤖 ĐẤU VỚI MÁY</button>
+          <button type="button" className={`${BTN} ${vs === '2p' ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); if (onl) net.leave(); setVs('2p'); }} data-vs="2p">👥 2 ĐỘI CÙNG MÁY</button>
+          <button type="button" className={`${BTN} ${vs === 'cpu' ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); if (onl) net.leave(); setVs('cpu'); }} data-vs="cpu">🤖 ĐẤU VỚI MÁY</button>
+          <button type="button" className={`${BTN} ${onl ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); setVs('online'); }} data-vs="online">🌐 ONLINE 2 MÁY</button>
         </div>
+        {onl && <OnlineLobby net={net} sfx={sfx} what="Chọn môn rồi bấm VÀO SÂN." />}
         {cpu && <div className="flex flex-wrap gap-2 justify-center mt-2" data-levels>
           {LEVELS.map((l, i) => <button key={l.id} type="button" title={l.note} className={`${BTN} text-lg ${lv === i ? 'bg-fuchsia-400 text-black' : 'bg-slate-800 text-white'}`} onClick={() => { sfx('click'); setLv(i); }} data-lv={i}>{l.icon} {l.name}</button>)}
           <p className="w-full text-center text-[13px] text-slate-300">{L.icon} {L.name}: {L.note}</p>
         </div>}
         <div className="grid sm:grid-cols-3 gap-2 mt-3">
           {SPORTS.map(sp => (
-            <button key={sp.id} type="button" onClick={() => { sfx('click'); setSport(sp.id); }} data-pick={sp.id}
+            <button key={sp.id} type="button" disabled={onl && net.guest} onClick={() => { sfx('click'); setSport(sp.id); }} data-pick={sp.id}
               className={`text-left border-4 p-3 ${sport === sp.id ? 'border-yellow-300 bg-indigo-900 shadow-[0_0_16px_#fde047]' : 'border-slate-600 bg-slate-950'}`}>
               <span className="block text-4xl">{sp.icon}</span>
               <span className="block font-pixel text-2xl text-white leading-none mt-1">{sp.name}</span>
               <span className="block text-[13px] text-slate-300 mt-1 leading-snug">{sp.desc}</span>
             </button>))}
         </div>
-        <div className="text-center mt-4"><button type="button" className={`${BTN} text-3xl bg-gradient-to-r from-red-500 to-blue-500 text-white px-6`} onClick={start} data-start>▶ VÀO SÂN!</button></div>
+        <div className="text-center mt-4"><button type="button" className={`${BTN} text-3xl bg-gradient-to-r from-red-500 to-blue-500 text-white px-6`} onClick={() => start()} disabled={onl && !(net.host && net.ready)} data-start>{onl && net.guest ? '⏳ CHỜ CHỦ PHÒNG' : '▶ VÀO SÂN!'}</button></div>
       </div>
     </div>
   );
@@ -559,18 +614,18 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     const dis = done || over || (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask')) || (cpu && t === 1);
     return <button key={i} type="button" disabled={dis} onClick={() => answer(t, i)} data-t={t} data-ok={good ? 1 : 0}
       className={`text-left border-2 px-2 py-1 min-h-[44px] text-[14px] sm:text-[15px] leading-tight flex gap-2 items-center ${st} disabled:cursor-not-allowed`}>
-      <span className="font-pixel text-lg px-1 shrink-0" style={{ background: COL[t].dark }}>{KEYS[t][i]}</span><span lang="en">{plain(o)}</span></button>;
+      <span className="font-pixel text-lg px-1 shrink-0" style={{ background: COL[t].dark }}>{KEYS[onl ? 0 : t][i]}</span><span lang="en">{plain(o)}</span></button>;
   };
-  const panel = t => (
+  const panel = t => (onl && t !== me ? <OppBox key={t} name={names[t]} blue={!!t} text={picked[t] >= 0 ? (ui.final && !ui.reveal ? '🔒 đã chốt đáp án' : q.opts[picked[t]] === q.ans ? '✅ trả lời ĐÚNG!' : '❌ trả lời SAI!') : s.sport === 'pen' && t !== s.turn ? '🧤 đang bắt gôn' : '🤔 đang trả lời…'} /> :
     <div className="flex-1 border-4 p-2 min-w-0" style={{ borderColor: COL[t].main, background: COL[t].dark + '44' }} data-panel={t}>
-      <p className="font-pixel text-xl leading-none mb-1" style={{ color: COL[t].light }}>{t ? '🔵' : '🔴'} {tName(t)}{s.sport === 'pen' && t === s.turn && !over ? ' · ĐANG SÚT' : ''}</p>
+      <p className="font-pixel text-xl leading-none mb-1" style={{ color: COL[t].light }}>{t ? '🔵' : '🔴'} {tName(t)}{onl ? ' (EM)' : ''}{s.sport === 'pen' && t === s.turn && !over ? ' · ĐANG SÚT' : onl && s.sport === 'pen' ? ' · 🧤 BẮT GÔN' : ''}</p>
       {cpu && t === 1
         ? <p className="font-pixel text-xl text-slate-300 py-2" data-cpu>{picked[1] >= 0 ? (ui.final && !ui.reveal ? '🤖 Máy đã chốt đáp án 🔒' : q.opts[picked[1]] === q.ans ? '🤖 Máy trả lời ĐÚNG!' : '🤖 Máy trả lời SAI!') : s.sport === 'pen' && s.turn !== 1 ? '🧤 Máy đang bắt gôn' : '🤖 Máy đang nghĩ…'}</p>
         : <div className="flex flex-col gap-1">{q.opts.map((_, i) => optBtn(t, i))}{ui.final && !ui.reveal && picked[t] >= 0 && <p className="font-pixel text-lg text-yellow-300" data-locked={t}>🔒 ĐÃ CHỐT · chờ đội bạn</p>}</div>}
       {ui.final && ui.stake && <p className="font-pixel text-lg text-amber-300 mt-1" data-stake={t}>💰 CƯỢC {ui.stake[t]} ĐIỂM</p>}
     </div>
   );
-  const aimT = s.turn, canAim = ui.aim && !(cpu && aimT === 1);
+  const aimT = s.turn, canAim = ui.aim && !(cpu && aimT === 1) && !(onl && aimT !== me);
   return (
     <div className="max-w-5xl mx-auto p-2 sm:p-3" data-sport={over ? 'over' : sport}>
       <div className="relative w-full mx-auto aspect-video bg-black border-4 border-white shadow-[8px_8px_0_#000]" style={{ maxWidth: 'max(320px, calc((100dvh - 330px) * 16 / 9))' }} data-juice-frame>
@@ -581,8 +636,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
             <p className="font-pixel text-4xl leading-none" style={{ color: s.winner === 2 ? '#fff' : COL[s.winner] ? COL[s.winner].light : '#fff' }}>{s.winner === 2 ? '🤝 HÒA!' : `🏆 ${tName(s.winner)} VÔ ĐỊCH!`}</p>
             <p className="font-pixel text-2xl text-white">{s.sport === 'run' ? `${Math.floor(s.show[0])}m – ${Math.floor(s.show[1])}m` : `${s.score[0]} – ${s.score[1]}`}</p>
             <div className="flex gap-2 flex-wrap justify-center">
-              <button type="button" className={`${BTN} bg-yellow-300 text-black`} onClick={start} data-again>🔁 ĐẤU LẠI</button>
-              <button type="button" className={`${BTN} bg-slate-700 text-white`} onClick={() => { clearAll(); G.current = null; setScreen('select'); }} data-menu>🏟️ ĐỔI MÔN</button>
+              <button type="button" className={`${BTN} bg-yellow-300 text-black`} onClick={() => start()} disabled={onl && net.guest} data-again>{onl && net.guest ? '⏳ CHỜ CHỦ PHÒNG' : '🔁 ĐẤU LẠI'}</button>
+              <button type="button" className={`${BTN} bg-slate-700 text-white`} onClick={() => { clearAll(); emit({ k: 'menu' }); if (onl && net.guest) net.leave(); G.current = null; setScreen('select'); }} data-menu>{onl && net.guest ? '🚪 RỜI PHÒNG' : '🏟️ ĐỔI MÔN'}</button>
             </div>
           </div>)}
       </div>
@@ -592,14 +647,14 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
         <div className="mt-2 bg-slate-900 border-4 border-yellow-300 p-2" data-betting>
           <p className="text-center font-pixel text-3xl text-yellow-300 leading-none">💰 CÂU CUỐI · ĐẶT CƯỢC</p>
           <p className="text-center text-[14px] text-white mb-1">Mỗi đội chọn mức cược trước khi xem câu hỏi. Đúng → <b>+điểm cược</b>, sai → <b>−điểm cược</b> (ít nhất 2 điểm).</p>
-          <div className="flex flex-col sm:flex-row gap-2">{[0, 1].map(t => (
+          <div className="flex flex-col sm:flex-row gap-2">{(onl ? [me, 1 - me] : [0, 1]).map(t => onl && t !== me ? <OppBox key={t} name={names[t]} blue={!!t} text={ui.bet && ui.bet[t] ? `✅ đã cược ${ui.bet[t]}%` : '💰 đang chọn mức cược…'} /> : (
             <div key={t} className="flex-1 border-4 p-2" style={{ borderColor: COL[t].main, background: COL[t].dark + '44' }} data-bet-panel={t}>
               <p className="font-pixel text-xl leading-none mb-1" style={{ color: COL[t].light }}>{t ? '🔵' : '🔴'} {tName(t)} · {s.score ? s.score[t] : 0} điểm</p>
               {cpu && t === 1
                 ? <p className="font-pixel text-xl text-slate-300 py-2">{ui.bet && ui.bet[1] ? `🤖 Máy cược ${ui.bet[1]}%` : '🤖 Máy đang chọn mức cược…'}</p>
                 : <div className="flex flex-col gap-1">{BETS.map((b, k) => <button key={b} type="button" data-bet={b} data-t={t} disabled={!!(ui.bet && ui.bet[t])} onClick={() => placeBet(t, k)}
                     className={`${BTN} text-left text-xl ${ui.bet && ui.bet[t] === b ? 'bg-yellow-300 text-black' : ui.bet && ui.bet[t] ? 'bg-slate-800 text-slate-500' : 'bg-slate-800 text-white'}`}>
-                    {KEYS[t][k]}· CƯỢC {b}% ({stakeOf(s.score ? s.score[t] : 0, b)} điểm)</button>)}</div>}
+                    {KEYS[onl ? 0 : t][k]}· CƯỢC {b}% ({stakeOf(s.score ? s.score[t] : 0, b)} điểm)</button>)}</div>}
               {ui.bet && ui.bet[t] > 0 && !(cpu && t === 1) && <p className="font-pixel text-lg text-emerald-300">✅ ĐÃ CƯỢC {ui.bet[t]}%</p>}
             </div>))}</div>
         </div>)}
@@ -610,14 +665,14 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
           <p className="text-center text-white font-semibold text-[16px] sm:text-[18px] my-1" lang="en">{plain(q.q)}</p>
           {ui.aim ? (
             <div className="text-center" data-aim>
-              <p className="font-pixel text-2xl leading-none mb-2" style={{ color: COL[aimT].light }}>✅ ĐÚNG! {tName(aimT)} chọn góc sút{canAim ? ` (phím ${KEYS[aimT].slice(0, 3).join(' ')})` : '…'}</p>
+              <p className="font-pixel text-2xl leading-none mb-2" style={{ color: COL[aimT].light }}>✅ ĐÚNG! {tName(aimT)} chọn góc sút{canAim ? ` (phím ${KEYS[onl ? 0 : aimT].slice(0, 3).join(' ')})` : '…'}</p>
               {canAim && <div className="flex gap-2 justify-center">{['⬅ TRÁI', '⬆ GIỮA', 'PHẢI ➡'].map((n, i) => <button key={i} type="button" className={`${BTN} bg-yellow-300 text-black text-2xl`} onClick={() => shoot(aimT, i)} data-corner={i}>{n}</button>)}</div>}
             </div>
           ) : (
-            <div className="flex flex-col sm:flex-row gap-2">{panel(0)}{panel(1)}</div>
+            <div className={`flex flex-col gap-2 ${onl ? '' : 'sm:flex-row'}`}>{panel(me)}{panel(1 - me)}</div>
           )}
         </div>)}
-      <p className="text-center text-[12px] text-slate-400 mt-1">🔴 phím 1 2 3 4 · 🔵 phím 7 8 9 0 · bấm vào đáp án của đội mình cũng được</p>
+      <p className="text-center text-[12px] text-slate-400 mt-1">{onl ? "🌐 Online · bấm vào đáp án hoặc dùng phím 1 2 3 4" : "🔴 phím 1 2 3 4 · 🔵 phím 7 8 9 0 · bấm vào đáp án của đội mình cũng được"}</p>
     </div>
   );
 }

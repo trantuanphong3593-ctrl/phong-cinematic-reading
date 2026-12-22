@@ -24,7 +24,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
   const A = useRef({ phase: 'idle', t0: 0, item: null, parts: [], txt: '', txtT: 0, npc: '', npcT: 0, deadline: 0, gull: null });
   const talk = t => { A.current.npc = t; A.current.npcT = Juice.now(); };   // ông lão câu cá nói
   const [left, setLeft] = useState(0);
-  const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? Juice.now() + D.time * 1000 : 0; setLeft(D.time); };
+  const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? Juice.now() + D.time * 1000 + Juice.clock() : 0; setLeft(D.time); };
 
   const start = m => { runReset(); sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
   const finishTurn = (s, kg, label) => {
@@ -76,7 +76,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
     for (let i = 0; i < 4; i++) { const x = ((now / (30 + i * 8) + i * 90) % 360) - 20, y = 125 + i * 12; g.fillStyle = 'rgba(10,30,70,.6)'; g.fillRect(x, y, 10, 4); g.fillRect(x - 3, y - 1, 3, 6); }
     // thuyền
     const bob = Math.sin(now / 500) * 1.5, by = SEA + 8 + bob;
-    if (!skinDraw(g, gg => cell(gg, SPR.boat, 1, 0, 80, by, 64), { x: 80, y: by })) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
+    if (!skinDraw(g, gg => cell(gg, SPR.boat, 1, 0, 80, by, 64), { x: 80, y: by, dx: -1, gap: 32, up: 14 })) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
     const tip = [TIP[0], TIP[1] + bob];
     // dây câu
     let hx = tip[0] + 40, hy = SEA + 30, cut = false;
