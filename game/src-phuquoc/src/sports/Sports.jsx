@@ -211,7 +211,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const start = op => {   // op: tên môn do chủ phòng gửi (máy khách)
     const remote = typeof op === 'string'; if (nr.current.guest && !remote) return; const sport = remote ? op : sport0; if (remote) setSport(op); emit({ k: 'start', sp: sport });
     clearAll(); try { if (!onl) localStorage.setItem('rq-sport-names', JSON.stringify(names)); localStorage.setItem('rq-arena-level', String(lv)); } catch (e) { /* bỏ qua */ }
-    poolRef.current = shuffle(pool0); Juice.resetRun(['me', 'p2']); Juice.playing(true);
+    poolRef.current = shuffle(pool0); Juice.playing(true, !cpu); Juice.resetRun(['me', 'p2']);
     G.current = { sport, score: [0, 0], floats: [], parts: [], hype: 0.3, winner: -1, over: false,
       // luân lưu
       turn: 0, kicks: [[], []], phase: 'ask', ball: null, keeper: { x: 160, dive: 0, t0: 0 }, net: 0,
@@ -255,7 +255,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     emit({ k: 'q', id: qid, q: { q: q.q, opts: q.opts, ans: q.ans, tag: q.tag }, n: s.qn, tn: s.turn, sc: s.score, ps: s.pos, kk: s.kicks.map(k => k.join('')) });
     s.q = q; s.qid = qid; s.answered = [false, false]; s.right = [false, false]; s.firstRight = -1;
     const fast = s.ev && s.ev.id === 'fast';
-    const T = s.sport === 'pen' ? 15000 : s.sport === 'run' ? 10000 : fast ? 7000 : 12000; s.deadline = performance.now() + T; s.qT = T;
+    const T = (fast ? 0 : Juice.clock()) + (s.sport === 'pen' ? 15000 : s.sport === 'run' ? 10000 : fast ? 7000 : 12000); s.deadline = performance.now() + T; s.qT = T;
     setUi(u => ({ ...u, q, qid, picked: [-1, -1], aim: false, turn: s.turn, score: s.score.slice(), msg: '', final: !!s.final, reveal: false, ev: s.ev ? u.ev : null }));
     if (cpu) cpuThink(qid, fast ? 0.5 : 1);
   };

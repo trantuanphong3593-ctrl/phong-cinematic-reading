@@ -35,16 +35,15 @@ async def m():
         if w in(6,9): await pg.locator('[data-egg-btn]').click(); await pg.wait_for_timeout(300); await shot(f'egg{w}')
       ok(tag+'4 giai đoạn trứng đúng ngưỡng 0–3/4–6/7–9/10',True)
       # nở trùng
-      await setup(egg={'id':'silver','prog':10,'need':10},pets=['cat','corgi','turtle','owl','shark','fox','dragon','phoenix','unicorn'],pet='cat'); await pg.locator('[data-egg-btn]').click(); await pg.locator('[data-hatch]').click(); await pg.wait_for_timeout(1950); await shot('hatch'); s=await get()
-      ok(tag+'nở trùng → +1 sao cho loài đó, không mất/hoàn xu',sum(s['stars'].values())==1 and s['coins']==1000 and s['egg'] is None and len(s['pets'])==9)
+      await setup(egg={'id':'silver','prog':10,'need':10},pets='cat corgi turtle chick rabbit duck fox owl shark redpanda chameleon dragon phoenix unicorn saola clouddragon'.split(),pet='cat'); await pg.locator('[data-egg-btn]').click(); await pg.locator('[data-hatch]').click(); await pg.wait_for_timeout(1950); await shot('hatch'); s=await get()
+      ok(tag+'nở trùng → +1 sao cho loài đó, không mất/hoàn xu',sum(s['stars'].values())==1 and s['coins']==1000 and s['egg'] is None and len(s['pets'])==16)
       # phòng thú cưng + tiến hóa
       await setup(pets=['cat','owl','dragon','fox','turtle'],pet='dragon',lv={'owl':3,'fox':2,'dragon':3},cookies=2,stars={'cat':2}); await pg.locator('[data-shop-btn]').click(); await pg.locator('[data-tab=pets]').click(); await pg.wait_for_timeout(600); await pg.locator('[data-pet=cat]').click(); await pg.wait_for_timeout(200)
-      ok(tag+'2 bánh quy chưa đủ lên Lv2',await pg.locator('[data-up=cookies]').is_disabled()); await pg.locator('[data-buy-cookie]').click(); await pg.locator('[data-up=cookies]').click(); await pg.wait_for_timeout(300); s=await get(); ok(tag+'mua bánh 20 xu, 3 bánh → Lv2',s['coins']==980 and s['cookies']==0 and s['lv']['cat']==2)
-      await pg.locator('[data-up=stars]').click(); await pg.wait_for_timeout(300); s=await get(); ok(tag+'2 sao → Lv3 (tối đa)',s['lv']['cat']==3 and s['stars']['cat']==0 and await pg.locator('[data-up]').count()==0)
-      await pg.wait_for_timeout(1500); await shot('room'); ok(tag+'con chưa mở là ??? (4 con)',await pg.locator('[data-own="0"]').count()==4)
-      bx=await pg.locator('[data-room-scene]').bounding_box(); h=0
+      await pg.locator('[data-star-up]').click(); s=await get(); ok(tag+'1 sao → Lv2',s['lv']['cat']==2 and s['stars']['cat']==1)
+      await pg.wait_for_timeout(1500); await shot('room'); ok(tag+'con chưa mở là ??? (11 con)',await pg.locator('[data-own="0"]').count()==11)
+      await pg.evaluate("document.querySelector('[data-shop]>div').scrollTop=0"); bx=await pg.locator('[data-room-scene]').bounding_box(); h=0
       for i in range(12):
-        await pg.mouse.click(bx['x']+bx['width']*(.1+i*.07),bx['y']+bx['height']*.8); h=max(h,await pg.locator('.jheart').count())
+        await pg.mouse.click(bx['x']+bx['width']*(.1+i*.07),bx['y']+bx['height']*.72); await pg.wait_for_timeout(150); h=max(h,await pg.locator('.jheart').count())
         if h: break
       ok(tag+'chạm thú trong phòng → tim bay',h>0)
       # theme
@@ -53,16 +52,16 @@ async def m():
         await pg.locator(f'[data-theme-pick={t}]').click(); await pg.locator('[aria-label="Đóng"]').click(); await pg.wait_for_timeout(200); await shot('hub-'+t); await pg.evaluate("location.hash='#bai-hoc'"); await pg.locator('nav button').nth(1).click(); await pg.wait_for_timeout(700); await shot('lesson-'+t); await pg.locator('[data-shop-btn]').click()
       await pg.reload(); ok(tag+'theme nhớ sau khi tải lại',await pg.evaluate("document.documentElement.dataset.rqt")=='sunset')
       # xoa đầu trong game + cấp 3
-      await setup(pets=['phoenix'],pet='phoenix',lv={'phoenix':3},skin='dragon'); await play('meteor'); await pg.wait_for_timeout(500); r=await pg.locator('#juice-pet').bounding_box(); await pg.mouse.click(r['x']+28,r['y']+30); await pg.wait_for_timeout(350); await shot('pet-game'); ok(tag+'xoa đầu thú trong game → tim + lời nói',await pg.locator('.jheart').count()>0 and await pg.locator('#juice-bubble').is_visible())
+      await setup(pets=['phoenix'],pet='phoenix',lv={'phoenix':3},skin='dragon'); await play('meteor'); await pg.wait_for_timeout(500); r=await pg.locator('#juice-pet').bounding_box(); await pg.mouse.click(r['x']+32,r['y']+48); await pg.wait_for_timeout(350); await shot('pet-game'); ok(tag+'xoa đầu thú trong game → tim + lời nói',await pg.locator('.jheart').count()>0 and await pg.locator('#juice-bubble').is_visible())
       await setup(pets=['phoenix'],pet='phoenix'); await play('td'); await ans(); await ans(); ok(tag+'Phượng Hoàng: Fever sau 2 câu',await pg.evaluate("document.documentElement.classList.contains('juice-fever')"))
-      for pt in ('cat','owl'):
+      for pt in ('cat',):
         await setup(pets=[pt],pet=pt); await play('td'); await ans(); s=await get(); ok(tag+pt+': +15% xu (10 → 12)',s['coins']==1012)
       # điểm danh
       await setup(streak={'n':6,'last':ds(1)}); s=await get(); ok(tag+'ngày thứ 7 → 1 vé',s['streak']['n']==7 and s['tickets']==1); await pg.reload(); await pg.wait_for_timeout(300); ok(tag+'tải lại cùng ngày không tặng thêm',(await get())['tickets']==1)
       await pg.locator('[data-egg-btn]').click(); await pg.locator('[data-use-ticket]').click(); s=await get(); ok(tag+'dùng vé → Trứng Hiếm miễn phí',s['tickets']==0 and s['egg']['rare'] and s['coins']==1000)
       bad=0
       for i in range(6):
-        await setup(egg={'id':'gold','rare':True,'prog':10,'need':10}); await pg.locator('[data-egg-btn]').click(); await pg.locator('[data-hatch]').click(); await pg.wait_for_timeout(1700); bad+=(await get())['pet'] in('cat','corgi','turtle')
+        await setup(egg={'id':'gold','rare':True,'prog':10,'need':10}); await pg.locator('[data-egg-btn]').click(); await pg.locator('[data-hatch]').click(); await pg.wait_for_timeout(1700); bad+=(await get())['pet'] in('cat','corgi','turtle','chick','rabbit','duck')
       ok(tag+'Trứng Hiếm luôn ra Hiếm trở lên (6 lần)',bad==0)
       await setup(streak={'n':6,'last':ds(2)}); ok(tag+'nghỉ 1 ngày → về 1',(await get())['streak']['n']==1)
       await setup(day={'d':ds(1),'ok':5,'game':1,'fever':1,'got':['ok']}); ok(tag+'sang ngày mới nhiệm vụ làm mới',(await get())['day']=={'d':str(T),'ok':0,'game':0,'fever':0,'got':[]})

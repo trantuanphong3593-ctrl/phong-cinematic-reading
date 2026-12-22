@@ -241,7 +241,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
   const openQuestion = useCallback(given => {
     const s = S.current; if (!s || s.over || (nr.current.guest && !given)) return;
     if (!given && !poolRef.current.length) poolRef.current = shuffle(pool0);
-    const nq = given || poolRef.current.pop(), T = s.ev && s.ev.id === 'fast' ? FAST : Q_TIME;
+    const nq = given || poolRef.current.pop(), T = s.ev && s.ev.id === 'fast' ? FAST : Q_TIME + Juice.clock();
     nq.hidden = null; s.q = nq; s.open = true; s.deadline = Juice.now() + T; s.lock = [0, 0]; s.lastTick = 99;
     s.qid = (s.qid || 0) + 1; emit({ k: 'q', id: s.qid, n: s.n, q: { q: nq.q, opts: nq.opts, ans: nq.ans, tag: nq.tag } });
     if (cpuRef.current.on) { const lv = cpuRef.current.lv; cpuTry(s.qid, rnd(lv.min, lv.max) * (s.ev && s.ev.id === 'fast' ? 0.5 : 1)); }
@@ -292,7 +292,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
       proj: [], parts: [], shakeT: 0, shakeA: 0, flashT: 0, hitT: [0, 0], recoil: [0, 0], cast: [0, 0], beam: null, banner: { txt: 'READY?', t: Juice.now(), col: '#fff' },
       bricks: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]], winner: -1, koT: 0, n: 0, ev: null, betting: false, bet: [0, 0], final: null, sudden: false };
     emit({ k: 'start', m: md });
-    Juice.resetRun(['me', 'p2']); Juice.playing(true); Juice.skinClear(); AFX.clear(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
+    Juice.playing(true, vs !== 'cpu'); Juice.resetRun(['me', 'p2']); Juice.skinClear(); AFX.clear(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
     setHud(HUD0);
     sfx('ready');
     later(1100, () => { S.current.banner = { txt: 'FIGHT!', t: Juice.now(), col: '#ffd166' }; sfx('fight'); });
@@ -463,7 +463,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
         const hit = now - s.hitT[p] < 300, kb = hit ? (p ? 1 : -1) * 4 * (1 - (now - s.hitT[p]) / 300) : 0, dead = s.over && s.winner === 1 - p && now - s.koT > 200;
         const st = { flash: hit && Math.floor(now / 50) % 2 === 0, dead, recoil: now - s.recoil[p] < 160 ? 3 : 0, moving: false,
           pose: dead ? 'ko' : hit ? 'hit' : now - s.cast[p] < 400 ? 'cast' : 'idle' };
-        const dr = gg => (s.mode === 'tank' ? drawTank(gg, posX(p) + kb, p, P_COL[p], st, now) : drawFighter(gg, posX(p) + kb, p, P_COL[p], st, now)); if (p === (nr.current.on ? nr.current.me : 0)) skinDraw(g, dr, { x: posX(p) + kb, y: GROUND - 3, dx: p ? 1 : -1 }); else dr(g);
+        const dr = gg => (s.mode === 'tank' ? drawTank(gg, posX(p) + kb, p, P_COL[p], st, now) : drawFighter(gg, posX(p) + kb, p, P_COL[p], st, now)); if (p === (nr.current.on ? nr.current.me : 0)) skinDraw(g, dr, { x: posX(p) + kb, y: GROUND - 3, dx: p ? 1 : -1, gap: s.mode === 'tank' ? 35 : 24, up: -3 }); else dr(g);
         if (now < s.lock[p] && !s.over) pixText(g, `🔒 ${Math.ceil((s.lock[p] - now) / 1000)}`, posX(p), GROUND - 52, 12, '#c4b5fd');
       });
       // đạn / chưởng
@@ -500,7 +500,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
           if (pr.kind === 'missile') AFX.sprite('boom', { x: tx, y: GROUND + 2, scale: 1.3 });
           else if (pr.kind === 'shell') AFX.sprite('bulletHit', { x: tx, y: GROUND - 12, flip: !pr.p });
           else AFX.sprite('slash', { x: tx, y: GROUND - 6, flip: !!pr.p });
-          dmgRef.current(1 - pr.p, (pr.kind === 'missile' ? 40 : 20) * (pr.mul || 1), pr.kind === 'missile' || pr.mul > 1); afterRef.current(); return false; }
+          dmgRef.current(1 - pr.p, Math.round((pr.kind === 'missile' ? 40 : 20) * (pr.mul || 1) * (pr.p === 0 ? Juice.dmg() : 1)), pr.kind === 'missile' || pr.mul > 1); afterRef.current(); return false; }
         return true;
       });
       // laser tuyệt chiêu
@@ -511,7 +511,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
           const a = Math.min(x0, x1), w = Math.abs(x1 - x0);
           g.fillStyle = P_COL[p].light; g.fillRect(a, y - th - 3, w, (th + 3) * 2); g.fillStyle = '#fff'; g.fillRect(a, y - th / 2, w, th);
           if (Math.random() < 0.8) s.parts.push({ x: a + Math.random() * w, y: y + rnd(-th, th), vx: rnd(-0.5, 0.5), vy: rnd(-1, 1), life: 300, t0: now, col: '#fff', size: 2, g: 0 });
-          if (k > 0.3 && !b.hit) { b.hit = true; dmgRef.current(1 - p, 40 * (b.mul || 1), true); }
+          if (k > 0.3 && !b.hit) { b.hit = true; dmgRef.current(1 - p, Math.round(40 * (b.mul || 1) * (p === 0 ? Juice.dmg() : 1)), true); }
           if (k >= 1) { s.beam = null; afterRef.current(); }
         }
       }

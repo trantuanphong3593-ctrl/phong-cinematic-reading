@@ -9,7 +9,7 @@ const DIFF = [{ life: 1.45, pop: 1.3, lives: 5, gold: 0.22 }, { life: 1, pop: 1,
 export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 'whack' }) {
   const D = byLv(level, DIFF);
   const cvRef = useRef(null);
-  const fresh = () => ({ npc: '', npcT: 0, lives: D.lives, score: 0, end: Juice.now() + TIME, moles: [], parts: [], nextPop: 0, speed: 1, over: false, q: null, hammer: null, needGood: 0 });
+  const fresh = () => ({ npc: '', npcT: 0, lives: D.lives, score: 0, end: Juice.now() + TIME + Juice.clock(), moles: [], parts: [], nextPop: 0, speed: 1, over: false, q: null, hammer: null, needGood: 0 });
   const G = useRef(fresh());
   if (typeof window !== 'undefined' && /[?&]test\b/.test(location.search)) window.__test = G;   // chỉ dùng khi kiểm thử tự động
   const [q, setQ] = useState(null), [hud, setHud] = useState({ lives: D.lives, score: 0, left: 60, over: false, best: false });
@@ -65,7 +65,7 @@ export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 
       g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(m.h.x, m.h.y + 1, 22, 3, 0, 0, Math.PI); g.fill();
     }
     // búa
-    const rn = performance.now(); if (s.hammer && rn - s.hammer.t0 < 250) { const k = (rn - s.hammer.t0) / 250; skinDraw(g, gg => cell(gg, SPR.mole, 3, 2, s.hammer.x + 12, s.hammer.y + 14, 34, { rot: -0.9 + Math.min(1, k * 3) * 0.9 }), { x: s.hammer.x + 12, y: s.hammer.y + 14 }); }
+    const rn = performance.now(); if (s.hammer && rn - s.hammer.t0 < 250) { const k = (rn - s.hammer.t0) / 250; skinDraw(g, gg => cell(gg, SPR.mole, 3, 2, s.hammer.x + 12, s.hammer.y + 14, 34, { rot: -0.9 + Math.min(1, k * 3) * 0.9 }), { x: s.hammer.x + 12, y: s.hammer.y + 14, nf: true }); }
     drawParts(g, s.parts, now);
     hearts(g, s.lives, 6, 1, D.lives);
     drawNpc(g, NPC.farmer, s.npc, s.npcT, now); pixText(g, `⏱ ${left}s`, CW / 2, 7, 14, left <= 10 ? '#ff8a8a' : '#fff'); pixText(g, `⭐ ${s.score}`, CW - 6, 7, 14, '#ffd166', '#000', 'right');

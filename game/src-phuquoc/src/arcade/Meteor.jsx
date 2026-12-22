@@ -198,6 +198,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
     for (let i = s.bombs.length - 1; i >= 0; i--) { const b = s.bombs[i]; if (!s.over) b.y += 0.07 * dt; g.fillStyle = '#ff4d6d'; g.fillRect(b.x - 2, b.y - 2, 4, 4); g.fillStyle = '#fff'; g.fillRect(b.x - 1, b.y - 1, 1, 1);
       if (b.y > 180) s.bombs.splice(i, 1); else if (!s.over && Math.abs(b.x - s.x) < 9 && b.y > 152) { s.bombs.splice(i, 1); burst(s.parts, s.x, 160, 14, ['#ff4d6d', '#ffd166']); hurt('TRÚNG BOM!'); } }
     // phi thuyền
+    drawNpc(g, NPC.captain, s.npc, s.npcT, now);   // vẽ trước phi thuyền
     if (!s.over) skinDraw(g, gg => cell(gg, SPR.shoot, 4, 0, s.x, 172, 24) || (gg.fillStyle = '#ddd', gg.fillRect(s.x - 8, 152, 16, 18)), { x: s.x, y: 172 });
     if (!s.over && Math.random() < 0.6) { g.fillStyle = Math.random() < 0.5 ? '#ffd166' : '#ff7a1a'; g.fillRect(s.x - 1 + rnd(-2, 2), 172, 2, 3); }
     drawParts(g, s.parts, now); g.restore();
@@ -205,7 +206,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
     hearts(g, s.lives, 6, 6, D.lives);
     if (B) bossBar(g, 'PHI THUYỀN MẸ', B.hp, B.max, now, B.hitT);
     else if (!SENT) pixText(g, `BOSS: còn ${Math.max(0, s.toBoss)} câu`, CW - 6, 24, 10, '#c4b5fd', '#000', 'right');
-    drawNpc(g, NPC.captain, s.npc, s.npcT, now); pixText(g, `⭐ ${s.score}`, CW - 6, 11, 14, '#ffd166', '#000', 'right');
+    pixText(g, `⭐ ${s.score}`, CW - 6, 11, 14, '#ffd166', '#000', 'right');
     if (s.msg && now - s.msgT < 1100) pixText(g, s.msg, CW / 2, 90, 18, s.msg[0] === '+' || s.msg[0] === '👑' ? '#7df9ff' : '#ff8a8a');
   });
 

@@ -155,12 +155,13 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
     // sóng xung kích
     if (s.wave) { const k = (now - s.wave.t0) / 600; if (k > 1) s.wave = null; else { g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(s.wave.x, s.wave.y, k * 220, 0, 7); g.stroke(); } }
     // máy bay ta
+    drawNpc(g, NPC.pilot, s.npc, s.npcT, now);   // vẽ trước phi thuyền
     if (!s.over && !(now < s.inv && Math.floor(now / 90) % 2)) skinDraw(g, gg => cell(gg, SPR.shoot, 4, 2, s.x, s.y, 24) || (gg.fillStyle = '#e63946', gg.fillRect(s.x - 8, s.y - 20, 16, 20)), { x: s.x, y: s.y });
     drawParts(g, s.parts, now);
     hearts(g, s.lives, 6, 6, D.lives);
     if (B) bossBar(g, 'PHÁO ĐÀI BAY', B.hp, B.max, now, B.hitT);
     else if (!SPELL) pixText(g, `BOSS: còn ${Math.max(0, s.toBoss)} câu`, CW - 6, 24, 10, '#c4b5fd', '#000', 'right');
-    drawNpc(g, NPC.pilot, s.npc, s.npcT, now); pixText(g, `⭐ ${s.score}`, CW - 6, 11, 14, '#ffd166', '#000', 'right');
+    pixText(g, `⭐ ${s.score}`, CW - 6, 11, 14, '#ffd166', '#000', 'right');
     if (s.msg && now - s.msgT < 1100) pixText(g, s.msg, CW / 2, 40, 18, s.msg[0] === '+' ? '#fff6a0' : '#ff8a8a');
   });
 
