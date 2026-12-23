@@ -38,7 +38,7 @@ async def m():
             for k in range(8):
                 v=await pg.locator('[data-verb]').get_attribute('data-verb'); await pg.locator('[data-basket="%d"]'%(1 if v in REG else 0)).click(); await pg.wait_for_timeout(200)
                 if k==3: await pg.screenshot(path=f'/tmp/t6/grt2-{nm}.png')
-                await pg.wait_for_timeout(1450)
+                await pg.wait_for_timeout(2250)
             ok(nm+' trạm 2 xong', await pg.locator('[data-st="2"]').get_attribute('data-done')=='1')
             await pg.locator('[data-st="3"]').click()
             for k in range(4): await pg.locator(f'[data-flip="{k}"] [data-flip-btn]').click(); await pg.wait_for_timeout(100); await pg.locator(f'[data-flip="{k}"] [data-chk][data-ok="0"]').first.click(); await pg.locator(f'[data-flip="{k}"] [data-chk][data-ok="1"]').click()

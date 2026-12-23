@@ -95,3 +95,20 @@ export const BUGS = [
   { s: ['We', 'was', 'at', 'the', 'park', 'last', 'Sunday.'], w: 1, opts: ['were', 'did', 'are'], why: 'We đi với were, không đi với was.', tip: 'Nhìn chủ ngữ We rồi soi từ đứng cạnh nó!' },
   { s: ['He', 'buyed', 'a', 'new', 'book.'], w: 1, opts: ['bought', 'buyyed', 'buys'], why: 'buy là động từ bất quy tắc: buy → bought.', tip: 'Tìm động từ chính của câu: nó có nằm trong bảng bất quy tắc không?' }
 ];
+/* Trạm 1: các khối của 6 công thức (v/b = động từ thường / to be; + - ?) */
+export const MACH = {
+  'v+': { b: [['S', 'S', 'She'], ['V2', 'V2/ed', 'watched'], ['C', '…', 'TV'], ['T', 'yesterday', 'yesterday.']], e2: 'He went to school yesterday.', vi: 'Hôm qua cô ấy đã xem TV.' },
+  'v-': { b: [['S', 'S', 'She'], ['dnt', "didn't", "didn't"], ['V', 'V nguyên mẫu', 'watch'], ['C', '…', 'TV'], ['T', 'yesterday', 'yesterday.']], e2: "He didn't go to school yesterday.", vi: 'Hôm qua cô ấy đã không xem TV.' },
+  'v?': { b: [['Did', 'Did', 'Did'], ['S', 'S', 'she'], ['V', 'V nguyên mẫu', 'watch'], ['C', '…', 'TV'], ['T', 'yesterday', 'yesterday?']], e2: 'Did he go to school yesterday?', vi: 'Hôm qua cô ấy có xem TV không?' },
+  'b+': { b: [['S', 'S', 'She'], ['be', 'was / were', 'was'], ['C', '…', 'at home'], ['T', 'yesterday', 'yesterday.']], e2: 'They were at home yesterday.', vi: 'Hôm qua cô ấy ở nhà.' },
+  'b-': { b: [['S', 'S', 'She'], ['be', "wasn't / weren't", "wasn't"], ['C', '…', 'at home'], ['T', 'yesterday', 'yesterday.']], e2: "They weren't at home yesterday.", vi: 'Hôm qua cô ấy không ở nhà.' },
+  'b?': { b: [['be', 'Was / Were', 'Was'], ['S', 'S', 'she'], ['C', '…', 'at home'], ['T', 'yesterday', 'yesterday?']], e2: 'Were they at home yesterday?', vi: 'Hôm qua cô ấy có ở nhà không?' }
+};
+/* ---------- Câu tiếng Anh Leo đọc ở Học Viện (nút 🔊). Sửa chữ ở đây thì chạy lại gen-voice.py ---------- */
+export const LEC = {
+  time: 'I cleaned my room.', be1: 'I was at home yesterday.', be2: "They weren't at school last Sunday.", be3: "Were you at the park? – Yes, I was. / No, I wasn't.",
+  v1: 'She watched TV. / He went to school.', v2: "She didn't watch TV.", v3: "Did she watch TV? – Yes, she did. / No, she didn't."
+};
+export const SIGNS = [['yesterday', 'hôm qua', 'yesterday.'], ['last night / week / month / year', 'tối qua, tuần / tháng / năm trước', 'last night, last week, last month, last year.'], ['… ago (2 days ago)', 'cách đây… (2 ngày trước)', 'two days ago.'], ['in + năm quá khứ (in 2020)', 'vào năm 2020', 'in twenty twenty.']];
+export const plain = s => s.replace(/ [\/–] /g, ' '), pair = (a, b) => `${a}, ${b}.`, machText = M => M.b.map(b => b[2]).join(' '), bugText = b => b.s.map((w, k) => (k === b.w ? b.opts[0] : w)).join(' ');
+export const LEO_READS = [...Object.values(LEC).map(plain), ...SIGNS.map(s => s[2]), ...ED.map(e => pair(e.from, e.to)), ...ED.map(e => pair(e.chk, e.opts[0])), ...IRR.map(v => pair(v[0], v[1])), ...SORT.map(v => pair(v[0], v[1])), ...Object.values(MACH).flatMap(M => [machText(M), M.e2]), ...BUGS.map(bugText)].filter((x, i, a) => a.indexOf(x) === i);

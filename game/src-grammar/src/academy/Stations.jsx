@@ -1,9 +1,10 @@
 /* BƯỚC 2: 🎮 4 TRẠM TƯƠNG TÁC. Mỗi trạm là 1 component riêng, xong thì gọi onDone() (thưởng +5 xu, tính 1 lần / học sinh / trạm). */
 import React, { useEffect, useRef, useState } from 'react';
-import { ED, SORT, BUGS } from '../topics/pastSimple.js';
+import { ED, SORT, BUGS, MACH, machText, bugText, pair } from '../topics/pastSimple.js';
 import { Leo } from '../assets.jsx';
 import { Juice } from '../juice/Juice.jsx';
 import { Sound } from '../sound.js';
+import Hear from '../Hear.jsx';
 
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const good = () => { Sound.play('correct'); Juice.correct({ coins: false, quiet: true }); };
@@ -17,14 +18,6 @@ const TIP = {
   S: 'S là chủ ngữ: người hoặc vật làm việc đó. Ở câu hỏi, S đứng SAU Did hoặc was / were.', dnt: 'didn’t = did not. Nó đã mang thì quá khứ, nên động từ phía sau về nguyên mẫu.', Did: 'Câu hỏi thì đưa Did lên đầu. Có Did rồi, động từ không chia nữa.',
   V2: 'V2/ed: có quy tắc thì thêm -ed (watched), bất quy tắc thì dùng cột 2 (went).', V: 'V nguyên mẫu: giữ y như trong từ điển, không -s, không -ed.', C: 'Phần còn lại của câu: nơi chốn, đồ vật, tính chất.', T: 'yesterday là dấu hiệu của Quá khứ đơn, thường đứng cuối câu.',
   be: 'I / he / she / it dùng was. You / we / they dùng were. To be tự phủ định, tự hỏi, không cần did!'
-};
-const MACH = {
-  'v+': { b: [['S', 'S', 'She'], ['V2', 'V2/ed', 'watched'], ['C', '…', 'TV'], ['T', 'yesterday', 'yesterday.']], e2: 'He went to school yesterday.', vi: 'Hôm qua cô ấy đã xem TV.' },
-  'v-': { b: [['S', 'S', 'She'], ['dnt', "didn't", "didn't"], ['V', 'V nguyên mẫu', 'watch'], ['C', '…', 'TV'], ['T', 'yesterday', 'yesterday.']], e2: "He didn't go to school yesterday.", vi: 'Hôm qua cô ấy đã không xem TV.' },
-  'v?': { b: [['Did', 'Did', 'Did'], ['S', 'S', 'she'], ['V', 'V nguyên mẫu', 'watch'], ['C', '…', 'TV'], ['T', 'yesterday', 'yesterday?']], e2: 'Did he go to school yesterday?', vi: 'Hôm qua cô ấy có xem TV không?' },
-  'b+': { b: [['S', 'S', 'She'], ['be', 'was / were', 'was'], ['C', '…', 'at home'], ['T', 'yesterday', 'yesterday.']], e2: 'They were at home yesterday.', vi: 'Hôm qua cô ấy ở nhà.' },
-  'b-': { b: [['S', 'S', 'She'], ['be', "wasn't / weren't", "wasn't"], ['C', '…', 'at home'], ['T', 'yesterday', 'yesterday.']], e2: "They weren't at home yesterday.", vi: 'Hôm qua cô ấy không ở nhà.' },
-  'b?': { b: [['be', 'Was / Were', 'Was'], ['S', 'S', 'she'], ['C', '…', 'at home'], ['T', 'yesterday', 'yesterday?']], e2: 'Were they at home yesterday?', vi: 'Hôm qua cô ấy có ở nhà không?' }
 };
 const IDS = ['S', 'Did', 'dnt', 'be', 'V2', 'V', 'C', 'T'], SHORT = { S: 'S', Did: 'Did', dnt: "didn't", be: 'was / were', V2: 'V2/ed', V: 'V nguyên mẫu', C: '…', T: 'yesterday' };
 function useNarrow() {   // điện thoại dọc: khối công thức xếp 3 ô một hàng cho chữ to, không tràn
@@ -52,7 +45,7 @@ export function Station1({ imgs, onDone }) {
         </div>
         <p className="text-[13px] text-slate-300 text-center">Hàng dưới: khối chưa dùng ở công thức này. Bấm vào khối màu để xem Leo giải thích.</p>
       </div>
-      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><p className="text-[21px] sm:text-[24px] font-bold leading-snug" lang="en">{M.b.map(b => b[2]).join(' ')}</p><p className="text-[16px] text-slate-700">{M.vi}</p><p className="text-[17px] mt-1" lang="en">Thêm ví dụ: <b>{M.e2}</b></p></div>
+      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[21px] sm:text-[24px] font-bold leading-snug" lang="en">{machText(M)}</p><Hear text={machText(M)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p><div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en">{M.e2}</b></p><Hear text={M.e2} /></div></div>
       <Say imgs={imgs} pose={tip ? 0 : 2}>{tip ? <><b>{SHORT[tip]}</b>: {tip === 'be' && sg === '-' ? 'Phủ định chỉ cần thêm not: was not = wasn’t, were not = weren’t. Không dùng didn’t!' : TIP[tip]}</> : `Gạt công tắc để ráp đủ 6 công thức nhé! Đã ráp ${seen.length}/6.`}</Say>
       <p className="text-center font-pixel text-xl text-yellow-300 mt-3" data-seen={seen.length}>⚙️ {seen.length}/6 CÔNG THỨC</p>
     </div>
@@ -63,8 +56,8 @@ export function Station1({ imgs, onDone }) {
 function Sparks() { return <span className="absolute inset-0 pointer-events-none" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} className="hv-spark" style={{ '--a': i * 22.5 + 'deg', background: ['#4ade80', '#86efac', '#fff', '#22c55e'][i % 4] }} />)}</span>; }
 export function Station2({ imgs, onDone }) {
   const [list, setList] = useState(() => shuffle(SORT)), [i, setI] = useState(0), [st, setSt] = useState(null), [shake, setShake] = useState(0), [bas, setBas] = useState([[], []]), T = useRef(null), V = list[i], over = i >= list.length;
-  useEffect(() => () => clearTimeout(T.current), []);
-  const put = r => { if (st === 'ok' || over) return; if (r === V[2]) { good(); setSt('ok'); setBas(b => b.map((x, k) => (k === (r ? 0 : 1) ? [...x, V] : x))); T.current = setTimeout(() => { setSt(null); if (i + 1 === list.length) onDone(); setI(i + 1); }, 1500); } else { bad(); setSt('bad'); setShake(s => s + 1); } };
+  useEffect(() => () => { clearTimeout(T.current); Sound.stopVoice(); }, []);
+  const put = r => { if (st === 'ok' || over) return; if (r === V[2]) { good(); Sound.say('leo', pair(V[0], V[1]), 350); setSt('ok'); setBas(b => b.map((x, k) => (k === (r ? 0 : 1) ? [...x, V] : x))); T.current = setTimeout(() => { setSt(null); if (i + 1 === list.length) onDone(); setI(i + 1); }, 2300); } else { bad(); setSt('bad'); setShake(s => s + 1); } };
   const P = useRef(put); P.current = put;
   useEffect(() => { const k = e => { if (e.repeat || document.querySelector('[role=dialog]')) return; if (e.key === 'ArrowLeft') P.current(1); if (e.key === 'ArrowRight') P.current(0); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const again = () => { setList(shuffle(SORT)); setI(0); setSt(null); setBas([[], []]); Sound.play('click'); };
@@ -82,7 +75,7 @@ export function Station2({ imgs, onDone }) {
 /* ---------- TRẠM 3: lật thẻ quy tắc -ed ---------- */
 function FlipCard({ e, i, onOk }) {
   const [open, setOpen] = useState(false), [opts] = useState(() => shuffle(e.opts)), [bads, setBads] = useState([]), [ok, setOk] = useState(false);
-  const pick = o => { if (ok || bads.includes(o)) return; if (o === e.opts[0]) { good(); setOk(true); onOk(); } else { bad(); setBads(b => [...b, o]); } };
+  const pick = o => { if (ok || bads.includes(o)) return; if (o === e.opts[0]) { good(); Sound.say('leo', pair(e.chk, e.opts[0]), 350); setOk(true); onOk(); } else { bad(); setBads(b => [...b, o]); } };
   return (
     <div data-flip={i} data-open={open ? 1 : 0} className={`border-4 ${ok ? 'border-emerald-300' : 'border-white'} shadow-[5px_5px_0_#000] flex flex-col`}>
       {!open ? <button type="button" onClick={() => { setOpen(true); Sound.play('flip'); }} className="flex-1 min-h-[230px] bg-indigo-900 text-white p-3 text-center hover:bg-indigo-800" data-flip-btn><span className="block font-pixel text-6xl text-yellow-300 leading-none">{'①②③④'[i]}</span><span className="block font-pixel text-3xl leading-none mt-3">{e.t}</span><span className="block text-[15px] text-indigo-200 mt-3">Chạm để lật thẻ</span></button>
@@ -90,7 +83,7 @@ function FlipCard({ e, i, onOk }) {
           <p className="text-[16px] leading-tight"><b>{e.t}</b>: <b className="text-rose-700">{e.r}</b></p><p className="font-pixel text-3xl leading-none mt-1" lang="en">{e.from} → <span className="text-rose-700">{e.to}</span></p><p className="text-[15px] leading-snug mt-1 text-slate-700">{e.why}</p>
           <p className="mt-2 border-t-4 border-slate-900 pt-2 text-[17px]">Viết quá khứ của <b className="font-pixel text-2xl text-indigo-800" lang="en">{e.chk}</b>:</p>
           <div className="grid grid-cols-3 gap-1 mt-1">{opts.map(o => { const b = bads.includes(o), g = ok && o === e.opts[0]; return <button key={o} type="button" lang="en" disabled={ok || b} onClick={() => pick(o)} data-chk data-ok={o === e.opts[0] ? 1 : 0} className={`min-h-[48px] border-4 font-bold text-[16px] ${g ? 'bg-emerald-600 text-white border-emerald-900' : b ? 'bg-rose-200 text-rose-900 border-rose-700 line-through animate-[shake_.35s]' : 'bg-white border-slate-900 hover:bg-amber-200'}`}>{o}</button>; })}</div>
-          {(ok || bads.length > 0) && <p className={`mt-2 text-[15px] leading-snug font-semibold ${ok ? 'text-emerald-800' : 'text-rose-800'}`} role="status">{ok ? `✓ ${e.chk} → ${e.opts[0]}. Chuẩn!` : '🐱 ' + e.bad}</p>}
+          {(ok || bads.length > 0) && <div className="mt-2 flex items-center gap-2">{ok && <Hear text={pair(e.chk, e.opts[0])} />}<p className={`text-[15px] leading-snug font-semibold ${ok ? 'text-emerald-800' : 'text-rose-800'}`} role="status">{ok ? `✓ ${e.chk} → ${e.opts[0]}. Chuẩn!` : '🐱 ' + e.bad}</p></div>}
         </div>}
     </div>
   );
@@ -108,12 +101,12 @@ export function Station3({ imgs, onDone }) {
 function Bug({ b, i, onOk }) {
   const [found, setFound] = useState(false), [fixed, setFixed] = useState(false), [no, setNo] = useState(-1), [opts] = useState(() => shuffle(b.opts)), [bads, setBads] = useState([]), [msg, setMsg] = useState('');
   const word = k => { if (found) return; if (k === b.w) { setFound(true); setNo(-1); setMsg(''); Sound.play('clue'); } else { setNo(-1); requestAnimationFrame(() => setNo(k)); bad(); setMsg(b.tip); } };
-  const fix = o => { if (o === b.opts[0]) { good(); setFixed(true); setMsg(''); onOk(); } else { bad(); setBads(x => [...x, o]); setMsg('Chưa đúng dạng! ' + b.tip); } };
+  const fix = o => { if (o === b.opts[0]) { good(); Sound.say('leo', bugText(b), 350); setFixed(true); setMsg(''); onOk(); } else { bad(); setBads(x => [...x, o]); setMsg('Chưa đúng dạng! ' + b.tip); } };
   return (
     <div className={`border-4 p-3 bg-[#fff4d6] text-slate-900 ${fixed ? 'border-emerald-400' : 'border-white'}`} data-bug={i} data-fixed={fixed ? 1 : 0}>
       <p className="flex flex-wrap items-center gap-y-1" lang="en"><span className="font-pixel text-2xl mr-2 text-indigo-800">{fixed ? '✅' : '🐞'} {i + 1}.</span>{b.s.map((w, k) => <button key={k} type="button" disabled={found} onClick={() => word(k)} data-word={k} className={`px-[5px] min-h-[44px] text-[20px] sm:text-[23px] font-bold border-2 ${found && k === b.w ? (fixed ? 'bg-emerald-600 text-white border-emerald-900' : 'bg-rose-600 text-white border-rose-900 line-through') : no === k ? 'border-rose-500 animate-[shake_.35s]' : 'border-transparent'} ${found ? '' : 'hover:border-slate-900 hover:bg-amber-200'}`}>{fixed && k === b.w ? b.opts[0] : w}</button>)}</p>
       {found && !fixed && <div className="mt-2"><p className="text-[16px]">🎯 Bắt được lỗi rồi! Sửa <b lang="en">{b.s[b.w]}</b> thành:</p><div className="flex flex-wrap gap-2 mt-1">{opts.map(o => <button key={o} type="button" lang="en" disabled={bads.includes(o)} onClick={() => fix(o)} data-fix data-ok={o === b.opts[0] ? 1 : 0} className={`min-h-[48px] px-5 border-4 border-slate-900 font-bold text-[18px] ${bads.includes(o) ? 'bg-rose-200 line-through' : 'bg-white hover:bg-amber-200'}`}>{o}</button>)}</div></div>}
-      {(msg || fixed) && <p className={`mt-2 text-[16px] font-semibold leading-snug ${fixed ? 'text-emerald-800' : 'text-rose-800'}`} role="status">🐱 {fixed ? b.why : msg}</p>}
+      {(msg || fixed) && <div className="mt-2 flex items-center gap-2">{fixed && <Hear text={bugText(b)} />}<p className={`text-[16px] font-semibold leading-snug ${fixed ? 'text-emerald-800' : 'text-rose-800'}`} role="status">🐱 {fixed ? b.why : msg}</p></div>}
     </div>
   );
 }

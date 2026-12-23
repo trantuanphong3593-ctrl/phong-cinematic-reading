@@ -28,19 +28,23 @@ const FX = {
   victory: () => { const m = [[523, 0], [523, 0.12], [523, 0.24], [659, 0.36], [784, 0.6], [659, 0.78], [784, 0.9], [1047, 1.14]]; m.forEach(([f, d], i) => { tone('square', f, 0, i === 7 ? 0.7 : 0.14, 0.11, d); tone('triangle', f / 2, 0, i === 7 ? 0.7 : 0.14, 0.14, d); }); }
 };
 /* Giọng nhân vật: 1 thẻ Audio dùng lại (iPhone chỉ cho phép thẻ đã phát sau 1 lần chạm). Đang nói thì hạ tiếng 8-bit xuống. */
-let au = null, talk = '';
+let au = null, talk = '', cur = '', wait = 0; const subs = new Set(), tell = () => subs.forEach(f => f());
+const SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';   // 0,05 giây im lặng để mở khóa tiếng trên iPhone
 const duck = on => { if (out) out.gain.value = muted ? 0 : on ? 0.13 : 0.4; };
-const hush = () => { talk = ''; duck(false); };
+const hush = () => { if (wait) return; talk = ''; cur = ''; duck(false); tell(); };
+const start = (who, k) => { wait = 0; try { au.src = VOICE[k]; talk = who; duck(true); tell(); const p = au.play(); if (p && p.catch) p.catch(() => { if (au.paused) hush(); }); } catch (e) { hush(); } };
 export const Sound = {
-  /* đọc câu của 1 vai; trả về độ dài (ms), 0 nếu không có giọng hoặc đang tắt tiếng */
-  say(who, text) {
-    const k = who + '|' + text; Sound.stopVoice(); if (muted || !VOICE[k]) return 0;
-    try { if (!au) { au = new Audio(); au.onended = hush; au.onerror = hush; } au.src = VOICE[k]; talk = who; duck(true); const p = au.play(); if (p && p.catch) p.catch(() => { if (au.paused) hush(); }); } catch (e) { hush(); return 0; }
+  /* đọc câu của 1 vai (delay ms: chờ tiếng "đúng rồi" kêu xong); trả về độ dài (ms), 0 nếu không có giọng hoặc đang tắt tiếng */
+  say(who, text, delay = 0) {
+    const k = who + '|' + text; Sound.stopVoice(); if (muted || !VOICE[k]) return 0; const first = !au;
+    if (first) { au = new Audio(); au.onended = hush; au.onerror = hush; } cur = k;
+    if (delay) { if (first) { au.src = SILENT; const p = au.play(); if (p && p.catch) p.catch(() => {}); } wait = setTimeout(() => start(who, k), delay); tell(); } else start(who, k);
     return DUR[k];
   },
+  reading(who, text) { return cur === who + '|' + text; }, onTalk(f) { subs.add(f); return () => { subs.delete(f); }; },
   get talking() { return talk; },
   get muted() { return muted; },
-  setMuted(m) { muted = m; try { localStorage.setItem('rq-muted', m ? '1' : '0'); } catch (e) { /* bỏ qua */ } if (m) Sound.stopVoice(); if (out) out.gain.value = m ? 0 : 0.4; },
+  setMuted(m) { muted = m; try { localStorage.setItem('rq-muted', m ? '1' : '0'); } catch (e) { /* bỏ qua */ } if (m) Sound.stopVoice(); if (out) out.gain.value = m ? 0 : 0.4; tell(); },
   play(n, a) { try { if (ctx() && FX[n]) FX[n](a); } catch (e) { /* bỏ qua */ } },
-  unlock() { ctx(); }, stopVoice() { if (au && !au.paused) au.pause(); hush(); }, stopLoop() {}
+  unlock() { ctx(); }, stopVoice() { clearTimeout(wait); wait = 0; if (au && !au.paused) au.pause(); hush(); }, stopLoop() {}
 };
