@@ -72,7 +72,14 @@ function panel(g, lv, t) {
 export function drawBack({ g, s, t, now }) {
   panel(g, s.lv || 0, t); if (s.bg === 'bridge') { bridge(g, s.lv || 0, t, now); for (let i = 0; i < 9; i++) { const p = (t / 5200 + i / 9) % 1; g.globalAlpha = 0.8 * Math.sin(p * 3.14); R(g, i % 2 ? '#fff' : '#ffe89a', 188 + (i * 29) % 70 + Math.sin(t / 700 + i) * 4, 158 - p * 120, 2, 2); } g.globalAlpha = 1; return; }
   if (s.plaque) {   // tấm bia đá khắc năm xây cầu
-    const x = 236, y = 118; R(g, '#5a6070', x - 2, y - 2, 56, 52); R(g, '#9aa3b5', x, y, 52, 48); R(g, '#c3cad8', x, y, 52, 3); R(g, '#7f8696', x, y + 45, 52, 3); R(g, '#7f8696', x + 8, y + 32, 36, 2); g.font = "26px VT323, monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b3140'; g.fillText('2010', x + 26, y + 18); R(g, '#6b7284', x + 14, y + 37, 24, 2);
+    const x = 266, y = 124, W = 50, H = 38;   // phiến đá khánh thành: hình chữ nhật trên bệ, khắc năm và hình cây cầu (tránh đầu vòm kẻo giống bia mộ)
+    g.globalAlpha = 0.3; R(g, '#0b1020', x - 5, y + 47, W + 9, 4); g.globalAlpha = 1;
+    R(g, '#4a4336', x - 4, y + H, W + 8, 11); R(g, '#a99b7a', x - 3, y + H + 1, W + 6, 9); R(g, '#d0c4a4', x - 3, y + H + 1, W + 6, 2); [9, 24, 39].forEach(k => R(g, '#857657', x + k, y + H + 3, 1, 7));
+    R(g, '#4a4336', x - 1, y - 1, W + 2, H + 2); R(g, '#8f8160', x, y, W, H); R(g, '#c9bd9c', x, y, W, 2); R(g, '#c9bd9c', x, y, 2, H); R(g, '#c8bc9b', x + 4, y + 4, W - 8, H - 8); R(g, '#7a6c4e', x + 4, y + 4, W - 8, 1); R(g, '#7a6c4e', x + 4, y + 4, 1, H - 8); R(g, '#e2d8bc', x + 4, y + H - 5, W - 8, 1);
+    [[1, 1], [W - 3, 1], [1, H - 3], [W - 3, H - 3]].forEach(([a, b]) => R(g, '#e0a52c', x + a, y + b, 2, 2)); [[8, 7, 4], [36, 24, 5], [30, 8, 4]].forEach(([a, b, w]) => R(g, '#b7aa87', x + a, y + b, w, 1));
+    g.font = "24px VT323, monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ece3c9'; g.fillText('2010', x + 26, y + 16); g.fillStyle = '#3a2f20'; g.fillText('2010', x + 25, y + 15);
+    const c = '#6b5c3e', b = y + 26; R(g, c, x + 11, b, 28, 2); [11, 20, 28, 37].forEach(k => R(g, c, x + k, b + 2, 2, 4)); [15, 24, 32].forEach(k => R(g, c, x + k, b + 2, 3, 1));   // cây cầu 3 nhịp khắc nhỏ
+    [[0, 6], [W - 3, 12], [1, 9]].forEach(([a, d], n) => R(g, n % 2 ? '#6f9a3a' : '#55812e', x + a, y + d, 3, 2)); for (let k = 0; k < 13; k++) R(g, k % 3 ? '#7fae3c' : '#5f8f2f', x - 5 + k * 5, y + 49 - (k * 7) % 3, 2, 2 + (k * 7) % 3);
     if (t % 1800 < 300) R(g, '#fff', x + 6 + (t % 1800) / 8, y + 4, 2, 8);
   }
 }
