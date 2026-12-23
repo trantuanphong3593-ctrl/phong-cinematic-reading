@@ -1,6 +1,7 @@
 # Ghép 1 file HTML: JS (React đã gói) + CSS Tailwind + phông VT323 (base64) — không tải gì từ mạng.
 import base64, subprocess, pathlib
 r = lambda c: subprocess.run(c, shell=True, check=True)
+r('''node --input-type=module -e "import {SCENES as S} from './src/topics/pastSimple.js';import {VOICE as V} from './src/voices.js';const m=[];S.forEach(s=>{s.lines.forEach(l=>(l.who==='hero'?['mina','ben']:[l.who]).forEach(w=>m.push(w+'|'+l.en)));(s.asks||[]).forEach(q=>m.push((s.suspect||'leo')+'|'+q.okEn))});m.filter(k=>!V[k]).forEach(k=>console.log('!! thiếu giọng:',k,'-> chạy python3 gen-voice.py'))"''')
 r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --loader:.png=dataurl --loader:.webp=dataurl --outfile=build/app.js --log-level=warning')
 r('npx tailwindcss -c tailwind.config.js -i src/input.css -o build/app.css --minify 2>/dev/null')
 F = '/home/claude/w6/fonts/'

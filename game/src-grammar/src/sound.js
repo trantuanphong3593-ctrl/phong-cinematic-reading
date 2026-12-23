@@ -1,4 +1,5 @@
-/* 🔊 Âm thanh 8-bit tự tổng hợp (Web Audio). Không dùng giọng đọc. Nút tắt tiếng dùng chung rq-muted với các bài đọc. */
+import { VOICE, DUR } from './voices.js';
+/* 🔊 Âm thanh 8-bit tự tổng hợp (Web Audio) + giọng nhân vật thu sẵn (mp3 Kokoro, gen-voice.py). Không dùng giọng máy của trình duyệt. Nút tắt tiếng dùng chung rq-muted với các bài đọc. */
 let ac = null, out = null, nb = null, muted = false; try { muted = localStorage.getItem('rq-muted') === '1'; } catch (e) { /* bỏ qua */ }
 const ctx = () => {
   if (muted) return null; if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
@@ -26,9 +27,20 @@ const FX = {
   done: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(i > 4 ? 'triangle' : 'square', f, 0, i === 6 ? 0.45 : 0.12, 0.13, i * 0.1)),
   victory: () => { const m = [[523, 0], [523, 0.12], [523, 0.24], [659, 0.36], [784, 0.6], [659, 0.78], [784, 0.9], [1047, 1.14]]; m.forEach(([f, d], i) => { tone('square', f, 0, i === 7 ? 0.7 : 0.14, 0.11, d); tone('triangle', f / 2, 0, i === 7 ? 0.7 : 0.14, 0.14, d); }); }
 };
+/* Giọng nhân vật: 1 thẻ Audio dùng lại (iPhone chỉ cho phép thẻ đã phát sau 1 lần chạm). Đang nói thì hạ tiếng 8-bit xuống. */
+let au = null, talk = '';
+const duck = on => { if (out) out.gain.value = muted ? 0 : on ? 0.13 : 0.4; };
+const hush = () => { talk = ''; duck(false); };
 export const Sound = {
+  /* đọc câu của 1 vai; trả về độ dài (ms), 0 nếu không có giọng hoặc đang tắt tiếng */
+  say(who, text) {
+    const k = who + '|' + text; Sound.stopVoice(); if (muted || !VOICE[k]) return 0;
+    try { if (!au) { au = new Audio(); au.onended = hush; au.onerror = hush; } au.src = VOICE[k]; talk = who; duck(true); const p = au.play(); if (p && p.catch) p.catch(() => { if (au.paused) hush(); }); } catch (e) { hush(); return 0; }
+    return DUR[k];
+  },
+  get talking() { return talk; },
   get muted() { return muted; },
-  setMuted(m) { muted = m; try { localStorage.setItem('rq-muted', m ? '1' : '0'); } catch (e) { /* bỏ qua */ } if (out) out.gain.value = m ? 0 : 0.4; },
+  setMuted(m) { muted = m; try { localStorage.setItem('rq-muted', m ? '1' : '0'); } catch (e) { /* bỏ qua */ } if (m) Sound.stopVoice(); if (out) out.gain.value = m ? 0 : 0.4; },
   play(n, a) { try { if (ctx() && FX[n]) FX[n](a); } catch (e) { /* bỏ qua */ } },
-  unlock() { ctx(); }, stopVoice() {}, stopLoop() {}
+  unlock() { ctx(); }, stopVoice() { if (au && !au.paused) au.pause(); hush(); }, stopLoop() {}
 };

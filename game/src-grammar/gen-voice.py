@@ -1,0 +1,21 @@
+"""Giọng nhân vật cho Cốt truyện Grammar: Kokoro (tools/viet.py) + tools/voice-boost.py. Chạy: python3 gen-voice.py  → src/voices.js
+Đọc thẳng lời thoại trong src/topics/pastSimple.js. Sửa lời thoại tiếng Anh thì chạy lại file này rồi build. Khoá = "vai|câu"."""
+import sys, os, json, subprocess, importlib.util
+R = next(p for p in ('/home/claude/phong-cinematic-reading', '../..') if os.path.exists(p + '/tools/viet.py')); sys.path.insert(0, R + '/tools')
+from viet import make, data_url
+sp = importlib.util.spec_from_file_location('vb', R + '/tools/voice-boost.py'); vb = importlib.util.module_from_spec(sp); sp.loader.exec_module(vb)
+# vai: (giọng, tốc độ, hiệu ứng). Leo: nâng tông cho ra chú mèo; Rusty: tiếng rô-bốt (2 bản lệch 12 ms + rung + dội ngắn)
+up = lambda k: f'asetrate=24000*{k},aresample=24000,atempo={1 / k:.4f}'
+CAST = {'mina': ('af_heart', 0.92, ''), 'ben': ('am_puck', 0.92, ''), 'leo': ('bm_fable', 0.95, up(1.13)), 'teacher': ('bm_george', 0.9, ''),
+        'rusty': ('am_michael', 0.88, up(0.94) + ',aecho=0.8:0.75:12:0.55,tremolo=f=42:d=0.35,highpass=f=170')}
+js = subprocess.run(['node', '--input-type=module', '-e', "import {SCENES} from './src/topics/pastSimple.js';const o=[];SCENES.forEach(s=>{s.lines.forEach(l=>(l.who==='hero'?['mina','ben']:[l.who]).forEach(w=>o.push([w,l.en])));(s.asks||[]).forEach(q=>o.push([s.suspect||'leo',q.okEn]))});console.log(JSON.stringify(o))"], capture_output=True, text=True)
+assert js.returncode == 0, js.stderr
+d = '/home/claude/kokoro/grammar'; os.makedirs(d, exist_ok=True); V, D = {}, {}
+for i, (w, t) in enumerate(json.loads(js.stdout)):
+    v, s, fx = CAST[w]; f = f'{d}/{i:02d}-{w}.mp3'; make(f, t.replace('…', '...'), v, s)
+    if fx: g = f[:-4] + '-fx.mp3'; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f, '-af', fx, '-ar', '24000', '-ac', '1', '-b:a', '96k', g], check=True); f = g
+    b = vb.boost(open(f, 'rb').read()); assert vb.TAG in b[:400]; o = f'{d}/{i:02d}.mp3'; open(o, 'wb').write(b)
+    ms = int(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout) * 1000)
+    V[f'{w}|{t}'] = data_url(o); D[f'{w}|{t}'] = ms; print(i, w, ms, t)
+open('src/voices.js', 'w').write('// Tự sinh (gen-voice.py): ' + ', '.join(f'{k} {v[0]}' for k, v in CAST.items()) + '\nexport const VOICE = ' + json.dumps(V, ensure_ascii=False, indent=1) + ';\nexport const DUR = ' + json.dumps(D, ensure_ascii=False) + ';\n')
+print(len(V), 'câu', os.path.getsize('src/voices.js') // 1024, 'KB')

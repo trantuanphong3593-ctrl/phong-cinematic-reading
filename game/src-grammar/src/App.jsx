@@ -2,7 +2,7 @@
    GRAMMAR · PAST SIMPLE — "The Mystery of Yesterday" (23/12/2026)
    Trang ngữ pháp trong Cinematic Reading (menu ngoài: tab ✏️ Grammar). Nội dung: topics/pastSimple.js
    Dùng chung với các bài đọc: ví xu, cửa hàng skin, trứng + thú cưng, Fever, nhiệm vụ ngày (juice/), 2 game của arcade/ và luân lưu của sports/.
-   KHÔNG dùng giọng đọc (TTS). Mỗi tab là 1 component, chỉ tab đang mở mới chạy (rời tab là gỡ vòng vẽ + phím).
+   Giọng nhân vật ở Cốt truyện là mp3 thu sẵn, KHÔNG dùng Web Speech API. Mỗi tab là 1 component, chỉ tab đang mở mới chạy (rời tab là gỡ vòng vẽ + phím).
    ===================================================================== */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -46,7 +46,7 @@ function App() {
         <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto" aria-label="Chọn phần">{TABS.map(([k, n, ic, t]) => <button key={k} type="button" aria-pressed={tab === k} data-tab={k} onClick={() => go(k)} aria-label={`${n} ${t}`} className={`font-pixel text-lg xl:text-xl 2xl:text-2xl min-h-[44px] px-2 2xl:px-3 leading-tight ${tab === k ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-200 hover:text-white'}`}>{n} {ic}<span className="hidden md:inline"> {t}</span></button>)}</nav>
         <JuiceHeader />
         <button type="button" className={icon} onClick={() => { Sound.play('click'); setModal(true); }} aria-label="Cài đặt ảnh" data-assets-btn>🖼️<span className="hidden 2xl:inline ml-1">Cài đặt ảnh</span></button>
-        <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật tiếng game' : 'Tắt tiếng game'} onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
+        <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
       </header>
       <p className="md:hidden text-center font-pixel text-xl text-yellow-300 pt-2 leading-none">{TABS.find(t => t[0] === tab)[3].toUpperCase()}</p>
       <main className="mx-auto max-w-6xl pb-8">
