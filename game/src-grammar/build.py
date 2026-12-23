@@ -1,8 +1,15 @@
 # Ghép 1 file HTML: JS (React đã gói) + CSS Tailwind + phông VT323 (base64) — không tải gì từ mạng.
 import base64, subprocess, pathlib
 r = lambda c: subprocess.run(c, shell=True, check=True)
-r('''node --input-type=module -e "import {SCENES as S,LEO_READS as L} from './src/topics/pastSimple.js';import {VOICE as V} from './src/voices.js';const m=[];S.forEach(s=>{s.lines.forEach(l=>(l.who==='hero'?['mina','ben']:[l.who]).forEach(w=>m.push(w+'|'+l.en)));(s.asks||[]).forEach(q=>m.push((s.suspect||'leo')+'|'+q.okEn))});L.forEach(t=>m.push('leo|'+t));m.filter(k=>!V[k]).forEach(k=>console.log('!! thiếu giọng:',k,'-> chạy python3 gen-voice.py'))"''')
-r('npx esbuild src/App.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --loader:.png=dataurl --loader:.webp=dataurl --outfile=build/app.js --log-level=warning')
+import sys
+TOPICS = {'past': ('grammar-past-simple', 'Past Simple - The Mystery of Yesterday · Grammar'), 'cond': ('grammar-conditionals', 'Conditional Sentences - The IF-Machine · Grammar')}
+# python3 build.py          → dựng mọi chủ điểm;  python3 build.py cond → chỉ 1 chủ điểm (tên thư mục trong src/topics)
+if len(sys.argv) < 2:
+    for t in TOPICS: r(f'python3 build.py {t}')
+    sys.exit()
+TP = sys.argv[1]; NAME, TITLE = TOPICS[TP]
+r(f'''node --no-warnings --input-type=module -e "import * as T from './src/topics/{TP}/data.js';import {{VOICE as V}} from './src/topics/{TP}/voices.js';import {{voiceLines}} from './src/voice-lines.js';voiceLines(T).map(x=>x.join('|')).filter(k=>!V[k]).forEach(k=>console.log('!! thiếu giọng:',k,'-> python3 gen-voice.py {TP}'))"''')
+r(f'npx esbuild src/App.jsx --alias:@topic=./src/topics/{TP} --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV=\\"production\\" --loader:.png=dataurl --loader:.webp=dataurl --outfile=build/app.js --log-level=warning')
 r('npx tailwindcss -c tailwind.config.js -i src/input.css -o build/app.css --minify 2>/dev/null')
 F = '/home/claude/w6/fonts/'
 ranges = {
@@ -17,7 +24,7 @@ html = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Past Simple - The Mystery of Yesterday · Grammar</title>
+<title>{TITLE}</title>
 <!-- Phông VT323 (SIL Open Font License). React 18 (MIT) và Tailwind CSS (MIT) đã gói sẵn trong file. Mã nguồn: game/src-grammar/ -->
 <style>{font}{css}</style>
 </head>
@@ -27,11 +34,11 @@ html = f'''<!DOCTYPE html>
 </body>
 </html>
 '''
-pathlib.Path('build/grammar-past-simple.html').write_text(html)
+pathlib.Path(f'build/{NAME}.html').write_text(html)
 print('OK', len(html)//1024, 'KB')
 
 # Smart TV (12/2026): hạ chuẩn JS cho TV đời cũ + chế độ TV — xem tools/tv-compat.py
 import os as _o, subprocess as _s, glob as _g
 for _t in ['../../tools/tv-compat.py', '/home/claude/phong-cinematic-reading/tools/tv-compat.py']:
     if _o.path.exists(_t):
-        _s.run(['python3', _t] + ['build/grammar-past-simple.html']); break
+        _s.run(['python3', _t] + [f'build/{NAME}.html']); break

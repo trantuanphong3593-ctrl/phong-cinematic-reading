@@ -1,16 +1,9 @@
-/* BƯỚC 2: 🎮 4 TRẠM TƯƠNG TÁC. Mỗi trạm là 1 component riêng, xong thì gọi onDone() (thưởng +5 xu, tính 1 lần / học sinh / trạm). */
+/* 4 trạm Past Simple. Mỗi trạm 1 component riêng, xong thì gọi onDone() (thưởng +5 xu, 1 lần / học sinh / trạm). */
 import React, { useEffect, useRef, useState } from 'react';
-import { ED, SORT, BUGS, MACH, machText, bugText, pair } from '../topics/pastSimple.js';
-import { Leo } from '../assets.jsx';
-import { Juice } from '../juice/Juice.jsx';
-import { Sound } from '../sound.js';
-import Hear from '../Hear.jsx';
-
-const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const good = () => { Sound.play('correct'); Juice.correct({ coins: false, quiet: true }); };
-const bad = () => { Sound.play('wrong'); Juice.miss(); };
-const Say = ({ imgs, pose = 0, tone = '', children }) => <div className="flex items-end gap-3 mt-4" role="status"><Leo img={imgs.leoDetectiveSprite} pose={pose} h={88} className="shrink-0" /><p className={`flex-1 border-4 border-slate-900 shadow-[0_0_0_3px_#fff] p-3 text-[17px] leading-snug text-slate-900 ${tone === 'ok' ? 'bg-emerald-200' : tone === 'bad' ? 'bg-rose-200' : 'bg-white'}`} data-say={tone || 'info'}>{children}</p></div>;
-const Again = ({ onClick, children = '↻ Làm lại' }) => <button type="button" onClick={onClick} className="font-pixel text-2xl min-h-[48px] px-5 bg-indigo-900 text-white shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">{children}</button>;
+import { ED, SORT, BUGS, MACH, machText, bugText, pair } from './data.js';
+import { shuffle, good, bad, Say, Again, Sparks, useNarrow } from '../../academy/kit.jsx';
+import { Sound } from '../../sound.js';
+import Hear from '../../Hear.jsx';
 
 /* ---------- TRẠM 1: máy lắp ghép công thức ---------- */
 const COL = { S: '#38bdf8', dnt: '#ef4444', Did: '#a855f7', be: '#f59e0b', V2: '#22c55e', V: '#facc15', C: '#94a3b8', T: '#fb7185' };
@@ -20,10 +13,6 @@ const TIP = {
   be: 'I / he / she / it dùng was. You / we / they dùng were. To be tự phủ định, tự hỏi, không cần did!'
 };
 const IDS = ['S', 'Did', 'dnt', 'be', 'V2', 'V', 'C', 'T'], SHORT = { S: 'S', Did: 'Did', dnt: "didn't", be: 'was / were', V2: 'V2/ed', V: 'V nguyên mẫu', C: '…', T: 'yesterday' };
-function useNarrow() {   // điện thoại dọc: khối công thức xếp 3 ô một hàng cho chữ to, không tràn
-  const [n, setN] = useState(() => innerWidth < 600);
-  useEffect(() => { const f = () => setN(innerWidth < 600); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return n;
-}
 export function Station1({ imgs, onDone }) {
   const [kind, setKind] = useState('v'), [sg, setSg] = useState('+'), [tip, setTip] = useState(null), [seen, setSeen] = useState(['v+']), k = kind + sg, M = MACH[k], done = useRef(false), nar = useNarrow();
   const change = (a, b) => { if (a === kind && b === sg) return; setKind(a); setSg(b); setTip(null); Sound.play('slide'); setSeen(s => (s.includes(a + b) ? s : [...s, a + b])); };
@@ -53,7 +42,6 @@ export function Station1({ imgs, onDone }) {
 }
 
 /* ---------- TRẠM 2: phân loại động từ ---------- */
-function Sparks() { return <span className="absolute inset-0 pointer-events-none" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} className="hv-spark" style={{ '--a': i * 22.5 + 'deg', background: ['#4ade80', '#86efac', '#fff', '#22c55e'][i % 4] }} />)}</span>; }
 export function Station2({ imgs, onDone }) {
   const [list, setList] = useState(() => shuffle(SORT)), [i, setI] = useState(0), [st, setSt] = useState(null), [shake, setShake] = useState(0), [bas, setBas] = useState([[], []]), T = useRef(null), V = list[i], over = i >= list.length;
   useEffect(() => () => { clearTimeout(T.current); Sound.stopVoice(); }, []);
@@ -118,3 +106,4 @@ export function Station4({ imgs, onDone }) {
       <Say imgs={imgs} pose={n === 4 ? 1 : 2} tone={n === 4 ? 'ok' : ''}>{n === 4 ? 'Sạch bóng lỗi! Bốn lỗi này rất hay gặp trong bài kiểm tra, nhớ nhé.' : `Kính lúp sẵn sàng! Đã bắt ${n}/4 lỗi.`}</Say>{n === 4 && <div className="text-center mt-4"><Again onClick={() => { setN(0); setR(r + 1); Sound.play('click'); }} /></div>}</div>
   );
 }
+export const STATIONS = [[Station1, '⚙️', 'Máy lắp ghép'], [Station2, '🧺', 'Phân loại'], [Station3, '🃏', 'Thẻ đuôi -ed'], [Station4, '🐞', 'Bắt lỗi']];

@@ -1,4 +1,4 @@
-import { VOICE, DUR } from './voices.js';
+import { VOICE, DUR } from '@topic/voices.js';
 /* 🔊 Âm thanh 8-bit tự tổng hợp (Web Audio) + giọng nhân vật thu sẵn (mp3 Kokoro, gen-voice.py). Không dùng giọng máy của trình duyệt. Nút tắt tiếng dùng chung rq-muted với các bài đọc. */
 let ac = null, out = null, nb = null, muted = false; try { muted = localStorage.getItem('rq-muted') === '1'; } catch (e) { /* bỏ qua */ }
 const ctx = () => {
@@ -12,6 +12,7 @@ const noise = (dur, freq, vol, at = 0) => { const t = ac.currentTime + at, s = a
 const FX = {
   blip: (p = 0) => tone('square', 420 + p * 90, 0, 0.03, 0.045),              // gõ chữ thoại RPG
   click: () => tone('square', 660, 990, 0.07, 0.14),
+  zap: () => { [0, 0.05, 0.11].forEach((d, i) => { tone('sawtooth', 1200 + i * 500, 180, 0.07, 0.07, d); noise(0.05, 3200, 0.2, d); }); tone('square', 660, 1320, 0.16, 0.1, 0.17); },   // nối mạch điện
   pop: () => tone('triangle', 900, 1400, 0.06, 0.18),
   flip: () => { noise(0.09, 2600, 0.22); tone('triangle', 330, 880, 0.12, 0.14); },   // lật thẻ
   step: () => { [392, 523, 659].forEach((f, i) => tone('square', f, 0, 0.09, 0.1, i * 0.07)); },   // chuyển bước

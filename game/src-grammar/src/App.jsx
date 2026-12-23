@@ -1,12 +1,12 @@
 /* =====================================================================
-   GRAMMAR · PAST SIMPLE — "The Mystery of Yesterday" (23/12/2026)
-   Trang ngữ pháp trong Cinematic Reading (menu ngoài: tab ✏️ Grammar). Nội dung: topics/pastSimple.js
+   GRAMMAR — khung chung cho mọi chủ điểm ngữ pháp (23/12/2026)
+   Trang ngữ pháp trong Cinematic Reading (menu ngoài: tab ✏️ Grammar). Mỗi chủ điểm 1 thư mục src/topics/<tên>: data.js (chữ, câu hỏi), look.jsx (ảnh, cảnh), cards.jsx (4 thẻ), stations.jsx (4 trạm), voices.js. build.py đổi @topic theo chủ điểm
    Dùng chung với các bài đọc: ví xu, cửa hàng skin, trứng + thú cưng, Fever, nhiệm vụ ngày (juice/), 2 game của arcade/ và luân lưu của sports/.
    Giọng nhân vật ở Cốt truyện là mp3 thu sẵn, KHÔNG dùng Web Speech API. Mỗi tab là 1 component, chỉ tab đang mở mới chạy (rời tab là gỡ vòng vẽ + phím).
    ===================================================================== */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { TOPIC, BANK } from './topics/pastSimple.js';
+import { TOPIC, BANK, UI } from '@topic/data.js';
 import { DEFAULT_ASSETS, AssetModal, useImages } from './assets.jsx';
 import { Sound } from './sound.js';
 import { getP, setP } from './progress.js';
@@ -17,8 +17,8 @@ import Quiz from './Quiz.jsx';
 import Hub from './arcade/Hub.jsx';
 import Sports from './sports/Sports.jsx';
 
-const TABS = [['story', '1.', '🕵️', 'Cốt Truyện'], ['academy', '2.', '📚', 'Học Viện Ngữ Pháp'], ['quiz', '3.', '⚔️', 'Luyện Tập Phá Án'], ['arcade', '4.', '🕹️', 'Khu Vui Chơi']];
-const HASH = { story: '#cot-truyen', academy: '#hoc-vien', quiz: '#pha-an', arcade: '#khu-vui-choi' };
+const TABS = [['story', '1.', UI.story, 'Cốt Truyện'], ['academy', '2.', '📚', 'Học Viện Ngữ Pháp'], ['quiz', '3.', ...UI.quiz], ['arcade', '4.', '🕹️', 'Khu Vui Chơi']];
+const HASH = { story: '#cot-truyen', academy: '#hoc-vien', quiz: '#luyen-tap', arcade: '#khu-vui-choi' };
 const NOVOC = {};
 function ArcadeTab() {
   const [pen, setPen] = useState(false), qs = useMemo(() => BANK, []);
@@ -29,7 +29,7 @@ function ArcadeTab() {
       <p className="text-[14px] text-white mt-1 flex-1">Đá luân lưu 11m: hai đội thay phiên trả lời. Đúng thì được chọn góc sút Trái, Giữa hoặc Phải. Có thể đấu với máy.</p>
       <button type="button" className="font-pixel text-2xl mt-3 min-h-[48px] bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff]" data-play="pen" onClick={() => { Sound.play('click'); setPen(true); }}>▶ CHƠI NGAY</button>
     </div>);
-  return <Hub lessonId={TOPIC.id} questions={qs} vocab={NOVOC} Sound={Sound} only={['meteor', 'whack']} extra={card} title="🕹️ KHU VUI CHƠI & ĐẤU TRƯỜNG" note="Cùng bộ câu hỏi Past Simple · điểm cao lưu trên máy này" />;
+  return <Hub lessonId={TOPIC.id} questions={qs} vocab={NOVOC} Sound={Sound} only={['meteor', 'whack']} extra={card} title="🕹️ KHU VUI CHƠI & ĐẤU TRƯỜNG" note={UI.hubNote} />;
 }
 function App() {
   const [tab, setTab] = useState(() => TABS.map(t => t[0]).find(k => HASH[k] === location.hash) || 'story'), [assets, setAssets] = useState(DEFAULT_ASSETS), [modal, setModal] = useState(false), [muted, setMuted] = useState(Sound.muted), [P, setPr] = useState(() => getP(TOPIC.id));

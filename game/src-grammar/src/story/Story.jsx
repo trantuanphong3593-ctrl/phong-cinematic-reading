@@ -1,12 +1,13 @@
-/* 1. 🕵️ CỐT TRUYỆN — canvas 320x180 phóng to (pixelated) + hộp thoại RPG chữ chạy, song ngữ. 5 cảnh trong topics/pastSimple.js */
+/* 1. 🕵️ CỐT TRUYỆN — canvas 320x180 phóng to (pixelated) + hộp thoại RPG chữ chạy, song ngữ. 5 cảnh trong topics/<chủ điểm>/data.js; đồ vật, vai phụ vẽ ở look.jsx */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { SCENES, TOPIC } from '../topics/pastSimple.js';
-import { DEFAULT_ASSETS, cellsOf, LEO_N, HERO_N, drawLeo, drawHero, drawRusty, drawTeacher, drawCup, drawClass, drawHall } from '../assets.jsx';
+import { SCENES, TOPIC, UI } from '@topic/data.js';
+import * as LOOK from '@topic/look.jsx';
+import { cellsOf, LEO_N, HERO_N } from '../assets.jsx';
+import { drawHero } from '../draw.js';
 import { Juice, canvasSpot } from '../juice/Juice.jsx';
 import { Sound } from '../sound.js';
 
-const W = 320, H = 180, FLOOR = 172;
-const WHO = { leo: ['🐱 Thám tử Leo', '#ffb65c'], rusty: ['🤖 Rusty', '#9fd8ff'], teacher: ['👨‍🏫 Thầy giáo', '#c6f0a0'] };
+const { WHO, BG, drawLeo, drawBack, drawFront } = LOOK, W = 320, H = 180, FLOOR = 172;
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const BTN = 'font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 leading-none shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5 disabled:opacity-40';
@@ -22,8 +23,7 @@ function Stage({ st, imgs, onTap }) {
   useEffect(() => { if (S.current.key !== st.key) { t0.current = 0; parts.current = []; } S.current = st; }, [st]);
   useEffect(() => {
     const g = cv.current.getContext('2d'); let raf, base = 0, last = 0, nextFw = 0; g.imageSmoothingEnabled = false;
-    const bgOf = k => { const im = I.current[k === 'hall' ? 'hallwayBg' : 'classroomBg']; if (!im) { (k === 'hall' ? drawHall : drawClass)(g); return; } const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
-    const spot = () => { const b = I.current.classroomBg; return b && b.src === DEFAULT_ASSETS.classroomBg ? [297, 30] : [274, 66]; };   // chỗ để cúp: nóc tủ sách (ảnh mặc định) hoặc kệ tường (tranh tự vẽ)
+    const bgOf = k => { const [key, own] = BG[k], im = I.current[key]; if (!im) { own(g); return; } const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
     const f = now => {
       raf = requestAnimationFrame(f); if (now - last < 30) return; last = now; if (!base) base = now; if (!t0.current) t0.current = now;
       const s = S.current, t = now - base, a = Math.min(1, (now - t0.current) / 500), im = I.current, hop = k => (s.happy ? Math.round(Math.abs(Math.sin(t / 130 + k)) * -5) : 0), tk = Sound.talking, br = (k, w) => (w && w === tk ? -Math.round(Math.abs(Math.sin(t / 95)) * 3) : Math.round(Math.sin(t / 420 + k)));   // ai đang nói thì nhún theo lời
@@ -31,15 +31,14 @@ function Stage({ st, imgs, onTap }) {
       if (s.pickStage) {   // màn chọn bạn đồng hành
         g.fillStyle = 'rgba(16,12,40,.45)'; g.fillRect(0, 0, W, H);
         ['mina', 'ben'].forEach((h, i) => { const on = s.hero === h, x = i ? 238 : 82; g.fillStyle = on ? 'rgba(255,214,90,.95)' : 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x, FLOOR - 1, 30, 6, 0, 0, 7); g.fill(); sprite(g, im.heroSprite, HERO_N, i * 2 + (on ? 1 : 0), x, FLOOR + (on ? Math.round(Math.abs(Math.sin(t / 160)) * -4) : 0), 92, () => drawHero(g, x, FLOOR, !!i, on)); });
-        sprite(g, im.leoDetectiveSprite, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), 84, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
+        sprite(g, im.leo, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), 84, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
       }
-      if (s.shelf) { const [x, y] = spot(); g.globalAlpha = 0.28 + 0.12 * Math.sin(t / 300); g.fillStyle = '#fff3a8'; g.beginPath(); g.moveTo(x - 8, 0); g.lineTo(x + 8, 0); g.lineTo(x + 26, y); g.lineTo(x - 26, y); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.setLineDash([3, 3]); g.lineDashOffset = -t / 90; g.lineWidth = 1; g.strokeRect(x - 9.5, y - 22.5, 19, 20); g.setLineDash([]); g.fillStyle = '#ff4d5e'; g.fillRect(x - 1, y - 17, 3, 8); g.fillRect(x - 1, y - 7, 3, 3); }
-      if (s.clue === 'mop') { g.globalAlpha = 0.5 + 0.2 * Math.sin(t / 350); g.fillStyle = '#9fe0ff'; [[214, 158, 26], [252, 166, 18], [186, 167, 14]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r, 4, 0, 0, 7); g.fill(); }); g.globalAlpha = 1; const kx = 290, ky = 160 + br(1); g.fillStyle = '#ffd23f'; g.fillRect(kx, ky, 12, 3); g.fillRect(kx + 8, ky + 3, 2, 4); g.fillRect(kx + 11, ky + 3, 2, 3); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(kx - 7, ky - 2, 6, 7); if (t % 900 < 160) { g.fillStyle = '#fff'; g.fillRect(kx - 9, ky - 5, 1, 5); g.fillRect(kx - 11, ky - 3, 5, 1); } }
-      if (s.clue === 'steps') { const n = Math.min(7, Math.floor((now - t0.current) / 260)); for (let i = 0; i < n; i++) { const x = 150 + i * 23, y = 156 + (i % 2) * 11; g.fillStyle = 'rgba(40,18,34,.7)'; g.fillRect(x, y, 9, 5); g.fillRect(x + 10, y, 4, 5); } }
+      drawBack({ g, s, t, now, t0: t0.current, imgs: im, br });
       const e = 1 - Math.pow(1 - a, 3), lx = Math.round(-40 + (s.suspect ? 92 : 112) * e), hx = Math.round(-90 + (s.suspect ? 226 : 252) * e);
-      sprite(g, im.leoDetectiveSprite, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), 78, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
-      const ben = s.hero === 'ben'; sprite(g, im.heroSprite, HERO_N, (ben ? 2 : 0) + (s.happy ? 1 : 0), hx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90 + 1)) * -4) : s.happy ? hop(1.5) : br(2, s.hero)), 80, () => drawHero(g, hx, FLOOR, ben, s.happy));
-      const sx = Math.round(W + 40 - 90 * e); if (s.suspect === 'rusty') { g.save(); g.translate(sx, FLOOR); g.scale(1.15, 1.15); drawRusty(g, 0, 0, t, tk === 'rusty'); g.restore(); } if (s.suspect === 'teacher') drawTeacher(g, sx, FLOOR + br(1, 'teacher'), t, s.cup); else if (s.cup) drawCup(g, spot()[0], spot()[1] - 2, t);
+      sprite(g, im.leo, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), 78, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
+      const ben = s.hero === 'ben', hero = () => { sprite(g, im.heroSprite, HERO_N, (ben ? 2 : 0) + (s.happy ? 1 : 0), hx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90 + 1)) * -4) : s.happy ? hop(1.5) : br(2, s.hero)), 80, () => drawHero(g, hx, FLOOR, ben, s.happy)); };
+      if (LOOK.moveHero) LOOK.moveHero({ g, s, t, now, x: hx, y: FLOOR, draw: hero }); else hero();
+      drawFront({ g, s, t, now, t0: t0.current, e, imgs: im, br, talk: tk });
       if (s.fire && !reduce) {   // pháo hoa 8-bit
         if (now > nextFw) { nextFw = now + 520; const x = 40 + Math.random() * 240, y = 22 + Math.random() * 50, c = ['#ffd23f', '#ff5c8a', '#6ff0ff', '#8af0a0', '#ff9d3c'][Math.floor(Math.random() * 5)]; for (let i = 0; i < 26; i++) { const an = i / 26 * 6.28, v = 0.6 + Math.random() * 1.1; parts.current.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, c, l: 34 }); } Sound.play('firework'); }
         parts.current = parts.current.filter(p => p.l-- > 0); parts.current.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.025; g.fillStyle = p.l < 8 && p.l % 2 ? '#fff' : p.c; g.fillRect(p.x | 0, p.y | 0, 2, 2); });
@@ -47,7 +46,7 @@ function Stage({ st, imgs, onTap }) {
     };
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
   }, []);
-  return <canvas ref={cv} width={W} height={H} onPointerDown={e => { if (!onTap) return; const r = cv.current.getBoundingClientRect(); onTap((e.clientX - r.left) / r.width); }} className="w-full block pixelated" style={{ aspectRatio: '16 / 9' }} role="img" aria-label="Tranh cảnh điều tra của Thám tử Leo" data-stage={st.key} data-cv />;
+  return <canvas ref={cv} width={W} height={H} onPointerDown={e => { if (!onTap) return; const r = cv.current.getBoundingClientRect(); onTap((e.clientX - r.left) / r.width); }} className="w-full block pixelated" style={{ aspectRatio: '16 / 9' }} role="img" aria-label="Tranh cảnh câu chuyện của Mèo Leo" data-stage={st.key} data-cv />;
 }
 
 /* Hộp thoại RPG: chữ chạy; bấm lần 1 hiện hết, lần 2 sang câu sau */
@@ -69,18 +68,22 @@ function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, children 
 }
 
 function Ask({ q, onOk }) {
-  const [opts] = useState(() => shuffle(q.options)), [bad, setBad] = useState([]), [ok, setOk] = useState(false);
+  const [opts] = useState(() => shuffle(q.options)), [bad, setBad] = useState([]), [ok, setOk] = useState(false), B = q.bug, [found, setFound] = useState(!B), [no, setNo] = useState(-1);   // bug: phải bấm trúng chỗ sai trong câu rồi mới chọn cách sửa
+  const word = k => { if (found) return; if (k === B.w) { setFound(true); setNo(-1); Sound.play('clue'); } else { setNo(-1); requestAnimationFrame(() => setNo(k)); Sound.play('wrong'); Juice.miss(); } };
   const pick = o => {
-    if (ok || bad.includes(o)) return; const cv = document.querySelector('[data-cv]');
+    if (ok || !found || !o || bad.includes(o)) return; const cv = document.querySelector('[data-cv]');
     if (o === q.answer) { setOk(true); Sound.play('correct'); Juice.correct({ at: cv ? canvasSpot(cv, 200, 60) : undefined }); onOk('good'); } else { setBad(b => [...b, o]); Sound.play('wrong'); Juice.wrong(); onOk('bad'); }
   };
   const P = useRef(pick); P.current = pick;
   useEffect(() => { const k = e => { const i = '123'.indexOf(e.key); if (i >= 0 && !e.repeat && !/INPUT/.test(e.target.tagName) && !document.querySelector('[role=dialog]')) P.current(opts[i]); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [opts]);
   return (
     <div className="bg-[#14235c] border-4 border-white p-3 sm:p-4" style={{ boxShadow: 'inset 0 0 0 3px #0a1238' }} data-ask>
-      <p className="font-pixel text-2xl text-yellow-300 leading-none">🔎 MANH MỐI: chọn dạng đúng</p>
-      <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-2" lang="en">{q.en}</p>
-      <div className="grid sm:grid-cols-3 gap-2 mt-3">{opts.map((o, i) => { const g = ok && o === q.answer, b = bad.includes(o); return <button key={o} type="button" lang="en" disabled={ok || b} onClick={() => pick(o)} data-opt data-ok={o === q.answer ? 1 : 0} className={`min-h-[52px] px-3 py-2 border-4 text-[18px] font-semibold text-left ${g ? 'bg-emerald-600 border-emerald-200 text-white' : b ? 'bg-rose-900 border-rose-400 text-rose-100 line-through animate-[shake_.35s]' : 'bg-slate-900 border-slate-300 text-white hover:border-yellow-300'}`}><span className="font-pixel text-yellow-300 mr-2">{i + 1}</span>{g ? '✓ ' : b ? '✗ ' : ''}{o}</button>; })}</div>
+      <p className="font-pixel text-2xl text-yellow-300 leading-none">{q.ask || UI.ask}</p>
+      {!B ? <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-2" lang="en">{q.en}</p>
+        : <p className="flex flex-wrap items-center gap-y-1 mt-2 text-white" lang="en">{B.s.map((w, k) => <button key={k} type="button" disabled={found} onClick={() => word(k)} data-word={k} data-wrong={k === B.w ? 1 : 0} className={`px-[6px] min-h-[44px] text-[20px] sm:text-[23px] font-bold border-2 ${found && k === B.w ? (ok ? 'bg-emerald-600 border-emerald-200' : 'bg-rose-700 border-rose-300 line-through') : no === k ? 'border-rose-400 animate-[shake_.35s]' : 'border-transparent'} ${found ? '' : 'hover:border-yellow-300 hover:bg-slate-900'}`}>{ok && k === B.w ? q.answer : w}</button>)}</p>}
+      {B && !found && no >= 0 && <p className="mt-2 text-[17px] text-amber-200" role="status" data-hint>🐱 {B.tip}</p>}
+      {B && found && !ok && <p className="mt-2 text-[17px] text-sky-200">🎯 Bắt được rồi! Sửa <b lang="en">{B.s[B.w]}</b> thành:</p>}
+      {found && <div className="grid sm:grid-cols-3 gap-2 mt-3">{opts.map((o, i) => { const g = ok && o === q.answer, b = bad.includes(o); return <button key={o} type="button" lang="en" disabled={ok || b} onClick={() => pick(o)} data-opt data-ok={o === q.answer ? 1 : 0} className={`min-h-[52px] px-3 py-2 border-4 text-[18px] font-semibold text-left ${g ? 'bg-emerald-600 border-emerald-200 text-white' : b ? 'bg-rose-900 border-rose-400 text-rose-100 line-through animate-[shake_.35s]' : 'bg-slate-900 border-slate-300 text-white hover:border-yellow-300'}`}><span className="font-pixel text-yellow-300 mr-2">{i + 1}</span>{g ? '✓ ' : b ? '✗ ' : ''}{o}</button>; })}</div>}
       {!ok && bad.length > 0 && <p className="mt-2 text-[17px] text-amber-200" role="status" data-hint>🐱 {q.badVi}</p>}
     </div>
   );
@@ -95,31 +98,32 @@ export default function Story({ imgs, hero, setHero, onFinish }) {
   if (sc < 0) return (
     <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story="pick">
       <div className="border-4 border-white shadow-[8px_8px_0_#000] relative" data-juice-frame>
-        <Stage st={{ key: 'pick', bg: 'class', pickStage: true, hero }} imgs={imgs} onTap={x => { setHero(x < 0.5 ? 'mina' : 'ben'); Sound.play('choose'); }} />
-        <div className="absolute left-0 right-0 top-2 text-center pointer-events-none"><h2 className="font-pixel text-yellow-300 leading-none px-2" style={{ fontSize: 'min(7.4vw, 50px)', textShadow: '3px 3px 0 #000' }}>THE MYSTERY OF YESTERDAY</h2><p className="font-pixel text-white leading-none" style={{ fontSize: 'min(5vw, 28px)', textShadow: '2px 2px 0 #000' }}>{TOPIC.storyVi}</p></div>
+        <Stage st={{ key: 'pick', bg: SCENES[0].bg, pickStage: true, hero }} imgs={imgs} onTap={x => { setHero(x < 0.5 ? 'mina' : 'ben'); Sound.play('choose'); }} />
+        <div className="absolute left-0 right-0 top-2 text-center pointer-events-none"><h2 className="font-pixel text-yellow-300 leading-none px-2" style={{ fontSize: 'min(7.4vw, 50px)', textShadow: '3px 3px 0 #000' }}>{TOPIC.story.toUpperCase()}</h2><p className="font-pixel text-white leading-none" style={{ fontSize: 'min(5vw, 28px)', textShadow: '2px 2px 0 #000' }}>{TOPIC.storyVi}</p></div>
       </div>
       <div className="bg-[#14235c] border-4 border-t-0 border-white p-3 text-center">
-        <p className="text-white text-[18px]">Chọn bạn đồng hành cùng Mèo Thám Tử Leo:</p>
+        <p className="text-white text-[18px]">{UI.pick}</p>
         <div className="flex justify-center gap-3 mt-2">{[['mina', 'Mina'], ['ben', 'Ben']].map(([k, n]) => <button key={k} type="button" aria-pressed={hero === k} data-hero={k} onClick={() => { setHero(k); Sound.play('choose'); }} className={`font-pixel text-2xl min-h-[48px] px-6 border-4 ${hero === k ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-slate-900 text-white border-slate-400'}`}>{hero === k ? '✔ ' : ''}{n}</button>)}</div>
         <button type="button" className={`${BTN} text-3xl mt-4`} disabled={!hero} onClick={start} data-start-story>▶ VÀO TRUYỆN</button>
       </div>
     </section>
   );
-  const S = SCENES[sc], line = S.lines[ln], q = S.asks && S.asks[qi], who = w => (w === 'hero' ? [`${hero === 'ben' ? '👦' : '👧'} ${heroName}`, '#ffd23f'] : WHO[w]);
+  const S = SCENES[sc], after = phase === 'after', L = after ? S.after : S.lines, line = L[Math.min(ln, L.length - 1)], q = S.asks && S.asks[qi], who = w => (w === 'hero' ? [`${hero === 'ben' ? '👦' : '👧'} ${heroName}`, '#ffd23f'] : WHO[w]);
   const nextScene = () => { if (S.end) { onFinish(); return; } Sound.play('swoosh'); setSc(sc + 1); setLn(0); setPhase('talk'); setQi(0); setHappy(false); };
-  const nextLine = () => { if (ln + 1 < S.lines.length) setLn(ln + 1); else if (S.asks) { setPhase('ask'); Sound.play('clue'); } else nextScene(); };
-  const nextQ = () => { setHappy(false); if (qi + 1 < S.asks.length) { setQi(qi + 1); setPhase('ask'); } else nextScene(); };
-  const lastLine = !S.asks && ln === S.lines.length - 1, speaker = phase === 'talk' ? line.who : phase === 'reply' && S.suspect ? S.suspect : 'leo', [nm, col] = who(speaker);
+  const nextLine = () => { if (ln + 1 < L.length) setLn(ln + 1); else if (S.asks && !after) { setPhase('ask'); Sound.play('clue'); } else nextScene(); };
+  const nextQ = () => { setHappy(false); if (qi + 1 < S.asks.length) { setQi(qi + 1); setPhase('ask'); } else if (S.after) { setLn(0); setPhase('after'); } else nextScene(); };
+  const saying = phase === 'talk' || after, lastLine = saying && (after || !S.asks) && !(S.after && !after) && ln === L.length - 1, answerer = (q && q.who) || S.suspect || 'leo', speaker = saying ? line.who : phase === 'reply' ? answerer : 'leo', [nm, col] = who(speaker), voice = w => (w === 'hero' ? hero : w);
+  const lv = SCENES.slice(0, sc).reduce((a, x) => a + (x.asks || []).length, 0) + qi + (S.asks && (happy || phase === 'reply' || after) ? 1 : 0);   // số mạch đã nối
   return (
     <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story={sc + 1} data-phase={phase}>
-      <div className="flex items-center gap-2 bg-black border-4 border-b-0 border-white px-3 py-1"><p className="font-pixel text-xl sm:text-2xl text-yellow-300 flex-1 leading-none">{S.name}</p><p className="flex gap-1" aria-label={`Cảnh ${sc + 1} trên 5`}>{SCENES.map((_, i) => <span key={i} className={`w-4 h-4 border-2 border-white ${i < sc ? 'bg-emerald-400' : i === sc ? 'bg-yellow-300' : 'bg-slate-800'}`} />)}</p></div>
+      <div className="flex items-center gap-2 bg-black border-4 border-b-0 border-white px-3 py-1"><p className="font-pixel text-xl sm:text-2xl text-yellow-300 flex-1 leading-none">{S.name}</p><p className="flex gap-1" aria-label={`Cảnh ${sc + 1} trên ${SCENES.length}`}>{SCENES.map((_, i) => <span key={i} className={`w-4 h-4 border-2 border-white ${i < sc ? 'bg-emerald-400' : i === sc ? 'bg-yellow-300' : 'bg-slate-800'}`} />)}</p></div>
       <div className="border-4 border-white" data-juice-frame>
-        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', happy: happy || (S.end && ln > 0), talk: speaker, fire: S.end && ln === S.lines.length - 1 }} imgs={imgs} />
+        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', holo: S.holo, fly: S.fly, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
       </div>
       <div className="-mt-1">
         {phase === 'ask' ? <Ask key={sc + '-' + qi} q={q} onOk={r => { if (r === 'good') { setHappy(true); setTimeout(() => setPhase('reply'), 750); } }} />
-          : phase === 'reply' ? <Dialog key={'r' + sc + qi} role={S.suspect || 'leo'} who={nm} color={col} en={q.okEn} vi={`✅ ${q.okVi}`} onNext={nextQ} />
-          : <Dialog key={'t' + sc + ln} role={line.who === 'hero' ? hero : line.who} who={nm} color={col} en={line.en} vi={line.vi} onDone={() => { if (S.end && lastLine) Sound.play('victory'); }} onNext={nextLine} nextLabel={lastLine ? S.cta : ''} />}
+          : phase === 'reply' ? <Dialog key={'r' + sc + qi} role={voice(answerer)} who={nm} color={col} en={q.okEn} vi={`✅ ${q.okVi}`} onNext={nextQ} />
+          : <Dialog key={phase + sc + ln} role={voice(line.who)} who={nm} color={col} en={line.en} vi={line.vi} onDone={() => { if (S.end && lastLine) Sound.play('victory'); }} onNext={nextLine} nextLabel={lastLine ? S.cta : ''} />}
       </div>
       <p className="text-center text-[13px] text-slate-300 mt-2">Chạm hoặc bấm Enter để đọc tiếp · phím 1, 2, 3 để chọn đáp án · <button type="button" className="underline min-h-[44px] text-slate-100" onClick={() => { Sound.play('click'); setSc(-1); }}>Chọn lại nhân vật</button></p>
     </section>

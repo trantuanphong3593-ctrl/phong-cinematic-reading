@@ -66,7 +66,7 @@ function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
     if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, ev: q.ev, explain: q.explain, tag: 'ĐỌC HIỂU' });
-    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain, tag: q.gr ? 'PAST SIMPLE' : q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
+    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain, tag: q.gr ? q.gr : q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {

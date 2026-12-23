@@ -1,10 +1,10 @@
 /* 2. 📚 HỌC VIỆN NGỮ PHÁP: dạy lý thuyết trước (Bước 1), thực hành sau (Bước 2) */
 import React, { useState } from 'react';
 import Lecture from './Lecture.jsx';
-import { Station1, Station2, Station3, Station4 } from './Stations.jsx';
+import { STATIONS as ST } from '@topic/stations.jsx';
+import { UI } from '@topic/data.js';
 import { Juice, floatText } from '../juice/Juice.jsx';
 import { Sound } from '../sound.js';
-const ST = [[Station1, '⚙️', 'Máy lắp ghép'], [Station2, '🧺', 'Phân loại'], [Station3, '🃏', 'Thẻ đuôi -ed'], [Station4, '🐞', 'Bắt lỗi']];
 export default function Academy({ imgs, P, save, onPractice }) {
   const [step, setStep] = useState(1), [s, setS] = useState(0), C = ST[s][0], done = P.st || [];
   const go = k => { if (k === step) return; Sound.play('step'); setStep(k); window.scrollTo(0, 0); };
@@ -16,7 +16,7 @@ export default function Academy({ imgs, P, save, onPractice }) {
       {step === 1 ? <Lecture imgs={imgs} onDone={() => go(2)} /> : <>
         <div className="grid grid-cols-4 gap-1 sm:gap-2 mb-4" role="group" aria-label="Chọn trạm">{ST.map(([, ic, t], i) => <button key={t} type="button" aria-pressed={s === i} data-st={i + 1} data-done={done.includes(i) ? 1 : 0} onClick={() => { if (i !== s) { setS(i); Sound.play('flip'); } }} className={`border-4 px-1 py-1 min-h-[64px] font-pixel leading-none ${s === i ? 'bg-sky-300 text-sky-950 border-white' : 'bg-slate-800 text-white border-slate-500'}`}><span className="block text-2xl">{ic}{done.includes(i) ? '✅' : ''}</span><span className="block text-lg sm:text-2xl">{t}</span></button>)}</div>
         <C key={s} imgs={imgs} onDone={() => finish(s)} />
-        {done.length === 4 ? <div className="text-center mt-6 border-4 border-yellow-300 bg-amber-950 p-3"><p className="font-pixel text-3xl text-yellow-300 leading-none">🎓 TỐT NGHIỆP HỌC VIỆN!</p><button type="button" onClick={onPractice} data-to-quiz className="mt-3 font-pixel text-2xl sm:text-3xl min-h-[52px] px-5 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">⚔️ VÀO LUYỆN TẬP PHÁ ÁN ▶</button></div>
+        {done.length === 4 ? <div className="text-center mt-6 border-4 border-yellow-300 bg-amber-950 p-3"><p className="font-pixel text-3xl text-yellow-300 leading-none">🎓 TỐT NGHIỆP HỌC VIỆN!</p><button type="button" onClick={onPractice} data-to-quiz className="mt-3 font-pixel text-2xl sm:text-3xl min-h-[52px] px-5 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">{UI.toQuiz}</button></div>
           : <p className="text-center text-[15px] text-slate-300 mt-5">Đã xong {done.length}/4 trạm · mỗi trạm thưởng +5 xu lần đầu hoàn thành</p>}
       </>}
     </section>

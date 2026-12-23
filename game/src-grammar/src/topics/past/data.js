@@ -1,8 +1,13 @@
 /* CHỦ ĐIỂM: PAST SIMPLE — toàn bộ nội dung dạy và câu hỏi (thầy sửa chữ ở đây, không cần đụng tới mã game).
    Câu hỏi: { k: nhóm, q, options, answer, explain }. Nhóm: ed (thêm -ed), v2 (bất quy tắc), be (was/were), neg (didn't), que (Did…?), sig (dấu hiệu). */
 export const TOPIC = { id: 'np-past-simple', en: 'Past Simple', vi: 'Thì Quá Khứ Đơn', story: 'The Mystery of Yesterday', storyVi: 'Bí Ẩn Ngày Hôm Qua' };
+/* Chữ riêng của chủ điểm trên giao diện */
+export const UI = {
+  story: '🕵️', quiz: ['⚔️', 'Luyện Tập Phá Án'], win: 'PHÁ ÁN XONG!', again: '↺ PHÁ ÁN LẠI', toQuiz: '⚔️ VÀO LUYỆN TẬP PHÁ ÁN ▶', q: '🕵️', ask: '🔎 MANH MỐI: chọn dạng đúng', pick: 'Chọn bạn đồng hành cùng Mèo Thám Tử Leo:', hubNote: 'Cùng bộ câu hỏi Past Simple · điểm cao lưu trên máy này',
+  best: 'Không sai câu nào! Em xứng đáng làm thám tử trưởng.', ok: 'Vụ án đã khép lại. Làm lại các câu sai để lấy huy hiệu nhé!', lose: 'Đừng lo! Xem lại Bài Giảng rồi quay lại phá án tiếp.'
+};
 
-const Q = (k, q, options, explain) => ({ gr: 1, k, type: 'mc', q, options, answer: options[0], explain });   // đáp án đúng luôn viết ĐẦU TIÊN, game tự xáo
+const Q = (k, q, options, explain) => ({ gr: 'PAST SIMPLE', k, type: 'mc', q, options, answer: options[0], explain });   // đáp án đúng luôn viết ĐẦU TIÊN, game tự xáo
 export const BANK = [
   Q('ed', 'Lisa ____ her bedroom yesterday. (clean)', ['cleaned', 'cleans', 'cleaning', 'cleanned'], 'Có yesterday → quá khứ đơn: clean + ed = cleaned.'),
   Q('ed', 'They ____ football last Sunday. (play)', ['played', 'plaied', 'plays', 'plaid'], 'Trước y là nguyên âm a → giữ y, chỉ thêm -ed: played.'),
