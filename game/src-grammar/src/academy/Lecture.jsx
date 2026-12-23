@@ -19,12 +19,12 @@ export default function Lecture({ imgs, onDone }) {
           <p className="relative flex-1 bg-white text-slate-900 border-4 border-slate-900 shadow-[0_0_0_3px_#fff] p-2 text-[16px] leading-snug md:order-first md:mb-3" data-leo-says>{C.leo}</p>
         </div>
         <article className="flex-1 min-w-0 border-4 border-white shadow-[8px_8px_0_#000] text-[17px] lg:text-[20px]" style={{ background: '#fff4d6', transform: flip ? 'scaleX(.04)' : 'none', transition: 'transform .13s ease-in' }}>
-          <header className="bg-indigo-900 border-b-4 border-slate-900 px-3 py-2"><p className="font-pixel text-xl text-yellow-300 leading-none">THẺ {i + 1}/4</p><h3 className="font-pixel text-3xl lg:text-4xl text-white leading-none mt-1">{C.t}</h3></header>
+          <header className="bg-indigo-900 border-b-4 border-slate-900 px-3 py-2"><p className="font-pixel text-xl text-yellow-300 leading-none">THẺ {i + 1}/{CARDS.length}</p><h3 className="font-pixel text-3xl lg:text-4xl text-white leading-none mt-1">{C.t}</h3></header>
           <div className="p-3 sm:p-4">{C.body()}</div>
         </article>
       </div>
-      <div className="flex justify-between items-center gap-3 mt-5"><button type="button" className={nav} disabled={!i} onClick={() => go(i - 1)}>◀ Thẻ trước</button>{i < 3 && <button type="button" className={nav} onClick={() => go(i + 1)} data-card-next>Thẻ sau ▶</button>}</div>
-      <div className="text-center mt-5"><button type="button" onClick={onDone} data-understood className={`font-pixel text-2xl sm:text-3xl leading-tight min-h-[60px] px-5 py-2 border-4 border-white shadow-[6px_6px_0_#000] ${i === 3 ? 'bg-emerald-400 text-emerald-950 animate-pulse hover:animate-none' : 'bg-emerald-800 text-white'}`}>✨ ĐÃ HIỂU! VÀO BƯỚC 2: THỰC HÀNH TƯƠNG TÁC →</button></div>
+      <div className="flex justify-between items-center gap-3 mt-5"><button type="button" className={nav} disabled={!i} onClick={() => go(i - 1)}>◀ Thẻ trước</button>{i < CARDS.length - 1 && <button type="button" className={nav} onClick={() => go(i + 1)} data-card-next>Thẻ sau ▶</button>}</div>
+      <div className="text-center mt-5"><button type="button" onClick={onDone} data-understood className={`font-pixel text-2xl sm:text-3xl leading-tight min-h-[60px] px-5 py-2 border-4 border-white shadow-[6px_6px_0_#000] ${i === CARDS.length - 1 ? 'bg-emerald-400 text-emerald-950 animate-pulse hover:animate-none' : 'bg-emerald-800 text-white'}`}>✨ ĐÃ HIỂU! VÀO BƯỚC 2: THỰC HÀNH TƯƠNG TÁC →</button></div>
     </div>
   );
 }
