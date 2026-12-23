@@ -12,6 +12,14 @@ body.menu-page { min-height: 100%; }
 .chip:focus-visible, .lesson-card:focus-visible { outline: 3px solid var(--vocab); outline-offset: 3px; }
 
 .menu-main { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 14px) max(32px, env(safe-area-inset-bottom)); }
+.map-link { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 10px 14px; min-height: 56px; border: 3px solid var(--vocab); background: #1b3a5c;
+  color: #fff; text-decoration: none; }
+.map-link:hover { background: #245080; }
+.map-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.map-link .map-ico { font-size: 32px; line-height: 1; }
+.map-link b { display: block; font-family: 'VT323', ui-monospace, monospace; font-weight: 400; color: var(--vocab); font-size: 28px; line-height: 1.1; }
+.map-link small { display: block; font-size: 15px; line-height: 1.3; }
+.map-link .map-go { margin-left: auto; font-size: 22px; color: var(--vocab); }
 .menu-count { color: var(--muted); font-size: 14px; margin: 8px 0 12px; }
 .lesson-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 @media (min-width: 640px) { .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

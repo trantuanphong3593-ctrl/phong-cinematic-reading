@@ -1103,6 +1103,7 @@ function App() {
         </nav>
         <DeckButton lessonId={LESSON_ID} deck={DECK} template={deckTemplate} />
         <GateToast />
+        <a href={'ban-do.html?bai=' + LESSON_ID} className="font-pixel text-xl min-h-[44px] min-w-[44px] px-2 grid place-items-center bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700" data-map-btn aria-label="Bản đồ phiêu lưu">🗺️</a>
         <BookButton Sound={Sound} />
         <JuiceHeader />
         <button type="button" className="w-12 h-12 text-2xl bg-slate-800 shadow-[0_0_0_3px_#fff]" aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}

@@ -61,7 +61,7 @@ async def m():
                     if ov: ck(f'tràn ngang {w_}',False)
                     await q.close()
                 ck('header không cao thêm', all(x[2]<=x[1] for x in H), H)
-                ck('không lỗi JS', not errs, errs[:2]); errs.clear()
+                ck('nút bản đồ',await pg.locator('[data-map-btn]').count()==1 and (await pg.locator('[data-map-btn]').get_attribute('href'))=='ban-do.html?bai='+les); ck('không lỗi JS', not errs, errs[:2]); errs.clear()
             except Exception as e: ck('chạy', False, str(e)[:300])
             f=[t for t in T if not t[1]]; print(('✔' if not f else '✘'), h, les if 'les' in dir() else '', len(T)-len(f),'/',len(T), f if f else '',flush=True); allok+=not f
         its=await pg.evaluate(J); print('sổ chung sau khi đi hết các bài:', len(its),'mục từ', len({v['L'] for v in its.values()}),'bài'); print(allok,'/',len(M)); await b.close()

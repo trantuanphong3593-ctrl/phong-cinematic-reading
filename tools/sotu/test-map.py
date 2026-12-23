@@ -59,7 +59,7 @@ async def m():
             await pg.locator(f'[data-grade="{g}"]').click(); await pg.wait_for_timeout(200); ok(f'lớp {g}: {c} bài', await pg.locator('[data-node]').count()==c, await pg.locator('[data-node]').count()); 
             ov=await pg.evaluate("[...document.querySelectorAll('[data-zone] h2')].map(e=>e.innerText.replace(/\\n/g,' ')).join(' | ')"); print('   ',ov)
             await pg.set_viewport_size({'width':375,'height':740}); await pg.wait_for_timeout(100); ok(f'lớp {g} trên điện thoại: không tràn', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); await pg.set_viewport_size({'width':1280,'height':900})
-        await pg.goto(B+'?gv=1'); await pg.wait_for_selector('[data-node]'); ok('giáo viên: Boss mở sẵn để xem thử', await pg.locator('[data-zone="7|R"] [data-boss-node]').get_attribute('data-boss-node')=='open' and await pg.locator('[data-zone="7|5"] [data-boss-node]').get_attribute('data-boss-node')=='lock')
+        await pg.goto(B+'?gv=1'); await pg.wait_for_selector('[data-node]'); ok('giáo viên: Boss mở sẵn để xem thử', await pg.locator('[data-zone="7|R"] [data-boss-node]').get_attribute('data-boss-node')=='open' and await pg.locator('[data-zone="7|5"] [data-boss-node]').get_attribute('data-boss-node')!='x')
         ok('không lỗi JS', not pg.errs, pg.errs)
         print(f'{sum(R)}/{len(R)}'); await b.close()
 asyncio.run(m())

@@ -1210,6 +1210,7 @@ function App() {
         </nav>
         <DeckButton lessonId={LESSON_ID} deck={DECK} template={deckTemplate} />
         <GateToast />
+        <a href={'ban-do.html?bai=' + LESSON_ID} className={icon} data-map-btn aria-label="Bản đồ phiêu lưu">🗺️</a>
         <BookButton Sound={Sound} />
         <JuiceHeader />
         <button type="button" className={icon} onClick={() => { Sound.play('click'); setModal(true); }} aria-label="Cài đặt ảnh">🖼️<span className="hidden 2xl:inline ml-1">Cài đặt ảnh</span></button>

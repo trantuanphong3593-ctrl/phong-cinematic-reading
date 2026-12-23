@@ -1,24 +1,23 @@
-/* 🗺️ BẢN ĐỒ PHIÊU LƯU (23/12/2026, chạy thử từ bài 40) — game/ban-do.html
+/* 🗺️ BẢN ĐỒ PHIÊU LƯU (23/12/2026) — game/ban-do.html
    Mỗi khối 1 bản đồ, mỗi Unit 1 vùng; mỗi bài 1 điểm trên đường đi. Sao = 3 tab đầu của bài (Gate: Intro, Bài Học, Luyện tập); xong 3 sao → điểm sáng.
    Xong mọi bài của Unit → mở 👑 BOSS UNIT (câu hỏi của cả Unit + 📒 Sổ từ). Bản đồ tưởng tượng, KHÔNG phải bản đồ địa lý.
-   Không sửa trang danh sách bài (index.html). Tiến độ lấy từ rq-gate-v1 (đồng bộ Google Sheet sẵn có). */
+   Vào từ nút 🗺️ ở trang danh sách bài (?lop=7) và ở bài 4–41 (?bai=bai-NN). Tiến độ lấy từ rq-gate-v1 (đồng bộ Google Sheet sẵn có). */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Juice, JuiceHeader, useJuice, PetCanvas, floatText } from '../src/juice/Juice.jsx';
 import { Gate, gateWho } from '../src/gate/Gate.jsx';
 import { BookButton, giveGift } from '../src/sotu/SoTu.jsx';
 import { setBook } from '../src/sotu/core.js';
-import Boss, { BossSprite } from './Boss.jsx';
+import Boss, { BossSprite, bossOf } from './Boss.jsx';
 import { Sound } from './sound.js';
 import BG_SEA from './img/bg-sea.webp';
 import BG_FIELD from './img/bg-field.webp';
 import BG_HILL from './img/bg-hill.webp';
 import BG_TOWN from './img/bg-town.webp';
 
-const BOSS_ON = ['7|R'];   // chạy thử: chỉ vùng Ôn tập lớp 7 (bài 40) có Boss; mở rộng thì bỏ danh sách này
 const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } };
-const P = new URLSearchParams(location.search), HERE = P.get('bai') || '';
+const P = new URLSearchParams(location.search), HERE = P.get('bai') || '', LOP = /^[6-9]$/.test(P.get('lop') || '') ? P.get('lop') : null;
 const gv = () => { try { const m = P.get('gv'); if (m === '1') localStorage.setItem('rq-gv', '1'); if (m === '0') localStorage.removeItem('rq-gv'); return localStorage.getItem('rq-gv') === '1'; } catch (e) { return false; } };
 const BGS = { 3: BG_TOWN, 4: BG_FIELD, 5: BG_HILL, 6: BG_TOWN, R: BG_SEA };
 
@@ -59,7 +58,7 @@ function Zone({ z, here, lit, pet, win, onBoss }) {
   const pt = i => { const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c; return [Math.round(cw * (cc + 0.5)), Math.round(r * RH + 108 + (cc % 2 ? 18 : 0))]; };
   const pts = Array.from({ length: n }, (_, i) => pt(i)), done = z.st.filter(s => s.done).length, all = done === z.lessons.length;
   const seg = (a, b) => (a[1] === b[1] || Math.abs(a[1] - b[1]) < 30 ? `M${a[0]} ${a[1]} L${b[0]} ${b[1]}` : `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`);
-  const [bx, by] = pts[n - 1], pilot = BOSS_ON.includes(z.id), open = pilot && (all || gv());
+  const [bx, by] = pts[n - 1], open = all || gv();
   return (
     <section className="mb-5 border-4 border-white shadow-[6px_6px_0_#000]" data-zone={z.id} data-zone-done={done}>
       <h2 className="flex items-center gap-2 px-3 py-2 bg-indigo-950 border-b-4 border-white"><span className="flex-1 min-w-0"><span className="font-pixel text-2xl text-yellow-300 leading-none block">{z.name}{win ? ' 👑' : ''}</span><span className="text-[14px] text-slate-200 leading-tight block font-normal" lang="en">{z.sub}</span></span>
@@ -69,9 +68,9 @@ function Zone({ z, here, lit, pet, win, onBoss }) {
         {z.lessons.map((l, i) => <Node key={l.id} l={l} s={z.st[i]} x={pts[i][0]} y={pts[i][1]} w={Math.min(cw - 6, 170)} here={here === l.id} lit={lit.includes(l.id)} pet={pet} />)}
         <button type="button" disabled={!open} onClick={() => { Sound.play('click'); onBoss(z); }} data-boss-node={open ? 'open' : 'lock'} data-win={win ? 1 : 0} className="absolute flex flex-col items-center" style={{ left: bx - 75, top: by - 56, width: 150 }}
           aria-label={open ? `Đánh Boss ${z.name}` : `Boss ${z.name} đang khóa`}>
-          <span className={`relative ${open && !win ? 'map-hop' : ''}`}><BossSprite size={0.95} lock={!open} />{!open && <span className="absolute inset-0 flex items-center justify-center text-4xl">🔒</span>}{win && <span className="absolute -top-4 left-1/2 -ml-4 text-3xl">👑</span>}</span>
+          <span className={`relative ${open && !win ? 'map-hop' : ''}`}><BossSprite b={bossOf(z.k)} size={0.95} lock={!open} />{!open && <span className="absolute inset-0 flex items-center justify-center text-4xl">🔒</span>}{win && <span className="absolute -top-4 left-1/2 -ml-4 text-3xl">👑</span>}</span>
           <span className={`font-pixel text-xl leading-none px-2 py-1 border-2 border-black ${open ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-100'}`}>{open ? (win ? 'ĐÁNH LẠI BOSS' : '⚔️ ĐÁNH BOSS') : 'BOSS UNIT'}</span>
-          {!open && <span className="text-[13px] leading-tight text-center text-white bg-black/80 px-1 mt-0.5">{!pilot ? 'Sắp mở' : `Còn ${z.lessons.length - done} bài nữa là mở`}</span>}
+          {!open && <span className="text-[13px] leading-tight text-center text-white bg-black/80 px-1 mt-0.5">{`Còn ${z.lessons.length - done} bài nữa là mở`}</span>}
         </button>
       </div>
     </section>
@@ -81,7 +80,7 @@ function Zone({ z, here, lit, pet, win, onBoss }) {
 function App() {
   const j = useJuice(), [data, setData] = useState(null), [ver, setVer] = useState(0), [muted, setMuted] = useState(Sound.muted), [boss, setBoss] = useState(null), [lit, setLit] = useState([]);
   const who = rd('rq-who'), mine = who && who.lop ? (/^(\d)/.exec(who.lop) || [])[1] : null, me = gateWho();
-  const [grade, setGrade] = useState(null);
+  const [grade, setGrade] = useState(LOP);
   useEffect(() => { fetch('../lessons/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => setData(d.lessons)).catch(() => setData([])); Gate.sync(HERE || 'bai-40'); setBook('', {}, [], giveGift); }, []);
   useEffect(() => { const f = () => setVer(v => v + 1); ['rq-gate', 'focus', 'storage', 'pageshow'].forEach(e => addEventListener(e, f)); return () => ['rq-gate', 'focus', 'storage', 'pageshow'].forEach(e => removeEventListener(e, f)); }, []);
   const grades = data ? ['6', '7', '8', '9'].filter(g => data.some(l => String(l.grade) === g)) : [];
@@ -128,7 +127,7 @@ function App() {
         {data && !flat.length && <p className="text-center py-10">{data.length ? 'Chưa có bài cho khối này.' : 'Không tải được danh sách bài. Kiểm tra mạng rồi tải lại trang.'}</p>}
         {zones.map(z => <Zone key={z.id} z={z} here={here} lit={lit} pet={j.pet} win={wins[z.id]} onBoss={x => setBoss({ z: x, first: !wins[x.id] })} />)}
       </main>
-      {boss && <Boss zone={boss.z} first={boss.first} onWin={onWin} onClose={close} />}
+      {boss && <Boss zone={boss.z} bg={BGS[boss.z.k] || BG_FIELD} first={boss.first} onWin={onWin} onClose={close} />}
     </div>
   );
 }
