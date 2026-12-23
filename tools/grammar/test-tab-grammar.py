@@ -19,7 +19,7 @@ async def m():
                 if who=='hs': ok(T+'3 sao', await pg.locator('#grammar .lesson-stars').inner_text()=='★★★' or '★★★' in await pg.locator('#grammar .lesson-stars').inner_text())
                 await pg.reload(); await pg.wait_for_timeout(900); 
                 if who=='khach' and await pg.get_by_text('Thầy cô / khách').first.is_visible(): await pg.get_by_text('Thầy cô / khách').first.click(); await pg.wait_for_timeout(500)
-                ok(T+'#grammar giữ sau tải lại', await pg.locator('#grammar').is_visible()); ok(T+'số thẻ', await pg.locator('#grammar .lesson-card').count()==(2 if who=='hs' else 11)); await pg.locator('#grammar .lesson-card').first.click(); await pg.wait_for_selector('[data-story], [data-start-story]'); ok(T+'mở bài', 'grammar-present-simple' in pg.url)
+                ok(T+'#grammar giữ sau tải lại', await pg.locator('#grammar').is_visible()); ok(T+'số thẻ', await pg.locator('#grammar .lesson-card').count()==(2 if who=='hs' else 12)); await pg.locator('#grammar .lesson-card').first.click(); await pg.wait_for_selector('[data-story], [data-start-story]'); ok(T+'mở bài', 'grammar-present-simple' in pg.url)
                 await pg.locator('header a').first.click(); await pg.wait_for_timeout(1000); 
                 if who=='khach' and await pg.get_by_text('Thầy cô / khách').first.is_visible(): await pg.get_by_text('Thầy cô / khách').first.click(); await pg.wait_for_timeout(500)
                 ok(T+'quay lại tab Grammar', await pg.locator('#grammar').is_visible()); await pg.locator('[data-subject=reading]').click(); ok(T+'về Reading', await pg.locator('#grid').is_visible() and await pg.locator('#grid .lesson-card').count()>5); ok(T+'không lỗi', not er, er[:2]); await c.close()
