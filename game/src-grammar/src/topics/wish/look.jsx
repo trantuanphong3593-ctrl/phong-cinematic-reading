@@ -63,7 +63,7 @@ const landed = now => now - at >= FLY;
 export function drawBack({ g, s, t, now }) {
   const lv = s.lv || 0, A = AT[s.bg]; if (lv > last) { at = now; wet = 0; } if (lv < last) at = -1e9; last = lv; panel(g, landed(now) ? lv : lv - 1, t);
   if (landed(now) && !wet) { wet = 1; Sound.play('splash'); }
-  if (s.bg === 'garden') { for (let i = 0; i < 9; i++) { const q = Math.sin(t / 420 + i * 1.7); if (q > 0.3) { const x = 96 + (i * 67) % 216, y = 8 + (i * 31) % 62; R(g, '#fff', x, y - 2, 1, 5); R(g, '#fff', x - 2, y, 5, 1); } } }
+  if (s.bg === 'garden') { for (let i = 0; i < 9; i++) { const q = Math.sin(t / 420 + i * 1.7); if (q > 0.3) { const [x, y] = [[156, 8], [172, 44], [184, 17], [199, 58], [161, 63], [190, 34], [177, 74], [167, 26], [201, 9]][i]; R(g, '#fff', x, y - 2, 1, 5); R(g, '#fff', x - 2, y, 5, 1); } } }
   else {
     const use = landed(now) ? lv : lv - 1, pow = lv >= 3 ? (calm ? 1 : Math.max(0, Math.min(1, (now - at - FLY) / 900))) : 1;
     if (use >= 3) { const c = g.createRadialGradient(A.x, A.y - 4, 4, A.x, A.y - 4, 74), k = (0.5 + 0.12 * Math.sin(t / 240)) * pow; c.addColorStop(0, `rgba(255,246,190,${k})`); c.addColorStop(0.5, `rgba(150,235,255,${k * 0.45})`); c.addColorStop(1, 'rgba(150,235,255,0)'); g.fillStyle = c; g.fillRect(A.x - 76, 14, 152, 150); }
