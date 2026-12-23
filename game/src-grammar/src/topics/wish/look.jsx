@@ -17,7 +17,7 @@ export const ASSET_INFO = {
   leoGenieSprite: { name: 'Mèo Thần Đèn Leo', hint: 'PNG tách nền: 1 hình đứng, hoặc dải ngang 3 ô (đứng, vui mừng, suy nghĩ)' },
   heroSprite: { name: 'Bạn đồng hành Mina / Ben', hint: 'PNG tách nền: 1 hình đứng, hoặc dải ngang 4 ô (Mina, Mina mừng, Ben, Ben mừng)' }
 };
-export const LEO_KEY = 'leoGenieSprite', LEO_H = 98;   // cao hơn các Leo khác vì có cả cây đèn
+export const LEO_KEY = 'leoGenieSprite', LEO_H = 96;   // cao hơn các Leo khác vì có cả cây đèn
 export const WHO = { leo: ['🐱 Thần Đèn Leo', '#ffb65c'] };
 const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const disc = (g, c, x, y, r) => { g.fillStyle = c; for (let i = -r; i <= r; i++) { const w = Math.round(Math.sqrt(r * r - i * i)); g.fillRect(Math.round(x - w), Math.round(y + i), w * 2 + 1, 1); } };
