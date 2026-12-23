@@ -41,6 +41,23 @@
       }
     },
     {
+      "id": "np-present-perfect",
+      "title": "Present Perfect",
+      "title_vi": "Thì Hiện Tại Hoàn Thành",
+      "hook_vi": "Cây Cầu Thời Gian nối quá khứ với hiện tại bị gãy! Cùng Mèo Kỹ Sư Leo xây lại 3 nhịp cầu.",
+      "parts": [
+        "🌉 Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Nối cầu",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-present-perfect.html",
+      "cover": "grammar/present-perfect.webp",
+      "grades": {
+        "9": "Bài mới · Unit 5"
+      }
+    },
+    {
       "id": "np-conditionals",
       "title": "Conditional Sentences",
       "title_vi": "Câu Điều Kiện Loại 1 & 2",

@@ -2,7 +2,7 @@
 import base64, subprocess, pathlib
 r = lambda c: subprocess.run(c, shell=True, check=True)
 import sys
-TOPICS = {'past': ('grammar-past-simple', 'Past Simple - The Mystery of Yesterday · Grammar'), 'present': ('grammar-present-simple', 'Present Simple - The Clockwork Town · Grammar'), 'cond': ('grammar-conditionals', 'Conditional Sentences - The IF-Machine · Grammar')}
+TOPICS = {'past': ('grammar-past-simple', 'Past Simple - The Mystery of Yesterday · Grammar'), 'perfect': ('grammar-present-perfect', 'Present Perfect - The Bridge of Time · Grammar'), 'present': ('grammar-present-simple', 'Present Simple - The Clockwork Town · Grammar'), 'cond': ('grammar-conditionals', 'Conditional Sentences - The IF-Machine · Grammar')}
 # python3 build.py          → dựng mọi chủ điểm;  python3 build.py cond → chỉ 1 chủ điểm (tên thư mục trong src/topics)
 if len(sys.argv) < 2:
     for t in TOPICS: r(f'python3 build.py {t}')
