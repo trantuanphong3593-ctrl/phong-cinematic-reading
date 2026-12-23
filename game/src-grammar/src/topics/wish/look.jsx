@@ -35,7 +35,7 @@ function lawn(g, a, b) { R(g, a, 0, 150, 320, 30); R(g, b, 0, 150, 320, 3); for 
 function drawFountainBg(g) {
   ['#3b2a78', '#5a3a94', '#8650a8', '#c07ab4', '#e6a8b8'].forEach((c, i) => R(g, c, 0, i * 30, 320, 31)); for (let i = 0; i < 22; i++) R(g, '#fff', (i * 83) % 318, (i * 29) % 66, 1, 1);
   [[14, 96, 30], [70, 108, 24], [130, 100, 28], [306, 98, 30]].forEach(([x, y, r]) => { disc(g, '#2f6a5c', x, y, r); disc(g, '#3f8a70', x - 5, y - 6, r - 9); }); R(g, '#2f6a5c', 0, 118, 320, 32); [40, 112, 172].forEach(x => { R(g, '#4a3428', x, 112, 2, 38); R(g, '#ffd86a', x - 3, 104, 8, 9); });
-  lawn(g, '#3f8f5a', '#6fd08c'); const { x, w, by } = AT.fountain; oval(g, '#5a6080', x, by + 14, w + 6, 9); R(g, '#7d86a8', x - w - 2, by, w * 2 + 4, 13); oval(g, '#a9b2d0', x, by, w + 4, 7); oval(g, '#2f7fc0', x, by, w - 1, 5); R(g, '#8a93b4', x - 6, by - 26, 12, 27); R(g, '#a9b2d0', x - 5, by - 26, 4, 27); oval(g, '#a9b2d0', x, by - 26, 18, 4); oval(g, '#3f98d8', x, by - 27, 14, 2);
+  lawn(g, '#3f8f5a', '#6fd08c'); const { x, w, by } = AT.fountain; oval(g, '#5a6080', x, by + 14, w + 6, 9); R(g, '#7d86a8', x - w - 2, by, w * 2 + 4, 13); oval(g, '#a9b2d0', x, by, w + 4, 7); oval(g, '#2f7fc0', x, by, w - 1, 5); const y = AT.fountain.y + 3; R(g, '#8a93b4', x - 6, y, 12, by - y + 1); R(g, '#a9b2d0', x - 5, y, 4, by - y + 1); oval(g, '#a9b2d0', x, y, 18, 4); oval(g, '#3f98d8', x, y - 1, 14, 2);
 }
 function drawGardenBg(g) {
   ['#0f1440', '#18205a', '#263074', '#3a4590', '#5a62a8'].forEach((c, i) => R(g, c, 0, i * 30, 320, 31)); for (let i = 0; i < 60; i++) R(g, i % 4 ? '#fff' : '#ffe9a0', (i * 83) % 318, (i * 47) % 104, i % 6 ? 1 : 2, i % 6 ? 1 : 2); disc(g, '#fff3b0', 126, 34, 14); disc(g, '#f2dc85', 130, 30, 3); disc(g, '#f2dc85', 120, 39, 2);
@@ -60,13 +60,14 @@ function jets(g, A, lv, t, pow) {
 /* đồng xu: vừa trả lời đúng thì bay từ tay bạn đồng hành xuống nước, chạm nước thì tõm + gợn sóng */
 let last = 0, at = -1e9, wet = 1; const FLY = 760;
 const landed = now => now - at >= FLY;
-export function drawBack({ g, s, t, now }) {
+export function drawBack({ g, s, t, now, imgs }) {
   const lv = s.lv || 0, A = AT[s.bg]; if (lv > last) { at = now; wet = 0; } if (lv < last) at = -1e9; last = lv; panel(g, landed(now) ? lv : lv - 1, t);
   if (landed(now) && !wet) { wet = 1; Sound.play('splash'); }
   if (s.bg === 'garden') { for (let i = 0; i < 9; i++) { const q = Math.sin(t / 420 + i * 1.7); if (q > 0.3) { const [x, y] = [[156, 8], [172, 44], [184, 17], [199, 58], [161, 63], [190, 34], [177, 74], [167, 26], [201, 9]][i]; R(g, '#fff', x, y - 2, 1, 5); R(g, '#fff', x - 2, y, 5, 1); } } }
   else {
     const use = landed(now) ? lv : lv - 1, pow = lv >= 3 ? (calm ? 1 : Math.max(0, Math.min(1, (now - at - FLY) / 900))) : 1;
     if (use >= 3) { const c = g.createRadialGradient(A.x, A.y - 4, 4, A.x, A.y - 4, 74), k = (0.5 + 0.12 * Math.sin(t / 240)) * pow; c.addColorStop(0, `rgba(255,246,190,${k})`); c.addColorStop(0.5, `rgba(150,235,255,${k * 0.45})`); c.addColorStop(1, 'rgba(150,235,255,0)'); g.fillStyle = c; g.fillRect(A.x - 76, 14, 152, 150); }
+    if (use >= 2 && imgs.wishingFountainBg && imgs.wishingFountainBg.__def) (A.tiers || []).slice(0, use - 1).forEach(([d, a, b]) => [-d, -Math.round(d * 0.45), Math.round(d * 0.45), d].forEach((dx, i) => { for (let y = a; y < b; y += 2) R(g, (y + i * 5 - Math.floor(t / 45)) % 7 ? '#6cc6f4' : '#eafaff', A.x + dx, y, 1, 2); }));   // nước tràn qua từng tầng
     jets(g, A, use, t, pow); if (!use) { const p = (t / 1500) % 1.6; if (p < 1) R(g, '#8fdcff', A.x + 8, A.y + 2 + p * p * (A.by - A.y - 2), 2, 3); }   // kẹt: chỉ nhỏ giọt
   }
   for (let i = 0; i < 8; i++) { const p = (t / 6000 + i / 8) % 1; g.globalAlpha = Math.sin(p * 3.14) * 0.9; R(g, i % 2 ? '#ffe89a' : '#c8ffb0', 20 + (i * 41) % 290 + Math.sin(t / 800 + i) * 6, 150 - p * 60, 2, 2); } g.globalAlpha = 1;   // đom đóm
