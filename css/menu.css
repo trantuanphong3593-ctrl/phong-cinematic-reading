@@ -12,6 +12,16 @@ body.menu-page { min-height: 100%; }
 .chip:focus-visible, .lesson-card:focus-visible { outline: 3px solid var(--vocab); outline-offset: 3px; }
 
 .menu-main { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 14px) max(32px, env(safe-area-inset-bottom)); }
+/* 📖 Reading | ✏️ Grammar */
+.subject-tabs { display: flex; gap: 10px; margin: 12px 0 14px; }
+.subject-tabs button { flex: 1; min-height: 60px; border: 4px solid #fff; background: #1d1838; color: #fff; font-family: 'VT323', ui-monospace, monospace; font-size: clamp(26px, 7vw, 34px); line-height: 1; cursor: pointer; box-shadow: 4px 4px 0 #000; }
+.subject-tabs button[aria-pressed="true"] { background: var(--vocab); color: #2a1a00; }
+.subject-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.show-grammar .map-link, .show-grammar #count, .show-grammar #grid, .show-grammar #empty { display: none; }
+.gr-block { margin: 0 0 26px; }
+.gr-head { display: flex; align-items: baseline; gap: 14px; margin: 0 0 12px; padding: 6px 14px; background: #1b3a5c; border: 3px solid #fff; color: #fff; }
+.gr-head b { font-family: 'VT323', ui-monospace, monospace; font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--vocab); }
+.gr-head span { font-size: 16px; font-weight: 400; }
 .map-link { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; padding: 10px 14px; min-height: 56px; border: 3px solid var(--vocab); background: #1b3a5c;
   color: #fff; text-decoration: none; }
 .map-link:hover { background: #245080; }

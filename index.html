@@ -33,6 +33,11 @@
 <section id="login" class="login" hidden aria-live="polite"></section>
 
 <main class="menu-main">
+  <nav class="subject-tabs" id="subjectTabs" aria-label="Chọn phần học">
+    <button type="button" data-subject="reading" aria-pressed="true">📖 Reading</button>
+    <button type="button" data-subject="grammar" aria-pressed="false">✏️ Grammar</button>
+  </nav>
+  <div id="grammar" hidden></div>
   <a class="map-link" id="mapLink" href="game/ban-do.html"><span class="map-ico" aria-hidden="true">🗺️</span><span><b>Bản đồ phiêu lưu</b><small>Xem em đã sáng bao nhiêu bài, đánh Boss từng Unit</small></span><span class="map-go" aria-hidden="true">▶</span></a>
   <p class="menu-count" id="count" aria-live="polite"></p>
   <ul class="lesson-grid" id="grid"></ul>
@@ -43,6 +48,7 @@
 <script src="js/pixel-art.js"></script>
 <script src="js/stars.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/grammar-menu.js"></script>
 <script src="js/login.js"></script>
 </body>
 </html>

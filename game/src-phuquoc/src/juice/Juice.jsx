@@ -298,7 +298,7 @@ function moveFollow() {
   bubble.classList.toggle('fl', f.r.left + f.m.x * k < innerWidth / 2);
 }
 function placePet() {
-  if (!petWrap) return; const dlg = !!document.querySelector('[role=dialog]'), fr = dlg ? null : frameEl(); feverEl.style.opacity = freezeEl.style.opacity = dlg ? 0 : 1;   // đang mở bảng thì ẩn chữ FEVER và thú
+  if (!petWrap) return; const dlg = !!document.querySelector('[role=dialog]'), fr = dlg ? null : frameEl(); feverEl.style.opacity = freezeEl.style.opacity = dlg || !fr ? 0 : 1;   // đang mở bảng thì ẩn chữ FEVER và thú
   follow.hide = dlg; if (dlg) { petWrap.style.display = petWrap2.style.display = 'none'; return; }
   if (fr) { const r = fr.getBoundingClientRect(), hd = document.querySelector('header.sticky, header[class*="sticky"]'), top = Math.max(r.top + r.height * 0.09 + 4, hd ? hd.getBoundingClientRect().bottom + 6 : 6), cx = r.left + r.width / 2;
     feverEl.style.visibility = fr.querySelector('[data-over],[data-end]') ? 'hidden' : 'visible'; feverEl.style.top = top + 'px'; feverEl.style.left = cx + 'px'; freezeEl.style.top = (top + 34) + 'px'; freezeEl.style.left = cx + 'px'; }

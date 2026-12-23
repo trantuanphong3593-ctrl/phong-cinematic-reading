@@ -89,6 +89,7 @@
   function render() {
     var list = lessons.filter(function (l) { return grade === 'all' || String(l.grade) === grade; });
     var map = $('mapLink'); if (map) map.href = 'game/ban-do.html' + (grade === 'all' ? '' : '?lop=' + grade);   // 🗺️ mở đúng khối đang xem
+    document.dispatchEvent(new CustomEvent('menu:grade', { detail: grade }));   // tab ✏️ Grammar lọc theo cùng khối
     var grid = $('grid');
     grid.innerHTML = '';
     list.forEach(function (l) { grid.appendChild(card(l)); });

@@ -1,0 +1,126 @@
+/* 1. 🕵️ CỐT TRUYỆN — canvas 320x180 phóng to (pixelated) + hộp thoại RPG chữ chạy, song ngữ. 5 cảnh trong topics/pastSimple.js */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { SCENES, TOPIC } from '../topics/pastSimple.js';
+import { DEFAULT_ASSETS, cellsOf, LEO_N, HERO_N, drawLeo, drawHero, drawRusty, drawTeacher, drawCup, drawClass, drawHall } from '../assets.jsx';
+import { Juice, canvasSpot } from '../juice/Juice.jsx';
+import { Sound } from '../sound.js';
+
+const W = 320, H = 180, FLOOR = 172;
+const WHO = { leo: ['🐱 Thám tử Leo', '#ffb65c'], rusty: ['🤖 Rusty', '#9fd8ff'], teacher: ['👨‍🏫 Thầy giáo', '#c6f0a0'] };
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const BTN = 'font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 leading-none shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5 disabled:opacity-40';
+
+/* vẽ 1 ô sprite (hoặc hình dự phòng), chân ở (x, y), cao h */
+function sprite(g, im, N, k, x, y, h, fallback) {
+  if (!im) { fallback(); return; } const n = cellsOf(im, N), w = im.naturalWidth / n, s = h / im.naturalHeight, c = Math.min(n - 1, k), dw = Math.round(w * s);
+  g.drawImage(im, c * w, 0, w, im.naturalHeight, Math.round(x - dw / 2), Math.round(y - h), dw, h);
+}
+/* Khung vẽ: 1 vòng requestAnimationFrame, tự gỡ khi rời tab */
+function Stage({ st, imgs, onTap }) {
+  const cv = useRef(null), S = useRef(st), I = useRef(imgs), t0 = useRef(0), parts = useRef([]); I.current = imgs;
+  useEffect(() => { if (S.current.key !== st.key) { t0.current = 0; parts.current = []; } S.current = st; }, [st]);
+  useEffect(() => {
+    const g = cv.current.getContext('2d'); let raf, base = 0, last = 0, nextFw = 0; g.imageSmoothingEnabled = false;
+    const bgOf = k => { const im = I.current[k === 'hall' ? 'hallwayBg' : 'classroomBg']; if (!im) { (k === 'hall' ? drawHall : drawClass)(g); return; } const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
+    const spot = () => { const b = I.current.classroomBg; return b && b.src === DEFAULT_ASSETS.classroomBg ? [297, 30] : [274, 66]; };   // chỗ để cúp: nóc tủ sách (ảnh mặc định) hoặc kệ tường (tranh tự vẽ)
+    const f = now => {
+      raf = requestAnimationFrame(f); if (now - last < 30) return; last = now; if (!base) base = now; if (!t0.current) t0.current = now;
+      const s = S.current, t = now - base, a = Math.min(1, (now - t0.current) / 500), im = I.current, hop = k => (s.happy ? Math.round(Math.abs(Math.sin(t / 130 + k)) * -5) : 0), br = k => Math.round(Math.sin(t / 420 + k));
+      bgOf(s.bg);
+      if (s.pickStage) {   // màn chọn bạn đồng hành
+        g.fillStyle = 'rgba(16,12,40,.45)'; g.fillRect(0, 0, W, H);
+        ['mina', 'ben'].forEach((h, i) => { const on = s.hero === h, x = i ? 238 : 82; g.fillStyle = on ? 'rgba(255,214,90,.95)' : 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x, FLOOR - 1, 30, 6, 0, 0, 7); g.fill(); sprite(g, im.heroSprite, HERO_N, i * 2 + (on ? 1 : 0), x, FLOOR + (on ? Math.round(Math.abs(Math.sin(t / 160)) * -4) : 0), 92, () => drawHero(g, x, FLOOR, !!i, on)); });
+        sprite(g, im.leoDetectiveSprite, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), 84, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
+      }
+      if (s.shelf) { const [x, y] = spot(); g.globalAlpha = 0.28 + 0.12 * Math.sin(t / 300); g.fillStyle = '#fff3a8'; g.beginPath(); g.moveTo(x - 8, 0); g.lineTo(x + 8, 0); g.lineTo(x + 26, y); g.lineTo(x - 26, y); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.setLineDash([3, 3]); g.lineDashOffset = -t / 90; g.lineWidth = 1; g.strokeRect(x - 9.5, y - 22.5, 19, 20); g.setLineDash([]); g.fillStyle = '#ff4d5e'; g.fillRect(x - 1, y - 17, 3, 8); g.fillRect(x - 1, y - 7, 3, 3); }
+      if (s.clue === 'mop') { g.globalAlpha = 0.5 + 0.2 * Math.sin(t / 350); g.fillStyle = '#9fe0ff'; [[214, 158, 26], [252, 166, 18], [186, 167, 14]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r, 4, 0, 0, 7); g.fill(); }); g.globalAlpha = 1; const kx = 290, ky = 160 + br(1); g.fillStyle = '#ffd23f'; g.fillRect(kx, ky, 12, 3); g.fillRect(kx + 8, ky + 3, 2, 4); g.fillRect(kx + 11, ky + 3, 2, 3); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(kx - 7, ky - 2, 6, 7); if (t % 900 < 160) { g.fillStyle = '#fff'; g.fillRect(kx - 9, ky - 5, 1, 5); g.fillRect(kx - 11, ky - 3, 5, 1); } }
+      if (s.clue === 'steps') { const n = Math.min(7, Math.floor((now - t0.current) / 260)); for (let i = 0; i < n; i++) { const x = 150 + i * 23, y = 156 + (i % 2) * 11; g.fillStyle = 'rgba(40,18,34,.7)'; g.fillRect(x, y, 9, 5); g.fillRect(x + 10, y, 4, 5); } }
+      const e = 1 - Math.pow(1 - a, 3), lx = Math.round(-40 + (s.suspect ? 92 : 112) * e), hx = Math.round(-90 + (s.suspect ? 226 : 252) * e);
+      sprite(g, im.leoDetectiveSprite, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0)), 78, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
+      const ben = s.hero === 'ben'; sprite(g, im.heroSprite, HERO_N, (ben ? 2 : 0) + (s.happy ? 1 : 0), hx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90 + 1)) * -4) : s.happy ? hop(1.5) : br(2)), 80, () => drawHero(g, hx, FLOOR, ben, s.happy));
+      const sx = Math.round(W + 40 - 90 * e); if (s.suspect === 'rusty') { g.save(); g.translate(sx, FLOOR); g.scale(1.15, 1.15); drawRusty(g, 0, 0, t, s.talk === 'rusty'); g.restore(); } if (s.suspect === 'teacher') drawTeacher(g, sx, FLOOR + br(1), t, s.cup); else if (s.cup) drawCup(g, spot()[0], spot()[1] - 2, t);
+      if (s.fire && !reduce) {   // pháo hoa 8-bit
+        if (now > nextFw) { nextFw = now + 520; const x = 40 + Math.random() * 240, y = 22 + Math.random() * 50, c = ['#ffd23f', '#ff5c8a', '#6ff0ff', '#8af0a0', '#ff9d3c'][Math.floor(Math.random() * 5)]; for (let i = 0; i < 26; i++) { const an = i / 26 * 6.28, v = 0.6 + Math.random() * 1.1; parts.current.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, c, l: 34 }); } Sound.play('firework'); }
+        parts.current = parts.current.filter(p => p.l-- > 0); parts.current.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.025; g.fillStyle = p.l < 8 && p.l % 2 ? '#fff' : p.c; g.fillRect(p.x | 0, p.y | 0, 2, 2); });
+      }
+    };
+    raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={cv} width={W} height={H} onPointerDown={e => { if (!onTap) return; const r = cv.current.getBoundingClientRect(); onTap((e.clientX - r.left) / r.width); }} className="w-full block pixelated" style={{ aspectRatio: '16 / 9' }} role="img" aria-label="Tranh cảnh điều tra của Thám tử Leo" data-stage={st.key} data-cv />;
+}
+
+/* Hộp thoại RPG: chữ chạy; bấm lần 1 hiện hết, lần 2 sang câu sau */
+function Dialog({ who, color, en, vi, onDone, onNext, nextLabel, children }) {
+  const [n, setN] = useState(reduce ? 999 : 0), full = n >= en.length;
+  useEffect(() => { setN(reduce ? 999 : 0); }, [en]);
+  useEffect(() => { if (full) { onDone && onDone(); return undefined; } const t = setTimeout(() => { setN(n + 1); if (n % 2 === 0 && en[n] !== ' ') Sound.play('blip', who.length % 4); }, 26); return () => clearTimeout(t); }, [n, en]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const go = useCallback(() => { if (!full) setN(999); else if (onNext) { Sound.play('click'); onNext(); } }, [full, onNext]);
+  useEffect(() => { const k = e => { if (e.repeat || document.querySelector('[role=dialog]')) return; if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|INPUT|A)$/.test(e.target.tagName)) { e.preventDefault(); go(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [go]);
+  return (
+    <div className="bg-[#14235c] border-4 border-white p-3 sm:p-4 select-none" style={{ boxShadow: 'inset 0 0 0 3px #0a1238' }} onClick={e => !e.target.closest('button') && go()} data-dialog={full ? 'full' : 'typing'}>
+      <p className="font-pixel text-2xl leading-none" style={{ color }}>{who}</p>
+      <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-1" lang="en">{en.slice(0, n)}<span className="opacity-0">{en.slice(n)}</span></p>
+      <p className="text-sky-200 text-[16px] sm:text-[17px] leading-snug mt-1">{vi}</p>
+      {children}
+      {onNext && <div className="text-right mt-2"><button type="button" className={nextLabel ? BTN : 'font-pixel text-2xl min-h-[44px] px-3 text-yellow-300 animate-pulse'} onClick={go} data-next>{full ? nextLabel || 'Tiếp ▼' : '▸▸ Hiện hết'}</button></div>}
+    </div>
+  );
+}
+
+function Ask({ q, onOk }) {
+  const [opts] = useState(() => shuffle(q.options)), [bad, setBad] = useState([]), [ok, setOk] = useState(false);
+  const pick = o => {
+    if (ok || bad.includes(o)) return; const cv = document.querySelector('[data-cv]');
+    if (o === q.answer) { setOk(true); Sound.play('correct'); Juice.correct({ at: cv ? canvasSpot(cv, 200, 60) : undefined }); onOk('good'); } else { setBad(b => [...b, o]); Sound.play('wrong'); Juice.wrong(); onOk('bad'); }
+  };
+  const P = useRef(pick); P.current = pick;
+  useEffect(() => { const k = e => { const i = '123'.indexOf(e.key); if (i >= 0 && !e.repeat && !/INPUT/.test(e.target.tagName) && !document.querySelector('[role=dialog]')) P.current(opts[i]); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [opts]);
+  return (
+    <div className="bg-[#14235c] border-4 border-white p-3 sm:p-4" style={{ boxShadow: 'inset 0 0 0 3px #0a1238' }} data-ask>
+      <p className="font-pixel text-2xl text-yellow-300 leading-none">🔎 MANH MỐI: chọn dạng đúng</p>
+      <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-2" lang="en">{q.en}</p>
+      <div className="grid sm:grid-cols-3 gap-2 mt-3">{opts.map((o, i) => { const g = ok && o === q.answer, b = bad.includes(o); return <button key={o} type="button" lang="en" disabled={ok || b} onClick={() => pick(o)} data-opt data-ok={o === q.answer ? 1 : 0} className={`min-h-[52px] px-3 py-2 border-4 text-[18px] font-semibold text-left ${g ? 'bg-emerald-600 border-emerald-200 text-white' : b ? 'bg-rose-900 border-rose-400 text-rose-100 line-through animate-[shake_.35s]' : 'bg-slate-900 border-slate-300 text-white hover:border-yellow-300'}`}><span className="font-pixel text-yellow-300 mr-2">{i + 1}</span>{g ? '✓ ' : b ? '✗ ' : ''}{o}</button>; })}</div>
+      {!ok && bad.length > 0 && <p className="mt-2 text-[17px] text-amber-200" role="status" data-hint>🐱 {q.badVi}</p>}
+    </div>
+  );
+}
+
+export default function Story({ imgs, hero, setHero, onFinish }) {
+  const [sc, setSc] = useState(hero ? 0 : -1), [ln, setLn] = useState(0), [phase, setPhase] = useState('talk'), [qi, setQi] = useState(0), [happy, setHappy] = useState(false);
+  useEffect(() => { Juice.resetRun(); }, []);
+  const start = () => { Sound.play('step'); setSc(0); setLn(0); setPhase('talk'); setQi(0); setHappy(false); };
+  const heroName = hero === 'ben' ? 'Ben' : 'Mina';
+  if (sc < 0) return (
+    <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story="pick">
+      <div className="border-4 border-white shadow-[8px_8px_0_#000] relative" data-juice-frame>
+        <Stage st={{ key: 'pick', bg: 'class', pickStage: true, hero }} imgs={imgs} onTap={x => { setHero(x < 0.5 ? 'mina' : 'ben'); Sound.play('choose'); }} />
+        <div className="absolute left-0 right-0 top-2 text-center pointer-events-none"><h2 className="font-pixel text-yellow-300 leading-none px-2" style={{ fontSize: 'min(7.4vw, 50px)', textShadow: '3px 3px 0 #000' }}>THE MYSTERY OF YESTERDAY</h2><p className="font-pixel text-white leading-none" style={{ fontSize: 'min(5vw, 28px)', textShadow: '2px 2px 0 #000' }}>{TOPIC.storyVi}</p></div>
+      </div>
+      <div className="bg-[#14235c] border-4 border-t-0 border-white p-3 text-center">
+        <p className="text-white text-[18px]">Chọn bạn đồng hành cùng Mèo Thám Tử Leo:</p>
+        <div className="flex justify-center gap-3 mt-2">{[['mina', 'Mina'], ['ben', 'Ben']].map(([k, n]) => <button key={k} type="button" aria-pressed={hero === k} data-hero={k} onClick={() => { setHero(k); Sound.play('choose'); }} className={`font-pixel text-2xl min-h-[48px] px-6 border-4 ${hero === k ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-slate-900 text-white border-slate-400'}`}>{hero === k ? '✔ ' : ''}{n}</button>)}</div>
+        <button type="button" className={`${BTN} text-3xl mt-4`} disabled={!hero} onClick={start} data-start-story>▶ VÀO TRUYỆN</button>
+      </div>
+    </section>
+  );
+  const S = SCENES[sc], line = S.lines[ln], q = S.asks && S.asks[qi], who = w => (w === 'hero' ? [`${hero === 'ben' ? '👦' : '👧'} ${heroName}`, '#ffd23f'] : WHO[w]);
+  const nextScene = () => { if (S.end) { onFinish(); return; } Sound.play('swoosh'); setSc(sc + 1); setLn(0); setPhase('talk'); setQi(0); setHappy(false); };
+  const nextLine = () => { if (ln + 1 < S.lines.length) setLn(ln + 1); else if (S.asks) { setPhase('ask'); Sound.play('clue'); } else nextScene(); };
+  const nextQ = () => { setHappy(false); if (qi + 1 < S.asks.length) { setQi(qi + 1); setPhase('ask'); } else nextScene(); };
+  const lastLine = !S.asks && ln === S.lines.length - 1, speaker = phase === 'talk' ? line.who : phase === 'reply' && S.suspect ? S.suspect : 'leo', [nm, col] = who(speaker);
+  return (
+    <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story={sc + 1} data-phase={phase}>
+      <div className="flex items-center gap-2 bg-black border-4 border-b-0 border-white px-3 py-1"><p className="font-pixel text-xl sm:text-2xl text-yellow-300 flex-1 leading-none">{S.name}</p><p className="flex gap-1" aria-label={`Cảnh ${sc + 1} trên 5`}>{SCENES.map((_, i) => <span key={i} className={`w-4 h-4 border-2 border-white ${i < sc ? 'bg-emerald-400' : i === sc ? 'bg-yellow-300' : 'bg-slate-800'}`} />)}</p></div>
+      <div className="border-4 border-white" data-juice-frame>
+        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', happy: happy || (S.end && ln > 0), talk: speaker, fire: S.end && ln === S.lines.length - 1 }} imgs={imgs} />
+      </div>
+      <div className="-mt-1">
+        {phase === 'ask' ? <Ask key={sc + '-' + qi} q={q} onOk={r => { if (r === 'good') { setHappy(true); setTimeout(() => setPhase('reply'), 750); } }} />
+          : phase === 'reply' ? <Dialog key={'r' + sc + qi} who={nm} color={col} en={q.okEn} vi={`✅ ${q.okVi}`} onNext={nextQ} />
+          : <Dialog key={'t' + sc + ln} who={nm} color={col} en={line.en} vi={line.vi} onDone={() => { if (S.end && lastLine) Sound.play('victory'); }} onNext={nextLine} nextLabel={lastLine ? S.cta : ''} />}
+      </div>
+      <p className="text-center text-[13px] text-slate-300 mt-2">Chạm hoặc bấm Enter để đọc tiếp · phím 1, 2, 3 để chọn đáp án · <button type="button" className="underline min-h-[44px] text-slate-100" onClick={() => { Sound.play('click'); setSc(-1); }}>Chọn lại nhân vật</button></p>
+    </section>
+  );
+}

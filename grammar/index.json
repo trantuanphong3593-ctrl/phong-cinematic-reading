@@ -1,0 +1,14 @@
+{
+  "topics": [
+    {
+      "id": "np-past-simple",
+      "title": "Past Simple",
+      "title_vi": "Thì Quá Khứ Đơn",
+      "hook_vi": "Cúp vàng của lớp biến mất! Cùng Mèo Thám Tử Leo phá án \"Bí Ẩn Ngày Hôm Qua\".",
+      "parts": ["🕵️ Cốt truyện", "📚 Học viện", "⚔️ Phá án", "🕹️ Vui chơi"],
+      "href": "game/grammar-past-simple.html",
+      "cover": "grammar/past-simple.webp",
+      "grades": { "6": "Bài mới", "7": "Bài mới", "8": "Ôn nền tảng", "9": "Ôn nền tảng" }
+    }
+  ]
+}
