@@ -8,6 +8,7 @@ import { Juice, canvasSpot } from '../juice/Juice.jsx';
 import { Sound } from '../sound.js';
 
 const { WHO, BG, drawLeo, drawBack, drawFront } = LOOK, W = 320, H = 180, FLOOR = 172;
+const LH = Object(LOOK).LEO_H || 78;   // chiều cao Mèo Leo trong tranh (chủ điểm nào cần thì đặt LEO_H ở look.jsx)
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const BTN = 'font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 leading-none shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5 disabled:opacity-40';
@@ -31,11 +32,11 @@ function Stage({ st, imgs, onTap }) {
       if (s.pickStage) {   // màn chọn bạn đồng hành
         g.fillStyle = 'rgba(16,12,40,.45)'; g.fillRect(0, 0, W, H);
         ['mina', 'ben'].forEach((h, i) => { const on = s.hero === h, x = i ? 238 : 82; g.fillStyle = on ? 'rgba(255,214,90,.95)' : 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x, FLOOR - 1, 30, 6, 0, 0, 7); g.fill(); sprite(g, im.heroSprite, HERO_N, i * 2 + (on ? 1 : 0), x, FLOOR + (on ? Math.round(Math.abs(Math.sin(t / 160)) * -4) : 0), 92, () => drawHero(g, x, FLOOR, !!i, on)); });
-        sprite(g, im.leo, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), (LOOK.LEO_H || 78) + 6, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
+        sprite(g, im.leo, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), LH + 6, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
       }
       drawBack({ g, s, t, now, t0: t0.current, imgs: im, br });
       const e = 1 - Math.pow(1 - a, 3), lx = Math.round(-40 + (s.suspect ? 92 : 112) * e), hx = Math.round(-90 + (s.suspect ? 226 : 252) * e);
-      sprite(g, im.leo, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), LOOK.LEO_H || 78, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
+      sprite(g, im.leo, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), LH, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
       const ben = s.hero === 'ben', hero = () => { sprite(g, im.heroSprite, HERO_N, (ben ? 2 : 0) + (s.happy ? 1 : 0), hx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90 + 1)) * -4) : s.happy ? hop(1.5) : br(2, s.hero)), 80, () => drawHero(g, hx, FLOOR, ben, s.happy)); };
       if (LOOK.moveHero) LOOK.moveHero({ g, s, t, now, x: hx, y: FLOOR, draw: hero }); else hero();
       drawFront({ g, s, t, now, t0: t0.current, e, imgs: im, br, talk: tk });

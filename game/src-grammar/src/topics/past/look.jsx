@@ -1,6 +1,8 @@
 /* Past Simple: ảnh mặc định, vai diễn, tranh dự phòng và cảnh vẽ của Cốt truyện */
 import LEO from './leo.png';
 import HERO from '../../img/hero.png';
+import RUSTY from './rusty.png';     // 3 ô: đứng, lo lắng, vui mừng (giáo viên vẽ bằng Gemini 23/12)
+import TEACHER from './teacher.png'; // 3 ô: vẫy tay, ôm cúp, giơ ngón tay (giáo viên vẽ bằng Gemini 23/12)
 import { BG_CLASS, BG_HALL } from './bg.js';
 import { R } from '../../draw.js';
 
@@ -79,8 +81,19 @@ export function drawBack({ g, s, t, now, t0, imgs, br }) {
       if (s.clue === 'mop') { g.globalAlpha = 0.5 + 0.2 * Math.sin(t / 350); g.fillStyle = '#9fe0ff'; [[214, 158, 26], [252, 166, 18], [186, 167, 14]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r, 4, 0, 0, 7); g.fill(); }); g.globalAlpha = 1; const kx = 290, ky = 160 + br(1); g.fillStyle = '#ffd23f'; g.fillRect(kx, ky, 12, 3); g.fillRect(kx + 8, ky + 3, 2, 4); g.fillRect(kx + 11, ky + 3, 2, 3); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(kx - 7, ky - 2, 6, 7); if (t % 900 < 160) { g.fillStyle = '#fff'; g.fillRect(kx - 9, ky - 5, 1, 5); g.fillRect(kx - 11, ky - 3, 5, 1); } }
       if (s.clue === 'steps') { const n = Math.min(7, Math.floor((now - t0) / 260)); for (let i = 0; i < n; i++) { const x = 150 + i * 23, y = 156 + (i % 2) * 11; g.fillStyle = 'rgba(40,18,34,.7)'; g.fillRect(x, y, 9, 5); g.fillRect(x + 10, y, 4, 5); } }
 }
-/* vai phụ phía trước */
-export function drawFront({ g, s, t, e, imgs, br, talk }) {
-      const sx = Math.round(360 - 90 * e); if (s.suspect === 'rusty') { g.save(); g.translate(sx, 172); g.scale(1.15, 1.15); drawRusty(g, 0, 0, t, talk === 'rusty'); g.restore(); } if (s.suspect === 'teacher') drawTeacher(g, sx, 172 + br(1, 'teacher'), t, s.cup); else if (s.cup) drawCup(g, spot(imgs)[0], spot(imgs)[1] - 2, t);
+/* vai phụ phía trước: ảnh sprite 3 dáng; ảnh chưa tải xong thì vẽ bằng khối */
+const load = u => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: u })), IM = { rusty: load(RUSTY), teacher: load(TEACHER) };
+function pose(g, who, k, x, y) { const im = IM[who]; if (!im || !im.complete || !im.naturalWidth) return false; const w = im.naturalWidth / 3, h = im.naturalHeight; g.drawImage(im, k * w, 0, w, h, Math.round(x - w / 2), Math.round(y - h), w, h); return true; }
+export function drawFront({ g, s, t, now, t0, e, imgs, br, talk }) {
+  const sx = Math.round(360 - 90 * e);
+  if (s.suspect === 'rusty') {
+    const k = s.happy && talk !== 'rusty' ? 2 : talk === 'rusty' || s.asking ? 1 : 0, hop = k === 2 ? -Math.round(Math.abs(Math.sin(t / 150)) * 5) : k === 1 ? 0 : br(1), jit = k === 1 && t % 160 < 80 ? 1 : 0;   // lo lắng thì run run, được minh oan thì nhảy
+    if (!pose(g, 'rusty', k, sx + jit, 172 + hop)) { g.save(); g.translate(sx, 172); g.scale(1.15, 1.15); drawRusty(g, 0, 0, t, talk === 'rusty'); g.restore(); }
+  }
+  if (s.suspect === 'teacher') {
+    const k = s.happy ? 1 : now - t0 < 2000 ? 0 : 2, y = 172 + br(1, 'teacher');
+    if (!pose(g, 'teacher', k, sx, y)) drawTeacher(g, sx, y, t, s.cup);
+    else if (k === 1) { const q = (t / 1100) % 1, a = Math.floor(t / 1100) % 3, x = sx + [-9, 8, 1][a], cy = y - [54, 50, 44][a], r = Math.round(Math.sin(q * 3.14) * 4); g.fillStyle = '#fff'; g.fillRect(x - r, cy, r * 2 + 1, 1); g.fillRect(x, cy - r, 1, r * 2 + 1); }   // cúp lấp lánh
+  } else if (s.cup) drawCup(g, spot(imgs)[0], spot(imgs)[1] - 2, t);
 }
 export const moveHero = null;   // chủ điểm này không cho bạn đồng hành bay
