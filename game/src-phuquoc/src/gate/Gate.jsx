@@ -16,6 +16,8 @@ const STEPS = [
   { k: 'game', n: 2, mode: 'lesson', label: 'Hoàn thành Game Bài Học', hint: 'Trả lời tới màn kết quả (điểm bao nhiêu cũng được)' },
   { k: 'practice', n: 3, mode: 'practice', label: 'Làm xong 1 dạng Luyện tập', hint: 'Chọn nghĩa, Nghe chọn từ hoặc Điền từ: làm hết 1 lượt' }
 ];
+/* Khung bài 1–3: phần 1 là Truyện, không phải Intro */
+export const setGateText = t => STEPS.forEach(s => Object.assign(s, t[s.k] || {}));
 const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } };
 

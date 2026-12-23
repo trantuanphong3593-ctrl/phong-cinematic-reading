@@ -9,7 +9,12 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { createRoot } from 'react-dom/client';
 import Practice from './Practice.jsx';
 import Arena from './Arena.jsx';            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
+import Sports from './sports/Sports.jsx';   // tab 4 🏆 Thể Thao
 import Arcade from './arcade/Hub.jsx';     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
+import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';   // xu, trứng, thú cưng, Fever
+import { Gate, GateLock, GateToast, useGate, setGateText } from './gate/Gate.jsx';   // khóa tab 4 + 5, sao trên bản đồ (theo từng học sinh)
+import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
+import { BookButton, giveGift } from './sotu/SoTu.jsx';
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -25,11 +30,17 @@ function saveProgress(part, total) {
   let s = {};
   try { s = JSON.parse(store.get('rq-stars-' + LESSON_ID) || '{}') || {}; } catch (e) { s = {}; }
   if (part.quiz) {
+    Gate.mark(LESSON_ID, 'game');
     if (!s.quiz || part.quiz.right >= (s.quiz.right || 0)) s.quiz = part.quiz;
     s.game = Math.max(s.game || 0, part.stars || 0);
     store.set('rq-read-' + LESSON_ID, JSON.stringify({ submitted: true, right: s.quiz.right, total }));
   }
   store.set('rq-stars-' + LESSON_ID, JSON.stringify(s));
+}
+setGateText({ intro: { label: 'Xem hết Truyện', hint: 'Bấm qua hết các cảnh truyện, tới màn “Hết truyện!”' } });
+/* Huy hiệu hoàn hảo: đã sửa đúng hết câu sai. Trả true nếu là lần đầu ở bài này. */
+function perfectAward(id) {
+  try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -355,7 +366,11 @@ function prepare(L) {
   });
   const words = {};
   L.vocab.forEach(v => { words[v.word.toLowerCase()] = BASE + 'audio/w-' + slug(v.word) + '.mp3'; });
-  return { title: L.passage.title, lessonTitle: L.title, paras, sents, re, qs, words, texts: sents.map(s => s.en) };
+  /* Cho game + Sổ từ: ev là số thứ tự câu; bỏ câu “best title” (cần cả bài đọc trước mặt) */
+  const at = {}; sents.forEach(s => { at[s.id] = s.n; });
+  qs.forEach(q => { q.evn = q.ev.map(e => at[e]).filter(n => n != null); });
+  const gq = qs.filter(q => !/best title/i.test(q.q)).map(q => ({ ...q, ev: q.evn }));
+  return { gq, title: L.passage.title, lessonTitle: L.title, paras, sents, re, qs, words, texts: sents.map(s => s.en) };
 }
 
 function Words({ text, re, onWord }) {
@@ -399,19 +414,25 @@ function Lesson({ D, onStory, onPractice }) {
   const [focus, setFocus] = useState('');
   const [pop, setPop] = useState(null);
   const [over, setOver] = useState(false);
+  const [wrongs, setWrongs] = useState([]), [rm, setRm] = useState(null);   // câu sai + vòng phục thù
+  const [hide, setHide] = useState([]), [blocked, setBlocked] = useState(false); useJuice(); useEffect(() => { Juice.resetRun(); }, []);
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(D.sents.map(s => s.audio || ''));
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const Q = D.qs[idx], done = picked !== null, lastQ = idx === N - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx, Q = D.qs[qi], done = picked !== null, lastQ = idx === N - 1;
   const starsOf = r => (r >= N ? 3 : r >= N - 2 ? 2 : r >= Math.ceil(N / 2) - 1 ? 1 : 0);
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word: baseOf(word), x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
-    if (done || over) return;
+    if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && !/best title/i.test(Q.q)) (ok ? bookRight : bookWrong)({ ...Q, ev: Q.evn });   // 📒 SỔ TỪ
     setPicked(opt);
-    if (ok) { const c = combo + 1; setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + 100 + 50 * (c - 1)); setRight(r => r + 1); Sound.play('correct'); }
+    if (!ok && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
+    if (rm && !rm.done) { Sound.play(ok ? 'correct' : 'wrong'); }
+    else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
+    else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
     setMarks(m => Array.from(new Set(m.concat(Q.ev)))); setFocus(Q.ev[0] || '');
     requestAnimationFrame(() => {
@@ -421,17 +442,25 @@ function Lesson({ D, onStory, onPractice }) {
   };
   const next = () => {
     Sound.play('click');
+    if (rm && !rm.done) {   // vòng phục thù: đúng → bỏ khỏi hàng; sai → về cuối hàng
+      const q2 = picked === Q.answer ? rm.queue.slice(1) : [...rm.queue.slice(1), rm.queue[0]];
+      setPicked(null); setHide([]); setBlocked(false); setFocus('');
+      if (!q2.length) { const first = perfectAward(LESSON_ID); if (first) Juice.addCoins(20); Juice.win(); Sound.play('done'); setRm({ ...rm, queue: [], tries: rm.tries + 1, done: true, bonus: first }); }
+      else setRm({ ...rm, queue: q2, tries: rm.tries + 1 });
+      return;
+    }
     if (hearts <= 0 || lastQ) {
-      setOver(true); setFocus(''); Sound.play(hearts > 0 ? 'done' : 'wrong');
+      setOver(true); setFocus(''); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       saveProgress({ quiz: { right, total: N }, stars: starsOf(right) }, N);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
-    setIdx(i => i + 1); setPicked(null); setFocus('');
+    setIdx(i => i + 1); setPicked(null); setHide([]); setBlocked(false); setFocus('');
     requestAnimationFrame(() => qRef.current && qRef.current.focus());
   };
+  const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(''); };
   const restart = () => {
-    Sound.play('click');
+    Sound.play('click'); setRm(null); setWrongs([]); Juice.resetRun(); setHide([]); setBlocked(false);
     setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(''); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
   };
@@ -459,17 +488,18 @@ function Lesson({ D, onStory, onPractice }) {
         </div>
       </section>
 
-      <section className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000]">
+      <section className="bg-slate-900 border-4 border-white shadow-[6px_6px_0_#000]" data-juice-frame>
         <header className="px-4 py-2 border-b-4 border-slate-700 bg-indigo-950">
           <h2 className="font-pixel text-2xl text-yellow-300">{T.h}</h2>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-pixel text-xl mt-1" data-hud>
             <span aria-label={'Còn ' + hearts + ' tim'}>{[0, 1, 2].map(i => <span key={i} className={i < hearts ? 'text-rose-400' : 'text-slate-600'}>♥</span>)}</span>
             <span className="text-white">ĐIỂM <b className="text-yellow-300">{score}</b></span>
             <span className={combo > 1 ? 'text-orange-300' : 'text-slate-400'}>COMBO x{combo}</span>
-            <span className="text-slate-400 ml-auto">Câu {Math.min(idx + 1, N)}/{N}</span>
+            {Juice.fever() && <span className="text-orange-400 animate-pulse" data-fever>🔥 FEVER x2</span>}
+            <span className="text-slate-400 ml-auto">{rm && !rm.done ? <span className="text-orange-300" data-rm-left={rm.queue.length}>🔥 PHỤC THÙ · còn {rm.queue.length} câu</span> : <>Câu {Math.min(idx + 1, N)}/{N}</>}</span>
           </div>
         </header>
-        {!over ? (
+        {!over || (rm && !rm.done) ? (
           <div className="p-4">
             <p className="font-pixel text-lg text-indigo-300">{typeName}</p>
             <h3 ref={qRef} tabIndex={-1} className="text-[20px] leading-snug font-semibold mt-1 mb-4 outline-none" lang="en">
@@ -477,20 +507,21 @@ function Lesson({ D, onStory, onPractice }) {
                 ? Q.q.split('____').map((p, i, a) => <React.Fragment key={i}>{p}{i < a.length - 1 && <span className={`inline-block min-w-[90px] border-b-4 text-center mx-1 ${done ? (picked === Q.answer ? 'border-emerald-400 text-emerald-300' : 'border-rose-400 text-rose-300') : 'border-yellow-300'}`}>{done ? Q.answer : ' '}</span>}</React.Fragment>)
                 : Q.q}
             </h3>
+            <PowerBar className="mb-3" freezeOk={false} fiftyOk={!(rm && !rm.done) && Q.options.length > 2 && !done && !hide.length} onFifty={() => setHide(Juice.hideFor(Q.options.length, Q.options.indexOf(Q.answer)))} />
             <div className={Q.type === 'mc' ? 'grid gap-2' : 'grid grid-cols-2 gap-2'} role="group" aria-label="Các lựa chọn">
               {Q.options.map((o, i) => (
-                <button key={o} type="button" disabled={done} onClick={() => choose(o)} className={optCls(o)} lang="en">
+                <button key={o} type="button" disabled={done || hide.includes(i)} onClick={() => choose(o)} className={`${optCls(o)} ${hide.includes(i) ? 'invisible' : ''}`} lang="en">
                   {Q.type === 'mc' && <span className="font-pixel text-yellow-300 mr-2">{'ABCD'[i]}.</span>}{o}
                 </button>))}
             </div>
             {done && (
               <div className={`mt-4 p-3 border-l-8 ${picked === Q.answer ? 'border-emerald-400 bg-emerald-950/60' : 'border-rose-400 bg-rose-950/60'}`} role="status">
-                <p className="font-pixel text-2xl">{picked === Q.answer ? (combo > 1 ? `CHÍNH XÁC! COMBO x${combo} 🔥` : 'CHÍNH XÁC! 🎉') : 'CHƯA ĐÚNG! −1 ♥'}</p>
+                <p className="font-pixel text-2xl">{picked === Q.answer ? (combo > 1 ? `CHÍNH XÁC! COMBO x${combo} 🔥` : 'CHÍNH XÁC! 🎉') : blocked ? '🛡️ KHIÊN ĐÃ CHẶN! Không mất tim, giữ COMBO' : rm && !rm.done ? 'CHƯA ĐÚNG! Câu này sẽ quay lại cuối hàng 🔁' : 'CHƯA ĐÚNG! −1 ♥'}</p>
                 <p className="text-[17px] mt-1"><Bold text={Q.explain} /></p>
                 <p className="text-sm text-yellow-200 mt-1">Câu chứa đáp án đã được tô vàng trong bài đọc.</p>
                 <div className="flex justify-end mt-3">
                   <button type="button" onClick={next} className="font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5">
-                    {hearts <= 0 ? 'HẾT TIM · XEM KẾT QUẢ' : lastQ ? 'XEM KẾT QUẢ ▶' : 'CÂU TIẾP ▶'}
+                    {rm && !rm.done ? 'TIẾP TỤC ▶' : hearts <= 0 ? 'HẾT TIM · XEM KẾT QUẢ' : lastQ ? 'XEM KẾT QUẢ ▶' : 'CÂU TIẾP ▶'}
                   </button>
                 </div>
               </div>)}
@@ -506,6 +537,8 @@ function Lesson({ D, onStory, onPractice }) {
             </dl>
             <p className="mt-4 text-[17px]">{right === N ? T.ok : hearts > 0 ? `Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ${N}/${N}.` : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
             {attempt.sid && <SendBox score={Math.round(right / N * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
+            {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000] juice-pop"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">
               <button type="button" onClick={restart} className="font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff]">↺ CHƠI LẠI THỬ THÁCH</button>
               <button type="button" onClick={() => { Sound.play('click'); onPractice(); }} className="font-pixel text-2xl min-h-[48px] px-5 bg-indigo-900 text-white shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">✏️ LUYỆN TẬP</button>
@@ -523,47 +556,61 @@ function Lesson({ D, onStory, onPractice }) {
 const STORY_URL = '../lesson.html?id=' + LESSON_ID;
 function App() {
   const [D, setD] = useState(null), [err, setErr] = useState('');
-  const [mode, setMode] = useState(() => (location.hash === '#luyen-tap' ? 'practice' : HAS_GAMES && location.hash === '#dau-truong' ? 'arena' : HAS_GAMES && location.hash === '#khu-vui-choi' ? 'arcade' : 'lesson'));
+  const [mode, setMode] = useState(() => (location.hash === '#luyen-tap' ? 'practice' : HAS_GAMES && /^#(dau-truong|the-thao)$/.test(location.hash) ? 'arena' : HAS_GAMES && location.hash === '#khu-vui-choi' ? 'arcade' : 'lesson'));
+  const [arenaSub, setArenaSub] = useState(() => (location.hash === '#the-thao' ? 'sport' : 'action'));
+  const gate = useGate(LESSON_ID);   // 3 phần đầu xong mới mở tab 4 + 5
   const arenaBg = useMemo(() => { if (!HAS_GAMES || !GAMES_ON[LESSON_ID]) return null; const im = new Image(); im.src = BASE + GAMES_ON[LESSON_ID]; return im; }, []);
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
   useEffect(() => {
     fetch(BASE + 'lesson.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(L => { const d = prepare(L); setD(d); document.title = L.title + ' · Reading Game'; })
+      .then(L => { const d = prepare(L); setBook(LESSON_ID, VOCAB, d.texts, giveGift); setD(d); document.title = L.title + ' · Reading Game'; })
       .catch(e => setErr('Không tải được bài (' + e.message + '). Kiểm tra mạng rồi tải lại trang.'));
   }, []);
   const switchTo = m => {
+    if (m === 'intro') { location.href = STORY_URL; return; }   // phần 1 nằm ở trang truyện
     if (m === mode) return;
     Sound.play('swoosh'); Sound.stopVoice();
     if (reduceMotion) { setMode(m); return; }
     setShown(false);
     setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
-  useEffect(() => { try { history.replaceState(null, '', location.search + (mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? '#dau-truong' : mode === 'arcade' ? '#khu-vui-choi' : '#bai-hoc')); } catch (e) { /* bỏ qua */ } }, [mode]);
-  const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 flex items-center whitespace-pre ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
+  useEffect(() => { try { history.replaceState(null, '', location.search + (mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#bai-hoc')); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
+  const tab = active => `font-pixel text-lg sm:text-xl lg:text-2xl min-h-[44px] px-2 sm:px-3 lg:px-4 text-center ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;   // chữ được xuống dòng: màn nhỏ không tràn ngang
   const icon = 'font-pixel text-xl min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center whitespace-nowrap bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700';
   return (
     <div className="min-h-[100dvh] bg-[#07060f] text-slate-100 bg-dots">
       <header className="sticky top-0 z-40 flex flex-wrap items-center gap-2 px-3 py-2 bg-black/90 border-b-4 border-white">
         <a href="../index.html" className={icon} aria-label="Về danh sách bài">◀<span className="hidden md:inline ml-1">Danh sách bài</span></a>
-        <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden lg:block">{D ? D.lessonTitle.toUpperCase() : ''}</h1>
-        <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto lg:mr-0" aria-label="Chọn phần">
-          <a href={STORY_URL} className={tab(false)}>{'1.\u00a0'}<span className="hidden sm:inline">{'Truyện\u00a0&\u00a0'}</span>{'Đọc sách'}</a>
-          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>{'2.\u00a0'}<span className="hidden sm:inline">{'Game\u00a0'}</span>{'Bài Học'}</button>
-          <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>{'3.\u00a0Luyện tập'}</button>
-          {HAS_GAMES && <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>{'4.\u00a0⚔️'}<span className="hidden sm:inline">{'\u00a0Đấu Trường'}</span></button>}
-          {HAS_GAMES && <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>{'5.\u00a0🕹️'}<span className="hidden sm:inline">{'\u00a0Khu Vui Chơi'}</span></button>}
+        <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden 2xl:block">{D ? D.lessonTitle.toUpperCase() : ''}</h1>
+        <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto 2xl:mr-0" aria-label="Chọn phần">
+          <a href={STORY_URL} className={tab(false)}>1. <span className="hidden sm:inline">Truyện & </span>Đọc sách</a>
+          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>2. <span className="hidden sm:inline">Game </span>Bài Học</button>
+          <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>3. Luyện tập</button>
+          <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>{gate.ok ? '' : '🔒'}4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
+          <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>{gate.ok ? '' : '🔒'}5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
         </nav>
+        <GateToast />
+        <a href={'ban-do.html?bai=' + LESSON_ID} className={icon} data-map-btn aria-label="Bản đồ phiêu lưu">🗺️</a>
+        <BookButton Sound={Sound} />
+        <JuiceHeader />
         <button type="button" className={icon} aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
       </header>
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {err ? <p className="p-6 text-center text-rose-300 text-lg" role="alert">{err}</p>
           : !D ? <p className="p-6 text-center font-pixel text-2xl text-slate-300">Đang tải bài...</p>
+          : (mode === 'arena' || mode === 'arcade') && !gate.ok
+            ? <GateLock gate={gate} go={switchTo} Sound={Sound} />
           : mode === 'arena'
-            ? <Arena lessonId={LESSON_ID} questions={D.qs} vocab={VOCAB} bg={arenaBg} Sound={Sound} />
+            ? <>
+              <div className="max-w-5xl mx-auto px-2 pt-2 flex gap-2 justify-center" data-arena-switch>
+                {[['action', '⚔️ HÀNH ĐỘNG', '(xe tăng · võ sĩ)'], ['sport', '🏆 THỂ THAO', '(⚽ 🏃 🏀)']].map(([k, t, n]) => <button key={k} type="button" aria-pressed={arenaSub === k} data-sub={k} onClick={() => { Sound.play('click'); setArenaSub(k); }} className={`font-pixel text-xl min-h-[44px] px-3 border-4 border-black shadow-[0_0_0_3px_#fff] ${arenaSub === k ? 'bg-yellow-300 text-black' : 'bg-slate-800 text-white'}`}>{t} <span className="hidden sm:inline text-lg">{n}</span></button>)}
+              </div>
+              {arenaSub === 'sport' ? <Sports lessonId={LESSON_ID} questions={D.gq} vocab={VOCAB} Sound={Sound} /> : <Arena lessonId={LESSON_ID} questions={D.gq} vocab={VOCAB} bg={arenaBg} Sound={Sound} />}
+            </>
           : mode === 'arcade'
-            ? <Arcade lessonId={LESSON_ID} questions={D.qs} vocab={VOCAB} Sound={Sound} />
+            ? <Arcade lessonId={LESSON_ID} questions={D.gq} vocab={VOCAB} sentences={D.texts} Sound={Sound} />
           : mode === 'practice'
             ? <Practice lessonId={LESSON_ID} vocab={VOCAB} texts={D.texts} words={D.words} Sound={Sound} onLesson={() => switchTo('lesson')} />
             : <Lesson D={D} onStory={STORY_URL} onPractice={() => switchTo('practice')} />}

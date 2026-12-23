@@ -1,5 +1,5 @@
 /* 🗺️ BẢN ĐỒ PHIÊU LƯU (23/12/2026) — game/ban-do.html
-   Mỗi khối 1 bản đồ, mỗi Unit 1 vùng; mỗi bài 1 điểm trên đường đi. Sao = 3 tab đầu của bài (Gate: Intro, Bài Học, Luyện tập); xong 3 sao → điểm sáng.
+   Mỗi khối 1 bản đồ, mỗi Unit 1 vùng; mỗi bài 1 điểm trên đường đi. Sao = 3 tab đầu của bài (Gate: Intro / Truyện, Bài Học, Luyện tập); xong 3 sao → điểm sáng.
    Xong mọi bài của Unit → mở 👑 BOSS UNIT (câu hỏi của cả Unit + 📒 Sổ từ). Bản đồ tưởng tượng, KHÔNG phải bản đồ địa lý.
    Vào từ nút 🗺️ ở trang danh sách bài (?lop=7) và ở bài 4–41 (?bai=bai-NN). Tiến độ lấy từ rq-gate-v1 (đồng bộ Google Sheet sẵn có). */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -30,7 +30,7 @@ function zoneOf(l) {
   return { k: 'X', name: 'KHÁM PHÁ', sub: l.unit };
 }
 function stateOf(l, perfect) {
-  let n; if (l.number <= 3) { const s = rd('rq-stars-' + l.id) || {}; n = s.quiz ? 3 : s.story ? 1 : 0; } else n = Gate.status(l.id).done;   // bài 1–3 dùng khung cũ, chưa có 3 bước
+  const n = Gate.status(l.id).done;
   return { n, done: n >= 3, crown: perfect.includes(l.id) };
 }
 const href = l => '../' + (l.intro || 'lesson.html?id=' + encodeURIComponent(l.id));
@@ -121,7 +121,7 @@ function App() {
           <p className="text-[15px] text-slate-200">{me.label}</p>
           <p className="font-pixel text-2xl text-white leading-none">🏁 {done.length}/{flat.length} bài đã sáng · <span className="text-yellow-300">★ {stars}/{flat.length * 3}</span></p>
           <div className="h-4 border-2 border-white bg-black mt-2"><div className="h-full bg-yellow-300" style={{ width: 100 * stars / (flat.length * 3) + '%' }} /></div>
-          <p className="text-[14px] text-slate-300 mt-2">3 sao = xem hết Intro, chơi xong Game Bài Học, làm 1 dạng Luyện tập. Đủ 3 sao là điểm sáng; sáng hết các bài trong Unit thì Boss mở cửa.</p>
+          <p className="text-[14px] text-slate-300 mt-2">3 sao = xem hết Intro (Truyện), chơi xong Game Bài Học, làm 1 dạng Luyện tập. Đủ 3 sao là điểm sáng; sáng hết các bài trong Unit thì Boss mở cửa.</p>
         </div>}
         {!data && <p className="font-pixel text-2xl text-center py-10">Đang mở bản đồ…</p>}
         {data && !flat.length && <p className="text-center py-10">{data.length ? 'Chưa có bài cho khối này.' : 'Không tải được danh sách bài. Kiểm tra mạng rồi tải lại trang.'}</p>}

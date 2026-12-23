@@ -21,7 +21,7 @@ async def m():
         # Boss mọi vùng: học sinh đã xong hết bài của khối → mở; đánh thắng, mọi bài trong Unit đều có câu
         for g in (6,7,8,9):
             who={'lop':{6:'6',7:'7/1',8:'8',9:'9/5'}[g],'ten':'Hoc Sinh Thu',**({'khac':True} if g in(6,8) else {'stt':5})}; key=f"{who['lop']}|{'hoc sinh thu' if g in (6,8) else 5}"
-            d={'rq-who':who,'rq-gate-v1':{l['id']:{key:F} for l in L if l['grade']==g and l['number']>3},**{f'rq-stars-bai-0{i}':{'story':1,'quiz':{'right':8}} for i in (1,2,3)}}
+            d={'rq-who':who,'rq-gate-v1':{l['id']:{key:F} for l in L if l['grade']==g}}
             c=await b.new_context(viewport={'width':1280 if g%2 else 375,'height':850}); pg=await c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e))); await pg.route('**/script.google.com/**',lambda r:r.abort())
             await pg.add_init_script("if(!localStorage._t){localStorage._t=1;const d=%s;for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))}"%json.dumps(d))
             await pg.goto(G+'game/ban-do.html'); await pg.wait_for_selector('[data-node]'); zs=[await z.get_attribute('data-zone') for z in await pg.locator('[data-zone]').all()]

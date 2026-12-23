@@ -29,10 +29,29 @@
     if (!f) return v;
     return (v[f] || 0) >= (old[f] || 0) ? v : old;
   }
+  /* Bài 1–3 (23/12/2026): xem hết truyện = bước 1 của phần khóa tab 4 + 5 và sao trên 🗺️ bản đồ, tính theo TỪNG HỌC SINH.
+     Cùng dữ liệu với src/gate/Gate.jsx: rq-gate-v1 = { "<bài>": { "<lớp|stt>": { intro, game, practice, ok } } }.
+     Gửi lên Google Sheet khi học sinh mở phần 2 (game/lop9-hoc.html tự gửi các bước còn thiếu). */
+  function gateStory(id) {
+    if (!/^bai-0[1-3]$/.test(id)) return;
+    try {
+      var w = JSON.parse(get('rq-who') || 'null') || {}, all = JSON.parse(get('rq-gate-v1') || 'null') || {}, les = all[id] || {};
+      var me = !w.lop || !(w.stt || w.ten) ? 'khach' : (w.khac || !w.stt) ? w.lop + '|' + String(w.ten).trim().toLowerCase() : w.lop + '|' + w.stt;
+      var r = les[me] || {};
+      if (!Object.keys(les).length) {   // tiến độ cũ của máy → tính cho người dùng đầu tiên (như Gate.jsx)
+        var pr = JSON.parse(get('rq-practice-' + id) || 'null') || {};
+        if (load(id).quiz) r.game = 1;
+        if (pr.meaning != null || pr.listen != null || pr.cloze != null) r.practice = 1;
+      }
+      r.intro = 1; if (r.game && r.practice) r.ok = 1;
+      les[me] = r; all[id] = les; put('rq-gate-v1', JSON.stringify(all));
+    } catch (e) { /* bỏ qua */ }
+  }
   function set(id, k, v) {
     if (!id) return;
     var s = load(id);
     s[k] = better(s[k], v, k);
+    if (k === 'story') gateStory(id);   // trước khi ghi rq-stars: để phân biệt tiến độ cũ
     put('rq-stars-' + id, JSON.stringify(s));
     document.dispatchEvent(new CustomEvent('stars:changed', { detail: { id: id, key: k } }));
   }
