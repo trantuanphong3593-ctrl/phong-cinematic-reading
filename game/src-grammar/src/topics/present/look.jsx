@@ -1,14 +1,14 @@
 /* Present Simple: ảnh mặc định, vai diễn, tranh dự phòng và cảnh vẽ của Cốt truyện "The Clockwork Town" */
 import LEO from './leo.png';
 import HERO from '../../img/hero.png';
-import GUEST from './guests.png';
+import GUEST from './guests.png';   // 4 ô: bác Cris đứng, nói; Tom đứng, vẫy tay (giáo viên vẽ bằng Gemini 23/12)
 import { BG_TOWN, BG_STREET } from './bg.js';
 import { R } from '../../draw.js';
 import { Sound } from '../../sound.js';
 
 export const DEFAULT_ASSETS = {
   clockTownBg: BG_TOWN,           // quảng trường có tháp đồng hồ (16:9), mặt đồng hồ để trống
-  bakeryStationBg: BG_STREET,     // tiệm bánh bác Chris (trái) và ga tàu buổi sáng (phải) (16:9)
+  bakeryStationBg: BG_STREET,     // tiệm bánh bác Cris (trái) và ga tàu buổi sáng (phải) (16:9)
   leoConductorSprite: LEO,        // Mèo Trưởng Ga Leo: dải 3 ô (cầm đồng hồ, vui mừng, suy nghĩ)
   heroSprite: HERO                // dải 4 ô: Mina đứng, Mina mừng, Ben đứng, Ben mừng
 };
@@ -19,7 +19,7 @@ export const ASSET_INFO = {
   heroSprite: { name: 'Bạn đồng hành Mina / Ben', hint: 'PNG tách nền: 1 hình đứng, hoặc dải ngang 4 ô (Mina, Mina mừng, Ben, Ben mừng)' }
 };
 export const LEO_KEY = 'leoConductorSprite';
-export const WHO = { leo: ['🐱 Trưởng ga Leo', '#ffb65c'], chris: ['👨‍🍳 Bác Chris', '#ffe08a'], tom: ['👦 Tom', '#9fd8ff'] };
+export const WHO = { leo: ['🐱 Trưởng ga Leo', '#ffb65c'], cris: ['👨‍🍳 Bác Cris', '#ffe08a'], tom: ['👦 Tom', '#9fd8ff'] };
 const disc = (g, c, x, y, r) => { g.fillStyle = c; for (let i = -r; i <= r; i++) { const w = Math.round(Math.sqrt(r * r - i * i)); g.fillRect(Math.round(x - w), Math.round(y + i), w * 2 + 1, 1); } };
 const guests = typeof Image === 'undefined' || !GUEST ? null : Object.assign(new Image(), { src: GUEST });
 
@@ -34,7 +34,7 @@ export function drawLeo(g, x, y, pose = 0) {
   if (up) { R(g, k, x - 9, y - 40, 5, 1); R(g, k, x + 4, y - 40, 5, 1); R(g, '#d9435a', x - 3, y - 33, 6, 4); } else { R(g, k, x - 8, y - 42, 4, 5); R(g, k, x + 4, y - 42, 4, 5); R(g, '#fff', x - 7, y - 41, 1, 2); R(g, '#fff', x + 5, y - 41, 1, 2); R(g, k, x - 3, y - 32, 6, 1); }
   if (pose === 0) { disc(g, '#c98a12', x + 17, y - 18, 6); disc(g, '#fff', x + 17, y - 18, 4); R(g, k, x + 17, y - 21, 1, 4); R(g, k, x + 17, y - 18, 3, 1); }
 }
-function drawChris(g, x, y) {
+function drawCris(g, x, y) {
   const s = '#f0c096'; R(g, '#5a4636', x - 9, y - 30, 8, 30); R(g, '#5a4636', x + 1, y - 30, 8, 30); R(g, '#fff', x - 13, y - 58, 26, 32); R(g, '#e3e8ee', x - 9, y - 46, 18, 30); R(g, '#d92b3a', x - 6, y - 58, 12, 3);
   R(g, '#fff', x - 17, y - 56, 5, 14); R(g, '#fff', x + 12, y - 56, 5, 14); R(g, s, x - 17, y - 42, 5, 5); R(g, s, x + 12, y - 42, 5, 5); R(g, '#d9954a', x - 16, y - 40, 32, 6); R(g, '#f0b86c', x - 14, y - 41, 28, 3);
   R(g, s, x - 10, y - 78, 20, 20); R(g, '#8a5a34', x - 7, y - 65, 14, 4); R(g, '#1c1626', x - 6, y - 72, 3, 3); R(g, '#1c1626', x + 3, y - 72, 3, 3); R(g, '#fff', x - 11, y - 84, 22, 7); disc(g, '#fff', x - 6, y - 87, 6); disc(g, '#fff', x + 6, y - 87, 6); disc(g, '#fff', x, y - 90, 6);
@@ -78,13 +78,13 @@ function gears(g, lv, t) {
 export function drawBack({ g, s, t, now, imgs }) {
   gears(g, s.lv || 0, t);
   if (s.bg === 'town') { const b = imgs.clockTownBg, own = b && b.src !== DEFAULT_ASSETS.clockTownBg; bigClock(g, own ? 286 : 196, own ? 44 : 61, own ? 20 : 13, now, (s.lv || 0) >= 3, own); return; }
-  if (s.guest === 'chris') for (let i = 0; i < 5; i++) { const p = (t / 2400 + i / 5) % 1; g.globalAlpha = (1 - p) * 0.5; disc(g, '#fff', 36 + i * 7 + Math.sin(t / 500 + i * 2) * 4, 92 - p * 46, 2 + Math.round(p * 4)); }   // hơi bánh mì nóng
+  if (s.guest === 'cris') for (let i = 0; i < 5; i++) { const p = (t / 2400 + i / 5) % 1; g.globalAlpha = (1 - p) * 0.5; disc(g, '#fff', 36 + i * 7 + Math.sin(t / 500 + i * 2) * 4, 92 - p * 46, 2 + Math.round(p * 4)); }   // hơi bánh mì nóng
   if (s.train) for (let i = 0; i < 7; i++) { const p = (t / 2600 + i / 7) % 1; g.globalAlpha = (1 - p) * 0.65; disc(g, i % 2 ? '#fff1dc' : '#f3d9c4', STEAM[0] - p * 60 + Math.sin(i * 3 + t / 600) * 4, STEAM[1] - p * 34, 3 + Math.round(p * 8)); }   // khói tàu
   g.globalAlpha = 1;
 }
 const STEAM = [302, 66];
 export function drawFront({ g, s, t, e, talk }) {
-  if (!s.guest) return; const x = Math.round(360 - 96 * e), k = s.guest === 'tom' ? 1 : 0, y = 172 + (talk === s.guest ? -Math.round(Math.abs(Math.sin(t / 95)) * 3) : Math.round(Math.sin(t / 420 + 1))), im = guests;
-  if (im && im.complete && im.naturalWidth) { const w = im.naturalWidth / 2, h = im.naturalHeight, z = 92 / h, dw = Math.round(w * z); g.drawImage(im, k * w, 0, w, h, Math.round(x - dw / 2), y - 92, dw, 92); } else if (k) drawTom(g, x, y); else drawChris(g, x, y);
+  if (!s.guest) return; const x = Math.round(360 - 96 * e), k = s.guest === 'tom' ? 1 : 0, fr = k * 2 + (talk === s.guest ? 1 : 0), y = 172 + (talk === s.guest ? -Math.round(Math.abs(Math.sin(t / 95)) * 3) : Math.round(Math.sin(t / 420 + 1))), im = guests;
+  if (im && im.complete && im.naturalWidth) { const w = im.naturalWidth / 4, h = im.naturalHeight, z = 92 / h, dw = Math.round(w * z); g.drawImage(im, fr * w, 0, w, h, Math.round(x - dw / 2), y - 92, dw, 92); } else if (k) drawTom(g, x, y); else drawCris(g, x, y);
 }
 export const moveHero = null;

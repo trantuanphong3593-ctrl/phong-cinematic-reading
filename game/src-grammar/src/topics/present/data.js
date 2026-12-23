@@ -20,7 +20,7 @@ export const BANK = [
   Q('be', 'Are you a teacher? – No, I ____.', ["'m not", "aren't", "don't", "isn't"], 'Trả lời với I: No, I’m not.'),
   Q('be', 'Câu nào ĐÚNG?', ['We are never late for school.', 'We is never late for school.', 'We do never late for school.', 'We am never late for school.'], 'We đi với are, trạng từ never đứng sau to be.'),
   Q('v', 'My brother ____ to school by bus. (go)', ['goes', 'go', 'gos', 'going'], 'My brother = he; go tận cùng o → thêm -es: goes.'),
-  Q('v', 'Uncle Chris ____ bread every morning. (bake)', ['bakes', 'bake', 'bakies', 'baking'], 'Uncle Chris = he → bakes.'),
+  Q('v', 'Uncle Cris ____ bread every morning. (bake)', ['bakes', 'bake', 'bakies', 'baking'], 'Uncle Cris = he → bakes.'),
   Q('v', 'She ____ TV after dinner. (watch)', ['watches', 'watch', 'watchs', 'watchies'], 'watch tận cùng ch → thêm -es: watches.'),
   Q('v', 'They ____ football every Sunday. (play)', ['play', 'plays', 'playes', 'playing'], 'They → động từ giữ nguyên: play.'),
   Q('v', 'Ben ____ English every evening. (study)', ['studies', 'studys', 'study', 'studyes'], 'Phụ âm d + y → đổi y thành ies: studies.'),
@@ -57,14 +57,14 @@ export const BANK = [
 export const KIND = { be: 'Am / Is / Are', v: 'V hay V-s/es', do: 'Do / Does', ad: 'Trạng từ tần suất' };
 export const QUIZ_MIX = ['be', 'be', 'v', 'v', 'do', 'do', 'ad', 'ad'];   // 8 câu của Luyện Tập Sửa Đồng Hồ
 
-/* ---------- 4 cảnh Cốt truyện ---------- who: hero | leo | chris | tom. hour: giờ hiện trên đồng hồ */
+/* ---------- 4 cảnh Cốt truyện ---------- who: hero | leo | cris | tom. hour: giờ hiện trên đồng hồ */
 export const SCENES = [
   { bg: 'town', name: 'CẢNH 1 · QUẢNG TRƯỜNG ĐỒNG HỒ', lines: [
     { who: 'leo', en: "Oh no! The big clock doesn't move!", vi: 'Ôi không! Chiếc đồng hồ lớn không chạy nữa!' },
     { who: 'hero', en: 'Now the whole town is late!', vi: 'Giờ cả thị trấn đều trễ giờ hết rồi!' },
     { who: 'leo', en: 'This clock eats good grammar. Help me feed it, please!', vi: 'Đồng hồ này “ăn” ngữ pháp đúng để chạy. Giúp ta cho nó ăn nhé!' }], cta: '🔧 BẮT ĐẦU SỬA LỊCH TRÌNH' },
-  { bg: 'street', name: 'CẢNH 2 · 6:00 TIỆM BÁNH BÁC CHRIS', guest: 'chris', lines: [
-    { who: 'chris', en: 'Good morning! I bake bread every day!', vi: 'Chào buổi sáng! Ngày nào bác cũng nướng bánh mì!' },
+  { bg: 'street', name: 'CẢNH 2 · 6:00 TIỆM BÁNH BÁC CRIS', guest: 'cris', lines: [
+    { who: 'cris', en: 'Good morning! I bake bread every day!', vi: 'Chào buổi sáng! Ngày nào bác cũng nướng bánh mì!' },
     { who: 'hero', en: 'It smells so good! And he likes the morning news.', vi: 'Thơm quá đi! Bác ấy còn thích xem tin tức buổi sáng nữa.' }],
     asks: [{ who: 'leo', en: 'Every morning, he _______ (bake) bread and _______ (watch) the news.', options: ['bakes / watches', 'bake / watch', 'bakes / watchs'], answer: 'bakes / watches', okEn: 'Every morning, he bakes bread and watches the news.', okVi: 'He / She / It thì động từ thêm -s hoặc -es: bake → bakes, watch tận cùng ch → watches.', badVi: 'Chủ ngữ là he nên động từ phải thêm -s / -es. Nhớ: watch tận cùng ch thì thêm -es.' }] },
   { bg: 'street', name: 'CẢNH 3 · 7:00 GA TÀU', guest: 'tom', train: true, lines: [
