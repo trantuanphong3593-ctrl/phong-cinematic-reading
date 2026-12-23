@@ -31,11 +31,11 @@ function Stage({ st, imgs, onTap }) {
       if (s.pickStage) {   // màn chọn bạn đồng hành
         g.fillStyle = 'rgba(16,12,40,.45)'; g.fillRect(0, 0, W, H);
         ['mina', 'ben'].forEach((h, i) => { const on = s.hero === h, x = i ? 238 : 82; g.fillStyle = on ? 'rgba(255,214,90,.95)' : 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x, FLOOR - 1, 30, 6, 0, 0, 7); g.fill(); sprite(g, im.heroSprite, HERO_N, i * 2 + (on ? 1 : 0), x, FLOOR + (on ? Math.round(Math.abs(Math.sin(t / 160)) * -4) : 0), 92, () => drawHero(g, x, FLOOR, !!i, on)); });
-        sprite(g, im.leo, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), 84, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
+        sprite(g, im.leo, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), (LOOK.LEO_H || 78) + 6, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
       }
       drawBack({ g, s, t, now, t0: t0.current, imgs: im, br });
       const e = 1 - Math.pow(1 - a, 3), lx = Math.round(-40 + (s.suspect ? 92 : 112) * e), hx = Math.round(-90 + (s.suspect ? 226 : 252) * e);
-      sprite(g, im.leo, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), 78, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
+      sprite(g, im.leo, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), LOOK.LEO_H || 78, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
       const ben = s.hero === 'ben', hero = () => { sprite(g, im.heroSprite, HERO_N, (ben ? 2 : 0) + (s.happy ? 1 : 0), hx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90 + 1)) * -4) : s.happy ? hop(1.5) : br(2, s.hero)), 80, () => drawHero(g, hx, FLOOR, ben, s.happy)); };
       if (LOOK.moveHero) LOOK.moveHero({ g, s, t, now, x: hx, y: FLOOR, draw: hero }); else hero();
       drawFront({ g, s, t, now, t0: t0.current, e, imgs: im, br, talk: tk });
@@ -118,7 +118,7 @@ export default function Story({ imgs, hero, setHero, onFinish }) {
     <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story={sc + 1} data-phase={phase}>
       <div className="flex items-center gap-2 bg-black border-4 border-b-0 border-white px-3 py-1"><p className="font-pixel text-xl sm:text-2xl text-yellow-300 flex-1 leading-none">{S.name}</p><p className="flex gap-1" aria-label={`Cảnh ${sc + 1} trên ${SCENES.length}`}>{SCENES.map((_, i) => <span key={i} className={`w-4 h-4 border-2 border-white ${i < sc ? 'bg-emerald-400' : i === sc ? 'bg-yellow-300' : 'bg-slate-800'}`} />)}</p></div>
       <div className="border-4 border-white" data-juice-frame>
-        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', guest: S.guest, train: S.train, plaque: S.plaque, end: S.end, holo: S.holo, fly: S.fly, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
+        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', guest: S.guest, train: S.train, plaque: S.plaque, rain: S.rain && !(S.dry && (happy || phase === 'reply')), end: S.end, holo: S.holo, fly: S.fly, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
       </div>
       <div className="-mt-1">
         {phase === 'ask' ? <Ask key={sc + '-' + qi} q={q} onOk={r => { if (r === 'good') { setHappy(true); setTimeout(() => setPhase('reply'), 750); } }} />

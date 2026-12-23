@@ -13,6 +13,7 @@ const FX = {
   blip: (p = 0) => tone('square', 420 + p * 90, 0, 0.03, 0.045),              // gõ chữ thoại RPG
   click: () => tone('square', 660, 990, 0.07, 0.14),
   zap: () => { [0, 0.05, 0.11].forEach((d, i) => { tone('sawtooth', 1200 + i * 500, 180, 0.07, 0.07, d); noise(0.05, 3200, 0.2, d); }); tone('square', 660, 1320, 0.16, 0.1, 0.17); },   // nối mạch điện
+  splash: () => { tone('sine', 1500, 420, 0.13, 0.2); noise(0.28, 1400, 0.3, 0.05); tone('sine', 520, 1150, 0.09, 0.16, 0.13); tone('triangle', 1319, 1760, 0.16, 0.08, 0.24); },   // đồng xu rơi xuống nước
   brick: () => { noise(0.07, 420, 0.4); tone('square', 130, 80, 0.09, 0.14); noise(0.05, 900, 0.22, 0.12); tone('triangle', 520, 780, 0.12, 0.12, 0.16); },   // lắp gạch nối cầu
   tock: (b = 0) => { tone('square', b ? 1050 : 1400, 0, 0.018, 0.035); noise(0.02, b ? 1800 : 2600, 0.05); },   // đồng hồ tích tắc nhẹ
   stuck: () => { noise(0.05, 700, 0.12); tone('square', 160, 120, 0.05, 0.05); },   // kim đồng hồ kẹt

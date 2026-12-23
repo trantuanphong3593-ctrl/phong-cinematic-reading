@@ -75,6 +75,23 @@
         "8": "Loại 1 · Unless",
         "9": "Loại 1 & 2"
       }
+    },
+    {
+      "id": "np-wish",
+      "title": "Wish Clauses",
+      "title_vi": "Câu Ước với Wish",
+      "hook_vi": "Đài phun nước điều ước bị kẹt! Cùng Mèo Thần Đèn Leo thả 3 đồng xu ước cho nước phun trở lại.",
+      "parts": [
+        "⛲ Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Điều ước",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-wish.html",
+      "cover": "grammar/wish.webp",
+      "grades": {
+        "9": "Unit 4 + mở rộng"
+      }
     }
   ]
 }
