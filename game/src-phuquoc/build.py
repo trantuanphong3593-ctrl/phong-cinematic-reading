@@ -33,4 +33,4 @@ print('OK', len(html)//1024, 'KB')
 import os as _o, subprocess as _s, glob as _g
 for _t in ['../../tools/tv-compat.py', '/home/claude/phong-cinematic-reading/tools/tv-compat.py']:
     if _o.path.exists(_t):
-        _s.run(['python3', _t] + _g.glob('build/*.html')); break
+        _s.run(['python3', _t] + ['build/phu-quoc.html']); break
