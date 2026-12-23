@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Juice, floatText } from '../juice/Juice.jsx';
+import { TITLES } from './titles.js';
 import { bookState, bookRight, bookWrong, dueQuestions, onBook, skipDay, lessonNo, today, GIFT } from './core.js';
 
 const B = 'font-pixel text-2xl min-h-[48px] px-4 leading-none shadow-[0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5';
@@ -10,7 +11,7 @@ export function useBook() { const [s, set] = useState(bookState); useEffect(() =
 const isGv = () => { try { return localStorage.getItem('rq-gv') === '1'; } catch (e) { return false; } };
 const say = w => { try { const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ } };
 
-export function BookBadge({ n, L }) { return n ? <p className="text-center mb-1" data-review={n}><span className="font-pixel text-lg leading-none bg-amber-300 text-black px-2 border-2 border-black">📒 ÔN LẠI · BÀI {n}</span></p> : null; }
+export function BookBadge({ n, L }) { return n ? <p className="text-center mb-1" data-review={n}><span className="font-pixel text-lg leading-none bg-amber-300 text-black px-2 border-2 border-black">📒 ÔN LẠI · BÀI {n}{TITLES[n] ? <span className="hidden sm:inline"> · {TITLES[n]}</span> : null}</span></p> : null; }
 
 /* Thẻ 1 câu hỏi (dùng cho Ôn nhanh và Boss Unit): onAnswer(ok) 1 lần, onNext() */
 export function AskCard({ q, onAnswer, onNext, nextLabel = 'Câu tiếp ▶' }) {
@@ -63,7 +64,7 @@ export function BookPanel({ onClose, Sound }) {
                 <li key={x.id} data-book-row={x.id} data-st={x.st} className="flex items-center gap-2 border-2 border-slate-600 bg-slate-950 px-2 py-1">
                   <span className="text-xl" aria-hidden="true">{x.st === 2 ? '🌟' : x.due <= t ? '🔔' : '⏳'}</span>
                   <div className="flex-1 min-w-0 leading-tight">{x.t === 'w' ? <p className="text-white text-[16px]"><b lang="en">{x.w}</b> <span className="text-slate-300">= {x.vi}</span></p> : <p className="text-white text-[15px]" lang="en">{x.q} <b className="text-emerald-300">→ {x.a}</b></p>}
-                    <p className="text-[13px] text-slate-400">Bài {lessonNo(x.L)} · sai {x.n} lần · {x.st === 2 ? 'đã thuộc' : WAIT(x.due - t)}</p></div>
+                    <p className="text-[13px] text-slate-400">Bài {lessonNo(x.L)}{TITLES[lessonNo(x.L)] ? ` · ${TITLES[lessonNo(x.L)]}` : ''} · sai {x.n} lần · {x.st === 2 ? 'đã thuộc' : WAIT(x.due - t)}</p></div>
                   {x.t === 'w' && <button type="button" onClick={() => say(x.w)} className="min-w-[44px] min-h-[44px] bg-sky-300 text-xl" aria-label={`Nghe từ ${x.w}`}>🔊</button>}
                 </li>))}</ul>
               {rows.length > 80 && <p className="text-[13px] text-slate-400">Hiện 80 mục đầu trong {rows.length} mục.</p>}

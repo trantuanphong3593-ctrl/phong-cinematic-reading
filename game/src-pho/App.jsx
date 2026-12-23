@@ -13,6 +13,8 @@ import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
+import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
+import { BookButton, giveGift } from './sotu/SoTu.jsx';
 import { WORDS } from './words.js';
 import shopImg from './img/shop.png';
 import nightImg from './img/night.png';
@@ -937,6 +939,7 @@ function Lesson({ onIntro }) {
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
@@ -1090,8 +1093,8 @@ function App() {
     <div className="min-h-[100dvh] bg-[#07060f] text-slate-100 bg-dots">
       <header className="sticky top-0 z-40 flex flex-wrap items-center gap-2 px-3 py-2 bg-black/90 border-b-4 border-white">
         <a href="../index.html" className="font-pixel text-xl min-h-[44px] min-w-[44px] px-2 grid place-items-center bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700" aria-label="Về danh sách bài">◀<span className="hidden md:inline ml-1">Danh sách bài</span></a>
-        <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden sm:block">PHỞ MASTER</h1>
-        <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto sm:mr-0" aria-label="Chọn phần">
+        <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden 2xl:block">PHỞ MASTER</h1>
+        <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto 2xl:mr-0" aria-label="Chọn phần">
           <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>🎮 <span className="hidden sm:inline">Chơi </span>Intro</button>
           <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>📖 <span className="hidden sm:inline">Vào </span>Bài Học</button>
           <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>✏️ Luyện Tập</button>
@@ -1100,6 +1103,7 @@ function App() {
         </nav>
         <DeckButton lessonId={LESSON_ID} deck={DECK} template={deckTemplate} />
         <GateToast />
+        <BookButton Sound={Sound} />
         <JuiceHeader />
         <button type="button" className="w-12 h-12 text-2xl bg-slate-800 shadow-[0_0_0_3px_#fff]" aria-pressed={muted} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           onClick={() => { const m = !muted; Sound.setMuted(m); setMuted(m); if (!m) Sound.play('click'); }}>{muted ? '🔇' : '🔊'}</button>
@@ -1127,4 +1131,5 @@ function App() {
   );
 }
 
+setBook(LESSON_ID, VOCAB, SENTENCES, giveGift);   // 📒 SỔ TỪ
 createRoot(document.getElementById('root')).render(<App />);

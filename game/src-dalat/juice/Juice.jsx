@@ -327,6 +327,8 @@ function tickFreeze() {
 /* ---------- API ---------- */
 export const Juice = {
   get: () => st,
+  addCookies(n) { st = { ...st, cookies: st.cookies + n }; emit(); },   // 📒 Sổ từ / Boss Unit tặng Bánh Quy
+  onRight(f) { live.onRight = f; },   // Khu Vui Chơi báo câu vừa đúng cho 📒 Sổ từ
   addCoins(n) { st = { ...st, coins: Math.max(0, st.coins + n) }; emit(); },
   mult: (who = 'me') => (live.fever[who] ? 2 : 1),
   fever: (who = 'me') => !!live.fever[who],
@@ -334,7 +336,8 @@ export const Juice = {
   /* Trả lời đúng: +10 xu (x2 khi Fever), chữ bay, combo 3 → Fever. Trả về hệ số nhân điểm (1 hoặc 2) */
   correct({ who = 'me', points = 0, at, quiet = false, coins = true } = {}) {
     const m = live.fever[who] ? 2 : 1, n = (live.streak[who] || 0) + 1; live.streak[who] = n;
-    const me = who === 'me', bonus = me ? Math.round(COIN * m * petSum('eco') / 100) : 0;
+    const me = who === 'me'; if (me && live.onRight) live.onRight();
+    const bonus = me ? Math.round(COIN * m * petSum('eco') / 100) : 0;
     if (coins) Juice.addCoins(COIN * m + bonus);
     if (me && st.egg && st.egg.prog < st.egg.need) { const e = { ...st.egg, prog: Math.min(st.egg.need, st.egg.prog + m + petSum('warm')) }; st = { ...st, egg: e }; emit(); if (e.prog >= e.need) setTimeout(() => floatText('🐣 TRỨNG ĐÃ SẴN SÀNG NỞ!', { x: innerWidth / 2, y: innerHeight * 0.3 }, '#fff6a0', 34), 700); }
     const p = spot(at);

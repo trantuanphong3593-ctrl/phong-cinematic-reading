@@ -6,6 +6,7 @@
    Giọng đọc từng từ: words.js (mp3 Kokoro nhúng sẵn); thiếu thì đọc bằng giọng của trình duyệt.
    ===================================================================== */
 import { Gate } from './gate/Gate.jsx';   // GATE
+import { bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ
 import { Juice } from './juice/Juice.jsx';   // JUICE: luyện tập cộng Điểm Ấm + nhiệm vụ (không cộng xu)
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -111,7 +112,7 @@ function Quiz({ mode, qs, say, Sound, best, onDone, onBack }) {
     setPicked(o);
     const ok = o === q.answer;
     if (ok) setRight(r => r + 1);
-    Sound.play(ok ? 'correct' : 'wrong'); if (ok) Juice.correct({ coins: false, quiet: true }); else Juice.miss();
+    Sound.play(ok ? 'correct' : 'wrong'); const bq = { q: q.item.k, word: q.item.k }; if (ok) { Juice.correct({ coins: false, quiet: true }); bookRight(bq); } else { Juice.miss(); bookWrong(bq); }
     if (!q.play) say(q.item);
   };
   const next = () => {

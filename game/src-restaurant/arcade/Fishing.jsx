@@ -26,7 +26,7 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
   const [left, setLeft] = useState(0);
   const ask = () => { const nq = nextQ(); setQ(nq); A.current.deadline = D.time ? Juice.now() + D.time * 1000 + Juice.clock() : 0; setLeft(D.time); };
 
-  const start = m => { runReset(); sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
+  const start = m => { runReset(m === 'teams'); sfx('click'); setMode(m); setSt({ totals: [0, 0], turns: m === 'solo' ? [10, 0] : [5, 5], team: 0, log: [], over: false }); setBest(false); setPicked(-1); ask(); A.current.phase = 'idle'; talk(m === 'solo' ? 'Ông lão: Trả lời đúng thì mới quăng cần được nhé cháu!' : 'Ông lão: Hai đội thay phiên, đội nào nhiều kg hơn sẽ thắng!'); };
   const finishTurn = (s, kg, label) => {
     const totals = s.totals.slice(), turns = s.turns.slice(), team = s.team;
     totals[team] = label === 'star' ? totals[team] * 2 : totals[team] + kg; turns[team]--;

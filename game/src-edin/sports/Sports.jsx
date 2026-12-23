@@ -17,6 +17,7 @@ import * as FX_THUD from '../pixelfx/fx/impacts/blunt-hit.js';
 /* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
 import RED_IMG from './img/red.png';
 import BLUE_IMG from './img/blue.png';
+import { makeMixer, bookRight, bookWrong } from '../sotu/core.js';   // 📒 SỔ TỪ
 import { useOnline, OnlineLobby, OppBox } from '../online/Online.jsx';   // ONLINE: 2 máy qua Firebase
 import KEEPER_IMG from './img/keeper.png';
 import PEN_IMG from './img/pen.png';       // Canva MAHeLiw_mWw (sau lưng): 0 áo đỏ số 7 đứng, 1 số 7 sút chân phải (đứng bên trái bóng), 2 áo xanh nhạt số 10 đứng, 3 số 10 sút chân trái (đứng bên phải bóng)   // Canva MAHeK2U4VA4: 0 thủ môn đứng, 1 thủ môn bay người sang phải, 2 cúp vàng
@@ -64,8 +65,8 @@ const plain = s => String(s).replace(/\*\*/g, '');
 function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, tag: 'ĐỌC HIỂU' });
-    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, ev: q.ev, explain: q.explain, tag: 'ĐỌC HIỂU' });
+    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
@@ -183,7 +184,10 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const sfx = useMemo(() => makeSfx(Sound), [Sound]);
   const pool0 = useMemo(() => buildPool(questions, vocab), [questions, vocab]);
   const poolRef = useRef([]);
-  const nextQ = () => { if (!poolRef.current.length) poolRef.current = shuffle(pool0); const q = poolRef.current.pop(); return { ...q, opts: shuffle(q.opts) }; };
+  /* 📒 SỔ TỪ: như ở Đấu Trường — đấu với máy hoặc online mới ghi; câu ôn chỉ trộn khi đấu với máy */
+  const mixRef = useRef(null); if (!mixRef.current) mixRef.current = makeMixer(3);
+  const book = (t, ok) => { const s = G.current; if (s && s.q && (nr.current.on ? t === nr.current.me : cpu && t === 0)) (ok ? bookRight : bookWrong)(s.q); };
+  const nextQ = () => { const s = G.current, rq = cpu && !nr.current.on && !(s && s.sport === 'pen' && s.turn === 1) ? mixRef.current.next() : null; if (rq) return rq; if (!poolRef.current.length) poolRef.current = shuffle(pool0); const q = poolRef.current.pop(); return { ...q, opts: shuffle(q.opts) }; };
   const [screen, setScreen] = useState('select');   // select | game | over
   const [names0, setNames] = useState(() => { try { const n = JSON.parse(localStorage.getItem('rq-sport-names')); if (n && n.length === 2) return n; } catch (e) { /* bỏ qua */ } return ['TEAM RED', 'TEAM BLUE']; });
   const [vs, setVs] = useState('2p'), [lv, setLv] = useState(() => { const v = +localStorage.getItem('rq-arena-level'); return v >= 0 && v < 4 ? v : 1; }), [sport0, setSport] = useState('pen'), sport = sport0;
@@ -211,7 +215,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const start = op => {   // op: tên môn do chủ phòng gửi (máy khách)
     const remote = typeof op === 'string'; if (nr.current.guest && !remote) return; const sport = remote ? op : sport0; if (remote) setSport(op); emit({ k: 'start', sp: sport });
     clearAll(); try { if (!onl) localStorage.setItem('rq-sport-names', JSON.stringify(names)); localStorage.setItem('rq-arena-level', String(lv)); } catch (e) { /* bỏ qua */ }
-    poolRef.current = shuffle(pool0); Juice.playing(true, !cpu); Juice.resetRun(['me', 'p2']);
+    mixRef.current.reset(); poolRef.current = shuffle(pool0); Juice.playing(true, !cpu); Juice.resetRun(['me', 'p2']);
     G.current = { sport, score: [0, 0], floats: [], parts: [], hype: 0.3, winner: -1, over: false,
       // luân lưu
       turn: 0, kicks: [[], []], phase: 'ask', ball: null, keeper: { x: 160, dive: 0, t0: 0 }, net: 0,
@@ -299,7 +303,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     }
     if (cpu && t === 1 && !fromCpu) return;
     if (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask')) return;
-    emit({ k: 'a', t, i }); s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok;
+    emit({ k: 'a', t, i }); s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok; book(t, ok);
     setUi(u => { const p = (u.picked || [-1, -1]).slice(); p[t] = i; return { ...u, picked: p }; });
     if (mine(t) && !s.final) { if (ok) Juice.correct({ who: whoOf(t), quiet: true }); else Juice.miss({ who: whoOf(t) }); }   // câu cuối: chấm lúc cả 2 chốt
     if (s.sport === 'pen') penAnswer(t, ok);

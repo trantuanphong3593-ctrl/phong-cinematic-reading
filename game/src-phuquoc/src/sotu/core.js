@@ -71,7 +71,8 @@ export function toQuestion(id, x) {
   const mk = o => { const opts = shuffle(o.opts); return { ...base, ...o, opts, good: opts.indexOf(o.ans) }; };
   if (x.t === 'w') return Math.random() < 0.5 ? mk({ q: `What does “${x.w}” mean?`, opts: [x.vi, ...x.d.map(d => d[1])], ans: x.vi, word: x.w, vi: x.vi, evText: x.ev }) : mk({ q: `Từ nào nghĩa là “${x.vi}”?`, opts: [x.w, ...x.d.map(d => d[0])], ans: x.w, word: x.w, vi: x.vi, evText: x.ev });
   const tf = x.o.includes('True') && x.o.includes('False');
-  return tf ? { ...base, q: x.q, opts: x.o.slice(), ans: x.a, good: x.o.indexOf(x.a), explain: x.ex, evText: x.ev } : mk({ q: x.q, opts: x.o, ans: x.a, explain: x.ex, evText: x.ev });
+  const o4 = x.o.length > 4 ? [x.a, ...shuffle(x.o.filter(o => o !== x.a)).slice(0, 3)] : x.o;   // các game chỉ có 4 ô đáp án
+  return tf ? { ...base, q: x.q, opts: x.o.slice(), ans: x.a, good: x.o.indexOf(x.a), explain: x.ex, evText: x.ev } : mk({ q: x.q, opts: o4, ans: x.a, explain: x.ex, evText: x.ev });
 }
 const list = () => { const it = (rd()[gateWho().key] || {}).it || {}; return Object.keys(it).map(id => ({ id, ...it[id] })); };
 export const dueQuestions = () => shuffle(list().filter(due)).map(x => toQuestion(x.id, x));

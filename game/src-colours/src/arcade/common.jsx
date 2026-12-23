@@ -7,6 +7,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { makeFxLayer, blit } from '../pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT); blit: vẽ 1 khung hiệu ứng dựng sẵn
 import * as FX from '../pixelfx/fx.js';
+import { makeMixer, bookRight, bookWrong } from '../sotu/core.js';   // 📒 SỔ TỪ
+import { BookBadge } from '../sotu/SoTu.jsx';
 export const FXL = makeFxLayer(); export { FX, blit };   // 1 lớp hiệu ứng dùng chung cho game đang mở
 import TD_IMG from './img/td.png';         // tháp cung, tháp băng, tháp đại bác, quái slime, lâu đài
 import CATCH_IMG from './img/catch.png';   // cá nhỏ, cá mập, rương báu, giày rách, ngôi sao
@@ -48,10 +50,14 @@ export function buildPool(questions, vocab) {
   });
   return out;
 }
+/* 📒 SỔ TỪ: CUR = câu đang hỏi; TEAM = 2 đội chung máy (không ghi sổ, không trộn câu ôn cho công bằng) */
+let CUR = null, TEAM = false;
+const MIX = makeMixer(3);
 export function useQuestions(questions, vocab) {
   const pool = useMemo(() => buildPool(questions, vocab), [questions, vocab]);
   const bag = useRef([]);
-  return () => { if (!bag.current.length) bag.current = shuffle(pool); const q = bag.current.pop(); return { ...q, good: q.opts.indexOf(q.ans) }; };
+  useEffect(() => { Juice.onRight(() => { const q = CUR; CUR = null; if (q && !TEAM) bookRight(q); }); return () => Juice.onRight(null); }, []);
+  return () => { const rq = TEAM ? null : MIX.next(); if (rq) return (CUR = rq); if (!bag.current.length) bag.current = shuffle(pool); const q = bag.current.pop(); return (CUR = { ...q, good: q.opts.indexOf(q.ans) }); };
 }
 
 /* ---------- 📒 SỔ TAY LỖI SAI: ghi câu trả lời sai trong lượt chơi, hiện câu dẫn chứng của bài đọc (tô màu) + giải thích, ôn lại nhanh ---------- */
@@ -61,12 +67,14 @@ export const setLesson = (sents, vocab, useEv = true) => { TEXT = Array.isArray(
 export const lessonText = () => TEXT;
 export const lessonVocab = () => VOC;
 const MISS = [];
-export function noteMiss(q) { if (!q || !q.opts || q.opts.length < 2 || MISS.some(m => m.q === q.q)) return; const ans = q.good != null && q.good >= 0 ? q.opts[q.good] : q.ans; MISS.push({ q: q.q, opts: q.opts.slice(), ans, ev: q.ev, explain: q.explain, word: q.word, vi: q.vi }); }
+export function noteMiss(q) { if (q && !TEAM && (q.word || q.good !== -1)) bookWrong(q);   /* trừ câu ghép từ ở chế độ 🧩 Xếp câu */
+  if (!q || !q.opts || q.opts.length < 2 || MISS.some(m => m.q === q.q)) return; const ans = q.good != null && q.good >= 0 ? q.opts[q.good] : q.ans; MISS.push({ q: q.q, opts: q.opts.slice(), ans, ev: q.ev, explain: q.explain, word: q.word, vi: q.vi, evText: q.evText }); }
 export function wrongQ(q, o) { noteMiss(q); return Juice.wrong(o); }
-export function runReset() { MISS.length = 0; Juice.resetRun(); }
+export function runReset(team = false) { MISS.length = 0; CUR = null; TEAM = team; MIX.reset(); Juice.resetRun(); }
 export const missList = () => MISS.slice();
 const esc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function evidence(m) {
+  if (m.evText) return [m.evText];
   if (USE_EV && m.ev != null) { const r = [].concat(m.ev).map(i => TEXT[i]).filter(Boolean); if (r.length) return r; }
   for (const k of [m.word, m.ans].filter(k => k && k.length > 2 && /[a-z]/i.test(k))) { const re = new RegExp('\\b' + esc(k) + '\\b', 'i'), f = TEXT.find(t => re.test(t)); if (f) return [f]; }
   return [];
@@ -281,6 +289,7 @@ export function QBox({ q, onPick, disabled, reveal, picked, compact }) {
   if (!q) return null; const hid = q.hidden || [];
   return (
     <div data-qbox>
+      <BookBadge n={q.review} />
       <p className={`text-white font-semibold text-center ${compact ? 'text-[15px]' : 'text-[17px] sm:text-[19px]'} mb-2`} lang="en" data-q>{plain(q.q)}</p>
       <div className={`grid ${q.opts.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-2'} gap-1`}>
         {q.opts.map((o, i) => {
@@ -299,6 +308,7 @@ export function Legend({ q }) {
   if (!q) return null; const hid = q.hidden || [];
   return (
     <div data-legend>
+      <BookBadge n={q.review} />
       <p className="text-white font-semibold text-center text-[16px] sm:text-[18px] mb-1" lang="en" data-q>{plain(q.q)}</p>
       <div className={`grid ${q.opts.length > 2 ? 'grid-cols-2' : 'grid-cols-2'} gap-x-3 text-[14px] sm:text-[15px] text-slate-200`}>
         {q.opts.map((o, i) => <p key={i} className={`leading-tight ${hid.includes(i) ? 'line-through opacity-30' : ''}`}><b className="font-pixel text-lg text-yellow-300">{LETTERS[i]}.</b> {plain(o)}</p>)}

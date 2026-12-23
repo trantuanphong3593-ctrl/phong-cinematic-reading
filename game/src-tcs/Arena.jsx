@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Juice, PowerBar, useJuice, skinDraw } from './juice/Juice.jsx';  // JUICE
 import { makeFxLayer, blit } from './pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
 import * as FX from './pixelfx/fx.js';
+import { makeMixer, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ
 import { useOnline, OnlineLobby, OppBox } from './online/Online.jsx';   // ONLINE: 2 máy qua Firebase
 const AFX = makeFxLayer();
 // Sprite Canva 18/12 (tools/gen-arena-img.py): xe tăng MAHeFLhkH74, võ sĩ 4 tư thế MAHeFFKjsp4; bản xanh = đổi màu bản đỏ. Thiếu ảnh → vẽ pixel bằng mã.
@@ -67,8 +68,8 @@ const plain = s => String(s).replace(/\*\*/g, '');
 function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, tag: q.options && q.options.length > 2 ? 'TRUE / FALSE / NOT GIVEN' : 'TRUE / FALSE' });
-    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, ev: q.ev, explain: q.explain, tag: q.options && q.options.length > 2 ? 'TRUE / FALSE / NOT GIVEN' : 'TRUE / FALSE' });
+    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
@@ -238,10 +239,13 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     answerRef.current(1, pick, true);
     if (pick !== good) cpuTry(qid, LOCK + rnd(lv.min, lv.max) * 0.4);
   });
+  /* 📒 SỔ TỪ: ghi câu sai / tính câu ôn cho học sinh của máy này (đấu với máy hoặc online); 2 người chung máy: không ghi */
+  const mixRef = useRef(null); if (!mixRef.current) mixRef.current = makeMixer(3);
+  const book = (p, ok) => { const s = S.current; if (s && s.q && (nr.current.on ? p === nr.current.me : cpuRef.current.on && p === 0)) (ok ? bookRight : bookWrong)(s.q); };
   const openQuestion = useCallback(given => {
     const s = S.current; if (!s || s.over || (nr.current.guest && !given)) return;
     if (!given && !poolRef.current.length) poolRef.current = shuffle(pool0);
-    const nq = given || poolRef.current.pop(), T = s.ev && s.ev.id === 'fast' ? FAST : Q_TIME + Juice.clock();
+    const nq = given || (cpuRef.current.on && !nr.current.on && mixRef.current.next()) || poolRef.current.pop(), T = s.ev && s.ev.id === 'fast' ? FAST : Q_TIME + Juice.clock();
     nq.hidden = null; s.q = nq; s.open = true; s.deadline = Juice.now() + T; s.lock = [0, 0]; s.lastTick = 99;
     s.qid = (s.qid || 0) + 1; emit({ k: 'q', id: s.qid, n: s.n, q: { q: nq.q, opts: nq.opts, ans: nq.ans, tag: nq.tag } });
     if (cpuRef.current.on) { const lv = cpuRef.current.lv; cpuTry(s.qid, rnd(lv.min, lv.max) * (s.ev && s.ev.id === 'fast' ? 0.5 : 1)); }
@@ -292,7 +296,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
       proj: [], parts: [], shakeT: 0, shakeA: 0, flashT: 0, hitT: [0, 0], recoil: [0, 0], cast: [0, 0], beam: null, banner: { txt: 'READY?', t: Juice.now(), col: '#fff' },
       bricks: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]], winner: -1, koT: 0, n: 0, ev: null, betting: false, bet: [0, 0], final: null, sudden: false };
     emit({ k: 'start', m: md });
-    Juice.playing(true, vs !== 'cpu'); Juice.resetRun(['me', 'p2']); Juice.skinClear(); AFX.clear(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
+    Juice.playing(true, vs !== 'cpu'); Juice.resetRun(['me', 'p2']); Juice.skinClear(); AFX.clear(); mixRef.current.reset(); poolRef.current = shuffle(pool0); setQ(null); setScreen('battle');
     setHud(HUD0);
     sfx('ready');
     later(1100, () => { S.current.banner = { txt: 'FIGHT!', t: Juice.now(), col: '#ffd166' }; sfx('fight'); });
@@ -356,11 +360,11 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     }
     if (s.q.opts[i] === s.q.ans) {
       emit({ k: 'a', p, i });
-      s.open = false; if (mine(p)) Juice.correct({ who: whoOf(p) }); attack(p);
+      s.open = false; book(p, true); if (mine(p)) Juice.correct({ who: whoOf(p) }); attack(p);
       sync({ reveal: true, msg: `${namesRef.current[p]} trả lời đúng!` });
       return;
     }
-    emit({ k: 'a', p, i }); if (nr.current.on) { if (mine(p)) Juice.miss({ who: 'me' }); }
+    emit({ k: 'a', p, i }); book(p, false); if (nr.current.on) { if (mine(p)) Juice.miss({ who: 'me' }); }
     else if (!fromCpu && !Juice.wrong({ who: p ? 'p2' : 'me' })) { setHud(h => ({ ...h, msg: '🛡️ Khiên đã chặn 1 lần sai — không mất HP!' })); return; }
     s.lock[p] = now + LOCK; s.ult[p] = 0; sfx('wrong');
     AFX.sprite('freeze', { x: posX(p), y: GROUND, scale: s.mode === 'tank' ? 1.1 : 1, flip: !!p });   // trả lời sai: bị đóng băng 2 giây (dựng sẵn)
@@ -378,6 +382,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     const f = s.final; s.final = null; s.open = false;
     const res = f.res.map(r => r === true), nm = namesRef.current;
     sync({ reveal: true, final: false, msg: [0, 1].map(p => `${nm[p]} ${res[p] ? '✅ đúng → đối thủ -' : '❌ sai → tự mất -'}${f.stake[p]} HP`).join(' · ') });
+    [0, 1].forEach(p => { if (f.res[p] !== null) book(p, res[p]); });
     [0, 1].forEach(p => later(700 + p * 900, () => {
       if (s.over) return;
       if (res[p]) { if (mine(p)) Juice.correct({ who: whoOf(p) }); damage(1 - p, f.stake[p], f.stake[p] >= 40); }
