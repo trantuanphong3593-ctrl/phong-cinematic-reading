@@ -39,7 +39,7 @@ async def m():
                 if k<3: await pg.locator('[data-card-next]').click()
             ok(nm+' nút nghe ở 4 thẻ', not bad, bad); await pg.locator('[data-understood]').click(); await pg.wait_for_timeout(300); c0=await coins()
             import itertools
-            EX={'pr+':'She wishes she had a cat.','pr-':"She wishes she didn't have a cold.",'fu+':'I wish it would stop raining.','fu-':"I wish it wouldn't rain tomorrow.",'pa+':'I wish I had studied harder.','pa-':"I wish I hadn't missed the bus."}
+            EX={'pr+':'She wishes she had a cat.','pr-':"She wishes she didn't have a cold.",'fu+':'I wish it would stop raining.','fu-':"I wish you wouldn't leave tomorrow.",'pa+':'I wish I had studied harder.','pa-':"I wish I hadn't missed the bus."}
             wrong=[]
             for g,z in itertools.product(('pr','fu','pa'),'+-'):
                 await pg.locator(f'[data-time={g}]').click(); await pg.locator(f'[data-sign="{z}"]').click(); await pg.wait_for_timeout(620)

@@ -10,8 +10,8 @@ import BugFixer from '../../academy/BugFixer.jsx';
 const IDS = ['S', 'W', 'P', 'H', 'V', 'C'], COL = { S: '#38bdf8', W: '#facc15', P: '#7dd3fc', H: '#fb7185', V: '#4ade80', C: '#94a3b8' };
 const TIP = {
   S: ['S', 'Người đang ước. Nhìn chủ ngữ này để chọn wish hay wishes!'], W: ['wish / wishes', 'I / You / We / They → wish. He / She / It → wishes.'], P: ['S', 'Người hoặc vật trong điều ước. Có thể trùng với người ước, cũng có thể là it, you, they…'], C: ['…', 'Phần còn lại của câu: đồ vật, thời gian, cách làm.'],
-  'Hpr-': ['didn’t', 'Ước phủ định ở hiện tại: didn’t + V nguyên mẫu.'], 'Hfu+': ['would / could', 'will lùi 1 thì thành would, can thành could.'], 'Hfu-': ['wouldn’t', 'Mong chuyện sắp tới đừng xảy ra: wouldn’t + V nguyên mẫu.'], 'Hpa+': ['had', 'Nuối tiếc chuyện đã qua thì phải có had đứng trước V3.'], 'Hpa-': ['hadn’t', 'Chuyện đã xảy ra mà mình ước là không: hadn’t + V3/ed.'],
-  'Vpr+': ['V2/ed', 'has lùi 1 thì thành had. Riêng to be thì dùng were.'], 'Vpr-': ['V nguyên mẫu', 'Đã có didn’t thì động từ trở về nguyên mẫu.'], Vfu: ['V nguyên mẫu', 'Sau would / could động từ luôn giữ nguyên mẫu.'], Vpa: ['V3/ed', 'Sau had / hadn’t là V3/ed: studied, missed, done, gone.']
+  'Hpr-': ['didn’t', 'Ước phủ định ở hiện tại: didn’t + V nguyên mẫu.'], 'Hfu+': ['would / could', 'will lùi 1 thì thành would. Ước cho chính mình thì dùng could, không dùng would.'], 'Hfu-': ['wouldn’t', 'Mong người khác đừng làm điều gì đó: wouldn’t + V nguyên mẫu.'], 'Hpa+': ['had', 'Nuối tiếc chuyện đã qua thì phải có had đứng trước V3.'], 'Hpa-': ['hadn’t', 'Chuyện đã xảy ra mà mình ước là không: hadn’t + V3/ed.'],
+  'Vpr+': ['V2/ed', 'has lùi 1 thì thành had. Riêng to be thì dùng were, còn can thì thành could + V.'], 'Vpr-': ['V nguyên mẫu', 'Đã có didn’t thì động từ trở về nguyên mẫu.'], Vfu: ['V nguyên mẫu', 'Sau would / could động từ luôn giữ nguyên mẫu.'], Vpa: ['V3/ed', 'Sau had / hadn’t là V3/ed: studied, missed, done, gone.']
 };
 const TIME = [['pr', 'Hiện tại'], ['fu', 'Tương lai'], ['pa', 'Quá khứ']];
 function Station1({ imgs, onDone }) {
@@ -40,7 +40,7 @@ function Station1({ imgs, onDone }) {
 }
 
 /* ---------- TRẠM 2: điều ước này ở thời nào? ---------- */
-const BK = [['pr', '🌞', 'Hiện tại', 'V2/ed', 'bg-sky-800'], ['pa', '⏪', 'Quá khứ', 'had + V3', 'bg-amber-800'], ['fu', '🚀', 'Tương lai', 'would / could + V', 'bg-emerald-800']];
+const BK = [['pr', '🌞', 'Hiện tại', 'V2/ed (were, could)', 'bg-sky-800'], ['pa', '⏪', 'Quá khứ', 'had + V3', 'bg-amber-800'], ['fu', '🚀', 'Tương lai', 'would / could + V', 'bg-emerald-800']];
 const HINT = { pr: 'đây là sự thật bây giờ, không có dấu hiệu quá khứ hay sắp tới.', pa: 'tìm từ chỉ chuyện đã qua trong câu nhé.', fu: 'câu này nói chuyện chưa tới.' };
 function Station2({ imgs, onDone }) {
   const [list, setList] = useState(() => shuffle(SORT)), [i, setI] = useState(0), [st, setSt] = useState(null), [pick, setPick] = useState(''), [shake, setShake] = useState(0), [bas, setBas] = useState({ pr: [], pa: [], fu: [] }), T = useRef(null), V = list[i], over = i >= list.length;
