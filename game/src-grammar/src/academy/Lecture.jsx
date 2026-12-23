@@ -6,7 +6,7 @@ import { Sound } from '../sound.js';
 
 export default function Lecture({ imgs, onDone }) {
   const [i, setI] = useState(0), [flip, setFlip] = useState(false), top = useRef(null), C = CARDS[i];
-  const go = k => { if (k < 0 || k >= CARDS.length || k === i) return; Sound.play('flip'); setFlip(true); setTimeout(() => { setI(k); setFlip(false); }, 130); if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView(); };
+  const go = k => { if (k < 0 || k >= CARDS.length || k === i) return; Sound.stopVoice(); Sound.play('flip'); setFlip(true); setTimeout(() => { setI(k); setFlip(false); }, 130); if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView(); };
   const G = useRef(go); G.current = go;
   useEffect(() => { const k = e => { if (/INPUT/.test(e.target.tagName) || document.querySelector('[role=dialog]')) return; if (e.key === 'ArrowRight') G.current(i + 1); if (e.key === 'ArrowLeft') G.current(i - 1); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [i]);
   const nav = 'font-pixel text-2xl min-h-[48px] min-w-[56px] px-4 bg-indigo-900 text-white shadow-[0_0_0_3px_#000,0_0_0_5px_#fff] disabled:opacity-30';

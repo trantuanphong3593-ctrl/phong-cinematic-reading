@@ -118,7 +118,7 @@ export default function Story({ imgs, hero, setHero, onFinish }) {
     <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story={sc + 1} data-phase={phase}>
       <div className="flex items-center gap-2 bg-black border-4 border-b-0 border-white px-3 py-1"><p className="font-pixel text-xl sm:text-2xl text-yellow-300 flex-1 leading-none">{S.name}</p><p className="flex gap-1" aria-label={`Cảnh ${sc + 1} trên ${SCENES.length}`}>{SCENES.map((_, i) => <span key={i} className={`w-4 h-4 border-2 border-white ${i < sc ? 'bg-emerald-400' : i === sc ? 'bg-yellow-300' : 'bg-slate-800'}`} />)}</p></div>
       <div className="border-4 border-white" data-juice-frame>
-        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', holo: S.holo, fly: S.fly, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
+        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', guest: S.guest, train: S.train, holo: S.holo, fly: S.fly, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
       </div>
       <div className="-mt-1">
         {phase === 'ask' ? <Ask key={sc + '-' + qi} q={q} onOk={r => { if (r === 'good') { setHappy(true); setTimeout(() => setPhase('reply'), 750); } }} />

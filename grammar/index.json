@@ -1,6 +1,26 @@
 {
   "topics": [
     {
+      "id": "np-present-simple",
+      "title": "Present Simple",
+      "title_vi": "Thì Hiện Tại Đơn",
+      "hook_vi": "Đồng hồ lớn của thị trấn đứng kim! Cùng Mèo Trưởng Ga Leo sửa lịch trình để cả thị trấn hết trễ giờ.",
+      "parts": [
+        "🕰️ Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Sửa đồng hồ",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-present-simple.html",
+      "cover": "grammar/present-simple.webp",
+      "grades": {
+        "6": "Bài mới",
+        "7": "Bài mới",
+        "8": "Ôn nền tảng",
+        "9": "Ôn nền tảng"
+      }
+    },
+    {
       "id": "np-past-simple",
       "title": "Past Simple",
       "title_vi": "Thì Quá Khứ Đơn",

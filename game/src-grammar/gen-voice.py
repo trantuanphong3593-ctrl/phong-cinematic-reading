@@ -7,6 +7,7 @@ sp = importlib.util.spec_from_file_location('vb', R + '/tools/voice-boost.py'); 
 # vai: (giọng, tốc độ, hiệu ứng). Leo: nâng tông cho ra chú mèo; Rusty: tiếng rô-bốt (2 bản lệch 12 ms + rung + dội ngắn)
 up = lambda k: f'asetrate=24000*{k},aresample=24000,atempo={1 / k:.4f}'
 CAST = {'mina': ('af_heart', 0.92, ''), 'ben': ('am_puck', 0.92, ''), 'leo': ('bm_fable', 0.95, up(1.13)), 'teacher': ('bm_george', 0.9, ''),
+        'chris': ('bm_george', 0.92, ''), 'tom': ('am_michael', 0.95, up(1.08)),   # Present Simple: bác Chris, bạn Tom
         'machine': ('am_michael', 0.86, up(1.0) + ',aecho=0.8:0.7:12:0.45,tremolo=f=38:d=0.25,highpass=f=170'),   # cỗ máy IF-MACHINE
         'rusty': ('am_michael', 0.88, up(0.94) + ',aecho=0.8:0.75:12:0.55,tremolo=f=42:d=0.35,highpass=f=170')}
 TP = sys.argv[1]
