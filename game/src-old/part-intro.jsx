@@ -7,7 +7,7 @@ function cached(key, fn) {
   const q = c.getContext('2d'); q.imageSmoothingEnabled = false; fn(pen(q)); return (CACHE[key] = c);
 }
 const BRIDE = { x: 96, by: 176, h: 122 };           // cô dâu đứng bên trái, trước cửa sổ (phòng chuẩn bị)
-const BRIDE2 = { x: 160, by: 176, h: 116 };         // cô dâu giữa lễ đường
+const BRIDE2 = { x: 104, by: 176, h: 116 };         // cô dâu ở lễ đường, đứng lệch trái để các ô báu vật không che váy
 const SLOTS = [176, 212, 248, 284].map(x => ({ x, y: 156 }));   // 4 ô báu vật hàng dưới bên phải
 const HAND = { x: 226, y: 10, w: 86, h: 92 };       // khung bàn tay sơn móng (cảnh lễ đường)
 const NAILS = [[-0.008, 0.203, 0.072, 0.275], [0.22, 0.05, 0.312, 0.141], [0.428, -0.005, 0.524, 0.082], [0.68, 0.05, 0.772, 0.134], [0.904, 0.374, 1.008, 0.46]];   // hộp 5 móng tay trên ảnh hand.png (tỉ lệ 0..1), trái → phải
@@ -45,9 +45,18 @@ function drawBride(g, x, by, h) {
   g.globalAlpha = 0.5; R(-9, -57, 18, 24, '#ffffff'); g.globalAlpha = 1; R(-4, -58, 8, 2, '#f0e0a0');
   R(-3, -50, 2, 2, '#222'); R(1, -50, 2, 2, '#222'); R(-2, -46, 4, 1, '#d85a6a');
 }
-function brideS(g, I, x, by, h, t) {
-  const breathe = reduceMotion ? 0 : Math.sin(t / 700) * 0.008;
-  if (I.bridePortrait) sprite(g, I.bridePortrait, x, by, h, 1, 0, breathe); else drawBride(g, x, by, h);
+/* Cô dâu mặc định là tranh vẽ khổ lớn: cảnh mở đầu thấy trọn váy, các cảnh sau đứng gần (phần váy dưới nằm ngoài khung).
+   mood: 'happy' / 'wow' → bong bóng cô dâu tí hon cười vẫy tay / ngạc nhiên. Giáo viên thay ảnh riêng thì đứng như cũ (x, by, h). */
+function brideS(g, I, x, by, h, t, mood, near) {
+  const breathe = reduceMotion ? 0 : Math.sin(t / 700) * (near ? 0.004 : 0.006), im = I.bridePortrait, hop = mood === 'happy' && !reduceMotion ? Math.abs(Math.sin(t / 170)) * 3 : 0;
+  if (!im) { drawBride(g, x, by, h); return; }
+  if (!isDef(im, 'bridePortrait')) { sprite(g, im, x, by - hop, h, 1, 0, breathe); return; }
+  if (near) sprite(g, im, x - 36, 250 - hop, 222, 1, 0, breathe); else sprite(g, im, x - 20, 177, 160, 1, 0, breathe);
+  const m = mood && SPR[mood]; if (!near || !m || !m.naturalWidth) return;
+  const cx = x + 54, cy = 58, r = 19, k = m.naturalWidth / 136;
+  g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, r + 2, 0, 7); g.fill(); g.beginPath(); g.moveTo(cx - r + 1, cy + 6); g.lineTo(cx - r - 9, cy + 13); g.lineTo(cx - r + 9, cy + 15); g.fill();
+  g.fillStyle = mood === 'happy' ? '#ffd9e6' : '#d9ecff'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(m, 14 * k, 0, 108 * k, 108 * k, cx - r, cy - r + 1 - hop * 0.6, r * 2, r * 2); g.restore(); g.imageSmoothingEnabled = false;
 }
 /* --- 4 báu vật: ảnh là dải ngang 4 ô bằng nhau (Old, New, Borrowed, Blue); thiếu ảnh thì tự vẽ --- */
 function drawItem(g, k, cx, cy, s) {
@@ -178,6 +187,8 @@ function Intro({ onLesson, imgs }) {
       if (g.prog === 0) lastPct = -1;
       const sh = g.wrongT && now - g.wrongT < 400 && !reduceMotion ? Math.round(Math.sin((now - g.wrongT) / 30) * 3) : 0;
 
+      const okAt = Math.max(0, ...g.okT.map(v => v || 0)), mood = g.wrongT > okAt && now - g.wrongT < 1800 ? 'wow' : okAt && now - okAt < 3200 ? 'happy' : '';
+
       if (g.scene === 'title') {
         roomBg(p, I);
         glow(ctx, 60, 44, 60, '255,250,220', 0.25 + (reduceMotion ? 0 : Math.sin(now / 900) * 0.06));
@@ -185,11 +196,11 @@ function Intro({ onLesson, imgs }) {
         brideS(ctx, I, BRIDE.x, BRIDE.by, BRIDE.h, now);
         sparkles(ctx, now, BRIDE.x, BRIDE.by - 80, 40, 6);
       } else if (g.scene === 'room' || g.scene === 'garden') {
-        if (g.scene === 'room') { roomBg(p, I); brideS(ctx, I, BRIDE.x + sh, BRIDE.by, BRIDE.h, now); }
+        if (g.scene === 'room') { roomBg(p, I); brideS(ctx, I, BRIDE.x + sh, BRIDE.by, BRIDE.h, now, mood, true); }
         else {
           gardenBg(p, I); if (!reduceMotion) for (let k = 0; k < 10; k++) { const q = ((now / 3000) + k / 10) % 1; ctx.fillStyle = k % 2 ? '#ffd0e0' : '#ffffff'; ctx.fillRect(Math.round((k * 37 + Math.sin(now / 700 + k) * 8) % W), Math.round(q * H), 2, 2); }   // cánh hoa bay
-          brideS(ctx, I, BRIDE2.x + sh, BRIDE2.by, BRIDE2.h, now);
-          if (g.okT[2]) { const a = Math.min(1, (now - g.okT[2]) / 600); itemS(ctx, I, 2, BRIDE2.x - 30, BRIDE2.by - 70 - (1 - a) * 20, 26); }
+          brideS(ctx, I, BRIDE2.x + sh, BRIDE2.by, BRIDE2.h, now, mood, true);
+          if (g.okT[2]) { const a = Math.min(1, (now - g.okT[2]) / 600); itemS(ctx, I, 2, BRIDE2.x + 12, 108 - (1 - a) * 20, 24); }
           drawHand(ctx, now, g.prog);
         }
         // 4 ô báu vật ở đáy tranh
