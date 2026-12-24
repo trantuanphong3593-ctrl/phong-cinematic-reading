@@ -1,4 +1,4 @@
-/* Nền mặc định (320x180, giáo viên vẽ bằng Gemini 23/12; đài phun nước đang tắt, tia nước do look.jsx vẽ). Để '' thì canvas tự vẽ. */
+/* Nền mặc định (640x360, giáo viên vẽ bằng Gemini 23/12; đài phun nước đang tắt, tia nước do look.jsx vẽ). Để '' thì canvas tự vẽ. */
 import FOUNTAIN from './fountain.webp';
 import GARDEN from './garden.webp';   // giáo viên vẽ bằng Gemini (23/12)
 export const BG_FOUNTAIN = FOUNTAIN, BG_GARDEN = GARDEN;

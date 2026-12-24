@@ -7,7 +7,7 @@ import { drawHero } from '../draw.js';
 import { Juice, canvasSpot } from '../juice/Juice.jsx';
 import { Sound } from '../sound.js';
 
-const { WHO, BG, drawLeo, drawBack, drawFront } = LOOK, W = 320, H = 180, FLOOR = 172;
+const { WHO, BG, drawLeo, drawBack, drawFront } = LOOK, W = 320, H = 180, FLOOR = 172, HD = 2;   // vẽ theo toạ độ 320x180, khung thật 640x360 cho ảnh nét
 const LH = Object(LOOK).LEO_H || 84;   // chiều cao Mèo Leo trong tranh (chủ điểm nào cần thì đặt LEO_H ở look.jsx)
 const SPOT = Object(LOOK).SPOT;   // chủ điểm nào cần chỗ trống bên phải thì đặt SPOT = [x Leo, x bạn đồng hành]
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -24,7 +24,7 @@ function Stage({ st, imgs, onTap }) {
   const cv = useRef(null), S = useRef(st), I = useRef(imgs), t0 = useRef(0), parts = useRef([]); I.current = imgs;
   useEffect(() => { if (S.current.key !== st.key) { t0.current = 0; parts.current = []; } S.current = st; }, [st]);
   useEffect(() => {
-    const g = cv.current.getContext('2d'); let raf, base = 0, last = 0, nextFw = 0; g.imageSmoothingEnabled = false;
+    const g = cv.current.getContext('2d'); let raf, base = 0, last = 0, nextFw = 0; g.setTransform(HD, 0, 0, HD, 0, 0); g.imageSmoothingEnabled = false;
     const bgOf = k => { const [key, own] = BG[k], im = I.current[key]; if (!im) { own(g); return; } const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
     const f = now => {
       raf = requestAnimationFrame(f); if (now - last < 30) return; last = now; if (!base) base = now; if (!t0.current) t0.current = now;
@@ -48,7 +48,7 @@ function Stage({ st, imgs, onTap }) {
     };
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
   }, []);
-  return <canvas ref={cv} width={W} height={H} onPointerDown={e => { if (!onTap) return; const r = cv.current.getBoundingClientRect(); onTap((e.clientX - r.left) / r.width); }} className="w-full block pixelated" style={{ aspectRatio: '16 / 9' }} role="img" aria-label="Tranh cảnh câu chuyện của Mèo Leo" data-stage={st.key} data-cv />;
+  return <canvas ref={cv} width={W * HD} height={H * HD} onPointerDown={e => { if (!onTap) return; const r = cv.current.getBoundingClientRect(); onTap((e.clientX - r.left) / r.width); }} className="w-full block pixelated" style={{ aspectRatio: '16 / 9' }} role="img" aria-label="Tranh cảnh câu chuyện của Mèo Leo" data-stage={st.key} data-cv />;
 }
 
 /* Hộp thoại RPG: chữ chạy; bấm lần 1 hiện hết, lần 2 sang câu sau */

@@ -75,7 +75,7 @@ export function drawHall(g) {
 }
 /* nền theo tên cảnh: [khóa ảnh, hàm tự vẽ] */
 export const BG = { class: ['classroomBg', drawClass], hall: ['hallwayBg', drawHall] };
-const spot = im => { const b = im.classroomBg; return b && b.src === DEFAULT_ASSETS.classroomBg ? [297, 30] : [274, 66]; };   // chỗ để cúp: nóc tủ sách (ảnh mặc định) hoặc kệ tường (tranh tự vẽ)
+const spot = im => { const b = im.classroomBg; return b && b.src === DEFAULT_ASSETS.classroomBg ? [303, 54] : [274, 66]; };   // chỗ để cúp: nóc tủ sách (ảnh mặc định) hoặc kệ tường (tranh tự vẽ)
 /* đồ vật phía sau nhân vật */
 export function drawBack({ g, s, t, now, t0, imgs, br }) {
       if (s.shelf) { const [x, y] = spot(imgs); g.globalAlpha = 0.28 + 0.12 * Math.sin(t / 300); g.fillStyle = '#fff3a8'; g.beginPath(); g.moveTo(x - 8, 0); g.lineTo(x + 8, 0); g.lineTo(x + 26, y); g.lineTo(x - 26, y); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.setLineDash([3, 3]); g.lineDashOffset = -t / 90; g.lineWidth = 1; g.strokeRect(x - 9.5, y - 22.5, 19, 20); g.setLineDash([]); g.fillStyle = '#ff4d5e'; g.fillRect(x - 1, y - 17, 3, 8); g.fillRect(x - 1, y - 7, 3, 3); }
@@ -84,7 +84,7 @@ export function drawBack({ g, s, t, now, t0, imgs, br }) {
 }
 /* vai phụ phía trước: ảnh sprite 3 dáng; ảnh chưa tải xong thì vẽ bằng khối */
 const load = u => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: u })), IM = { rusty: load(RUSTY), teacher: load(TEACHER), walk: load(WALK) };
-function pose(g, who, k, x, y, n = 3) { const im = IM[who]; if (!im || !im.complete || !im.naturalWidth) return false; const w = im.naturalWidth / n, h = im.naturalHeight; g.drawImage(im, k * w, 0, w, h, Math.round(x - w / 2), Math.round(y - h), w, h); return true; }
+function pose(g, who, k, x, y, n = 3) { const im = IM[who]; if (!im || !im.complete || !im.naturalWidth) return false; const w = im.naturalWidth / n, h = im.naturalHeight, z = who === 'walk' ? 1 : 0.5; g.drawImage(im, k * w, 0, w, h, Math.round(x - w * z / 2), Math.round(y - h * z), w * z, h * z); return true; }
 export function drawFront({ g, s, t, now, t0, e, imgs, br, talk }) {
   const sx = Math.round(360 - 90 * e);
   if (s.suspect === 'rusty') {

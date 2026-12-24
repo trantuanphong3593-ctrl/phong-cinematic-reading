@@ -32,7 +32,7 @@ export function Leo({ img, pose = 0, h = 144, className = '', flip = false }) {
     if (img) { const n = cellsOf(img, LEO_N), w = img.naturalWidth / n, k = Math.min(n - 1, pose); c.width = Math.round(w); c.height = img.naturalHeight; g.imageSmoothingEnabled = false; g.drawImage(img, k * w, 0, w, img.naturalHeight, 0, 0, c.width, c.height); }
     else { c.width = 48; c.height = 64; g.clearRect(0, 0, 48, 64); drawLeo(g, 24, 64, pose); }
   }, [img, pose]);
-  return <canvas ref={cv} aria-hidden="true" className={`pixelated ${className}`} style={{ height: h, width: 'auto', maxWidth: '100%', transform: flip ? 'scaleX(-1)' : 'none' }} />;
+  return <canvas ref={cv} aria-hidden="true" className={`${img && img.naturalHeight > h ? '' : 'pixelated'} ${className}`} style={{ height: h, width: 'auto', maxWidth: '100%', transform: flip ? 'scaleX(-1)' : 'none' }} />;
 }
 
 export function AssetModal({ assets, setAssets, errors, onClose }) {

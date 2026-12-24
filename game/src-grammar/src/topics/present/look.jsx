@@ -62,7 +62,7 @@ export const BG = { town: ['clockTownBg', drawTown], street: ['bakeryStationBg',
 let ran = 0, beat = 0;
 function hand(g, cx, cy, a, len, w, c) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(a) * len, cy - Math.cos(a) * len); g.stroke(); }
 function bigClock(g, cx, cy, r, now, runs, frame) {
-  if (frame) { R(g, '#5f3b20', cx - 2, cy + r, 5, 140 - cy - r); disc(g, '#c98a12', cx, cy, r + 3); } disc(g, '#fff', cx, cy, r);
+  if (frame) { R(g, '#5f3b20', cx - 2, cy + r, 5, 140 - cy - r); disc(g, '#c98a12', cx, cy, r + 3); disc(g, '#fff', cx, cy, r); }
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; R(g, i % 3 ? '#9aa3b5' : '#24386e', cx + Math.sin(a) * (r - 2) - (i % 3 ? 0 : 0.5), cy - Math.cos(a) * (r - 2) - (i % 3 ? 0 : 0.5), i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
   const sec = Math.floor(now / 1000);
   if (!runs) { ran = 0; const j = now % 1600 < 260 ? Math.sin(now / 18) * 0.1 : 0; hand(g, cx, cy, 4.1 + j, r - 6, 2, '#24386e'); hand(g, cx, cy, 2.2 + j * 1.6, r - 3, 1, '#d92b3a'); if (now % 1600 < 40 && now - beat > 400) { beat = now; Sound.play('stuck'); } }
@@ -77,12 +77,12 @@ function gears(g, lv, t) {
 }
 export function drawBack({ g, s, t, now, imgs }) {
   gears(g, s.lv || 0, t);
-  if (s.bg === 'town') { const b = imgs.clockTownBg, own = b && b.src !== DEFAULT_ASSETS.clockTownBg; bigClock(g, own ? 286 : 196, own ? 44 : 61, own ? 20 : 13, now, (s.lv || 0) >= 3, own); return; }
-  if (s.guest === 'cris') for (let i = 0; i < 5; i++) { const p = (t / 2400 + i / 5) % 1; g.globalAlpha = (1 - p) * 0.5; disc(g, '#fff', 36 + i * 7 + Math.sin(t / 500 + i * 2) * 4, 92 - p * 46, 2 + Math.round(p * 4)); }   // hơi bánh mì nóng
-  if (s.train) for (let i = 0; i < 7; i++) { const p = (t / 2600 + i / 7) % 1; g.globalAlpha = (1 - p) * 0.65; disc(g, i % 2 ? '#fff1dc' : '#f3d9c4', STEAM[0] - p * 60 + Math.sin(i * 3 + t / 600) * 4, STEAM[1] - p * 34, 3 + Math.round(p * 8)); }   // khói tàu
+  if (s.bg === 'town') { const b = imgs.clockTownBg, own = b && b.src !== DEFAULT_ASSETS.clockTownBg; bigClock(g, own ? 286 : 191.8, own ? 44 : 64.7, own ? 20 : 12.5, now, (s.lv || 0) >= 3, own); return; }
+  if (s.guest === 'cris') for (let i = 0; i < 5; i++) { const p = (t / 2400 + i / 5) % 1; g.globalAlpha = (1 - p) * 0.5; disc(g, '#fff', 38 + i * 8 + Math.sin(t / 500 + i * 2) * 4, 108 - p * 46, 2 + Math.round(p * 4)); }   // hơi bánh mì nóng
+  if (s.train) for (let i = 0; i < 7; i++) { const p = (t / 2600 + i / 7) % 1; g.globalAlpha = (1 - p) * 0.65; disc(g, i % 2 ? '#fff1dc' : '#f3d9c4', STEAM[0] + p * 40 + Math.sin(i * 3 + t / 600) * 4, STEAM[1] - p * 34, 3 + Math.round(p * 8)); }   // khói tàu
   g.globalAlpha = 1;
 }
-const STEAM = [302, 66];
+const STEAM = [287, 70];
 export function drawFront({ g, s, t, e, talk }) {
   if (!s.guest) return; const x = Math.round(360 - 96 * e), k = s.guest === 'tom' ? 1 : 0, fr = k * 2 + (talk === s.guest ? 1 : 0), y = 172 + (talk === s.guest ? -Math.round(Math.abs(Math.sin(t / 95)) * 3) : Math.round(Math.sin(t / 420 + 1))), im = guests;
   if (im && im.complete && im.naturalWidth) { const w = im.naturalWidth / 4, h = im.naturalHeight, z = 92 / h, dw = Math.round(w * z); g.drawImage(im, fr * w, 0, w, h, Math.round(x - dw / 2), y - 92, dw, 92); } else if (k) drawTom(g, x, y); else drawCris(g, x, y);

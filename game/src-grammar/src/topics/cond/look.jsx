@@ -58,13 +58,13 @@ function panel(g, lv, t, x0) {
   for (let i = 0; i < 3; i++) { const on = lv > i, x = 243 + i * 25; if (i) R(g, on ? '#39d98a' : '#4a5570', x - 16, 16, 9, 2); disc(g, on ? '#1f8a5a' : '#7a2230', x, 17, 7); disc(g, on ? '#5cf0a4' : t % 700 < 350 ? '#ff5c5c' : '#a32f3d', x, 17, 5); R(g, '#fff', x - 3, 14, 2, 2); }
   g.restore();
 }
-const PX = 302, PY = 88;   // tâm vòng tròn của cỗ máy
+const PX = 242, PY = 84;   // tâm vòng tròn của cỗ máy
 export function drawBack({ g, s, t }) {
   panel(g, s.lv || 0, t, s.bg === 'park' ? 6 : 206); if (s.bg !== 'lab') return; const on = (s.lv || 0) >= 3;
   if (!on) {   // khói và tia lửa khi máy còn kẹt mạch
-    for (let i = 0; i < 5; i++) { const p = ((t / 1900 + i / 5) % 1), x = 246 + i * 9 + Math.sin(t / 500 + i) * 5; g.globalAlpha = (1 - p) * 0.45; disc(g, '#aeb8c8', x, 56 - p * 40, 3 + Math.round(p * 5)); } g.globalAlpha = 1;
-    if (t % 900 < 200) { const k = Math.floor(t / 900) % 3; g.strokeStyle = t % 80 < 40 ? '#fff' : '#ffe066'; g.lineWidth = 1; g.beginPath(); let x = 214 + k * 26, y = 72; g.moveTo(x, y); for (let i = 0; i < 5; i++) { x += (i % 2 ? -5 : 7); y += 6; g.lineTo(x, y); } g.stroke(); }
-  } else for (let i = 3; i > 0; i--) disc(g, ['#ffd23f', '#ff5c8a', '#6ff0ff', '#8af0a0'][(i + Math.floor(t / 160)) % 4], PX, PY, i * 4);
+    for (let i = 0; i < 5; i++) { const p = ((t / 1900 + i / 5) % 1), x = 226 + i * 11 + Math.sin(t / 500 + i) * 5; g.globalAlpha = (1 - p) * 0.45; disc(g, '#aeb8c8', x, 56 - p * 40, 3 + Math.round(p * 5)); } g.globalAlpha = 1;
+    if (t % 900 < 200) { const k = Math.floor(t / 900) % 3; g.strokeStyle = t % 80 < 40 ? '#fff' : '#ffe066'; g.lineWidth = 1; g.beginPath(); let x = 180 + k * 24, y = 64; g.moveTo(x, y); for (let i = 0; i < 5; i++) { x += (i % 2 ? -5 : 7); y += 6; g.lineTo(x, y); } g.stroke(); }
+  } else for (let i = 3; i > 0; i--) disc(g, ['#ffd23f', '#ff5c8a', '#6ff0ff', '#8af0a0'][(i + Math.floor(t / 160)) % 4], PX, PY, i * 5);
   if (s.talk === 'machine') { g.lineWidth = 2; for (let i = 0; i < 2; i++) { const p = (t / 800 + i / 2) % 1; g.globalAlpha = 1 - p; g.strokeStyle = on ? '#8af0a0' : '#ff8a5c'; g.beginPath(); g.arc(PX, PY, 12 + p * 16, 0, 7); g.stroke(); } g.globalAlpha = 1; }
   if (s.holo === 'rain') holo(g, t, s.lv > 0);
 }
@@ -83,7 +83,7 @@ function holo(g, t, solved) {
 let at = 0;
 export function moveHero({ g, s, now, x, y, draw }) {
   if (!s.fly || !s.happy) { at = 0; draw(); return; } if (!at) at = now;
-  const p = calm ? 1 : Math.min(1, (now - at) / 2600), q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, k = 1 - 0.45 * q, bob = Math.sin(now / 260) * 3 * p, nx = x + (246 - x) * q, ny = y + (92 - y) * q + bob;
+  const p = calm ? 1 : Math.min(1, (now - at) / 2600), q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, k = 1 - 0.45 * q, bob = Math.sin(now / 260) * 3 * p, nx = x + (208 - x) * q, ny = y + (82 - y) * q + bob;
   g.save(); g.translate(nx, ny); g.scale(k, k); const f = calm ? 0 : Math.sin(now / 90) * 8;
   [-1, 1].forEach(d => { for (let i = 0; i < 5; i++) { R(g, i % 2 ? '#fff' : '#d6ecff', d > 0 ? 9 + i * 6 : -15 - i * 6, -52 - i * 3 - f * i / 4, 6, 17 - i * 2); } });
   g.translate(-x, -y); draw(); g.restore();
