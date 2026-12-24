@@ -861,7 +861,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'mc', q: "What does the writer think of bun bo Hue?", options: ["It's really delicious.", "It's too expensive.", "It's difficult to find.", "It's not very special."], answer: "It's really delicious.", ev: 8,
     explain: "Người viết khen: \"**It's really delicious!**\" (Thật sự rất ngon!)." },
   { type: 'mc', q: "Which of these do people use to make the broth?", options: ["Lemongrass", "Milk", "Honey", "Tomatoes"], answer: "Lemongrass", ev: 6,
-    explain: "Nước dùng có **sả** (lemongrass), mắm ruốc, đường và dầu ớt cay." }
+    explain: "Nước dùng có **sả** (lemongrass), mắm ruốc, đường và sa tế." }
 ];
 const PER = 6;   // số câu mỗi lần chơi
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
@@ -960,9 +960,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };

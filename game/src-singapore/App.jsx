@@ -963,7 +963,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Đúng. Họ **thảo luận và chia sẻ** truyền thống, phong tục của nước mình." },
   { type: 'gap', q: "On the second day of the course, they had special ____ activities.", options: ["team-building", "house-building", "cooking", "farming"], answer: "team-building", ev: 3,
     explain: "**Team-building activities** = **hoạt động xây dựng tinh thần đồng đội**." },
-  { type: 'gap', q: "They searched for a location on a ____ that the school staff gave them.", options: ["map", "phone", "menu", "ticket"], answer: "map", ev: 4,
+  { type: 'gap', q: "They searched for a location on a ____ that the school staff gave them.", options: ["map", "stamp", "menu", "ticket"], answer: "map", ev: 4,
     explain: "Nhân viên trường đưa cho họ một **tấm bản đồ** (map)." },
   { type: 'gap', q: "They explored Chinatown and bought ____ for their parents and friends.", options: ["souvenirs", "textbooks", "vegetables", "furniture"], answer: "souvenirs", ev: 11,
     explain: "**Souvenirs** = **quà lưu niệm**." },
@@ -975,7 +975,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Họ ngạc nhiên về **sự sạch sẽ và kỷ luật** (cleanliness and discipline)." },
   { type: 'mc', q: "What did the students do over the remaining days?", options: ["They attended English lessons and worked on projects.", "They searched for a location on a map.", "They stayed in the hotel with their parents.", "They travelled to China and India."], answer: "They attended English lessons and worked on projects.", ev: [8, 9],
     explain: "Những ngày còn lại, họ **học tiếng Anh và làm dự án**." },
-  { type: 'mc', q: "Why did the writer feel proud after the trip?", options: ["Because of leaving the comfort zone", "Because of winning a competition", "Because of learning five languages", "Because of buying many souvenirs"], answer: "Because of leaving the comfort zone", ev: 14,
+  { type: 'mc', q: "What did the writer feel proud of after the trip?", options: ["Leaving the comfort zone", "Winning a competition", "Learning five languages", "Buying many souvenirs"], answer: "Leaving the comfort zone", ev: 14,
     explain: "Người viết tự hào vì đi được không có bố mẹ và **bước ra khỏi vùng an toàn** (leaving my comfort zone)." }
 ];
 const PER = 6;   // số câu mỗi lần chơi
@@ -1074,9 +1074,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };

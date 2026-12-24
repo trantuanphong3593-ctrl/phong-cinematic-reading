@@ -288,12 +288,12 @@
    "type": "mc",
    "q": "How did Akiko feel after the trip?",
    "options": [
-    "She felt like she grew up a lot.",
+    "She felt she had grown up a lot.",
     "She felt tired of travelling.",
     "She felt sorry for her friends.",
     "She felt lonely and sad."
    ],
-   "answer": "She felt like she grew up a lot.",
+   "answer": "She felt she had grown up a lot.",
    "ev": 16,
    "explain": "Cô thấy mình **trưởng thành lên nhiều** (grew up a lot)."
   },
@@ -338,7 +338,7 @@
   },
   {
    "type": "gap",
-   "q": "Akiko stayed in a campus on the ____ of New York City.",
+   "q": "Thornwood campus is on the ____ of New York City.",
    "options": [
     "outskirts",
     "bridges",
@@ -517,7 +517,7 @@
     "taking",
     "selling",
     "losing",
-    "borrowing"
+    "buying"
    ],
    "answer": "taking",
    "ev": 5,

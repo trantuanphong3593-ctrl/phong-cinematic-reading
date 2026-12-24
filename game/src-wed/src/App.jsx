@@ -968,7 +968,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: "What does drinking from the same cup show?", options: ["Togetherness.", "Good luck.", "Wealth.", "Respect for old people."], answer: "Togetherness.", ev: 2,
     explain: "Uống chung một cốc thể hiện **sự gắn kết** (togetherness)." },
   { round: 2, type: 'mc', q: "What happens at the end of an Indian wedding ceremony?", options: ["Flowers are thrown over the couple.", "The couple drink from the same cup.", "The guests light a big candle.", "The bride gives away her cup."], answer: "Flowers are thrown over the couple.", ev: 10,
-    explain: "Cuối buổi lễ, em/anh chú rể **tung hoa lên đầu cặp đôi**." },
+    explain: "Cuối buổi lễ, **anh / em trai của chú rể** **tung hoa lên đầu cặp đôi**." },
   { round: 2, type: 'mc', q: "What does the two-handled cup add to modern weddings?", options: ["A special touch.", "A new song.", "More guests.", "A longer ceremony."], answer: "A special touch.", ev: 3,
     explain: "Chiếc cốc tạo thêm **nét đặc biệt** (a special touch) cho đám cưới hiện đại." }
 ];

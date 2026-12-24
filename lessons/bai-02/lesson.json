@@ -673,7 +673,7 @@
       "q": "Duong's course in the army camp lasted ten days.",
       "answer": "True",
       "evidence": "A",
-      "explain_vi": "Câu đầu đoạn A: \"a hard 10-day course in an army camp\".",
+      "explain_vi": "Đúng. Câu đầu đoạn A: \"a hard 10-day course in an army camp\".",
       "ev": [
         [
           "A",
@@ -686,7 +686,7 @@
       "q": "Duong could call his parents as often as he wanted.",
       "answer": "False",
       "evidence": "A",
-      "explain_vi": "\"We could only call our parents once a day\": chỉ được gọi mỗi ngày một lần.",
+      "explain_vi": "Sai. \"We could only call our parents once a day\": chỉ được gọi mỗi ngày một lần.",
       "ev": [
         [
           "A",
@@ -699,7 +699,7 @@
       "q": "Akiko travelled to America with her parents.",
       "answer": "False",
       "evidence": "D",
-      "explain_vi": "\"That was the first time I travelled without my parents\": Akiko đi mà không có bố mẹ.",
+      "explain_vi": "Sai. \"That was the first time I travelled without my parents\": Akiko đi mà không có bố mẹ.",
       "ev": [
         [
           "D",
@@ -795,7 +795,7 @@
         "weeks"
       ],
       "evidence": "C",
-      "explain_vi": "\"... on the outskirts of New York City for three weeks\"",
+      "explain_vi": "\"... on the outskirts of New York City for three weeks\".",
       "ev": [
         [
           "C",

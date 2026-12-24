@@ -886,7 +886,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Sai. Tuần Châu là một hòn đảo **lớn** (a large island)." },
   { type: 'gap', q: "Hello, welcome to our ____ Club.", options: ["Geography", "History", "Music", "Sports"], answer: "Geography", ev: 0,
     explain: "**Geography Club** = **câu lạc bộ Địa lý**." },
-  { type: 'gap', q: "Today I'm going to talk about some natural ____ of Viet Nam.", options: ["wonders", "foods", "songs", "clothes"], answer: "wonders", ev: 6,
+  { type: 'gap', q: "Today I'm going to talk about some natural ____ of Viet Nam.", options: ["wonders", "games", "songs", "clothes"], answer: "wonders", ev: 6,
     explain: "**Natural wonders** = **kỳ quan thiên nhiên**." },
   { type: 'gap', q: "It's Ganh Da Dia ____ Dak Lak.", options: ["in", "on", "at", "to"], answer: "in", ev: 9,
     explain: "Trước tên tỉnh, thành phố dùng giới từ **in**." },
@@ -1008,9 +1008,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };

@@ -782,7 +782,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'gap', q: "It's great for ____ activities because it has beautiful parks, sandy beaches and fine weather.", options: ['outdoor', 'indoor', 'school', 'online'], answer: 'outdoor', ev: 2,
     explain: 'Có công viên, bãi biển cát và thời tiết đẹp nên rất hợp với **hoạt động ngoài trời** (outdoor activities).' },
   { type: 'gap', q: 'The streets are busy and ____.', options: ['crowded', 'quiet', 'clean', 'empty'], answer: 'crowded', ev: 5,
-    explain: 'Khang không thích đường phố **đông đúc** (busy) và **chật chội** (crowded).' },
+    explain: 'Khang không thích đường phố **nhộn nhịp** (busy) và **đông đúc** (crowded).' },
   { type: 'mc', q: 'Where does Khang live?', options: ['In the suburbs of Da Nang City', 'In the centre of Da Nang City', 'In a village near Hoi An', 'In the suburbs of Ha Noi'], answer: 'In the suburbs of Da Nang City', ev: 0,
     explain: 'Câu đầu tiên: "I live in the **suburbs** of Da Nang City" — Khang sống ở **vùng ngoại ô** thành phố Đà Nẵng.' },
   { type: 'mc', q: 'Which of these does Khang DISLIKE about his neighbourhood?', options: ['Many modern buildings and offices', 'Beautiful parks', 'Sandy beaches', 'The food'], answer: 'Many modern buildings and offices', ev: 5,
@@ -803,7 +803,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'gap', q: "The people here are ____ than in other places.", options: ["friendlier", "friendly", "friend", "friendliest"], answer: "friendlier", ev: 4,
     explain: "Có **than** nên dùng **so sánh hơn**: friendly → **friendlier**." },
   { type: 'gap', q: "There are many modern ____ and offices.", options: ["buildings", "boats", "beaches", "gardens"], answer: "buildings", ev: 5,
-    explain: "**Modern buildings** = **toà nhà hiện đại**." },
+    explain: "**Modern buildings** = **tòa nhà hiện đại**." },
   { type: 'mc', q: "Why is Khang's neighbourhood great for outdoor activities?", options: ["It has parks, beaches, and fine weather.", "It has many modern offices.", "It has busy streets.", "It has a big school."], answer: "It has parks, beaches, and fine weather.", ev: 2,
     explain: "Vì có **công viên đẹp, bãi cát và thời tiết đẹp**." },
   { type: 'mc', q: "How many things does Khang dislike about his neighbourhood?", options: ["Two.", "One.", "Three.", "Five."], answer: "Two.", ev: 5,
@@ -917,9 +917,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };

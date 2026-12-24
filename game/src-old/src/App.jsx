@@ -925,7 +925,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "**Something borrowed** = **vật đi mượn**." },
   { type: 'gap', q: "Something blue is a sign of ____ between the couple.", options: OPT4, answer: "trust", ev: 7,
     explain: "**Trust** = **sự tin tưởng**." },
-  { type: 'gap', q: "Something new brings good ____ and hope for a happy future.", options: ["luck", "food", "news", "weather"], answer: "luck", ev: 4,
+  { type: 'gap', q: "Something new brings good ____ and hope for a happy future.", options: ["luck", "food", "marks", "weather"], answer: "luck", ev: 4,
     explain: "**Good luck** = **may mắn**." },
   { type: 'gap', q: "Today, some brides paint their ____ light blue.", options: ["nails", "shoes", "rings", "walls"], answer: "nails", ev: 8,
     explain: "**Nails** = **móng tay**." },

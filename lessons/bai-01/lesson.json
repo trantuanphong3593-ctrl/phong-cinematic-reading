@@ -671,7 +671,7 @@
       "q": "Nam had sung on a stage before the festival.",
       "answer": "False",
       "evidence": "A",
-      "explain_vi": "Đoạn A nói đây là \"my first experience of singing on a stage\": lần đầu Nam hát trên sân khấu.",
+      "explain_vi": "Sai. Đoạn A nói đây là \"my first experience of singing on a stage\": lần đầu Nam hát trên sân khấu.",
       "ev": [
         [
           "A",
@@ -684,7 +684,7 @@
       "q": "Nam's younger brother learnt the song by listening to Nam practise.",
       "answer": "True",
       "evidence": "A",
-      "explain_vi": "Gia đình nghe Nam tập nhiều đến mức em trai cũng hát được.",
+      "explain_vi": "Đúng. Gia đình nghe Nam tập nhiều đến mức em trai cũng hát được.",
       "ev": [
         [
           "A",
@@ -697,7 +697,7 @@
       "q": "Nam felt calm before he walked on stage.",
       "answer": "False",
       "evidence": "A",
-      "explain_vi": "Tay Nam run và cậu \"more nervous than I had ever been\", trái với calm.",
+      "explain_vi": "Sai. Tay Nam run và cậu \"more nervous than I had ever been\", trái với calm.",
       "ev": [
         [
           "A",
@@ -777,7 +777,7 @@
         "weeks"
       ],
       "evidence": "A",
-      "explain_vi": "\"every evening for two weeks\"",
+      "explain_vi": "\"every evening for two weeks\".",
       "ev": [
         [
           "A",
@@ -793,7 +793,7 @@
         "3"
       ],
       "evidence": "D",
-      "explain_vi": "\"I have sung at three more school events\"",
+      "explain_vi": "\"I have sung at three more school events\".",
       "ev": [
         [
           "D",

@@ -693,7 +693,7 @@
       "q": "Mr Nam was one of many children in his village who were still at school at 15.",
       "answer": "False",
       "evidence": "A",
-      "explain_vi": "\"one of the few children\": chỉ một số ít trẻ em, không phải nhiều.",
+      "explain_vi": "Sai. \"one of the few children\": chỉ một số ít trẻ em, không phải nhiều.",
       "ev": [
         [
           "A",
@@ -706,7 +706,7 @@
       "q": "There was no library at Mr Nam's school.",
       "answer": "True",
       "evidence": "A",
-      "explain_vi": "\"We had no library or lab.\"",
+      "explain_vi": "Đúng. \"We had no library or lab.\"",
       "ev": [
         [
           "A",
@@ -719,7 +719,7 @@
       "q": "Mai thinks learning today is more difficult than in her grandfather's time.",
       "answer": "False",
       "evidence": "C",
-      "explain_vi": "\"It is easier and more convenient\": dễ hơn và tiện lợi hơn.",
+      "explain_vi": "Sai. \"It is easier and more convenient\": dễ hơn và tiện lợi hơn.",
       "ev": [
         [
           "C",
@@ -812,7 +812,7 @@
         "fifteen"
       ],
       "evidence": "C",
-      "explain_vi": "\"Mai (granddaughter, a 15-year-old student)\"",
+      "explain_vi": "\"Mai (granddaughter, a 15-year-old student)\".",
       "ev": [
         [
           "C",

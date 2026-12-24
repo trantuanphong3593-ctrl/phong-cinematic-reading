@@ -950,7 +950,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'tf', q: "There is an open fire in the middle of the house.", answer: "True", ev: 7,
     explain: "Đúng. Bếp có **bếp lửa** (an open fire) ở giữa nhà." },
   { type: 'tf', q: "Rong houses are the smallest houses in the village.", answer: "False", ev: 12,
-    explain: "Sai. Nhà rông là ngôi nhà **lớn nhất và cao nhất** (the largest and tallest) trong làng." },
+    explain: "Sai. Nhà Rông là ngôi nhà **lớn nhất và cao nhất** (the largest and tallest) trong làng." },
   { type: 'gap', q: "Stilt houses are made from wood, ____, and leaves.", options: ["bamboo", "plastic", "glass", "metal"], answer: "bamboo", ev: 2,
     explain: "**Bamboo** = **tre**." },
   { type: 'gap', q: "They stand on strong ____, about two or three metres above the ground.", options: ["posts", "boats", "walls", "wheels"], answer: "posts", ev: 3,
@@ -959,12 +959,12 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Nhà sàn của người Thái hướng ra **núi** (mountains) hoặc rừng." },
   { type: 'gap', q: "People climb a ____ to enter the house.", options: ["staircase", "tree", "rope", "hill"], answer: "staircase", ev: 5,
     explain: "**Staircase** = **cầu thang**." },
-  { type: 'mc', q: "What is the kitchen the place for?", options: ["Family gatherings and receiving guests", "Keeping wild animals", "Selling food to visitors", "Growing vegetables"], answer: "Family gatherings and receiving guests", ev: 8,
+  { type: 'mc', q: "What do people use the kitchen for?", options: ["Family gatherings and receiving guests", "Keeping wild animals", "Selling food to visitors", "Growing vegetables"], answer: "Family gatherings and receiving guests", ev: 8,
     explain: "Bếp là nơi **sum họp gia đình và tiếp khách**." },
   { type: 'mc', q: "What do stilt houses show?", options: ["The traditional culture of their owners", "The age of the village", "The price of wood", "The number of guests"], answer: "The traditional culture of their owners", ev: 1,
     explain: "Nhà sàn thể hiện **văn hoá truyền thống của chủ nhà**." },
   { type: 'mc', q: "What is a Rong house?", options: ["A communal house", "A small kitchen", "A house for animals", "A school on a hill"], answer: "A communal house", ev: 11,
-    explain: "Nhà rông là **nhà cộng đồng** (a communal house)." },
+    explain: "Nhà Rông là **nhà cộng đồng** (a communal house)." },
   { type: 'mc', q: "How high above the ground do stilt houses stand?", options: ["About two or three metres", "About seven or nine metres", "Less than one metre", "More than ten metres"], answer: "About two or three metres", ev: 3,
     explain: "Nhà sàn cao khoảng **2–3 mét** so với mặt đất." }
 ];
@@ -1064,9 +1064,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };

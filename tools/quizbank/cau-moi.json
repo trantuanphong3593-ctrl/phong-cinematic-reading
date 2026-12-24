@@ -880,7 +880,7 @@
    ],
    "answer": "Lemongrass",
    "ev": 6,
-   "explain": "Nước dùng có **sả** (lemongrass), mắm ruốc, đường và dầu ớt cay."
+   "explain": "Nước dùng có **sả** (lemongrass), mắm ruốc, đường và sa tế."
   }
  ],
  "bai-31": [
@@ -1489,7 +1489,7 @@
    ],
    "answer": "centers",
    "ev": 1,
-   "explain": "Luân Đôn là một trong những **trung tâm** (centers) tài chính và văn hoá hàng đầu thế giới."
+   "explain": "Luân Đôn là một trong những **trung tâm** (centers) tài chính và văn hóa hàng đầu thế giới."
   },
   {
    "type": "gap",
@@ -2181,7 +2181,7 @@
    "q": "They searched for a location on a ____ that the school staff gave them.",
    "options": [
     "map",
-    "phone",
+    "stamp",
     "menu",
     "ticket"
    ],
@@ -2259,14 +2259,14 @@
   },
   {
    "type": "mc",
-   "q": "Why did the writer feel proud after the trip?",
+   "q": "What did the writer feel proud of after the trip?",
    "options": [
-    "Because of leaving the comfort zone",
-    "Because of winning a competition",
-    "Because of learning five languages",
-    "Because of buying many souvenirs"
+    "Leaving the comfort zone",
+    "Winning a competition",
+    "Learning five languages",
+    "Buying many souvenirs"
    ],
-   "answer": "Because of leaving the comfort zone",
+   "answer": "Leaving the comfort zone",
    "ev": 14,
    "explain": "Người viết tự hào vì đi được không có bố mẹ và **bước ra khỏi vùng an toàn** (leaving my comfort zone)."
   }
@@ -2447,9 +2447,9 @@
    "q": "At night, they burnt wood for a ____.",
    "options": [
     "campfire",
-    "barbecue",
-    "signal",
-    "candle"
+    "candle",
+    "blanket",
+    "ticket"
    ],
    "answer": "campfire",
    "ev": 9,
@@ -2483,7 +2483,7 @@
   },
   {
    "type": "mc",
-   "q": "Who told the students about the legend Son Tinh and Thuy Tinh?",
+   "q": "Who told the students about the legend of Son Tinh and Thuy Tinh?",
    "options": [
     "Their guide",
     "Their teacher",
@@ -2505,7 +2505,7 @@
    ],
    "answer": "In Ngoc Hoa cave area",
    "ev": 5,
-   "explain": "Khu cắm trại nằm ở **khu vực hang Ngọc Hoa**."
+   "explain": "Khu cắm trại nằm ở **khu vực động Ngọc Hoa**."
   },
   {
    "type": "mc",
@@ -2513,7 +2513,7 @@
    "options": [
     "The diversity of the flora",
     "The campfire and dancing",
-    "The legend Son Tinh and Thuy Tinh",
+    "The legend of Son Tinh and Thuy Tinh",
     "The milk products"
    ],
    "answer": "The diversity of the flora",
@@ -2566,7 +2566,12 @@
   {
    "type": "gap",
    "q": "Taking regular breaks can help prevent ____.",
-   "options": "OPT4",
+   "options": [
+    "burnout",
+    "success",
+    "progress",
+    "friendship"
+   ],
    "answer": "burnout",
    "ev": 7,
    "explain": "**Burnout** = **kiệt sức**. Nghỉ giải lao đều đặn giúp tránh kiệt sức."
@@ -2574,7 +2579,12 @@
   {
    "type": "gap",
    "q": "It is essential to regularly review and ____ your schedule.",
-   "options": "OPT4",
+   "options": [
+    "adjust",
+    "forget",
+    "lose",
+    "hide"
+   ],
    "answer": "adjust",
    "ev": 8,
    "explain": "**Adjust** = **điều chỉnh**. Em nên xem lại và điều chỉnh lịch thường xuyên."
@@ -3071,12 +3081,12 @@
    "type": "mc",
    "q": "How did Akiko feel after the trip?",
    "options": [
-    "She felt like she grew up a lot.",
+    "She felt she had grown up a lot.",
     "She felt tired of travelling.",
     "She felt sorry for her friends.",
     "She felt lonely and sad."
    ],
-   "answer": "She felt like she grew up a lot.",
+   "answer": "She felt she had grown up a lot.",
    "ev": 16,
    "explain": "Cô thấy mình **trưởng thành lên nhiều** (grew up a lot)."
   },
@@ -3121,7 +3131,7 @@
   },
   {
    "type": "gap",
-   "q": "Akiko stayed in a campus on the ____ of New York City.",
+   "q": "Thornwood campus is on the ____ of New York City.",
    "options": [
     "outskirts",
     "bridges",
@@ -3300,7 +3310,7 @@
     "taking",
     "selling",
     "losing",
-    "borrowing"
+    "buying"
    ],
    "answer": "taking",
    "ev": 5,
@@ -3423,7 +3433,7 @@
   },
   {
    "type": "mc",
-   "q": "Which place do the friends want to visit first?",
+   "q": "Which place do the friends decide to visit first?",
    "options": [
     "Tan Ky House.",
     "Chua Cau.",
@@ -3530,7 +3540,7 @@
    ],
    "answer": "buildings",
    "ev": 5,
-   "explain": "**Modern buildings** = **toà nhà hiện đại**."
+   "explain": "**Modern buildings** = **tòa nhà hiện đại**."
   },
   {
    "type": "mc",
@@ -3635,7 +3645,7 @@
    "q": "Today I'm going to talk about some natural ____ of Viet Nam.",
    "options": [
     "wonders",
-    "foods",
+    "games",
     "songs",
     "clothes"
    ],
@@ -4774,7 +4784,7 @@
    "q": "Rong houses are the smallest houses in the village.",
    "answer": "False",
    "ev": 12,
-   "explain": "Sai. Nhà rông là ngôi nhà **lớn nhất và cao nhất** (the largest and tallest) trong làng."
+   "explain": "Sai. Nhà Rông là ngôi nhà **lớn nhất và cao nhất** (the largest and tallest) trong làng."
   },
   {
    "type": "gap",
@@ -4830,7 +4840,7 @@
   },
   {
    "type": "mc",
-   "q": "What is the kitchen the place for?",
+   "q": "What do people use the kitchen for?",
    "options": [
     "Family gatherings and receiving guests",
     "Keeping wild animals",
@@ -4865,7 +4875,7 @@
    ],
    "answer": "A communal house",
    "ev": 11,
-   "explain": "Nhà rông là **nhà cộng đồng** (a communal house)."
+   "explain": "Nhà Rông là **nhà cộng đồng** (a communal house)."
   },
   {
    "type": "mc",
@@ -4935,7 +4945,7 @@
    ],
    "answer": "harmoniously",
    "ev": 2,
-   "explain": "Sau động từ **live** cần **trạng từ** → **harmoniously** (hoà thuận).",
+   "explain": "Sau động từ **live** cần **trạng từ** → **harmoniously** (hòa thuận).",
    "round": 1
   },
   {
@@ -5138,7 +5148,7 @@
   },
   {
    "type": "mc",
-   "q": "Where is there a temple?",
+   "q": "Where can you find a Khmer temple?",
    "options": [
     "In every Khmer village",
     "Only in Can Tho",
@@ -5798,7 +5808,7 @@
    ],
    "answer": "Flowers are thrown over the couple.",
    "ev": 10,
-   "explain": "Cuối buổi lễ, em/anh chú rể **tung hoa lên đầu cặp đôi**.",
+   "explain": "Cuối buổi lễ, **anh / em trai của chú rể** **tung hoa lên đầu cặp đôi**.",
    "round": 2
   },
   {
@@ -5867,7 +5877,7 @@
    "options": [
     "luck",
     "food",
-    "news",
+    "marks",
     "weather"
    ],
    "answer": "luck",

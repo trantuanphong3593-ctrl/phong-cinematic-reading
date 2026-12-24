@@ -892,7 +892,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'tf', q: "Fish and chips is served hot.", answer: "True", ev: 13,
     explain: "Đúng. Món này được **dọn nóng** (served hot) làm món chính." },
   { type: 'gap', q: "London is one of the world's leading financial and cultural ____.", options: ["centers", "islands", "villages", "dishes"], answer: "centers", ev: 1,
-    explain: "Luân Đôn là một trong những **trung tâm** (centers) tài chính và văn hoá hàng đầu thế giới." },
+    explain: "Luân Đôn là một trong những **trung tâm** (centers) tài chính và văn hóa hàng đầu thế giới." },
   { type: 'gap', q: "Typical English cuisine has ____ over many centuries.", options: ["developed", "disappeared", "stopped", "closed"], answer: "developed", ev: 7,
     explain: "Ẩm thực Anh đã **phát triển** (developed) qua nhiều thế kỷ." },
   { type: 'gap', q: "People have considered fish and chips to be England's national ____.", options: ["dish", "team", "flag", "park"], answer: "dish", ev: 10,
@@ -1004,9 +1004,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };

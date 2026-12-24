@@ -884,7 +884,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: 'Sai. Chùa không chỉ là nơi **thực hành tôn giáo**, mà còn là **trường học của làng** (village schools).' },
   { round: 2, type: 'mc', q: 'At what age do Khmer boys come to live and study in a temple?', options: ['At the age of 12', 'At the age of 6', 'At the age of 18', 'At the age of 20'], answer: 'At the age of 12', ev: 7,
     explain: 'Các cậu bé Khmer vào chùa sống và học từ **12 tuổi**, trong vài năm trước khi trưởng thành.' },
-  { round: 2, type: 'mc', q: 'What do Khmer boys learn in the temple?', options: ['Buddhism, the Khmer language and their traditional culture', 'Farming, fishing and handicrafts', 'Maths, science and English', 'How to drive and swim'], answer: 'Buddhism, the Khmer language and their traditional culture', ev: 8,
+  { round: 2, type: 'mc', q: 'What do Khmer boys learn in the temple?', options: ['Buddhism, the Khmer language and their traditional culture', 'Farming, fishing and handicrafts', 'Maths, science and English', 'How to drive and swim'], answer: 'Buddhism, the Khmer language and their traditional culture', ev: [8, 10],
     explain: 'Ở chùa, các em học **đạo Phật**, **chữ Khmer**, cách **cư xử** và **văn hóa truyền thống** (truyện dân gian, bài hát, điệu múa).' },
   // --- Câu thêm 12/2026 (Claude soạn); 11 câu trên là đề gốc, phải đứng đầu ---
   { round: 1, type: 'gap', q: "There are about 1.3 million Khmer people living in the ____ provinces of Soc Trang, Tra Vinh, and Can Tho.", options: ["southern", "northern", "coldest", "highest"], answer: "southern", ev: 0,
@@ -894,7 +894,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 1, type: 'gap', q: "They earn a living by farming, fishing and producing ____ products.", options: ["handicraft", "plastic", "electric", "chemical"], answer: "handicraft", ev: 1,
     explain: "**Handicraft products** = **hàng thủ công**." },
   { round: 1, type: 'gap', q: "The Khmer live ____ with other ethnic groups in the Mekong Delta.", options: ["harmoniously", "harmonious", "harmony", "harmonise"], answer: "harmoniously", ev: 2,
-    explain: "Sau động từ **live** cần **trạng từ** → **harmoniously** (hoà thuận)." },
+    explain: "Sau động từ **live** cần **trạng từ** → **harmoniously** (hòa thuận)." },
   { round: 1, type: 'gap', q: "The Khmer live with other ethnic groups while keeping their ____ culture and lifestyle.", options: ["unique", "foreign", "boring", "modern"], answer: "unique", ev: 2,
     explain: "**Unique** = **độc đáo, riêng biệt**." },
   { round: 1, type: 'gap', q: "The Khmer live with other ethnic groups in the Mekong ____.", options: ["Delta", "Island", "Desert", "Ocean"], answer: "Delta", ev: 2,
@@ -925,7 +925,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Sai. Các em ở chùa **vài năm** (several years)." },
   { round: 2, type: 'mc', q: "How do the Khmer earn a living?", options: ["By farming, fishing and making handicrafts", "By working in big factories", "By teaching foreign languages", "By selling cars and boats"], answer: "By farming, fishing and making handicrafts", ev: 1,
     explain: "Họ sống bằng **trồng trọt, đánh cá và làm hàng thủ công**." },
-  { round: 2, type: 'mc', q: "Where is there a temple?", options: ["In every Khmer village", "Only in Can Tho", "In every city in Viet Nam", "Only near the river"], answer: "In every Khmer village", ev: 4,
+  { round: 2, type: 'mc', q: "Where can you find a Khmer temple?", options: ["In every Khmer village", "Only in Can Tho", "In every city in Viet Nam", "Only near the river"], answer: "In every Khmer village", ev: 4,
     explain: "**Làng nào** (every village) của người Khmer cũng có chùa." },
   { round: 2, type: 'mc', q: "What are Khmer temples used as?", options: ["Places of worship and schools", "Markets and hospitals", "Hotels and theatres", "Farms and shops"], answer: "Places of worship and schools", ev: [5, 6],
     explain: "Chùa vừa là **nơi thực hành tôn giáo**, vừa là **trường học** của làng." },
@@ -1029,9 +1029,9 @@ function Lesson({ onIntro }) {
     if (rm && !rm.done) { Sound.play(opt === Q.answer ? 'correct' : 'wrong'); } else if (ok) { const c = combo + 1, mm = Juice.correct({ points: 100 + 50 * (c - 1) }); setCombo(c); setBest(b => Math.max(b, c)); setScore(s => s + (100 + 50 * (c - 1)) * mm); setRight(r => r + 1); Sound.play('correct'); }
     else if (!Juice.wrong()) { setBlocked(true); Sound.play('click'); }
     else { setCombo(0); setHearts(h => h - 1); Sound.play('wrong'); }
-    setMarks(m => m.includes(Q.ev) ? m : [...m, Q.ev]); setFocus(Q.ev);
+    const evs = [].concat(Q.ev); setMarks(m => [...m, ...evs.filter(e => !m.includes(e))]); setFocus(evs[0]);
     requestAnimationFrame(() => {
-      const el = document.getElementById('s' + Q.ev), box = scrollRef.current;
+      const el = document.getElementById('s' + evs[0]), box = scrollRef.current;
       if (el && box) box.scrollTo({ top: Math.max(0, box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 40), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   };
