@@ -9,6 +9,7 @@ import { Sound } from '../sound.js';
 
 const { WHO, BG, drawLeo, drawBack, drawFront } = LOOK, W = 320, H = 180, FLOOR = 172;
 const LH = Object(LOOK).LEO_H || 84;   // chiều cao Mèo Leo trong tranh (chủ điểm nào cần thì đặt LEO_H ở look.jsx)
+const SPOT = Object(LOOK).SPOT;   // chủ điểm nào cần chỗ trống bên phải thì đặt SPOT = [x Leo, x bạn đồng hành]
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const BTN = 'font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 leading-none shadow-[inset_-3px_-3px_0_#b88a10,0_0_0_3px_#000,0_0_0_5px_#fff] active:translate-y-0.5 disabled:opacity-40';
@@ -35,7 +36,7 @@ function Stage({ st, imgs, onTap }) {
         sprite(g, im.leo, LEO_N, s.hero ? 1 : 0, 160, FLOOR + br(0), LH, () => drawLeo(g, 160, FLOOR, s.hero ? 1 : 0)); return;
       }
       drawBack({ g, s, t, now, t0: t0.current, imgs: im, br });
-      const e = 1 - Math.pow(1 - a, 3), lx = Math.round(-40 + (s.suspect ? 92 : 112) * e), hx = Math.round(-90 + (s.suspect ? 226 : 252) * e);
+      const e = 1 - Math.pow(1 - a, 3), lx = Math.round(-40 + (SPOT ? SPOT[0] + 40 : s.suspect ? 92 : 112) * e), hx = Math.round(-90 + (SPOT ? SPOT[1] + 90 : s.suspect ? 226 : 252) * e);
       sprite(g, im.leo, LEO_N, s.happy ? 1 : s.asking ? 2 : 0, lx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90)) * -4) : s.happy ? hop(0) : br(0, 'leo')), LH, () => drawLeo(g, lx, FLOOR, s.happy ? 1 : s.asking ? 2 : 0));
       const ben = s.hero === 'ben', hero = () => { sprite(g, im.heroSprite, HERO_N, (ben ? 2 : 0) + (s.happy ? 1 : 0), hx, FLOOR + (a < 1 ? Math.round(Math.abs(Math.sin(t / 90 + 1)) * -4) : s.happy ? hop(1.5) : br(2, s.hero)), 80, () => drawHero(g, hx, FLOOR, ben, s.happy)); };
       if (LOOK.moveHero) LOOK.moveHero({ g, s, t, now, x: hx, y: FLOOR, draw: hero }); else hero();
@@ -119,7 +120,7 @@ export default function Story({ imgs, hero, setHero, onFinish }) {
     <section className="max-w-4xl mx-auto p-2 sm:p-4" data-story={sc + 1} data-phase={phase}>
       <div className="flex items-center gap-2 bg-black border-4 border-b-0 border-white px-3 py-1"><p className="font-pixel text-xl sm:text-2xl text-yellow-300 flex-1 leading-none">{S.name}</p><p className="flex gap-1" aria-label={`Cảnh ${sc + 1} trên ${SCENES.length}`}>{SCENES.map((_, i) => <span key={i} className={`w-4 h-4 border-2 border-white ${i < sc ? 'bg-emerald-400' : i === sc ? 'bg-yellow-300' : 'bg-slate-800'}`} />)}</p></div>
       <div className="border-4 border-white" data-juice-frame>
-        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', guest: S.guest, train: S.train, plaque: S.plaque, rain: S.rain && !(S.dry && (happy || phase === 'reply')), end: S.end, holo: S.holo, fly: S.fly, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
+        <Stage st={{ key: 'c' + sc, bg: S.bg, hero, shelf: S.shelf, clue: S.clue, suspect: S.suspect, cup: S.cup, asking: phase === 'ask', guest: S.guest, train: S.train, plaque: S.plaque, rain: S.rain && !(S.dry && (happy || phase === 'reply')), end: S.end, holo: S.holo, fly: S.fly, art: S.art, gate: q && q.gate, qi, glow: saying && line.glow, lv, happy: happy || after || (S.end && !S.asks && ln > 0), talk: speaker, fire: S.end && lastLine }} imgs={imgs} />
       </div>
       <div className="-mt-1">
         {phase === 'ask' ? <Ask key={sc + '-' + qi} q={q} onOk={r => { if (r === 'good') { setHappy(true); setTimeout(() => setPhase('reply'), 750); } }} />

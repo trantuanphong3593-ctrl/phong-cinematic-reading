@@ -17,7 +17,7 @@ d = '/home/claude/kokoro/grammar' + ('' if TP == 'past' else '-' + TP); os.maked
 for i, (w, t) in enumerate(json.loads(js.stdout)):
     if f'{w}|{t}' in V: continue
     v, s, fx = CAST[w]; s = 0.8 if re.fullmatch(r'(\w+, )+\w+\.', t) else s   # cặp / bộ ba động từ: đọc chậm
-    f = f'{d}/{i:02d}-{w}.mp3'; make(f, t.replace('…', '...').replace('IF', 'if').replace('2010', 'twenty ten').replace('2018', 'twenty eighteen').replace('2020', 'twenty twenty'), v, s)
+    f = f'{d}/{i:02d}-{w}.mp3'; make(f, t.replace('…', '...').replace('IF', 'if').replace('2010', 'twenty ten').replace('2018', 'twenty eighteen').replace('2020', 'twenty twenty').replace('2019', 'twenty nineteen').replace('2024', 'twenty twenty-four').replace('since 2015', 'since twenty fifteen'), v, s)
     if fx: g = f[:-4] + '-fx.mp3'; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f, '-af', fx, '-ar', '24000', '-ac', '1', '-b:a', '96k', g], check=True); f = g
     b = vb.boost(open(f, 'rb').read()); assert vb.TAG in b[:400]; o = f'{d}/{i:02d}.mp3'; open(o, 'wb').write(b)
     ms = int(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout) * 1000)

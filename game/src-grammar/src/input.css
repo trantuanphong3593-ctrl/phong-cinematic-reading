@@ -27,3 +27,6 @@
 @keyframes hvDrop { from { transform: translateY(-26px); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes hvFlip { from { transform: scaleX(.05) } to { transform: scaleX(1) } }
 @keyframes hvSpark { from { transform: translate(-50%,-50%) rotate(var(--a)) translateX(20px); opacity: 1 } to { transform: translate(-50%,-50%) rotate(var(--a)) translateX(130px); opacity: 0 } }
+
+.tl-flow { animation: tlFlow 1s linear infinite; }
+@keyframes tlFlow { from { stroke-dashoffset: 20 } to { stroke-dashoffset: 0 } }

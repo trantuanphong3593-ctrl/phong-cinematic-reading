@@ -17,7 +17,7 @@ import Quiz from './Quiz.jsx';
 import Hub from './arcade/Hub.jsx';
 import Sports from './sports/Sports.jsx';
 
-const TABS = [['story', '1.', UI.story, 'Cốt Truyện'], ['academy', '2.', '📚', 'Học Viện Ngữ Pháp'], ['quiz', '3.', ...UI.quiz], ['arcade', '4.', '🕹️', 'Khu Vui Chơi']];
+const TABS = [['story', '1.', UI.story, 'Cốt Truyện'], ['academy', '2.', '📚', UI.academy || 'Học Viện Ngữ Pháp'], ['quiz', '3.', ...UI.quiz], ['arcade', '4.', '🕹️', 'Khu Vui Chơi']];
 const HASH = { story: '#cot-truyen', academy: '#hoc-vien', quiz: '#luyen-tap', arcade: '#khu-vui-choi' };
 const NOVOC = {};
 function ArcadeTab() {

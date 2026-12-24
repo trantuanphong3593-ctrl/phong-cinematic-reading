@@ -59,6 +59,24 @@
       }
     },
     {
+      "id": "np-past-vs-perfect",
+      "title": "Past Simple vs. Present Perfect",
+      "title_vi": "Quá Khứ Đơn hay Hiện Tại Hoàn Thành",
+      "hook_vi": "Bảo tàng Thời Gian có hai cánh cổng: Hộp Kín và Cây Cầu Nối. Cùng Mèo Giám Tuyển Leo đưa từng hiện vật vào đúng cổng!",
+      "parts": [
+        "⏳ Cốt truyện",
+        "📚 Học viện so sánh",
+        "⚔️ Phân loại",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-past-vs-perfect.html",
+      "cover": "grammar/past-vs-perfect.webp",
+      "grades": {
+        "8": "So sánh 2 thì",
+        "9": "So sánh 2 thì"
+      }
+    },
+    {
       "id": "np-conditionals",
       "title": "Conditional Sentences",
       "title_vi": "Câu Điều Kiện Loại 1 & 2",
