@@ -184,7 +184,14 @@
     paintVign(cv);
     return box;
   }
-  function paintVign(cv) { try { RA.render(cv.getContext('2d'), cv._scene, performance.now() / 1000, cv._st); } catch (e) {} }
+  function paintVign(cv) {
+    try {
+      var k = RA.scale ? RA.scale(cv._scene) : 1, g = cv.getContext('2d');       // cảnh dùng ảnh: vẽ gấp đôi cho nét
+      if (cv.width !== RA.W * k) { cv.width = RA.W * k; cv.height = RA.H * k; }
+      g.setTransform(k, 0, 0, k, 0, 0);
+      RA.render(g, cv._scene, performance.now() / 1000, cv._st);
+    } catch (e) {}
+  }
   var vigRAF = null, vigLast = 0;
   function vigTick(ts) {
     vigRAF = null;
