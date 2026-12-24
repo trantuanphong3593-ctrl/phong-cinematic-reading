@@ -11,6 +11,7 @@
  *   seconds      thời gian làm     0–10800 giây
  *   submissionId mã lượt nộp       chuỗi ngẫu nhiên 16–64 ký tự
  *   studentName  họ và tên         CHỈ cho "lớp khác" (mã lớp chưa có danh sách, vd "7"): gửi họ tên THAY cho studentNo
+ *   tries, firstScore, totalSeconds   (24/12/2026, không bắt buộc) số lần làm 1–999 · điểm lần đầu 0–10 · tổng thời gian mọi lần làm (giây)
  *
  * Trả về: { ok:true } khi đã ghi (hoặc lượt này đã có rồi),
  *         { ok:false, error } khi dữ liệu sai (web không thử lại),
@@ -31,8 +32,8 @@
  */
 
 var SHEET_NAME = 'Diem';
-var HEADERS = ['Thời điểm nhận', 'Mã lớp', 'Số thứ tự', 'Id bài', 'Điểm (/10)', 'Thời gian làm (giây)', 'Mã lượt nộp', 'Họ tên (lớp khác)'];
-var FORMATS = ['yyyy-mm-dd hh:mm:ss', '@', '0', '@', '0.00', '0', '@', '@'];
+var HEADERS = ['Thời điểm nhận', 'Mã lớp', 'Số thứ tự', 'Id bài', 'Điểm (/10)', 'Thời gian làm (giây)', 'Mã lượt nộp', 'Họ tên (lớp khác)', 'Số lần làm', 'Điểm lần đầu', 'Tổng thời gian (giây)'];
+var FORMATS = ['yyyy-mm-dd hh:mm:ss', '@', '0', '@', '0.00', '0', '@', '@', '0', '0.00', '0'];
 var MAX_BODY = 1000;
 
 function doPost(e) {
@@ -61,7 +62,7 @@ function doPost(e) {
     var r = sheet.getLastRow() + 1;
     var range = sheet.getRange(r, 1, 1, HEADERS.length);
     range.setNumberFormats([FORMATS]); // cột chữ để dạng văn bản: "9/5" không bị đổi thành ngày
-    range.setValues([[new Date(), row.classCode, row.studentNo, row.lessonId, row.score, row.seconds, row.submissionId, row.studentName]]);
+    range.setValues([[new Date(), row.classCode, row.studentNo, row.lessonId, row.score, row.seconds, row.submissionId, row.studentName, row.tries, row.firstScore, row.totalSeconds]]);
     SpreadsheetApp.flush();
     return reply_({ ok: true });
   } catch (err) {
@@ -106,7 +107,7 @@ function roster_(lop) {
 
 function validate_(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return { error: 'Sai dạng dữ liệu' };
-  var keys = ['classCode', 'studentNo', 'lessonId', 'score', 'seconds', 'submissionId', 'studentName'];
+  var keys = ['classCode', 'studentNo', 'lessonId', 'score', 'seconds', 'submissionId', 'studentName', 'tries', 'firstScore', 'totalSeconds'];
   var extra = Object.keys(d).filter(function (k) { return keys.indexOf(k) < 0; });
   if (extra.length) return { error: 'Có trường lạ: ' + extra.join(', ').slice(0, 60) };
 
@@ -141,6 +142,12 @@ function validate_(d) {
   var submissionId = d.submissionId;
   if (typeof submissionId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]{15,63}$/.test(submissionId)) return { error: 'Mã lượt nộp sai' };
 
+  // 3 trường thêm (bản web cũ không gửi thì để trống).
+  var tries = d.tries === undefined ? '' : d.tries, firstScore = d.firstScore === undefined ? '' : d.firstScore, totalSeconds = d.totalSeconds === undefined ? '' : d.totalSeconds;
+  if (tries !== '' && (typeof tries !== 'number' || tries % 1 !== 0 || tries < 1 || tries > 999)) return { error: 'Số lần làm sai' };
+  if (firstScore !== '' && (typeof firstScore !== 'number' || !isFinite(firstScore) || firstScore < 0 || firstScore > 10 || Math.abs(Math.round(firstScore * 100) - firstScore * 100) > 1e-6)) return { error: 'Điểm lần đầu sai' };
+  if (totalSeconds !== '' && (typeof totalSeconds !== 'number' || totalSeconds % 1 !== 0 || totalSeconds < 0 || totalSeconds > 999999)) return { error: 'Tổng thời gian sai' };
+
   var props = PropertiesService.getScriptProperties();
   var lop = list_(props.getProperty('LOP_HOP_LE')).map(function (x) { return x.toUpperCase(); });
   if (lop.length && lop.indexOf(classCode) < 0) return { error: 'Mã lớp không có trong danh sách' };
@@ -157,7 +164,8 @@ function validate_(d) {
   if (hs.length && !hs.some(function (x) { return x.stt === studentNo; })) return { error: 'Số thứ tự không có trong danh sách lớp' };
 
   return { row: { classCode: classCode, studentNo: studentNo, lessonId: lessonId,
-                  score: score, seconds: seconds, submissionId: submissionId, studentName: studentName } };
+                  score: score, seconds: seconds, submissionId: submissionId, studentName: studentName,
+                  tries: tries, firstScore: firstScore, totalSeconds: totalSeconds } };
 }
 
 /* "bai-01:9,bai-04:7" → { 'bai-01': '9', 'bai-04': '7' } */
@@ -179,8 +187,9 @@ function getSheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-  } else if (sh.getLastColumn() < HEADERS.length) {   // trang Diem cũ 7 cột: thêm tiêu đề cột Họ tên
-    sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1]).setFontWeight('bold');
+  } else if (sh.getLastColumn() < HEADERS.length) {   // trang Diem cũ ít cột hơn: thêm tiêu đề các cột mới, không đụng dữ liệu cũ
+    var c0 = sh.getLastColumn();
+    sh.getRange(1, c0 + 1, 1, HEADERS.length - c0).setValues([HEADERS.slice(c0)]).setFontWeight('bold');
   }
   return sh;
 }
