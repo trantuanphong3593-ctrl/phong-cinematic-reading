@@ -84,7 +84,7 @@ export function drawBack({ g, s, t, now, t0, imgs, br }) {
 }
 /* vai phụ phía trước: ảnh sprite 3 dáng; ảnh chưa tải xong thì vẽ bằng khối */
 const load = u => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: u })), IM = { rusty: load(RUSTY), teacher: load(TEACHER), walk: load(WALK) };
-function pose(g, who, k, x, y, n = 3) { const im = IM[who]; if (!im || !im.complete || !im.naturalWidth) return false; const w = im.naturalWidth / n, h = im.naturalHeight, z = who === 'walk' ? 1 : 0.5; g.drawImage(im, k * w, 0, w, h, Math.round(x - w * z / 2), Math.round(y - h * z), w * z, h * z); return true; }
+function pose(g, who, k, x, y, n = 3) { const im = IM[who]; if (!im || !im.complete || !im.naturalWidth) return false; const w = im.naturalWidth / n, h = im.naturalHeight, z = 0.5; g.drawImage(im, k * w, 0, w, h, Math.round(x - w * z / 2), Math.round(y - h * z), w * z, h * z); return true; }
 export function drawFront({ g, s, t, now, t0, e, imgs, br, talk }) {
   const sx = Math.round(360 - 90 * e);
   if (s.suspect === 'rusty') {
