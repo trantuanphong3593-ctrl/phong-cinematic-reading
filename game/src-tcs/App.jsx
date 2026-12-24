@@ -16,6 +16,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -213,7 +214,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -250,7 +251,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -974,8 +975,42 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: 'How many songs did Trinh Cong Son write?', options: ['About 600', 'About 60', 'About 1,958', 'About 6,000'], answer: 'About 600', ev: 7,
     explain: 'Bài đọc: "He wrote about **600 songs** in all." 1958 là năm ông trở nên nổi tiếng.' },
   { round: 2, type: 'mc', q: 'Which languages have his songs been translated into?', options: ['English, French, Japanese and other languages', 'Only English', 'Only Vietnamese', 'Only Chinese and Korean'], answer: 'English, French, Japanese and other languages', ev: 12,
-    explain: 'Ca khúc của ông được **dịch** sang **tiếng Anh, tiếng Pháp, tiếng Nhật** và nhiều thứ tiếng khác.' }
+    explain: 'Ca khúc của ông được **dịch** sang **tiếng Anh, tiếng Pháp, tiếng Nhật** và nhiều thứ tiếng khác.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 8 câu trên là đề gốc, phải đứng đầu ---
+  { round: 1, type: 'gap', q: "He was one of the most famous musicians of Viet Nam in the 20th ____.", options: ["century", "month", "birthday", "city"], answer: "century", ev: 1,
+    explain: "**20th century** = **thế kỷ 20**." },
+  { round: 1, type: 'gap', q: "He was born in ____ in Dak Lak Province.", options: ["1939", "1958", "2001", "1975"], answer: "1939", ev: 2,
+    explain: "Ông sinh năm **1939** ở Đắk Lắk. 1958 là năm ông nổi tiếng, 2001 là năm ông mất." },
+  { round: 1, type: 'gap', q: "As a child he ____ in Hue.", options: ["grew up", "gave up", "got up", "woke up"], answer: "grew up", ev: 3,
+    explain: "**Grow up** = **lớn lên**. Thuở nhỏ ông lớn lên ở Huế." },
+  { round: 1, type: 'gap', q: "Later he went to Sai Gon to ____.", options: ["study", "teach", "dance", "paint"], answer: "study", ev: 4,
+    explain: "Sau đó ông vào Sài Gòn **học** (study)." },
+  { round: 1, type: 'gap', q: "He began to write songs and became ____ in 1958.", options: ["well-known", "tired", "unhappy", "lazy"], answer: "well-known", ev: 5,
+    explain: "**Well-known** = **nổi tiếng**. Ông nổi tiếng từ năm 1958." },
+  { round: 1, type: 'gap', q: "He continued to compose music all his ____.", options: ["life", "name", "home", "month"], answer: "life", ev: 6,
+    explain: "**All his life** = **suốt cuộc đời**." },
+  { round: 1, type: 'gap', q: "Among his ____ songs are Noi vong tay lon, Ha trang and Cat bui.", options: ["best", "worst", "longest", "shortest"], answer: "best", ev: 8,
+    explain: "Đây là những ca khúc **hay nhất** (best songs) của ông." },
+  { round: 1, type: 'gap', q: "His songs are mostly about love, human condition, and ____.", options: ["nature", "sport", "food", "money"], answer: "nature", ev: 9,
+    explain: "Nhạc của ông chủ yếu nói về tình yêu, **thân phận con người** và **thiên nhiên** (nature)." },
+  { round: 1, type: 'gap', q: "He died in Ho Chi Minh City in ____.", options: ["2001", "1939", "1958", "2010"], answer: "2001", ev: 10,
+    explain: "Ông mất tại Thành phố Hồ Chí Minh năm **2001**." },
+  { round: 1, type: 'gap', q: "Many of his songs have been ____ into English, French and Japanese.", options: ["translated", "painted", "cooked", "opened"], answer: "translated", ev: 12,
+    explain: "**Be translated into** = **được dịch sang**." },
+  { round: 2, type: 'tf', q: "Trinh Cong Son became well-known in 1958.", answer: "True", ev: 5,
+    explain: "Đúng. Ông bắt đầu viết nhạc và **nổi tiếng** (well-known) vào năm **1958**." },
+  { round: 2, type: 'tf', q: "Vietnamese people today no longer like his songs.", answer: "False", ev: 11,
+    explain: "Sai. Ca khúc của ông **vẫn được yêu thích** (remain popular) với người Việt khắp thế giới." },
+  { round: 2, type: 'mc', q: "Where did Trinh Cong Son grow up?", options: ["In Hue", "In Dak Lak", "In Sai Gon", "In Ha Noi"], answer: "In Hue", ev: 3,
+    explain: "Ông **lớn lên** (grew up) ở **Huế**; Đắk Lắk là nơi ông sinh ra." },
+  { round: 2, type: 'mc', q: "What are his songs mostly about?", options: ["Love, human condition, and nature", "Food, festivals, and family", "Sports, games, and school life", "History, science, and travel"], answer: "Love, human condition, and nature", ev: 9,
+    explain: "Nhạc của ông chủ yếu nói về **tình yêu, thân phận con người và thiên nhiên**." },
+  { round: 2, type: 'mc', q: "What is the English name of the song “Ha trang”?", options: ["White Summer", "Circle of Unity", "Dust", "Blue Sky"], answer: "White Summer", ev: 8,
+    explain: "**Hạ trắng** = **White Summer**. Nối vòng tay lớn = Circle of Unity, Cát bụi = Dust." },
+  { round: 2, type: 'mc', q: "Where did Trinh Cong Son die?", options: ["In Ho Chi Minh City", "In Hue", "In Dak Lak", "In Ha Noi"], answer: "In Ho Chi Minh City", ev: 10,
+    explain: "Ông mất tại **Thành phố Hồ Chí Minh** năm 2001." }
 ];
+const PER = 8;   // số câu mỗi lần chơi
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
 function Bold({ text }) {
   return String(text).split(/(\*\*[^*]+\*\*)/).map((p, i) => p.startsWith('**')
@@ -1004,7 +1039,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -1039,8 +1074,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -1057,13 +1094,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -1088,6 +1126,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1097,6 +1136,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1173,9 +1213,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn gia tài âm nhạc của Trịnh Công Sơn.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn gia tài âm nhạc của Trịnh Công Sơn.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

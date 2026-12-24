@@ -1,0 +1,1452 @@
+{
+ "bai-05": [
+  {
+   "type": "tf",
+   "q": "Mary did not like the puppet show.",
+   "answer": "False",
+   "ev": 3,
+   "explain": "Sai. Mary viết: \"The show was fantastic!\" (Buổi diễn thật tuyệt vời!)."
+  },
+  {
+   "type": "tf",
+   "q": "Water puppet shows are normally about life in the countryside.",
+   "answer": "True",
+   "ev": 8,
+   "explain": "Đúng. Các buổi diễn thường kể về cuộc sống hằng ngày ở vùng nông thôn (countryside) Việt Nam."
+  },
+  {
+   "type": "tf",
+   "q": "Most tourists coming to Viet Nam do not want to see water puppetry.",
+   "answer": "False",
+   "ev": 10,
+   "explain": "Sai. Hầu hết du khách đến Việt Nam đều thích xem múa rối nước (love to see it)."
+  },
+  {
+   "type": "tf",
+   "q": "Mary will see Sue next week.",
+   "answer": "True",
+   "ev": 12,
+   "explain": "Đúng. Cuối thư Mary viết: \"See you next week\" (Hẹn gặp bạn tuần sau)."
+  },
+  {
+   "type": "gap",
+   "q": "Mary saw the puppet show at a ____ in the centre of Ha Noi.",
+   "options": [
+    "theatre",
+    "museum",
+    "hotel",
+    "market"
+   ],
+   "answer": "theatre",
+   "ev": 2,
+   "explain": "Mary xem múa rối ở một nhà hát (theatre) tại trung tâm Hà Nội."
+  },
+  {
+   "type": "gap",
+   "q": "The artists stood ____ a screen.",
+   "options": [
+    "behind",
+    "on",
+    "under",
+    "above"
+   ],
+   "answer": "behind",
+   "ev": 5,
+   "explain": "Các nghệ nhân đứng phía sau (behind) tấm mành."
+  },
+  {
+   "type": "gap",
+   "q": "Water puppetry is a special traditional ____ form.",
+   "options": [
+    "art",
+    "food",
+    "sport",
+    "school"
+   ],
+   "answer": "art",
+   "ev": 9,
+   "explain": "Múa rối nước là một loại hình nghệ thuật (art form) truyền thống đặc biệt."
+  },
+  {
+   "type": "gap",
+   "q": "The show was about rice farming and a ____ in a village.",
+   "options": [
+    "festival",
+    "wedding",
+    "market",
+    "school"
+   ],
+   "answer": "festival",
+   "ev": 7,
+   "explain": "Buổi diễn kể về trồng lúa và một lễ hội (festival) ở làng."
+  },
+  {
+   "type": "mc",
+   "q": "What does Mary say about her stay in Viet Nam?",
+   "options": [
+    "Everything is perfect.",
+    "The weather is too hot.",
+    "The food is not good.",
+    "She wants to go home now."
+   ],
+   "answer": "Everything is perfect.",
+   "ev": 1,
+   "explain": "Mary viết: \"everything is perfect\" (mọi thứ đều hoàn hảo)."
+  },
+  {
+   "type": "mc",
+   "q": "When did Mary go to see the puppet show?",
+   "options": [
+    "Yesterday",
+    "Three days ago",
+    "Last week",
+    "Last month"
+   ],
+   "answer": "Yesterday",
+   "ev": 2,
+   "explain": "Mary đi xem múa rối hôm qua (yesterday). Three days ago là lúc cô đến Việt Nam."
+  },
+  {
+   "type": "mc",
+   "q": "What did the artists use the strings for?",
+   "options": [
+    "To control the puppets",
+    "To catch fish in the pool",
+    "To move the screen",
+    "To decorate the theatre"
+   ],
+   "answer": "To control the puppets",
+   "ev": 6,
+   "explain": "Các nghệ nhân dùng dây dưới nước để điều khiển con rối (control the puppets)."
+  },
+  {
+   "type": "mc",
+   "q": "Where did the puppets move?",
+   "options": [
+    "On the water",
+    "On a road",
+    "Behind the theatre",
+    "In a rice field"
+   ],
+   "answer": "On the water",
+   "ev": 6,
+   "explain": "Các nghệ nhân làm con rối chuyển động trên mặt nước (move on the water)."
+  }
+ ],
+ "bai-08": [
+  {
+   "type": "tf",
+   "q": "Mark's family goes to the restaurant in the evening.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Người phục vụ chào \"Good **evening**\" — lúc đó là **buổi tối**."
+  },
+  {
+   "type": "tf",
+   "q": "Mark would like some fried tofu and spring rolls.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Mark gọi thêm **đậu phụ rán** (fried tofu) và **nem rán** (spring rolls)."
+  },
+  {
+   "type": "tf",
+   "q": "The restaurant has only two kinds of drinks.",
+   "answer": "False",
+   "ev": 13,
+   "explain": "Sai. Người phục vụ nói \"We have **a lot of drinks**\" — nhà hàng có **rất nhiều đồ uống**."
+  },
+  {
+   "type": "tf",
+   "q": "Mark's sister wants only one can of winter melon juice.",
+   "answer": "False",
+   "ev": 20,
+   "explain": "Sai. Lúc đầu em gái Mark nói một lon, rồi đổi lại: \"No, wait, **two** please\" — **hai lon**."
+  },
+  {
+   "type": "gap",
+   "q": "Mark's mum would like rice with some ____ cooked in fish sauce.",
+   "options": [
+    "pork",
+    "beef",
+    "shrimp",
+    "chicken"
+   ],
+   "answer": "pork",
+   "ev": 2,
+   "explain": "Mẹ Mark gọi cơm với **thịt heo kho nước mắm** (pork cooked in fish sauce)."
+  },
+  {
+   "type": "gap",
+   "q": "The waiter says they often have canh chua with ____.",
+   "options": [
+    "rice",
+    "bread",
+    "noodles",
+    "juice"
+   ],
+   "answer": "rice",
+   "ev": 8,
+   "explain": "\"We often have it with **rice**\" — canh chua thường ăn với **cơm**."
+  },
+  {
+   "type": "gap",
+   "q": "Mark's dad will have ____ to drink.",
+   "options": [
+    "green tea",
+    "mineral water",
+    "juice",
+    "lemonade"
+   ],
+   "answer": "green tea",
+   "ev": 14,
+   "explain": "Mẹ Mark nói \"**green tea** for my husband\" — bố uống **trà xanh**."
+  },
+  {
+   "type": "gap",
+   "q": "Mark's sister asks for ____ cans of winter melon juice.",
+   "options": [
+    "two",
+    "three",
+    "four",
+    "five"
+   ],
+   "answer": "two",
+   "ev": 20,
+   "explain": "Em gái Mark nói \"**two** please\" — **hai** lon nước bí đao."
+  },
+  {
+   "type": "mc",
+   "q": "What does Mark order?",
+   "options": [
+    "Fried tofu and spring rolls",
+    "Roast chicken and fried vegetables",
+    "Rice and pork",
+    "Canh chua with fish"
+   ],
+   "answer": "Fried tofu and spring rolls",
+   "ev": 4,
+   "explain": "Mark gọi **đậu phụ rán và nem rán**. Gà quay và rau xào là do mẹ gọi."
+  },
+  {
+   "type": "mc",
+   "q": "What do they put in the canh chua for Mark's family?",
+   "options": [
+    "Shrimp",
+    "Fish",
+    "Chicken",
+    "Pork"
+   ],
+   "answer": "Shrimp",
+   "ev": 11,
+   "explain": "Bố Mark chọn \"With **shrimp**, please\" — canh chua nấu với **tôm**."
+  },
+  {
+   "type": "mc",
+   "q": "Who is the juice for?",
+   "options": [
+    "The children",
+    "The mother",
+    "The father",
+    "The waiter"
+   ],
+   "answer": "The children",
+   "ev": 14,
+   "explain": "Mẹ Mark nói \"**juice for my children**\" — nước ép là cho **các con**."
+  },
+  {
+   "type": "mc",
+   "q": "How does Mark know the price of the juice?",
+   "options": [
+    "He reads the menu.",
+    "He asks the waiter.",
+    "His mum tells him.",
+    "He sees it on the can."
+   ],
+   "answer": "He reads the menu.",
+   "ev": 22,
+   "explain": "Mark nói \"**The menu says** it's 10,000 dong\" — Mark xem giá trên **thực đơn**."
+  }
+ ],
+ "bai-09": [
+  {
+   "type": "tf",
+   "q": "India exports more rice than Viet Nam.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Việt Nam xuất khẩu gạo lớn thứ hai thế giới, **chỉ sau Ấn Độ** (only smaller than India)."
+  },
+  {
+   "type": "tf",
+   "q": "People in Japan eat more instant noodles than people in Viet Nam.",
+   "answer": "False",
+   "ev": 2,
+   "explain": "Sai. Người Việt Nam ăn **nhiều mì gói hơn** người Nhật (more instant noodles than people in Japan)."
+  },
+  {
+   "type": "tf",
+   "q": "Nem ran is the most popular dish in Viet Nam.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Bài viết: **nem rán** là món ăn **phổ biến nhất** (the most popular dish) ở Việt Nam."
+  },
+  {
+   "type": "tf",
+   "q": "All Vietnamese cakes are made from butter and flour.",
+   "answer": "False",
+   "ev": 8,
+   "explain": "Sai. **Một số** bánh không làm từ **bơ và bột mì**, như bánh chưng, bánh gai."
+  },
+  {
+   "type": "gap",
+   "q": "Viet Nam is the ____ largest rice exporter in the world.",
+   "options": [
+    "second",
+    "third",
+    "fifth",
+    "tenth"
+   ],
+   "answer": "second",
+   "ev": 0,
+   "explain": "Việt Nam là nước xuất khẩu gạo lớn **thứ hai** (second) thế giới."
+  },
+  {
+   "type": "gap",
+   "q": "Viet Nam has nearly ____ kinds of cakes.",
+   "options": [
+    "200",
+    "100",
+    "50",
+    "20"
+   ],
+   "answer": "200",
+   "ev": 7,
+   "explain": "Việt Nam có gần **200** loại **bánh**. Con số 100 là số loại **chè**."
+  },
+  {
+   "type": "gap",
+   "q": "Nem ran is mostly served at a family ____ or an anniversary party.",
+   "options": [
+    "gathering",
+    "breakfast",
+    "lesson",
+    "picnic"
+   ],
+   "answer": "gathering",
+   "ev": 5,
+   "explain": "Nem rán thường có trong buổi **họp mặt gia đình** (family gathering) hoặc **tiệc kỷ niệm**."
+  },
+  {
+   "type": "gap",
+   "q": "Instant noodles came from ____.",
+   "options": [
+    "Japan",
+    "India",
+    "Viet Nam",
+    "China"
+   ],
+   "answer": "Japan",
+   "ev": 2,
+   "explain": "**Mì ăn liền** có nguồn gốc từ **Nhật Bản** (Japan)."
+  },
+  {
+   "type": "mc",
+   "q": "Which country is the largest rice exporter in the world?",
+   "options": [
+    "India",
+    "Viet Nam",
+    "Japan",
+    "China"
+   ],
+   "answer": "India",
+   "ev": 0,
+   "explain": "Việt Nam đứng thứ hai, chỉ sau **Ấn Độ** (only smaller than India)."
+  },
+  {
+   "type": "mc",
+   "q": "What is che?",
+   "options": [
+    "A kind of sweet soup",
+    "A kind of noodles",
+    "A kind of spring roll",
+    "A kind of cake"
+   ],
+   "answer": "A kind of sweet soup",
+   "ev": 6,
+   "explain": "**Chè** trong tiếng Anh là **sweet soup**."
+  },
+  {
+   "type": "mc",
+   "q": "Which of these is a kind of noodles?",
+   "options": [
+    "Mien",
+    "Banh chung",
+    "Nem ran",
+    "Che"
+   ],
+   "answer": "Mien",
+   "ev": 3,
+   "explain": "**Miến** (glass noodles) là một loại sợi, cùng với phở, bún, bánh đa."
+  },
+  {
+   "type": "mc",
+   "q": "What does the text say about cakes in Viet Nam?",
+   "options": [
+    "They have various shapes and tastes.",
+    "They are all made from butter.",
+    "There are more than 500 kinds.",
+    "People only eat them at parties."
+   ],
+   "answer": "They have various shapes and tastes.",
+   "ev": 7,
+   "explain": "Bánh Việt Nam có **nhiều hình dạng và hương vị** khác nhau (various shapes and tastes)."
+  }
+ ],
+ "bai-10": [
+  {
+   "type": "gap",
+   "q": "He was one of the most famous musicians of Viet Nam in the 20th ____.",
+   "options": [
+    "century",
+    "month",
+    "birthday",
+    "city"
+   ],
+   "answer": "century",
+   "ev": 1,
+   "explain": "**20th century** = **thế kỷ 20**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "He was born in ____ in Dak Lak Province.",
+   "options": [
+    "1939",
+    "1958",
+    "2001",
+    "1975"
+   ],
+   "answer": "1939",
+   "ev": 2,
+   "explain": "Ông sinh năm **1939** ở Đắk Lắk. 1958 là năm ông nổi tiếng, 2001 là năm ông mất.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "As a child he ____ in Hue.",
+   "options": [
+    "grew up",
+    "gave up",
+    "got up",
+    "woke up"
+   ],
+   "answer": "grew up",
+   "ev": 3,
+   "explain": "**Grow up** = **lớn lên**. Thuở nhỏ ông lớn lên ở Huế.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Later he went to Sai Gon to ____.",
+   "options": [
+    "study",
+    "teach",
+    "dance",
+    "paint"
+   ],
+   "answer": "study",
+   "ev": 4,
+   "explain": "Sau đó ông vào Sài Gòn **học** (study).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "He began to write songs and became ____ in 1958.",
+   "options": [
+    "well-known",
+    "tired",
+    "unhappy",
+    "lazy"
+   ],
+   "answer": "well-known",
+   "ev": 5,
+   "explain": "**Well-known** = **nổi tiếng**. Ông nổi tiếng từ năm 1958.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "He continued to compose music all his ____.",
+   "options": [
+    "life",
+    "name",
+    "home",
+    "month"
+   ],
+   "answer": "life",
+   "ev": 6,
+   "explain": "**All his life** = **suốt cuộc đời**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Among his ____ songs are Noi vong tay lon, Ha trang and Cat bui.",
+   "options": [
+    "best",
+    "worst",
+    "longest",
+    "shortest"
+   ],
+   "answer": "best",
+   "ev": 8,
+   "explain": "Đây là những ca khúc **hay nhất** (best songs) của ông.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "His songs are mostly about love, human condition, and ____.",
+   "options": [
+    "nature",
+    "sport",
+    "food",
+    "money"
+   ],
+   "answer": "nature",
+   "ev": 9,
+   "explain": "Nhạc của ông chủ yếu nói về tình yêu, **thân phận con người** và **thiên nhiên** (nature).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "He died in Ho Chi Minh City in ____.",
+   "options": [
+    "2001",
+    "1939",
+    "1958",
+    "2010"
+   ],
+   "answer": "2001",
+   "ev": 10,
+   "explain": "Ông mất tại Thành phố Hồ Chí Minh năm **2001**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Many of his songs have been ____ into English, French and Japanese.",
+   "options": [
+    "translated",
+    "painted",
+    "cooked",
+    "opened"
+   ],
+   "answer": "translated",
+   "ev": 12,
+   "explain": "**Be translated into** = **được dịch sang**.",
+   "round": 1
+  },
+  {
+   "type": "tf",
+   "q": "Trinh Cong Son became well-known in 1958.",
+   "answer": "True",
+   "ev": 5,
+   "explain": "Đúng. Ông bắt đầu viết nhạc và **nổi tiếng** (well-known) vào năm **1958**.",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "Vietnamese people today no longer like his songs.",
+   "answer": "False",
+   "ev": 11,
+   "explain": "Sai. Ca khúc của ông **vẫn được yêu thích** (remain popular) với người Việt khắp thế giới.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "Where did Trinh Cong Son grow up?",
+   "options": [
+    "In Hue",
+    "In Dak Lak",
+    "In Sai Gon",
+    "In Ha Noi"
+   ],
+   "answer": "In Hue",
+   "ev": 3,
+   "explain": "Ông **lớn lên** (grew up) ở **Huế**; Đắk Lắk là nơi ông sinh ra.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What are his songs mostly about?",
+   "options": [
+    "Love, human condition, and nature",
+    "Food, festivals, and family",
+    "Sports, games, and school life",
+    "History, science, and travel"
+   ],
+   "answer": "Love, human condition, and nature",
+   "ev": 9,
+   "explain": "Nhạc của ông chủ yếu nói về **tình yêu, thân phận con người và thiên nhiên**.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What is the English name of the song “Ha trang”?",
+   "options": [
+    "White Summer",
+    "Circle of Unity",
+    "Dust",
+    "Blue Sky"
+   ],
+   "answer": "White Summer",
+   "ev": 8,
+   "explain": "**Hạ trắng** = **White Summer**. Nối vòng tay lớn = Circle of Unity, Cát bụi = Dust.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "Where did Trinh Cong Son die?",
+   "options": [
+    "In Ho Chi Minh City",
+    "In Hue",
+    "In Dak Lak",
+    "In Ha Noi"
+   ],
+   "answer": "In Ho Chi Minh City",
+   "ev": 10,
+   "explain": "Ông mất tại **Thành phố Hồ Chí Minh** năm 2001.",
+   "round": 2
+  }
+ ],
+ "bai-28": [
+  {
+   "type": "tf",
+   "q": "Charlie Chaplin was an English actor and director.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Chaplin là **diễn viên, đạo diễn** (actor, director), nhà sản xuất và nhà soạn nhạc người Anh."
+  },
+  {
+   "type": "tf",
+   "q": "Chaplin became a professional entertainer at the age of eighteen.",
+   "answer": "False",
+   "ev": 3,
+   "explain": "Sai. Ông trở thành nghệ sĩ chuyên nghiệp lúc **8 tuổi** (at eight), không phải 18."
+  },
+  {
+   "type": "tf",
+   "q": "Chaplin received an Honorary Academy Award in 1972.",
+   "answer": "True",
+   "ev": 9,
+   "explain": "Đúng. Năm **1972** ông nhận **giải Oscar danh dự** (Honorary Academy Award)."
+  },
+  {
+   "type": "tf",
+   "q": "Chaplin played the Tramp in only seven films.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Ông đóng vai the Tramp trong **hơn 70** bộ phim, không phải 7."
+  },
+  {
+   "type": "gap",
+   "q": "Chaplin was born in ____ in 1889.",
+   "options": [
+    "London",
+    "Paris",
+    "Switzerland",
+    "New York"
+   ],
+   "answer": "London",
+   "ev": 2,
+   "explain": "Chaplin sinh ở **Luân Đôn** (London). Thụy Sĩ là nơi ông mất."
+  },
+  {
+   "type": "gap",
+   "q": "In 1910 he began to perform pantomime in the ____.",
+   "options": [
+    "United States",
+    "Netherlands",
+    "Philippines",
+    "Czech Republic"
+   ],
+   "answer": "United States",
+   "ev": 5,
+   "explain": "Năm 1910 ông bắt đầu diễn **kịch câm** (pantomime) ở **Mỹ** (the United States)."
+  },
+  {
+   "type": "gap",
+   "q": "He also composed background ____ for most of his films.",
+   "options": [
+    "music",
+    "pictures",
+    "stories",
+    "dances"
+   ],
+   "answer": "music",
+   "ev": 8,
+   "explain": "**Background music** = **nhạc nền**. Ông soạn nhạc nền cho hầu hết phim của mình."
+  },
+  {
+   "type": "gap",
+   "q": "Chaplin died in 1977 at his ____ in Switzerland.",
+   "options": [
+    "home",
+    "school",
+    "studio",
+    "theatre"
+   ],
+   "answer": "home",
+   "ev": 10,
+   "explain": "Ông qua đời tại **nhà riêng** (home) ở Thụy Sĩ."
+  },
+  {
+   "type": "mc",
+   "q": "What is the name of Chaplin's world-famous character?",
+   "options": [
+    "The Tramp",
+    "Fred Karno",
+    "The Clog Dancer",
+    "The Composer"
+   ],
+   "answer": "The Tramp",
+   "ev": 7,
+   "explain": "Nhân vật nổi tiếng thế giới của ông là **the Tramp** (Gã lang thang)."
+  },
+  {
+   "type": "mc",
+   "q": "What did Chaplin do in 1908?",
+   "options": [
+    "He joined the Fred Karno Pantomime Troupe.",
+    "He first appeared on screen in a film.",
+    "He received an Honorary Academy Award.",
+    "He moved to his home in Switzerland."
+   ],
+   "answer": "He joined the Fred Karno Pantomime Troupe.",
+   "ev": 4,
+   "explain": "Năm **1908** ông gia nhập **đoàn kịch câm Fred Karno**. 1914 mới là năm ông lên màn ảnh."
+  },
+  {
+   "type": "mc",
+   "q": "What is Chaplin known as?",
+   "options": [
+    "The greatest comic artist of the screen",
+    "The best singer of the 20th century",
+    "The first dancer in the United States",
+    "The most famous writer in London"
+   ],
+   "answer": "The greatest comic artist of the screen",
+   "ev": 1,
+   "explain": "Ông được biết đến là **nghệ sĩ hài vĩ đại nhất của màn ảnh** (the greatest comic artist of the screen)."
+  },
+  {
+   "type": "mc",
+   "q": "When was Chaplin born?",
+   "options": [
+    "In 1889",
+    "In 1908",
+    "In 1914",
+    "In 1977"
+   ],
+   "answer": "In 1889",
+   "ev": 2,
+   "explain": "Chaplin **sinh** năm **1889**. 1977 là năm ông mất."
+  }
+ ],
+ "bai-29": [
+  {
+   "type": "tf",
+   "q": "Hue is the old capital city of Viet Nam.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Huế là **cố đô** (the old capital city) của Việt Nam."
+  },
+  {
+   "type": "tf",
+   "q": "Few people in Viet Nam like bun bo Hue.",
+   "answer": "False",
+   "ev": 0,
+   "explain": "Sai. Bún bò Huế là một trong những món **phổ biến nhất** (most popular) ở Việt Nam."
+  },
+  {
+   "type": "tf",
+   "q": "People often eat bun bo Hue with a variety of herbs.",
+   "answer": "True",
+   "ev": 7,
+   "explain": "Đúng. Người ta thường ăn kèm **nhiều loại rau thơm** (a variety of herbs)."
+  },
+  {
+   "type": "tf",
+   "q": "People can only eat bun bo Hue in the morning.",
+   "answer": "False",
+   "ev": 4,
+   "explain": "Sai. Người ta ăn bún bò Huế vào **mọi bữa trong ngày** (all kinds of meals), kể cả **bữa khuya**."
+  },
+  {
+   "type": "gap",
+   "q": "Bun bo Hue comes from Hue - the old ____ city of Viet Nam.",
+   "options": [
+    "capital",
+    "island",
+    "market",
+    "holiday"
+   ],
+   "answer": "capital",
+   "ev": 1,
+   "explain": "**The old capital city** = **cố đô**."
+  },
+  {
+   "type": "gap",
+   "q": "Bun is a thin form of rice ____.",
+   "options": [
+    "noodles",
+    "cakes",
+    "soup",
+    "paper"
+   ],
+   "answer": "noodles",
+   "ev": 2,
+   "explain": "**Bún** là loại **sợi mảnh làm từ gạo** (a thin form of rice noodles)."
+  },
+  {
+   "type": "gap",
+   "q": "To make the broth, people ____ beef bones and beef shank.",
+   "options": [
+    "stew",
+    "fry",
+    "grill",
+    "bake"
+   ],
+   "answer": "stew",
+   "ev": 6,
+   "explain": "**Stew** = **hầm, ninh**. Người ta hầm xương bò và bắp bò để nấu nước dùng."
+  },
+  {
+   "type": "gap",
+   "q": "Bun bo Hue has a special ____: it is spicy, salty, and sweet.",
+   "options": [
+    "taste",
+    "name",
+    "colour",
+    "shape"
+   ],
+   "answer": "taste",
+   "ev": 5,
+   "explain": "Bún bò Huế có **hương vị** (taste) đặc biệt: cay, mặn và ngọt."
+  },
+  {
+   "type": "mc",
+   "q": "Where does bun bo Hue come from?",
+   "options": [
+    "Hue",
+    "Ha Noi",
+    "Da Nang",
+    "Ho Chi Minh City"
+   ],
+   "answer": "Hue",
+   "ev": 1,
+   "explain": "Bún bò Huế đến từ **Huế**."
+  },
+  {
+   "type": "mc",
+   "q": "What do people often eat with bun bo Hue?",
+   "options": [
+    "Ox tail, pork knuckle, and herbs",
+    "Fried tofu, eggs, and bread",
+    "Fish, shrimp, and rice",
+    "Roast chicken and potatoes"
+   ],
+   "answer": "Ox tail, pork knuckle, and herbs",
+   "ev": 7,
+   "explain": "Người ta thường ăn kèm **đuôi bò, giò heo và rau thơm**."
+  },
+  {
+   "type": "mc",
+   "q": "What does the writer think of bun bo Hue?",
+   "options": [
+    "It's really delicious.",
+    "It's too expensive.",
+    "It's difficult to find.",
+    "It's not very special."
+   ],
+   "answer": "It's really delicious.",
+   "ev": 8,
+   "explain": "Người viết khen: \"**It's really delicious!**\" (Thật sự rất ngon!)."
+  },
+  {
+   "type": "mc",
+   "q": "Which of these do people use to make the broth?",
+   "options": [
+    "Lemongrass",
+    "Milk",
+    "Honey",
+    "Tomatoes"
+   ],
+   "answer": "Lemongrass",
+   "ev": 6,
+   "explain": "Nước dùng có **sả** (lemongrass), mắm ruốc, đường và dầu ớt cay."
+  }
+ ],
+ "bai-31": [
+  {
+   "type": "tf",
+   "q": "Street painting is a new type of art.",
+   "answer": "False",
+   "ev": 0,
+   "explain": "Sai. Vẽ tranh đường phố là một loại hình nghệ thuật **lâu đời** (an old type of art)."
+  },
+  {
+   "type": "tf",
+   "q": "You can see street painting events everywhere today.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Ngày nay ta thấy các **sự kiện** (events) vẽ tranh đường phố **ở khắp nơi** (everywhere)."
+  },
+  {
+   "type": "tf",
+   "q": "The Lake Worth Street Painting Festival takes place in the United States.",
+   "answer": "True",
+   "ev": 6,
+   "explain": "Đúng. Đây là một trong những sự kiện lớn nhất ở **Mỹ** (the United States)."
+  },
+  {
+   "type": "tf",
+   "q": "People have to buy tickets for the Lake Worth Street Painting Festival.",
+   "answer": "False",
+   "ev": 8,
+   "explain": "Sai. Lễ hội **miễn phí cho mọi người** (free for everyone)."
+  },
+  {
+   "type": "gap",
+   "q": "Street painting events ____ many people.",
+   "options": [
+    "attract",
+    "forget",
+    "borrow",
+    "follow"
+   ],
+   "answer": "attract",
+   "ev": 3,
+   "explain": "**Attract** = **thu hút**. Các sự kiện này thu hút nhiều người."
+  },
+  {
+   "type": "gap",
+   "q": "The Lake Worth Street Painting Festival began in ____.",
+   "options": "OPT4",
+   "answer": "1994",
+   "ev": 7,
+   "explain": "Lễ hội bắt đầu từ năm **1994**."
+  },
+  {
+   "type": "gap",
+   "q": "The festival has the support of artists and ____.",
+   "options": [
+    "volunteers",
+    "doctors",
+    "farmers",
+    "drivers"
+   ],
+   "answer": "volunteers",
+   "ev": 7,
+   "explain": "Lễ hội có sự hỗ trợ của các họa sĩ và **tình nguyện viên** (volunteers)."
+  },
+  {
+   "type": "gap",
+   "q": "About 100,000 ____ come to enjoy the festival.",
+   "options": [
+    "visitors",
+    "artists",
+    "teachers",
+    "volunteers"
+   ],
+   "answer": "visitors",
+   "ev": 9,
+   "explain": "Khoảng **100.000 du khách** (visitors) đến xem. Số họa sĩ là khoảng 600."
+  },
+  {
+   "type": "mc",
+   "q": "When does the Lake Worth Street Painting Festival take place?",
+   "options": [
+    "Every February",
+    "Every summer",
+    "Every weekend",
+    "Every December"
+   ],
+   "answer": "Every February",
+   "ev": 7,
+   "explain": "Lễ hội diễn ra vào **mỗi tháng Hai** (every February)."
+  },
+  {
+   "type": "mc",
+   "q": "Where do the artists work at the festival?",
+   "options": [
+    "On the pavement",
+    "In an art gallery",
+    "In a classroom",
+    "On the beach"
+   ],
+   "answer": "On the pavement",
+   "ev": 10,
+   "explain": "Các họa sĩ vẽ ngay trên **vỉa hè, mặt đường** (on the pavement)."
+  },
+  {
+   "type": "mc",
+   "q": "What does the writer want readers to do?",
+   "options": [
+    "Join in and become artists",
+    "Buy some expensive paintings",
+    "Clean the streets after the festival",
+    "Build a new art gallery"
+   ],
+   "answer": "Join in and become artists",
+   "ev": 5,
+   "explain": "Người viết rủ: \"**join in and become an artist yourself!**\" (hãy tham gia và tự mình làm họa sĩ)."
+  },
+  {
+   "type": "mc",
+   "q": "How many visitors come to the festival?",
+   "options": [
+    "About 100,000",
+    "About 10,000",
+    "About 1,994",
+    "About 600"
+   ],
+   "answer": "About 100,000",
+   "ev": 9,
+   "explain": "Có khoảng **100.000 du khách**. 600 là số họa sĩ, 1994 là năm bắt đầu."
+  }
+ ],
+ "bai-35": [
+  {
+   "type": "tf",
+   "q": "The Green Blast is 100% natural.",
+   "answer": "True",
+   "ev": 5,
+   "explain": "Đúng. Tờ rơi ghi: **healthy, delicious, and 100% natural** (tự nhiên 100%)."
+  },
+  {
+   "type": "tf",
+   "q": "Jungle Juice Bar is closed on Sundays.",
+   "answer": "False",
+   "ev": 15,
+   "explain": "Sai. Quán **mở cửa hằng ngày** (Open daily), kể cả Chủ nhật."
+  },
+  {
+   "type": "tf",
+   "q": "There are green apples in the Green Blast.",
+   "answer": "True",
+   "ev": 7,
+   "explain": "Đúng. Green Blast có rau chân vịt, **táo xanh** (green apples), nước cốt chanh và bạc hà."
+  },
+  {
+   "type": "tf",
+   "q": "The student price is higher than the regular price.",
+   "answer": "False",
+   "ev": [
+    11,
+    12
+   ],
+   "explain": "Sai. Giá học sinh **25,000 VND** thấp hơn **giá thường** (regular price) 35,000 VND."
+  },
+  {
+   "type": "gap",
+   "q": "The regular price of a Green Blast is ____.",
+   "options": "OPT4",
+   "answer": "35,000 VND",
+   "ev": 11,
+   "explain": "**Regular Price: 35,000 VND** (giá thường). 25,000 VND là giá học sinh."
+  },
+  {
+   "type": "gap",
+   "q": "You can buy 2 and get 1 free on Saturday mornings from ____.",
+   "options": "OPT4",
+   "answer": "8:00 a.m. – 11:00 a.m.",
+   "ev": 13,
+   "explain": "Khuyến mãi mua 2 tặng 1 vào sáng thứ Bảy, **8:00 – 11:00**."
+  },
+  {
+   "type": "gap",
+   "q": "Jungle Juice Bar is ____ the City Cinema.",
+   "options": [
+    "opposite",
+    "inside",
+    "behind",
+    "under"
+   ],
+   "answer": "opposite",
+   "ev": 14,
+   "explain": "**Opposite** = **đối diện**. Quán ở đối diện rạp City Cinema."
+  },
+  {
+   "type": "gap",
+   "q": "The Green Blast has fresh spinach, green apples, lime juice, and a hint of ____.",
+   "options": [
+    "mint",
+    "milk",
+    "salt",
+    "chocolate"
+   ],
+   "answer": "mint",
+   "ev": 7,
+   "explain": "**A hint of mint** = **một chút bạc hà**."
+  },
+  {
+   "type": "mc",
+   "q": "Where is Jungle Juice Bar?",
+   "options": [
+    "At 10 Le Loi Street.",
+    "At 35 Le Loi Street.",
+    "In the City Cinema.",
+    "In a student club."
+   ],
+   "answer": "At 10 Le Loi Street.",
+   "ev": 14,
+   "explain": "Quán ở **số 10 đường Lê Lợi** (10 Le Loi Street), đối diện rạp City Cinema."
+  },
+  {
+   "type": "mc",
+   "q": "When is it good to try the Green Blast?",
+   "options": [
+    "When you are tired of the summer heat.",
+    "When you want a very hot drink.",
+    "When you need a lot of sugar.",
+    "When you want to eat a big meal."
+   ],
+   "answer": "When you are tired of the summer heat.",
+   "ev": 2,
+   "explain": "Tờ rơi hỏi: \"Are you **tired of the summer heat**?\" (Bạn mệt vì **cái nóng mùa hè**?)."
+  },
+  {
+   "type": "mc",
+   "q": "Which fruit is in the Green Blast?",
+   "options": [
+    "Green apples.",
+    "Bananas.",
+    "Oranges.",
+    "Strawberries."
+   ],
+   "answer": "Green apples.",
+   "ev": 7,
+   "explain": "Thành phần có **táo xanh** (green apples)."
+  },
+  {
+   "type": "mc",
+   "q": "Lan buys two Green Blasts at 9:00 a.m. on Saturday. How many does she get?",
+   "options": [
+    "Three.",
+    "Two.",
+    "Four.",
+    "One."
+   ],
+   "answer": "Three.",
+   "ev": 13,
+   "explain": "Sáng thứ Bảy, 8:00 – 11:00: **mua 2 tặng 1** nên Lan có **3** ly."
+  }
+ ],
+ "bai-36": [
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Give fresh vegetables to local schools.",
+   "options": "PNAMES",
+   "answer": "Garden-to-Give",
+   "ev": 6,
+   "explain": "**Garden-to-Give**: học sinh trồng rau rồi **tặng** (donate) các trường học địa phương."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Work in the garden to help other schools.",
+   "options": "PNAMES",
+   "answer": "Garden-to-Give",
+   "ev": 6,
+   "explain": "**Garden-to-Give**: trồng rau trong vườn để **tặng** các trường khác."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Older students help younger students with their lessons.",
+   "options": "PNAMES",
+   "answer": "Tutoring",
+   "ev": 3,
+   "explain": "**Tutoring**: học sinh lớp trên **dạy kèm** (tutor) học sinh lớp dưới."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Teach students in lower grades.",
+   "options": "PNAMES",
+   "answer": "Tutoring",
+   "ev": 3,
+   "explain": "**Tutoring**: học sinh lớp trên **dạy kèm** (tutor) các em lớp dưới."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Give paper and get plants.",
+   "options": "PNAMES",
+   "answer": "Paper-Plant-Exchange",
+   "ev": [
+    7,
+    8
+   ],
+   "explain": "**Paper-Plant-Exchange**: gom giấy rồi **đổi** (exchange) lấy cây."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Take care of new plants in the school garden.",
+   "options": "PNAMES",
+   "answer": "Paper-Plant-Exchange",
+   "ev": [
+    7,
+    8
+   ],
+   "explain": "**Paper-Plant-Exchange**: đổi giấy lấy cây, rồi **chăm sóc** (look after) cây trong vườn trường."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Sell cards to help local children.",
+   "options": "PNAMES",
+   "answer": "Postcard-to-Help",
+   "ev": 4,
+   "explain": "**Postcard-to-Help**: làm và bán bưu thiếp để giúp trẻ em địa phương."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Make something by hand and sell it to raise money.",
+   "options": "PNAMES",
+   "answer": "Postcard-to-Help",
+   "ev": 4,
+   "explain": "**Postcard-to-Help**: tự làm bưu thiếp rồi bán để **gây quỹ** (raise money)."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Read books to old people every month.",
+   "options": "PNAMES",
+   "answer": "Visit-to-Read",
+   "ev": 5,
+   "explain": "**Visit-to-Read**: **hằng tháng** (monthly) đọc sách cho **người cao tuổi** (the elderly)."
+  },
+  {
+   "round": 1,
+   "type": "proj",
+   "q": "Go to a nursing home once a month.",
+   "options": "PNAMES",
+   "answer": "Visit-to-Read",
+   "ev": 5,
+   "explain": "**Visit-to-Read**: mỗi tháng đến **viện dưỡng lão** (nursing home) một lần."
+  },
+  {
+   "type": "tf",
+   "q": "Bright Future school has many community activities for students.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Trường có **nhiều hoạt động cộng đồng** (community activities) cho học sinh.",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "In the Garden-to-Give project, students sell vegetables to local schools.",
+   "answer": "False",
+   "ev": 6,
+   "explain": "Sai. Học sinh **tặng** (donate) rau cho các trường, không **bán** (sell).",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "Students sell postcards to raise money for local children.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Học sinh làm và bán bưu thiếp để **gây quỹ** (raise money) cho trẻ em địa phương.",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "Students do not learn anything from community service.",
+   "answer": "False",
+   "ev": 9,
+   "explain": "Sai. Học sinh **học được** rằng mình có thể giúp mọi người và thế giới xung quanh.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What does the school believe?",
+   "options": [
+    "Community service helps students develop themselves.",
+    "Students should only study in the classroom.",
+    "Only teachers should do community service.",
+    "Students should make money for themselves."
+   ],
+   "answer": "Community service helps students develop themselves.",
+   "ev": 1,
+   "explain": "Nhà trường tin rằng **hoạt động cộng đồng** là cách tốt để học sinh **phát triển bản thân** (develop themselves).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "Who do students read books to in the Visit-to-Read project?",
+   "options": [
+    "The elderly.",
+    "Local children.",
+    "Lower grade students.",
+    "Their teachers."
+   ],
+   "answer": "The elderly.",
+   "ev": 5,
+   "explain": "Học sinh đọc sách cho **người cao tuổi** (the elderly) ở viện dưỡng lão.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What do students collect in the Paper-Plant-Exchange project?",
+   "options": [
+    "Paper.",
+    "Vegetables.",
+    "Postcards.",
+    "Money."
+   ],
+   "answer": "Paper.",
+   "ev": 7,
+   "explain": "Học sinh **gom giấy** (collect paper) để đổi lấy cây.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What do students learn when they do community service?",
+   "options": [
+    "They can help people and the world around them.",
+    "They can make a lot of money very quickly.",
+    "They can become teachers at their school.",
+    "They can stay at home and play games."
+   ],
+   "answer": "They can help people and the world around them.",
+   "ev": 9,
+   "explain": "Học sinh học được rằng mình **có thể giúp mọi người và thế giới xung quanh**.",
+   "round": 2
+  }
+ ],
+ "bai-40": [
+  {
+   "type": "tf",
+   "q": "Phu Quoc is a small island.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. Phú Quốc là một hòn đảo **lớn** (large) và đẹp."
+  },
+  {
+   "type": "tf",
+   "q": "Fresh seafood is very popular on Phu Quoc.",
+   "answer": "True",
+   "ev": 5,
+   "explain": "Đúng. **Hải sản tươi** (fresh seafood) rất được ưa chuộng trên đảo."
+  },
+  {
+   "type": "tf",
+   "q": "There are no hotels on the island.",
+   "answer": "False",
+   "ev": 4,
+   "explain": "Sai. Đảo có **nhiều khách sạn và khu nghỉ dưỡng** (hotels and resorts) đẹp."
+  },
+  {
+   "type": "tf",
+   "q": "Visitors can learn about the local culture on Phu Quoc.",
+   "answer": "True",
+   "ev": 8,
+   "explain": "Đúng. Du khách còn có thể **tìm hiểu văn hoá địa phương** (learn about the local culture)."
+  },
+  {
+   "type": "gap",
+   "q": "Phu Quoc has clear blue waters, sandy ____, and green forests.",
+   "options": [
+    "beaches",
+    "deserts",
+    "roads",
+    "rivers"
+   ],
+   "answer": "beaches",
+   "ev": 2,
+   "explain": "**Sandy beaches** = **những bãi cát**."
+  },
+  {
+   "type": "gap",
+   "q": "Be cautious of ____ during certain seasons.",
+   "options": "OPT4",
+   "answer": "jellyfish",
+   "ev": 11,
+   "explain": "Hãy **cẩn thận với sứa biển** (cautious of jellyfish) vào một số mùa."
+  },
+  {
+   "type": "gap",
+   "q": "Explore ____ for delicious seafood and unique souvenirs.",
+   "options": "OPT4",
+   "answer": "night markets",
+   "ev": 12,
+   "explain": "Hãy khám phá **chợ đêm** (night markets) để ăn hải sản và mua quà lưu niệm."
+  },
+  {
+   "type": "gap",
+   "q": "The weather is warm, and the island has a ____ feeling.",
+   "options": [
+    "peaceful",
+    "noisy",
+    "cold",
+    "dangerous"
+   ],
+   "answer": "peaceful",
+   "ev": 7,
+   "explain": "Đảo mang lại cảm giác **yên bình** (peaceful)."
+  },
+  {
+   "type": "mc",
+   "q": "What can visitors do on Phu Quoc?",
+   "options": [
+    "Go swimming and diving.",
+    "Go skiing in the snow.",
+    "Ride camels in the desert.",
+    "See kangaroos in the forests."
+   ],
+   "answer": "Go swimming and diving.",
+   "ev": 6,
+   "explain": "Du khách có thể **bơi, lặn** (swimming, diving) hoặc nằm nghỉ trên bãi biển."
+  },
+  {
+   "type": "mc",
+   "q": "Where can visitors stay on the island?",
+   "options": [
+    "In hotels and resorts.",
+    "In the temples.",
+    "At the night markets.",
+    "In the green forests."
+   ],
+   "answer": "In hotels and resorts.",
+   "ev": 4,
+   "explain": "Đảo có nhiều **khách sạn và khu nghỉ dưỡng** (hotels and resorts) để ở lại."
+  },
+  {
+   "type": "mc",
+   "q": "How should visitors dress when they visit temples?",
+   "options": [
+    "Modestly.",
+    "In swimsuits.",
+    "In expensive clothes.",
+    "In sports clothes."
+   ],
+   "answer": "Modestly.",
+   "ev": 10,
+   "explain": "Khi đến chùa và làng, hãy **ăn mặc kín đáo** (dress modestly)."
+  },
+  {
+   "type": "mc",
+   "q": "What should visitors do to stay safe at the beaches?",
+   "options": [
+    "Follow the safety guidelines.",
+    "Swim far away at night.",
+    "Touch the jellyfish.",
+    "Go diving alone."
+   ],
+   "answer": "Follow the safety guidelines.",
+   "ev": 11,
+   "explain": "Hãy tuân theo **hướng dẫn an toàn** (safety guidelines) ở bãi biển."
+  }
+ ]
+}

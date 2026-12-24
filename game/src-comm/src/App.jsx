@@ -19,6 +19,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -254,7 +255,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -291,7 +292,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -888,8 +889,46 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: 'Where do students look after the plants from the Paper-Plant-Exchange?', options: ['In their school garden.', 'At the nursing home.', 'At local schools.', 'In their classroom.'], answer: 'In their school garden.', ev: 8,
     explain: '**They then look after the plants in their school garden** — đổi giấy lấy cây xong, học sinh **chăm sóc cây trong vườn trường**. (Rau của Garden-to-Give mới được tặng cho các trường địa phương.)' },
   { round: 2, type: 'mc', q: 'How do students feel when they do community service?', options: ['Useful and proud.', 'Tired and bored.', 'Shy and worried.', 'Sad and lonely.'], answer: 'Useful and proud.', ev: 10,
-    explain: '**They feel useful and proud because they do good things** — học sinh thấy mình **có ích và tự hào** vì đã làm việc tốt.' }
+    explain: '**They feel useful and proud because they do good things** — học sinh thấy mình **có ích và tự hào** vì đã làm việc tốt.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 9 câu trên là đề gốc, phải đứng đầu ---
+  { round: 1, type: 'proj', q: "Give fresh vegetables to local schools.", options: PNAMES, answer: "Garden-to-Give", ev: 6,
+    explain: "**Garden-to-Give**: học sinh trồng rau rồi **tặng** (donate) các trường học địa phương." },
+  { round: 1, type: 'proj', q: "Work in the garden to help other schools.", options: PNAMES, answer: "Garden-to-Give", ev: 6,
+    explain: "**Garden-to-Give**: trồng rau trong vườn để **tặng** các trường khác." },
+  { round: 1, type: 'proj', q: "Older students help younger students with their lessons.", options: PNAMES, answer: "Tutoring", ev: 3,
+    explain: "**Tutoring**: học sinh lớp trên **dạy kèm** (tutor) học sinh lớp dưới." },
+  { round: 1, type: 'proj', q: "Teach students in lower grades.", options: PNAMES, answer: "Tutoring", ev: 3,
+    explain: "**Tutoring**: học sinh lớp trên **dạy kèm** (tutor) các em lớp dưới." },
+  { round: 1, type: 'proj', q: "Give paper and get plants.", options: PNAMES, answer: "Paper-Plant-Exchange", ev: [7, 8],
+    explain: "**Paper-Plant-Exchange**: gom giấy rồi **đổi** (exchange) lấy cây." },
+  { round: 1, type: 'proj', q: "Take care of new plants in the school garden.", options: PNAMES, answer: "Paper-Plant-Exchange", ev: [7, 8],
+    explain: "**Paper-Plant-Exchange**: đổi giấy lấy cây, rồi **chăm sóc** (look after) cây trong vườn trường." },
+  { round: 1, type: 'proj', q: "Sell cards to help local children.", options: PNAMES, answer: "Postcard-to-Help", ev: 4,
+    explain: "**Postcard-to-Help**: làm và bán bưu thiếp để giúp trẻ em địa phương." },
+  { round: 1, type: 'proj', q: "Make something by hand and sell it to raise money.", options: PNAMES, answer: "Postcard-to-Help", ev: 4,
+    explain: "**Postcard-to-Help**: tự làm bưu thiếp rồi bán để **gây quỹ** (raise money)." },
+  { round: 1, type: 'proj', q: "Read books to old people every month.", options: PNAMES, answer: "Visit-to-Read", ev: 5,
+    explain: "**Visit-to-Read**: **hằng tháng** (monthly) đọc sách cho **người cao tuổi** (the elderly)." },
+  { round: 1, type: 'proj', q: "Go to a nursing home once a month.", options: PNAMES, answer: "Visit-to-Read", ev: 5,
+    explain: "**Visit-to-Read**: mỗi tháng đến **viện dưỡng lão** (nursing home) một lần." },
+  { round: 2, type: 'tf', q: "Bright Future school has many community activities for students.", answer: "True", ev: 0,
+    explain: "Đúng. Trường có **nhiều hoạt động cộng đồng** (community activities) cho học sinh." },
+  { round: 2, type: 'tf', q: "In the Garden-to-Give project, students sell vegetables to local schools.", answer: "False", ev: 6,
+    explain: "Sai. Học sinh **tặng** (donate) rau cho các trường, không **bán** (sell)." },
+  { round: 2, type: 'tf', q: "Students sell postcards to raise money for local children.", answer: "True", ev: 4,
+    explain: "Đúng. Học sinh làm và bán bưu thiếp để **gây quỹ** (raise money) cho trẻ em địa phương." },
+  { round: 2, type: 'tf', q: "Students do not learn anything from community service.", answer: "False", ev: 9,
+    explain: "Sai. Học sinh **học được** rằng mình có thể giúp mọi người và thế giới xung quanh." },
+  { round: 2, type: 'mc', q: "What does the school believe?", options: ["Community service helps students develop themselves.", "Students should only study in the classroom.", "Only teachers should do community service.", "Students should make money for themselves."], answer: "Community service helps students develop themselves.", ev: 1,
+    explain: "Nhà trường tin rằng **hoạt động cộng đồng** là cách tốt để học sinh **phát triển bản thân** (develop themselves)." },
+  { round: 2, type: 'mc', q: "Who do students read books to in the Visit-to-Read project?", options: ["The elderly.", "Local children.", "Lower grade students.", "Their teachers."], answer: "The elderly.", ev: 5,
+    explain: "Học sinh đọc sách cho **người cao tuổi** (the elderly) ở viện dưỡng lão." },
+  { round: 2, type: 'mc', q: "What do students collect in the Paper-Plant-Exchange project?", options: ["Paper.", "Vegetables.", "Postcards.", "Money."], answer: "Paper.", ev: 7,
+    explain: "Học sinh **gom giấy** (collect paper) để đổi lấy cây." },
+  { round: 2, type: 'mc', q: "What do students learn when they do community service?", options: ["They can help people and the world around them.", "They can make a lot of money very quickly.", "They can become teachers at their school.", "They can stay at home and play games."], answer: "They can help people and the world around them.", ev: 9,
+    explain: "Học sinh học được rằng mình **có thể giúp mọi người và thế giới xung quanh**." }
 ];
+const PER = 9;   // số câu mỗi lần chơi
 const vocabOf = w => VOCAB[w] || VOCAB[Object.keys(VOCAB).find(k => k.toLowerCase() === String(w).toLowerCase())];
 
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
@@ -932,7 +971,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -967,8 +1006,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -985,13 +1026,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -1016,6 +1058,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1025,6 +1068,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1039,7 +1083,7 @@ function Lesson({ onIntro }) {
   const opts = Q.type === 'tf' ? ['True', 'False'] : Q.options;
   const stars = starsOf(right);
   const typeName = { proj: 'Vòng 1 · Ghép nhanh 5 dự án', tf: 'Vòng 2 · True / False', mc: 'Vòng 2 · Trắc nghiệm' }[Q.type];
-  const newRound = Q.round === 2 && idx === QUESTIONS.findIndex(q => q.round === 2);
+  const newRound = Q.round === 2 && idx === QS.findIndex(q => q.round === 2);
 
   return (
     <div className="grid grid-cols-1 gap-4 p-3 sm:p-4 lg:grid-cols-2">
@@ -1080,7 +1124,7 @@ function Lesson({ onIntro }) {
             <div className={Q.type === 'mc' || Q.type === 'proj' ? 'grid gap-2' : 'grid grid-cols-2 gap-2'} data-qtype={Q.type} role="group" aria-label="Các lựa chọn">
               {opts.map((o, i) => (
                 <button key={o} type="button" disabled={done || hide.includes(i)} onClick={() => choose(o)} className={`${optCls(o)} ${hide.includes(i) ? 'invisible' : ''}`} lang="en">
-                  {(Q.type === 'mc' || Q.type === 'cloze') && <span className="font-pixel text-yellow-300 mr-2">{'ABCD'[i]}.</span>}{Q.type === 'proj' && <span className="mr-2">{PROJECTS[i].icon}</span>}{o}
+                  {(Q.type === 'mc' || Q.type === 'cloze') && <span className="font-pixel text-yellow-300 mr-2">{'ABCD'[i]}.</span>}{Q.type === 'proj' && <span className="mr-2">{(PROJECTS.find(p => p.name === o) || {}).icon}</span>}{o}
                 </button>))}
             </div>
             {done && (
@@ -1104,9 +1148,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã thành điều phối viên cộng đồng giỏi của trường Bright Future.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã thành điều phối viên cộng đồng giỏi của trường Bright Future.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

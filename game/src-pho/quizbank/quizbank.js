@@ -17,18 +17,19 @@ const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33
 export function drawQuiz(bank, per, id) {
   if (!per || bank.length <= per) return bank.map(mix);
   const seen = load(id, curKey()).seen, times = q => seen[hash(q.q)] || 0;
-  const quota = {}; bank.slice(0, per).forEach(q => { quota[q.type] = (quota[q.type] || 0) + 1; });
+  const quota = {}; bank.slice(0, per).forEach(q => { quota[kind(q)] = (quota[kind(q)] || 0) + 1; });
   const out = [], evs = new Set(), evOf = q => [].concat(q.ev == null ? [] : q.ev);
   shuffle(Object.keys(quota)).forEach(t => {
-    const pool = shuffle(bank.filter(q => q.type === t));
+    const pool = shuffle(bank.filter(q => kind(q) === t));
     for (let k = 0; k < quota[t] && pool.length; k++) {
       const low = Math.min(...pool.map(times)), fresh = pool.filter(q => times(q) === low);
       const q = fresh.find(x => !evOf(x).some(e => evs.has(e))) || fresh[0];
       pool.splice(pool.indexOf(q), 1); evOf(q).forEach(e => evs.add(e)); out.push(q);
     }
   });
-  return shuffle(out).map(mix);
+  return shuffle(out).sort((a, b) => (a.round || 0) - (b.round || 0)).map(mix);   // bài có 2 vòng: giữ thứ tự vòng
 }
+const kind = q => (q.round || 0) + q.type;   // bài 10, 36: tỉ lệ câu tính riêng từng vòng
 const mix = q => (q.type !== 'tf' && q.options ? { ...q, options: shuffle(q.options) } : q);
 
 export function makeRun(id) {
