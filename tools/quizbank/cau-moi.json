@@ -3306,5 +3306,2638 @@
    "ev": 5,
    "explain": "**Take notes** = **ghi chép**."
   }
+ ],
+ "bai-11": [
+  {
+   "type": "tf",
+   "q": "The friends are in Hoi An.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Một bạn nói: \"**We're in Hoi An**\" (Chúng ta đang ở Hội An)."
+  },
+  {
+   "type": "tf",
+   "q": "They think Hoi An is very beautiful.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Bạn ấy khen: \"**It's so beautiful**\" (Đẹp quá!)."
+  },
+  {
+   "type": "tf",
+   "q": "The friends decide to go to Chua Cau first.",
+   "answer": "False",
+   "ev": [
+    7,
+    8,
+    9
+   ],
+   "explain": "Sai. Các bạn quyết định đến **nhà cổ Tấn Ký** trước vì nơi đó **gần hơn** (nearer)."
+  },
+  {
+   "type": "tf",
+   "q": "They ask a boy the way to Tan Ky House.",
+   "answer": "False",
+   "ev": [
+    15,
+    16
+   ],
+   "explain": "Sai. Các bạn hỏi đường **một cô gái** (a girl)."
+  },
+  {
+   "type": "gap",
+   "q": "We're in Hoi An. I'm so ____.",
+   "options": [
+    "excited",
+    "tired",
+    "hungry",
+    "sad"
+   ],
+   "answer": "excited",
+   "ev": 2,
+   "explain": "**Excited** = **háo hức, phấn khích**."
+  },
+  {
+   "type": "gap",
+   "q": "Can you tell us the ____ to Tan Ky House?",
+   "options": [
+    "way",
+    "time",
+    "name",
+    "price"
+   ],
+   "answer": "way",
+   "ev": 18,
+   "explain": "**Tell us the way to** … = **chỉ đường cho chúng tôi đến** …"
+  },
+  {
+   "type": "gap",
+   "q": "Let's go to Chua Cau. - Well, but Tan Ky House is ____.",
+   "options": [
+    "nearer",
+    "older",
+    "bigger",
+    "newer"
+   ],
+   "answer": "nearer",
+   "ev": 7,
+   "explain": "**Nearer** = **gần hơn** (so sánh hơn của near)."
+  },
+  {
+   "type": "gap",
+   "q": "Girl: \"Go ____. Take the second turning on the left.\"",
+   "options": [
+    "straight",
+    "home",
+    "away",
+    "up"
+   ],
+   "answer": "straight",
+   "ev": 20,
+   "explain": "**Go straight** = **đi thẳng**."
+  },
+  {
+   "type": "mc",
+   "q": "Where are the friends?",
+   "options": [
+    "In Hoi An.",
+    "In Ha Noi.",
+    "In Da Lat.",
+    "In Sa Pa."
+   ],
+   "answer": "In Hoi An.",
+   "ev": 1,
+   "explain": "Các bạn đang ở **Hội An**."
+  },
+  {
+   "type": "mc",
+   "q": "Who tells the friends the way to Tan Ky House?",
+   "options": [
+    "A girl.",
+    "A teacher.",
+    "A policeman.",
+    "An old man."
+   ],
+   "answer": "A girl.",
+   "ev": 15,
+   "explain": "Một **cô gái** (a girl) chỉ đường cho các bạn."
+  },
+  {
+   "type": "mc",
+   "q": "Which place do the friends want to visit first?",
+   "options": [
+    "Tan Ky House.",
+    "Chua Cau.",
+    "The market.",
+    "The beach."
+   ],
+   "answer": "Tan Ky House.",
+   "ev": [
+    7,
+    8
+   ],
+   "explain": "Các bạn đến **nhà cổ Tấn Ký** trước vì gần hơn."
+  },
+  {
+   "type": "mc",
+   "q": "What do the friends say to the girl at the end?",
+   "options": [
+    "Thank you.",
+    "Good morning.",
+    "See you later.",
+    "I'm sorry."
+   ],
+   "answer": "Thank you.",
+   "ev": 22,
+   "explain": "Các bạn cảm ơn: \"**Thank you**\"."
+  }
+ ],
+ "bai-12": [
+  {
+   "type": "tf",
+   "q": "There are sandy beaches in Khang's neighbourhood.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Khu của Khang có **bãi cát** (sandy beaches)."
+  },
+  {
+   "type": "tf",
+   "q": "Khang does not like anything about his neighbourhood.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. Khang nói có **nhiều điều** (many things) bạn ấy thích."
+  },
+  {
+   "type": "tf",
+   "q": "The food in Khang's neighbourhood is better than in other places.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Đồ ăn ở đây **ngon hơn** (better) những nơi khác."
+  },
+  {
+   "type": "tf",
+   "q": "The streets in Khang's neighbourhood are quiet and empty.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. Đường phố **nhộn nhịp và đông đúc** (busy and crowded)."
+  },
+  {
+   "type": "gap",
+   "q": "Khang lives in the ____ of Da Nang City.",
+   "options": [
+    "suburbs",
+    "centre",
+    "mountains",
+    "airport"
+   ],
+   "answer": "suburbs",
+   "ev": 0,
+   "explain": "**Suburbs** = **vùng ngoại ô**."
+  },
+  {
+   "type": "gap",
+   "q": "There's almost everything Khang needs here: shops, restaurants, and ____.",
+   "options": [
+    "markets",
+    "farms",
+    "castles",
+    "caves"
+   ],
+   "answer": "markets",
+   "ev": 3,
+   "explain": "Có cửa hàng, nhà hàng và **chợ** (markets)."
+  },
+  {
+   "type": "gap",
+   "q": "The people here are ____ than in other places.",
+   "options": [
+    "friendlier",
+    "friendly",
+    "friend",
+    "friendliest"
+   ],
+   "answer": "friendlier",
+   "ev": 4,
+   "explain": "Có **than** nên dùng **so sánh hơn**: friendly → **friendlier**."
+  },
+  {
+   "type": "gap",
+   "q": "There are many modern ____ and offices.",
+   "options": [
+    "buildings",
+    "boats",
+    "beaches",
+    "gardens"
+   ],
+   "answer": "buildings",
+   "ev": 5,
+   "explain": "**Modern buildings** = **toà nhà hiện đại**."
+  },
+  {
+   "type": "mc",
+   "q": "Why is Khang's neighbourhood great for outdoor activities?",
+   "options": [
+    "It has parks, beaches, and fine weather.",
+    "It has many modern offices.",
+    "It has busy streets.",
+    "It has a big school."
+   ],
+   "answer": "It has parks, beaches, and fine weather.",
+   "ev": 2,
+   "explain": "Vì có **công viên đẹp, bãi cát và thời tiết đẹp**."
+  },
+  {
+   "type": "mc",
+   "q": "How many things does Khang dislike about his neighbourhood?",
+   "options": [
+    "Two.",
+    "One.",
+    "Three.",
+    "Five."
+   ],
+   "answer": "Two.",
+   "ev": 5,
+   "explain": "Khang không thích **hai điều** (two things)."
+  },
+  {
+   "type": "mc",
+   "q": "What does Khang say about the people in his neighbourhood?",
+   "options": [
+    "They are friendly.",
+    "They are noisy.",
+    "They are very old.",
+    "They are always busy."
+   ],
+   "answer": "They are friendly.",
+   "ev": 4,
+   "explain": "Người dân ở đây **thân thiện hơn** (friendlier) những nơi khác."
+  },
+  {
+   "type": "mc",
+   "q": "What is the weather like in Khang's neighbourhood?",
+   "options": [
+    "It is fine.",
+    "It is very cold.",
+    "It is always rainy.",
+    "It is foggy."
+   ],
+   "answer": "It is fine.",
+   "ev": 2,
+   "explain": "**Fine weather** = **thời tiết đẹp**."
+  }
+ ],
+ "bai-13": [
+  {
+   "type": "tf",
+   "q": "Ganh Da Dia looks amazing in the picture.",
+   "answer": "True",
+   "ev": 11,
+   "explain": "Đúng. Bạn ấy khen: \"**It looks amazing!**\" (Trông tuyệt quá!)."
+  },
+  {
+   "type": "tf",
+   "q": "Picture 2 is Ha Long Bay.",
+   "answer": "True",
+   "ev": [
+    12,
+    13
+   ],
+   "explain": "Đúng. Bạn ấy hỏi \"Is picture 2 Ha Long Bay?\" và được trả lời \"**Right**\"."
+  },
+  {
+   "type": "tf",
+   "q": "Ha Long Bay has only one island.",
+   "answer": "False",
+   "ev": 15,
+   "explain": "Sai. Vịnh Hạ Long có **nhiều đảo** (many islands)."
+  },
+  {
+   "type": "tf",
+   "q": "Tuan Chau is a small island.",
+   "answer": "False",
+   "ev": 18,
+   "explain": "Sai. Tuần Châu là một hòn đảo **lớn** (a large island)."
+  },
+  {
+   "type": "gap",
+   "q": "Hello, welcome to our ____ Club.",
+   "options": [
+    "Geography",
+    "History",
+    "Music",
+    "Sports"
+   ],
+   "answer": "Geography",
+   "ev": 0,
+   "explain": "**Geography Club** = **câu lạc bộ Địa lý**."
+  },
+  {
+   "type": "gap",
+   "q": "Today I'm going to talk about some natural ____ of Viet Nam.",
+   "options": [
+    "wonders",
+    "foods",
+    "songs",
+    "clothes"
+   ],
+   "answer": "wonders",
+   "ev": 6,
+   "explain": "**Natural wonders** = **kỳ quan thiên nhiên**."
+  },
+  {
+   "type": "gap",
+   "q": "It's Ganh Da Dia ____ Dak Lak.",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "to"
+   ],
+   "answer": "in",
+   "ev": 9,
+   "explain": "Trước tên tỉnh, thành phố dùng giới từ **in**."
+  },
+  {
+   "type": "gap",
+   "q": "Ha Long Bay has many ____.",
+   "options": [
+    "islands",
+    "deserts",
+    "castles",
+    "schools"
+   ],
+   "answer": "islands",
+   "ev": 15,
+   "explain": "**Islands** = **những hòn đảo**."
+  },
+  {
+   "type": "mc",
+   "q": "Which club are they in?",
+   "options": [
+    "The Geography Club.",
+    "The Music Club.",
+    "The English Club.",
+    "The Art Club."
+   ],
+   "answer": "The Geography Club.",
+   "ev": 0,
+   "explain": "Các bạn đang ở **câu lạc bộ Địa lý** (Geography Club)."
+  },
+  {
+   "type": "mc",
+   "q": "Which picture shows Ha Long Bay?",
+   "options": [
+    "Picture 2.",
+    "Picture 1.",
+    "Picture 4.",
+    "Picture 5."
+   ],
+   "answer": "Picture 2.",
+   "ev": 12,
+   "explain": "**Ảnh số 2** là vịnh Hạ Long."
+  },
+  {
+   "type": "mc",
+   "q": "What is the scenery of Ha Long Bay like?",
+   "options": [
+    "It is wonderful.",
+    "It is boring.",
+    "It is noisy.",
+    "It is dangerous."
+   ],
+   "answer": "It is wonderful.",
+   "ev": 17,
+   "explain": "\"The **scenery** is **wonderful**\" = **Phong cảnh thật tuyệt vời**."
+  },
+  {
+   "type": "mc",
+   "q": "What is the talk about today?",
+   "options": [
+    "Natural wonders of Viet Nam.",
+    "Big cities in the world.",
+    "Animals in the sea.",
+    "Food in Dak Lak."
+   ],
+   "answer": "Natural wonders of Viet Nam.",
+   "ev": 6,
+   "explain": "Hôm nay nói về **kỳ quan thiên nhiên của Việt Nam**."
+  }
+ ],
+ "bai-14": [
+  {
+   "type": "tf",
+   "q": "There are beautiful beaches in Tuan Chau.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Tuần Châu có **những bãi biển đẹp** (beautiful beaches)."
+  },
+  {
+   "type": "tf",
+   "q": "The sand in Mui Ne has only one colour.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Cát ở đây có **nhiều màu khác nhau** (different colours): trắng, vàng, đỏ…"
+  },
+  {
+   "type": "tf",
+   "q": "You can fly kites in Mui Ne.",
+   "answer": "True",
+   "ev": 10,
+   "explain": "Đúng. Em có thể **thả diều** (fly kites) ở Mũi Né."
+  },
+  {
+   "type": "tf",
+   "q": "Noon is the best time to visit the Mui Ne Sand Dunes.",
+   "answer": "False",
+   "ev": 11,
+   "explain": "Sai. Nên đi lúc **sáng sớm hoặc chiều muộn** (early morning or late afternoon)."
+  },
+  {
+   "type": "gap",
+   "q": "In Tuan Chau, you can enjoy great ____.",
+   "options": [
+    "seafood",
+    "snow",
+    "homework",
+    "traffic"
+   ],
+   "answer": "seafood",
+   "ev": 3,
+   "explain": "**Seafood** = **hải sản**."
+  },
+  {
+   "type": "gap",
+   "q": "Mui Ne is popular for its amazing ____.",
+   "options": [
+    "landscapes",
+    "supermarkets",
+    "museums",
+    "factories"
+   ],
+   "answer": "landscapes",
+   "ev": 6,
+   "explain": "**Landscapes** = **phong cảnh**."
+  },
+  {
+   "type": "gap",
+   "q": "You can ride a ____ down the slopes.",
+   "options": [
+    "bike",
+    "bus",
+    "boat",
+    "train"
+   ],
+   "answer": "bike",
+   "ev": 9,
+   "explain": "**Ride a bike** = **đạp xe**."
+  },
+  {
+   "type": "gap",
+   "q": "Remember to wear ____ and bring water.",
+   "options": [
+    "suncream",
+    "gloves",
+    "a winter coat",
+    "a school uniform"
+   ],
+   "answer": "suncream",
+   "ev": 12,
+   "explain": "**Suncream** = **kem chống nắng**."
+  },
+  {
+   "type": "mc",
+   "q": "What does Mui Ne look like?",
+   "options": [
+    "A desert.",
+    "A forest.",
+    "A big city.",
+    "A farm."
+   ],
+   "answer": "A desert.",
+   "ev": 8,
+   "explain": "\"It's like a **desert** here\" = Ở đây giống như **sa mạc**."
+  },
+  {
+   "type": "mc",
+   "q": "What can you do by the beach in Mui Ne?",
+   "options": [
+    "Have a picnic.",
+    "Go skiing.",
+    "Pick apples.",
+    "Visit a zoo."
+   ],
+   "answer": "Have a picnic.",
+   "ev": 10,
+   "explain": "Em có thể **đi dã ngoại** (have a picnic) bên bãi biển."
+  },
+  {
+   "type": "mc",
+   "q": "What is Viet Nam's best natural wonder in the text?",
+   "options": [
+    "Ha Long Bay.",
+    "Mui Ne.",
+    "Da Nang.",
+    "Hoi An."
+   ],
+   "answer": "Ha Long Bay.",
+   "ev": 5,
+   "explain": "Bài viết: **vịnh Hạ Long** là kỳ quan thiên nhiên đẹp nhất Việt Nam."
+  },
+  {
+   "type": "mc",
+   "q": "Where is Tuan Chau?",
+   "options": [
+    "In Ha Long Bay.",
+    "In Mui Ne.",
+    "In Da Nang.",
+    "In Hoi An."
+   ],
+   "answer": "In Ha Long Bay.",
+   "ev": 2,
+   "explain": "Tuần Châu nằm ở **vịnh Hạ Long**."
+  }
+ ],
+ "bai-15": [
+  {
+   "type": "tf",
+   "q": "We should keep the streets clean and tidy.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Cần giữ đường phố **sạch sẽ, gọn gàng** (clean and tidy)."
+  },
+  {
+   "type": "tf",
+   "q": "We should be friendly and helpful to our neighbours.",
+   "answer": "True",
+   "ev": 6,
+   "explain": "Đúng. Hãy **thân thiện và giúp đỡ** (friendly and helpful) hàng xóm."
+  },
+  {
+   "type": "tf",
+   "q": "We should drive fast on narrow and busy streets.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. Cần **lái xe chậm** (drive slowly) để mọi người an toàn."
+  },
+  {
+   "type": "tf",
+   "q": "Throwing rubbish on the ground keeps the area clean.",
+   "answer": "False",
+   "ev": 2,
+   "explain": "Sai. Vứt rác bừa bãi làm khu vực **bẩn và không an toàn** (dirty and unsafe)."
+  },
+  {
+   "type": "gap",
+   "q": "Everyone should follow some simple ____.",
+   "options": [
+    "rules",
+    "games",
+    "songs",
+    "recipes"
+   ],
+   "answer": "rules",
+   "ev": 0,
+   "explain": "**Follow the rules** = **tuân theo quy tắc**."
+  },
+  {
+   "type": "gap",
+   "q": "We should respect our neighbours by keeping the ____ down.",
+   "options": [
+    "noise",
+    "price",
+    "light",
+    "water"
+   ],
+   "answer": "noise",
+   "ev": 3,
+   "explain": "**Keep the noise down** = **giữ yên lặng, không làm ồn**."
+  },
+  {
+   "type": "gap",
+   "q": "We should be ____ on the road.",
+   "options": [
+    "careful",
+    "careless",
+    "noisy",
+    "sleepy"
+   ],
+   "answer": "careful",
+   "ev": 4,
+   "explain": "**Careful** = **cẩn thận**."
+  },
+  {
+   "type": "gap",
+   "q": "Let's be friendly and ____ to our neighbours.",
+   "options": [
+    "helpful",
+    "helpless",
+    "angry",
+    "rude"
+   ],
+   "answer": "helpful",
+   "ev": 6,
+   "explain": "**Helpful** = **hay giúp đỡ**."
+  },
+  {
+   "type": "mc",
+   "q": "When is it especially important to keep the noise down?",
+   "options": [
+    "At night.",
+    "At noon.",
+    "In the afternoon.",
+    "In the morning."
+   ],
+   "answer": "At night.",
+   "ev": 3,
+   "explain": "Cần giữ yên lặng, **nhất là vào ban đêm** (especially at night)."
+  },
+  {
+   "type": "mc",
+   "q": "What are some streets like?",
+   "options": [
+    "Narrow and busy.",
+    "Wide and empty.",
+    "Long and dark.",
+    "New and quiet."
+   ],
+   "answer": "Narrow and busy.",
+   "ev": 5,
+   "explain": "Một số con đường **hẹp và đông đúc** (narrow and busy)."
+  },
+  {
+   "type": "mc",
+   "q": "What will happen if we follow these rules?",
+   "options": [
+    "Our neighbourhood will be a better place.",
+    "The streets will be noisier.",
+    "There will be more rubbish.",
+    "Our neighbours will move away."
+   ],
+   "answer": "Our neighbourhood will be a better place.",
+   "ev": 7,
+   "explain": "Khu phố sẽ là **nơi tốt hơn, dễ chịu hơn** để sống."
+  },
+  {
+   "type": "mc",
+   "q": "How many rules does the writer talk about?",
+   "options": [
+    "Four.",
+    "Two.",
+    "Six.",
+    "Ten."
+   ],
+   "answer": "Four.",
+   "ev": [
+    1,
+    3,
+    4,
+    6
+   ],
+   "explain": "Có **4 quy tắc**, mở đầu bằng First, Second, Third, Finally."
+  }
+ ],
+ "bai-16": [
+  {
+   "type": "tf",
+   "q": "Jimmie Angel was a pilot.",
+   "answer": "True",
+   "ev": 9,
+   "explain": "Đúng. Jimmie Angel là **phi công** (a pilot)."
+  },
+  {
+   "type": "tf",
+   "q": "The waterfall looks like a golden river.",
+   "answer": "False",
+   "ev": 4,
+   "explain": "Sai. Thác trông như **một sợi chỉ bạc** (a silver thread) treo từ trên mây."
+  },
+  {
+   "type": "tf",
+   "q": "Visitors can see the spectacular scenery of the Falls.",
+   "answer": "True",
+   "ev": 5,
+   "explain": "Đúng. Du khách ngắm được **phong cảnh hùng vĩ** (spectacular scenery)."
+  },
+  {
+   "type": "tf",
+   "q": "The best way to get to the Falls is by bus.",
+   "answer": "False",
+   "ev": 2,
+   "explain": "Sai. Cách tốt nhất là đi **bằng máy bay** (by air)."
+  },
+  {
+   "type": "gap",
+   "q": "Angel Falls is the ____ waterfall in the world.",
+   "options": [
+    "highest",
+    "higher",
+    "high",
+    "height"
+   ],
+   "answer": "highest",
+   "ev": 0,
+   "explain": "Có **the** và **in the world** nên dùng **so sánh nhất**: the **highest**."
+  },
+  {
+   "type": "gap",
+   "q": "It looks like a silver ____ hanging from the clouds.",
+   "options": [
+    "thread",
+    "coin",
+    "ring",
+    "spoon"
+   ],
+   "answer": "thread",
+   "ev": 4,
+   "explain": "**A silver thread** = **sợi chỉ bạc**."
+  },
+  {
+   "type": "gap",
+   "q": "Jimmie Angel discovered the falls in ____.",
+   "options": [
+    "1937",
+    "1973",
+    "1837",
+    "2012"
+   ],
+   "answer": "1937",
+   "ev": 9,
+   "explain": "Ông phát hiện ra thác vào năm **1937**."
+  },
+  {
+   "type": "gap",
+   "q": "The water drops straight ____ the cliff.",
+   "options": [
+    "down",
+    "up",
+    "under",
+    "behind"
+   ],
+   "answer": "down",
+   "ev": 6,
+   "explain": "**Drop down** = **đổ xuống**."
+  },
+  {
+   "type": "mc",
+   "q": "What was Jimmie Angel's job?",
+   "options": [
+    "A pilot.",
+    "A doctor.",
+    "A sailor.",
+    "A farmer."
+   ],
+   "answer": "A pilot.",
+   "ev": 9,
+   "explain": "Ông là **phi công** (a pilot)."
+  },
+  {
+   "type": "mc",
+   "q": "How much higher is Angel Falls than any other falls?",
+   "options": [
+    "Over 1,000 feet.",
+    "About 100 feet.",
+    "Over 5,000 feet.",
+    "About 10 feet."
+   ],
+   "answer": "Over 1,000 feet.",
+   "ev": 3,
+   "explain": "Thác cao hơn mọi thác khác **hơn 1.000 feet**."
+  },
+  {
+   "type": "mc",
+   "q": "What does the fine spray do in the sun?",
+   "options": [
+    "It sparkles.",
+    "It turns black.",
+    "It becomes ice.",
+    "It makes a loud noise."
+   ],
+   "answer": "It sparkles.",
+   "ev": 7,
+   "explain": "Bụi nước **lấp lánh** (sparkles) dưới nắng."
+  },
+  {
+   "type": "mc",
+   "q": "Why is the waterfall called Angel Falls?",
+   "options": [
+    "It was named after Jimmie Angel.",
+    "It looks like an angel.",
+    "An angel lives there.",
+    "It is near a church."
+   ],
+   "answer": "It was named after Jimmie Angel.",
+   "ev": 8,
+   "explain": "Thác được **đặt theo tên** (named after) Jimmie Angel."
+  }
+ ],
+ "bai-17": [
+  {
+   "type": "gap",
+   "q": "You must check out Trang An ____ Ninh Binh.",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "to"
+   ],
+   "answer": "in",
+   "ev": 1,
+   "explain": "Trước tên tỉnh dùng giới từ **in**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "It is really one of the ____ places in Viet Nam.",
+   "options": [
+    "coolest",
+    "cooler",
+    "cool",
+    "coolly"
+   ],
+   "answer": "coolest",
+   "ev": 2,
+   "explain": "**One of the + so sánh nhất**: one of the **coolest** places.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Imagine sitting on a small wooden ____.",
+   "options": [
+    "boat",
+    "bike",
+    "bus",
+    "horse"
+   ],
+   "answer": "boat",
+   "ev": 3,
+   "explain": "**A wooden boat** = **thuyền gỗ**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "You get to go right through deep, dark ____!",
+   "options": [
+    "caves",
+    "clouds",
+    "cities",
+    "shops"
+   ],
+   "answer": "caves",
+   "ev": 5,
+   "explain": "**Caves** = **hang động**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "It's a bit ____ but very exciting.",
+   "options": [
+    "spooky",
+    "sleepy",
+    "cheap",
+    "hungry"
+   ],
+   "answer": "spooky",
+   "ev": 6,
+   "explain": "**Spooky** = **rờn rợn, hơi đáng sợ**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The mountains there are huge and ____.",
+   "options": [
+    "green",
+    "noisy",
+    "flat",
+    "small"
+   ],
+   "answer": "green",
+   "ev": 7,
+   "explain": "Núi ở đó **to lớn và xanh** (huge and green).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The air is super ____.",
+   "options": [
+    "fresh",
+    "dirty",
+    "loud",
+    "dark"
+   ],
+   "answer": "fresh",
+   "ev": 9,
+   "explain": "**Fresh air** = **không khí trong lành**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "You'll take a ____ from homework.",
+   "options": [
+    "break",
+    "test",
+    "lesson",
+    "bus"
+   ],
+   "answer": "break",
+   "ev": 9,
+   "explain": "**Take a break** = **nghỉ giải lao**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Talk to your ____ and teachers.",
+   "options": [
+    "parents",
+    "pets",
+    "pens",
+    "pictures"
+   ],
+   "answer": "parents",
+   "ev": 11,
+   "explain": "Hãy nói với **bố mẹ** (parents) và thầy cô.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "You won't ____ it!",
+   "options": [
+    "regret",
+    "enjoy",
+    "like",
+    "eat"
+   ],
+   "answer": "regret",
+   "ev": 12,
+   "explain": "**You won't regret it** = **Bạn sẽ không hối tiếc đâu**.",
+   "round": 1
+  },
+  {
+   "type": "tf",
+   "q": "The river in Trang An is clear and blue.",
+   "answer": "True",
+   "ev": 3,
+   "explain": "Đúng. Dòng sông **trong xanh** (a clear blue river).",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "The mountains in Trang An are small and brown.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Núi ở đó **to lớn và xanh** (huge and green).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What can you go through in Trang An?",
+   "options": [
+    "Deep, dark caves.",
+    "Busy streets.",
+    "A big market.",
+    "A rice field."
+   ],
+   "answer": "Deep, dark caves.",
+   "ev": 5,
+   "explain": "Em được đi xuyên qua **những hang động sâu và tối** (deep, dark caves).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What is the air like in Trang An?",
+   "options": [
+    "It is super fresh.",
+    "It is very dirty.",
+    "It is too hot.",
+    "It is full of smoke."
+   ],
+   "answer": "It is super fresh.",
+   "ev": 9,
+   "explain": "Không khí **rất trong lành** (super fresh).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "Who should you talk to about the trip?",
+   "options": [
+    "Your parents and teachers.",
+    "A film star.",
+    "A pilot.",
+    "A shop assistant."
+   ],
+   "answer": "Your parents and teachers.",
+   "ev": 11,
+   "explain": "Hãy nói với **bố mẹ và thầy cô** (parents and teachers).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "How can you travel on the river in Trang An?",
+   "options": [
+    "On a small wooden boat.",
+    "On a big ship.",
+    "By motorbike.",
+    "On a horse."
+   ],
+   "answer": "On a small wooden boat.",
+   "ev": 3,
+   "explain": "Em ngồi trên **chiếc thuyền gỗ nhỏ** (a small wooden boat).",
+   "round": 2
+  }
+ ],
+ "bai-41": [
+  {
+   "type": "tf",
+   "q": "The colours of the rooms can make you more comfortable.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Màu sơn phòng có thể giúp em **thoải mái hơn** (more comfortable)."
+  },
+  {
+   "type": "tf",
+   "q": "Yellow makes dark spaces darker.",
+   "answer": "False",
+   "ev": 11,
+   "explain": "Sai. Màu vàng làm chỗ tối **sáng hơn một chút** (a little brighter)."
+  },
+  {
+   "type": "tf",
+   "q": "Blue is a very relaxing colour.",
+   "answer": "True",
+   "ev": 8,
+   "explain": "Đúng. Màu xanh dương là màu **rất thư giãn** (very relaxing)."
+  },
+  {
+   "type": "tf",
+   "q": "Orange is the perfect colour for your bedroom.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Màu hoàn hảo cho phòng ngủ là **xanh dương** (blue)."
+  },
+  {
+   "type": "gap",
+   "q": "The colour ____ can make you feel hungrier at mealtime.",
+   "options": "OPT4",
+   "answer": "orange",
+   "ev": 4,
+   "explain": "Màu **cam** (orange) làm em **thấy đói hơn** khi đến bữa."
+  },
+  {
+   "type": "gap",
+   "q": "A good colour for the study is ____.",
+   "options": "OPT4",
+   "answer": "yellow",
+   "ev": 10,
+   "explain": "Màu **vàng** (yellow) hợp với **phòng học** (the study)."
+  },
+  {
+   "type": "gap",
+   "q": "Orange encourages more interesting ____ between family members.",
+   "options": [
+    "talk",
+    "music",
+    "sleep",
+    "games"
+   ],
+   "answer": "talk",
+   "ev": 5,
+   "explain": "Màu cam khuyến khích **trò chuyện** (talk) giữa các thành viên trong nhà."
+  },
+  {
+   "type": "gap",
+   "q": "Don't use red, purple, and black because they don't help you to ____.",
+   "options": [
+    "relax",
+    "eat",
+    "paint",
+    "study"
+   ],
+   "answer": "relax",
+   "ev": 14,
+   "explain": "**Relax** = **thư giãn**."
+  },
+  {
+   "type": "mc",
+   "q": "Which room is orange good for?",
+   "options": [
+    "The dining room.",
+    "The bedroom.",
+    "The study.",
+    "The living room."
+   ],
+   "answer": "The dining room.",
+   "ev": [
+    3,
+    4
+   ],
+   "explain": "Màu cam hợp với **phòng ăn** (the dining room)."
+  },
+  {
+   "type": "mc",
+   "q": "Which colours should you NOT use in the living room?",
+   "options": [
+    "Red, purple, and black.",
+    "Pink, white, and blue.",
+    "Yellow, green, and pink.",
+    "Blue, orange, and white."
+   ],
+   "answer": "Red, purple, and black.",
+   "ev": 14,
+   "explain": "Không nên dùng **đỏ, tím và đen** vì chúng không giúp thư giãn."
+  },
+  {
+   "type": "mc",
+   "q": "What does yellow help you to do in the study?",
+   "options": [
+    "Think.",
+    "Sleep.",
+    "Eat more.",
+    "Talk loudly."
+   ],
+   "answer": "Think.",
+   "ev": 10,
+   "explain": "Màu vàng **giúp em suy nghĩ** (helps you to think)."
+  },
+  {
+   "type": "mc",
+   "q": "What can the colours in your home help you to do?",
+   "options": [
+    "Eat, sleep, study and relax.",
+    "Cook, clean, wash and run.",
+    "Buy new furniture.",
+    "Make new friends."
+   ],
+   "answer": "Eat, sleep, study and relax.",
+   "ev": 2,
+   "explain": "Màu sắc giúp em **ăn, ngủ, học và thư giãn** trong nhà mình."
+  }
+ ],
+ "bai-06": [
+  {
+   "type": "tf",
+   "q": "The third day of Tet is an important festival day in the village.",
+   "answer": "True",
+   "ev": [
+    1,
+    2
+   ],
+   "explain": "Đúng. Đây là một trong những ngày hội quan trọng nhất của làng."
+  },
+  {
+   "type": "tf",
+   "q": "The writer lives in a big city in the south of Viet Nam.",
+   "answer": "False",
+   "ev": 0,
+   "explain": "Sai. Người viết sống ở một ngôi làng nhỏ miền Bắc (a small village in northern Viet Nam)."
+  },
+  {
+   "type": "tf",
+   "q": "In the race, some team members cook rice on the boat.",
+   "answer": "True",
+   "ev": 5,
+   "explain": "Đúng. Vài thành viên nấu cơm trên thuyền trong khi những người khác chèo."
+  },
+  {
+   "type": "tf",
+   "q": "Children in the village never have pizzas at the party.",
+   "answer": "False",
+   "ev": 13,
+   "explain": "Sai. Đôi khi có món trẻ em thích như bún chả hoặc cả pizza (even pizzas)."
+  },
+  {
+   "type": "gap",
+   "q": "The ____ releases a duck into the middle of the river.",
+   "options": [
+    "referee",
+    "winner",
+    "drummer",
+    "cook"
+   ],
+   "answer": "referee",
+   "ev": 7,
+   "explain": "Referee = trọng tài."
+  },
+  {
+   "type": "gap",
+   "q": "The atmosphere becomes loud with the sound of ____ and cheers.",
+   "options": [
+    "drums",
+    "guitars",
+    "cars",
+    "phones"
+   ],
+   "answer": "drums",
+   "ev": 9,
+   "explain": "Không khí náo nhiệt với tiếng trống (drums) và tiếng reo hò."
+  },
+  {
+   "type": "gap",
+   "q": "Each family also ____ a home party.",
+   "options": [
+    "holds",
+    "does",
+    "plays",
+    "goes"
+   ],
+   "answer": "holds",
+   "ev": 11,
+   "explain": "Hold a party = tổ chức tiệc."
+  },
+  {
+   "type": "gap",
+   "q": "The village festival helps us ____ our traditions.",
+   "options": [
+    "maintain",
+    "forget",
+    "lose",
+    "sell"
+   ],
+   "answer": "maintain",
+   "ev": 14,
+   "explain": "Maintain = duy trì, gìn giữ."
+  },
+  {
+   "type": "mc",
+   "q": "What do people in the village do in the morning?",
+   "options": [
+    "They watch some competitions.",
+    "They travel to the city.",
+    "They stay at home and cook.",
+    "They go shopping for Tet."
+   ],
+   "answer": "They watch some competitions.",
+   "ev": 3,
+   "explain": "Buổi sáng mọi người ra bờ sông xem các cuộc thi (watch some competitions)."
+  },
+  {
+   "type": "mc",
+   "q": "What do the contestants try to catch in the river?",
+   "options": [
+    "A duck",
+    "A big fish",
+    "A boat",
+    "A ball"
+   ],
+   "answer": "A duck",
+   "ev": [
+    7,
+    8
+   ],
+   "explain": "Người chơi nhảy xuống sông bắt vịt (a duck)."
+  },
+  {
+   "type": "mc",
+   "q": "Which traditional dishes do they cook?",
+   "options": [
+    "Sticky rice and steamed chicken",
+    "Pizzas and hamburgers",
+    "Fish and chips",
+    "Noodles and salad"
+   ],
+   "answer": "Sticky rice and steamed chicken",
+   "ev": 12,
+   "explain": "Các món truyền thống là xôi và gà hấp."
+  },
+  {
+   "type": "mc",
+   "q": "Where is the village party held at noon?",
+   "options": [
+    "At the communal house",
+    "On the riverside",
+    "On a boat",
+    "At the school"
+   ],
+   "answer": "At the communal house",
+   "ev": 10,
+   "explain": "Tiệc của làng tổ chức ở đình làng (the communal house)."
+  }
+ ],
+ "bai-07": [
+  {
+   "type": "tf",
+   "q": "The girl in the photo is at Sa Dec Flower Village.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Trang nói: \"She's at Sa Dec Flower Village\" (làng hoa Sa Đéc)."
+  },
+  {
+   "type": "tf",
+   "q": "Trang's family never visits flower villages.",
+   "answer": "False",
+   "ev": [
+    6,
+    7
+   ],
+   "explain": "Sai. Gia đình Trang thường (usually) đến làng Nhật Tân."
+  },
+  {
+   "type": "tf",
+   "q": "People put the bamboo pole in the yard of the communal house.",
+   "answer": "True",
+   "ev": 14,
+   "explain": "Đúng. Người ta dựng cây nêu ở sân đình (the yard of the communal house)."
+  },
+  {
+   "type": "tf",
+   "q": "Plants and flowers are not important at Tet.",
+   "answer": "False",
+   "ev": 11,
+   "explain": "Sai. Cây và hoa là phần quan trọng (an important part) của truyền thống Tết."
+  },
+  {
+   "type": "gap",
+   "q": "Trang's family usually buys ____ trees and peach blossoms.",
+   "options": [
+    "kumquat",
+    "coconut",
+    "banana",
+    "pine"
+   ],
+   "answer": "kumquat",
+   "ev": 7,
+   "explain": "Kumquat trees = cây quất (tắc)."
+  },
+  {
+   "type": "gap",
+   "q": "People hang decorative items like small bells and ____ on the pole.",
+   "options": [
+    "lanterns",
+    "mirrors",
+    "hats",
+    "umbrellas"
+   ],
+   "answer": "lanterns",
+   "ev": 15,
+   "explain": "Lanterns = đèn lồng."
+  },
+  {
+   "type": "gap",
+   "q": "They want to chase away bad ____.",
+   "options": [
+    "luck",
+    "weather",
+    "food",
+    "homework"
+   ],
+   "answer": "luck",
+   "ev": 16,
+   "explain": "Bad luck = điều xui xẻo."
+  },
+  {
+   "type": "gap",
+   "q": "Elena is fond of ____ the flowers.",
+   "options": [
+    "admiring",
+    "admire",
+    "admired",
+    "admires"
+   ],
+   "answer": "admiring",
+   "ev": 4,
+   "explain": "Be fond of + V-ing = thích làm gì → admiring."
+  },
+  {
+   "type": "mc",
+   "q": "Who is the girl in the photo?",
+   "options": [
+    "Trang's cousin",
+    "Trang's classmate",
+    "Elena's sister",
+    "Elena's friend"
+   ],
+   "answer": "Trang's cousin",
+   "ev": 1,
+   "explain": "Đó là em họ (cousin) của Trang."
+  },
+  {
+   "type": "mc",
+   "q": "What is the \"tall tree\" in the photo?",
+   "options": [
+    "A bamboo pole",
+    "A peach tree",
+    "A kumquat tree",
+    "A Christmas tree"
+   ],
+   "answer": "A bamboo pole",
+   "ev": 13,
+   "explain": "Đó thật ra là cây nêu bằng tre (a bamboo pole)."
+  },
+  {
+   "type": "mc",
+   "q": "Why do many people visit flower villages before Tet?",
+   "options": [
+    "To take pictures with the flowers",
+    "To see the communal house",
+    "To learn how to cook",
+    "To hang small bells"
+   ],
+   "answer": "To take pictures with the flowers",
+   "ev": 3,
+   "explain": "Nhiều người đến để chụp ảnh với hoa đang nở."
+  },
+  {
+   "type": "mc",
+   "q": "Where does Trang's family usually buy peach blossoms?",
+   "options": [
+    "In Nhat Tan Village",
+    "In Sa Dec Flower Village",
+    "At the communal house",
+    "In a supermarket"
+   ],
+   "answer": "In Nhat Tan Village",
+   "ev": 7,
+   "explain": "Gia đình Trang thường mua ở làng Nhật Tân."
+  }
+ ],
+ "bai-22": [
+  {
+   "type": "tf",
+   "q": "Stilt houses are made from natural materials.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Nhà sàn làm từ **vật liệu tự nhiên** (natural materials): gỗ, tre, lá."
+  },
+  {
+   "type": "tf",
+   "q": "All stilt houses have the same size and style.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. Nhà sàn có **nhiều kích cỡ và kiểu khác nhau** (different sizes and styles)."
+  },
+  {
+   "type": "tf",
+   "q": "There is an open fire in the middle of the house.",
+   "answer": "True",
+   "ev": 7,
+   "explain": "Đúng. Bếp có **bếp lửa** (an open fire) ở giữa nhà."
+  },
+  {
+   "type": "tf",
+   "q": "Rong houses are the smallest houses in the village.",
+   "answer": "False",
+   "ev": 12,
+   "explain": "Sai. Nhà rông là ngôi nhà **lớn nhất và cao nhất** (the largest and tallest) trong làng."
+  },
+  {
+   "type": "gap",
+   "q": "Stilt houses are made from wood, ____, and leaves.",
+   "options": [
+    "bamboo",
+    "plastic",
+    "glass",
+    "metal"
+   ],
+   "answer": "bamboo",
+   "ev": 2,
+   "explain": "**Bamboo** = **tre**."
+  },
+  {
+   "type": "gap",
+   "q": "They stand on strong ____, about two or three metres above the ground.",
+   "options": [
+    "posts",
+    "boats",
+    "walls",
+    "wheels"
+   ],
+   "answer": "posts",
+   "ev": 3,
+   "explain": "**Posts** = **cột nhà**."
+  },
+  {
+   "type": "gap",
+   "q": "The stilt houses of the Thai face ____ or a forest.",
+   "options": [
+    "mountains",
+    "beaches",
+    "streets",
+    "markets"
+   ],
+   "answer": "mountains",
+   "ev": 10,
+   "explain": "Nhà sàn của người Thái hướng ra **núi** (mountains) hoặc rừng."
+  },
+  {
+   "type": "gap",
+   "q": "People climb a ____ to enter the house.",
+   "options": [
+    "staircase",
+    "tree",
+    "rope",
+    "hill"
+   ],
+   "answer": "staircase",
+   "ev": 5,
+   "explain": "**Staircase** = **cầu thang**."
+  },
+  {
+   "type": "mc",
+   "q": "What is the kitchen the place for?",
+   "options": [
+    "Family gatherings and receiving guests",
+    "Keeping wild animals",
+    "Selling food to visitors",
+    "Growing vegetables"
+   ],
+   "answer": "Family gatherings and receiving guests",
+   "ev": 8,
+   "explain": "Bếp là nơi **sum họp gia đình và tiếp khách**."
+  },
+  {
+   "type": "mc",
+   "q": "What do stilt houses show?",
+   "options": [
+    "The traditional culture of their owners",
+    "The age of the village",
+    "The price of wood",
+    "The number of guests"
+   ],
+   "answer": "The traditional culture of their owners",
+   "ev": 1,
+   "explain": "Nhà sàn thể hiện **văn hoá truyền thống của chủ nhà**."
+  },
+  {
+   "type": "mc",
+   "q": "What is a Rong house?",
+   "options": [
+    "A communal house",
+    "A small kitchen",
+    "A house for animals",
+    "A school on a hill"
+   ],
+   "answer": "A communal house",
+   "ev": 11,
+   "explain": "Nhà rông là **nhà cộng đồng** (a communal house)."
+  },
+  {
+   "type": "mc",
+   "q": "How high above the ground do stilt houses stand?",
+   "options": [
+    "About two or three metres",
+    "About seven or nine metres",
+    "Less than one metre",
+    "More than ten metres"
+   ],
+   "answer": "About two or three metres",
+   "ev": 3,
+   "explain": "Nhà sàn cao khoảng **2–3 mét** so với mặt đất."
+  }
+ ],
+ "bai-23": [
+  {
+   "type": "gap",
+   "q": "There are about 1.3 million Khmer people living in the ____ provinces of Soc Trang, Tra Vinh, and Can Tho.",
+   "options": [
+    "southern",
+    "northern",
+    "coldest",
+    "highest"
+   ],
+   "answer": "southern",
+   "ev": 0,
+   "explain": "Đây là các tỉnh **miền Nam** (southern).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "They ____ a living by farming, fishing and producing handicraft products.",
+   "options": [
+    "earn",
+    "spend",
+    "lose",
+    "pay"
+   ],
+   "answer": "earn",
+   "ev": 1,
+   "explain": "**Earn a living** = **kiếm sống**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "They earn a living by farming, fishing and producing ____ products.",
+   "options": [
+    "handicraft",
+    "plastic",
+    "electric",
+    "chemical"
+   ],
+   "answer": "handicraft",
+   "ev": 1,
+   "explain": "**Handicraft products** = **hàng thủ công**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The Khmer live ____ with other ethnic groups in the Mekong Delta.",
+   "options": [
+    "harmoniously",
+    "harmonious",
+    "harmony",
+    "harmonise"
+   ],
+   "answer": "harmoniously",
+   "ev": 2,
+   "explain": "Sau động từ **live** cần **trạng từ** → **harmoniously** (hoà thuận).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The Khmer live with other ethnic groups while keeping their ____ culture and lifestyle.",
+   "options": [
+    "unique",
+    "foreign",
+    "boring",
+    "modern"
+   ],
+   "answer": "unique",
+   "ev": 2,
+   "explain": "**Unique** = **độc đáo, riêng biệt**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The Khmer live with other ethnic groups in the Mekong ____.",
+   "options": [
+    "Delta",
+    "Island",
+    "Desert",
+    "Ocean"
+   ],
+   "answer": "Delta",
+   "ev": 2,
+   "explain": "**The Mekong Delta** = **đồng bằng sông Cửu Long**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The Khmer are ____. They have a temple in every village.",
+   "options": [
+    "Buddhists",
+    "tourists",
+    "scientists",
+    "pilots"
+   ],
+   "answer": "Buddhists",
+   "ev": 3,
+   "explain": "**Buddhists** = **người theo đạo Phật**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "There is a temple in ____ village.",
+   "options": [
+    "every",
+    "all",
+    "many",
+    "some of"
+   ],
+   "answer": "every",
+   "ev": 4,
+   "explain": "Trước danh từ số ít **village** dùng **every** (mỗi).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "The temples are the village ____ too.",
+   "options": [
+    "schools",
+    "shops",
+    "hotels",
+    "farms"
+   ],
+   "answer": "schools",
+   "ev": 6,
+   "explain": "Chùa cũng là **trường học** (schools) của làng.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Khmer boys come to live and study in a temple for several ____.",
+   "options": [
+    "years",
+    "hours",
+    "days",
+    "minutes"
+   ],
+   "answer": "years",
+   "ev": 7,
+   "explain": "Các em ở chùa **vài năm** (several years).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "Khmer boys live and study in a temple before they become ____.",
+   "options": [
+    "adults",
+    "babies",
+    "tourists",
+    "drivers"
+   ],
+   "answer": "adults",
+   "ev": 7,
+   "explain": "**Adults** = **người trưởng thành**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "There, they learn to read and ____ the Khmer language.",
+   "options": [
+    "write",
+    "sell",
+    "build",
+    "cook"
+   ],
+   "answer": "write",
+   "ev": 8,
+   "explain": "**Read and write** = **đọc và viết**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "They also learn how to ____ towards their grandparents and parents.",
+   "options": [
+    "behave",
+    "drive",
+    "shout",
+    "borrow"
+   ],
+   "answer": "behave",
+   "ev": 9,
+   "explain": "**Behave towards** = **cư xử với**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "They learn how to behave towards teachers, old ____, and others.",
+   "options": [
+    "people",
+    "houses",
+    "books",
+    "clothes"
+   ],
+   "answer": "people",
+   "ev": 9,
+   "explain": "**Old people** = **người già**.",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "They learn basic ____ of their traditional culture.",
+   "options": [
+    "knowledge",
+    "know",
+    "knowing",
+    "known"
+   ],
+   "answer": "knowledge",
+   "ev": 10,
+   "explain": "Sau tính từ **basic** cần **danh từ** → **knowledge** (kiến thức).",
+   "round": 1
+  },
+  {
+   "type": "gap",
+   "q": "They learn folk tales, ____, and dances.",
+   "options": [
+    "songs",
+    "sports",
+    "maths",
+    "films"
+   ],
+   "answer": "songs",
+   "ev": 10,
+   "explain": "Các em học truyện dân gian, **bài hát** (songs) và điệu múa.",
+   "round": 1
+  },
+  {
+   "type": "tf",
+   "q": "Many Khmer people live in Soc Trang, Tra Vinh, and Can Tho.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Có khoảng **1,3 triệu** người Khmer sống ở các tỉnh này.",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "Khmer boys stay in a temple for only a few days.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Các em ở chùa **vài năm** (several years).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "How do the Khmer earn a living?",
+   "options": [
+    "By farming, fishing and making handicrafts",
+    "By working in big factories",
+    "By teaching foreign languages",
+    "By selling cars and boats"
+   ],
+   "answer": "By farming, fishing and making handicrafts",
+   "ev": 1,
+   "explain": "Họ sống bằng **trồng trọt, đánh cá và làm hàng thủ công**.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "Where is there a temple?",
+   "options": [
+    "In every Khmer village",
+    "Only in Can Tho",
+    "In every city in Viet Nam",
+    "Only near the river"
+   ],
+   "answer": "In every Khmer village",
+   "ev": 4,
+   "explain": "**Làng nào** (every village) của người Khmer cũng có chùa.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What are Khmer temples used as?",
+   "options": [
+    "Places of worship and schools",
+    "Markets and hospitals",
+    "Hotels and theatres",
+    "Farms and shops"
+   ],
+   "answer": "Places of worship and schools",
+   "ev": [
+    5,
+    6
+   ],
+   "explain": "Chùa vừa là **nơi thực hành tôn giáo**, vừa là **trường học** của làng.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "Which of these is part of the traditional culture that Khmer boys learn?",
+   "options": [
+    "Folk tales",
+    "Computer games",
+    "Football",
+    "Photography"
+   ],
+   "answer": "Folk tales",
+   "ev": 10,
+   "explain": "Các em học **truyện dân gian** (folk tales), bài hát và điệu múa.",
+   "round": 2
+  }
+ ],
+ "bai-24": [
+  {
+   "type": "tf",
+   "q": "The longevity celebration is a new tradition in the village.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. Truyền thống này đã có **hàng thế kỷ** (for centuries)."
+  },
+  {
+   "type": "tf",
+   "q": "The elderly sit at the most honourable place.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Các cụ ngồi ở **vị trí trang trọng nhất** (the most honourable place)."
+  },
+  {
+   "type": "tf",
+   "q": "Families usually buy food from a restaurant for their elders.",
+   "answer": "False",
+   "ev": 9,
+   "explain": "Sai. Theo phong tục, **con cháu tự nấu** (cook) cho các cụ."
+  },
+  {
+   "type": "tf",
+   "q": "Each family takes photographs with their elders.",
+   "answer": "True",
+   "ev": 7,
+   "explain": "Đúng. Mỗi gia đình **chụp ảnh** (takes photographs) với các cụ."
+  },
+  {
+   "type": "gap",
+   "q": "In the morning, everyone dresses ____ and walks to the village temple.",
+   "options": [
+    "nicely",
+    "nice",
+    "nicer",
+    "niceness"
+   ],
+   "answer": "nicely",
+   "ev": 2,
+   "explain": "Sau động từ **dresses** cần **trạng từ** → **nicely**."
+  },
+  {
+   "type": "gap",
+   "q": "The village leaders ____ the elderly.",
+   "options": [
+    "congratulate",
+    "forget",
+    "punish",
+    "ignore"
+   ],
+   "answer": "congratulate",
+   "ev": 5,
+   "explain": "**Congratulate** = **chúc mừng**."
+  },
+  {
+   "type": "gap",
+   "q": "It is ____ for the family members to cook for their elders.",
+   "options": [
+    "customary",
+    "dangerous",
+    "unusual",
+    "impossible"
+   ],
+   "answer": "customary",
+   "ev": 9,
+   "explain": "**Customary** = **theo phong tục**."
+  },
+  {
+   "type": "gap",
+   "q": "It is an opportunity for them to show their ____ to the elders.",
+   "options": [
+    "respect",
+    "anger",
+    "homework",
+    "fear"
+   ],
+   "answer": "respect",
+   "ev": 12,
+   "explain": "**Show respect to** = **thể hiện sự kính trọng với**."
+  },
+  {
+   "type": "mc",
+   "q": "Where do the villagers go in the morning?",
+   "options": [
+    "To the village temple",
+    "To the market",
+    "To the river",
+    "To a restaurant"
+   ],
+   "answer": "To the village temple",
+   "ev": 2,
+   "explain": "Mọi người đi bộ đến **đền làng** (the village temple)."
+  },
+  {
+   "type": "mc",
+   "q": "What do families do at noon?",
+   "options": [
+    "They hold a home party.",
+    "They walk to the temple.",
+    "They take part in a race.",
+    "They plant flowers."
+   ],
+   "answer": "They hold a home party.",
+   "ev": 8,
+   "explain": "Buổi trưa, các gia đình **tổ chức tiệc tại nhà** (hold a home party)."
+  },
+  {
+   "type": "mc",
+   "q": "What does each elder receive from the village leaders?",
+   "options": [
+    "A \"longevity flag\" and flowers",
+    "An ao dai and a cake",
+    "A photo and a card",
+    "A box of sticky rice"
+   ],
+   "answer": "A \"longevity flag\" and flowers",
+   "ev": 6,
+   "explain": "Mỗi cụ được tặng **\"cờ thọ\" và một bó hoa**."
+  },
+  {
+   "type": "mc",
+   "q": "How long has this tradition continued in the village?",
+   "options": [
+    "For centuries",
+    "For ten years",
+    "For five days",
+    "Since last year"
+   ],
+   "answer": "For centuries",
+   "ev": 1,
+   "explain": "Truyền thống đã kéo dài **nhiều thế kỷ** (for centuries)."
+  }
+ ],
+ "bai-30": [
+  {
+   "type": "tf",
+   "q": "Lai comes from Tuyen Quang.",
+   "answer": "True",
+   "ev": 3,
+   "explain": "Đúng. Lai giới thiệu: \"I'm Lai from Tuyen Quang\"."
+  },
+  {
+   "type": "tf",
+   "q": "Lai belongs to the Kinh ethnic group.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Lai là người dân tộc Tày (the Tay ethnic group)."
+  },
+  {
+   "type": "tf",
+   "q": "Tom has visited Tuyen Quang many times.",
+   "answer": "False",
+   "ev": 24,
+   "explain": "Sai. Tom chỉ hy vọng (hope) một ngày nào đó được đến Tuyên Quang."
+  },
+  {
+   "type": "tf",
+   "q": "People in Lai’s village live close to nature.",
+   "answer": "True",
+   "ev": 17,
+   "explain": "Đúng. Lai nói: \"We live very close to nature\" (rất gần gũi thiên nhiên)."
+  },
+  {
+   "type": "gap",
+   "q": "Lai: \"Yes, we call it a “____”.\"",
+   "options": [
+    "stilt house",
+    "flat",
+    "tent",
+    "cottage"
+   ],
+   "answer": "stilt house",
+   "ev": 11,
+   "explain": "Stilt house = nhà sàn."
+  },
+  {
+   "type": "gap",
+   "q": "Life in Lai’s village is ____.",
+   "options": [
+    "peaceful",
+    "noisy",
+    "dangerous",
+    "busy"
+   ],
+   "answer": "peaceful",
+   "ev": 15,
+   "explain": "Peaceful = yên bình."
+  },
+  {
+   "type": "gap",
+   "q": "The dan tinh is a ____ instrument.",
+   "options": [
+    "musical",
+    "cooking",
+    "medical",
+    "sports"
+   ],
+   "answer": "musical",
+   "ev": 22,
+   "explain": "Musical instrument = nhạc cụ."
+  },
+  {
+   "type": "gap",
+   "q": "Lai’s house overlooks terraced ____.",
+   "options": [
+    "fields",
+    "rivers",
+    "streets",
+    "beaches"
+   ],
+   "answer": "fields",
+   "ev": 12,
+   "explain": "Terraced fields = ruộng bậc thang."
+  },
+  {
+   "type": "mc",
+   "q": "What ethnic group is Lai from?",
+   "options": [
+    "The Tay",
+    "The Kinh",
+    "The Thai",
+    "The Ede"
+   ],
+   "answer": "The Tay",
+   "ev": 7,
+   "explain": "Lai là người dân tộc Tày."
+  },
+  {
+   "type": "mc",
+   "q": "What kind of sticky rice do the Tay have?",
+   "options": [
+    "Five-colour sticky rice",
+    "Black sticky rice",
+    "Sticky rice with mango",
+    "Sticky rice with corn"
+   ],
+   "answer": "Five-colour sticky rice",
+   "ev": 22,
+   "explain": "Người Tày có xôi ngũ sắc (five-colour sticky rice)."
+  },
+  {
+   "type": "mc",
+   "q": "What does Tom hope to do one day?",
+   "options": [
+    "Visit Tuyen Quang",
+    "Build a stilt house",
+    "Play the dan tinh",
+    "Live in the mountains"
+   ],
+   "answer": "Visit Tuyen Quang",
+   "ev": 24,
+   "explain": "Tom hy vọng được đến thăm Tuyên Quang."
+  },
+  {
+   "type": "mc",
+   "q": "How does Lai feel about living close to nature?",
+   "options": [
+    "He loves it.",
+    "He is bored with it.",
+    "He is afraid of it.",
+    "He wants to change it."
+   ],
+   "answer": "He loves it.",
+   "ev": 18,
+   "explain": "Lai nói: \"I love it\" (Mình rất thích)."
+  }
+ ],
+ "bai-33": [
+  {
+   "type": "tf",
+   "q": "People make pancakes on Shrove Tuesday.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. **Shrove Tuesday** chính là Pancake Day, ngày mọi người **làm bánh kếp**."
+  },
+  {
+   "type": "tf",
+   "q": "British people start preparing for Christmas on 25th December.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Mọi người chuẩn bị **từ rất lâu trước đó** (long before the event)."
+  },
+  {
+   "type": "tf",
+   "q": "Families have reunions at Christmas.",
+   "answer": "True",
+   "ev": 10,
+   "explain": "Đúng. Dịp Giáng sinh, mọi người **sum họp gia đình** (have family reunions)."
+  },
+  {
+   "type": "tf",
+   "q": "The last person to reach the finish line wins the pancake race.",
+   "answer": "False",
+   "ev": 6,
+   "explain": "Sai. Người **đầu tiên** (the first person) về đích cùng chiếc bánh là người thắng."
+  },
+  {
+   "type": "gap",
+   "q": "Christmas is on ____.",
+   "options": "OPT4",
+   "answer": "25th December",
+   "ev": 7,
+   "explain": "Giáng sinh vào ngày **25 tháng 12**."
+  },
+  {
+   "type": "gap",
+   "q": "At midnight, people can hear ____ ringing in the New Year.",
+   "options": "OPT4",
+   "answer": "Big Ben",
+   "ev": 12,
+   "explain": "Tiếng chuông **Big Ben** vang lên báo năm mới."
+  },
+  {
+   "type": "gap",
+   "q": "Runners carry a ____ with a pancake in it.",
+   "options": [
+    "pan",
+    "bag",
+    "box",
+    "cup"
+   ],
+   "answer": "pan",
+   "ev": 4,
+   "explain": "**Pan** = **chảo**."
+  },
+  {
+   "type": "gap",
+   "q": "People decorate the trees and place ____ under them.",
+   "options": [
+    "gifts",
+    "shoes",
+    "pancakes",
+    "pans"
+   ],
+   "answer": "gifts",
+   "ev": 9,
+   "explain": "**Gifts** = **quà**."
+  },
+  {
+   "type": "mc",
+   "q": "Where do crowds gather on New Year's Eve?",
+   "options": [
+    "At Trafalgar Square or Piccadilly Circus.",
+    "At a village temple.",
+    "At the finish line of a race.",
+    "On the beach."
+   ],
+   "answer": "At Trafalgar Square or Piccadilly Circus.",
+   "ev": 11,
+   "explain": "Đám đông tụ tập ở **quảng trường Trafalgar hoặc Piccadilly Circus**."
+  },
+  {
+   "type": "mc",
+   "q": "What do people often imagine when they think of the British?",
+   "options": [
+    "Drinking tea and eating fish and chips.",
+    "Flying kites and swimming.",
+    "Eating noodles and spring rolls.",
+    "Playing drums in the street."
+   ],
+   "answer": "Drinking tea and eating fish and chips.",
+   "ev": 0,
+   "explain": "Người ta thường nghĩ đến **uống trà và ăn cá chiên khoai tây**."
+  },
+  {
+   "type": "mc",
+   "q": "Who wins the pancake race?",
+   "options": [
+    "The first person to finish with their pancake.",
+    "The person with the biggest pancake.",
+    "The person who eats the most pancakes.",
+    "The runner with the nicest apron."
+   ],
+   "answer": "The first person to finish with their pancake.",
+   "ev": 6,
+   "explain": "Người thắng là **người đầu tiên về đích cùng chiếc bánh**."
+  },
+  {
+   "type": "mc",
+   "q": "What do people do at Christmas?",
+   "options": [
+    "Wear their best clothes and cook traditional foods.",
+    "Hold a pancake race in the street.",
+    "Watch fireworks over the London Eye.",
+    "Wear a traditional apron and scarf."
+   ],
+   "answer": "Wear their best clothes and cook traditional foods.",
+   "ev": 10,
+   "explain": "Mọi người **nấu món truyền thống, mặc quần áo đẹp nhất** và sum họp."
+  }
+ ],
+ "bai-34": [
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "A lovely ____ from France is the “coup de mariage”, a cup with two handles.",
+   "options": [
+    "custom",
+    "costume",
+    "customer",
+    "cost"
+   ],
+   "answer": "custom",
+   "ev": 0,
+   "explain": "**Custom** = **phong tục**. (costume: trang phục · customer: khách hàng · cost: chi phí)"
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "A lovely custom from France is the “coup de mariage”, a cup ____ two handles.",
+   "options": [
+    "with",
+    "of",
+    "at",
+    "by"
+   ],
+   "answer": "with",
+   "ev": 0,
+   "explain": "**A cup with two handles** = chiếc cốc **có** hai quai."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "The cup ____ to be used from one generation to another.",
+   "options": [
+    "was kept",
+    "kept",
+    "keeps",
+    "is keeping"
+   ],
+   "answer": "was kept",
+   "ev": 1,
+   "explain": "Chiếc cốc **được giữ lại** → **câu bị động quá khứ**: was/were + V3 → **was kept**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "____ from the same cup shows “togetherness”.",
+   "options": [
+    "Drinking",
+    "Drink",
+    "Drank",
+    "Drunk"
+   ],
+   "answer": "Drinking",
+   "ev": 2,
+   "explain": "Động từ làm **chủ ngữ** thì dùng **V-ing** → **Drinking**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "Drinking from the same cup ____ “togetherness”.",
+   "options": [
+    "shows",
+    "show",
+    "showing",
+    "shown"
+   ],
+   "answer": "shows",
+   "ev": 2,
+   "explain": "Chủ ngữ là **V-ing** (số ít) → động từ thêm **-s**: **shows**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "Today, the same custom is still ____ at many weddings.",
+   "options": [
+    "popular",
+    "popularity",
+    "popularly",
+    "popularise"
+   ],
+   "answer": "popular",
+   "ev": 3,
+   "explain": "Sau **is still** cần **tính từ** → **popular** (phổ biến)."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "At a wedding in Germany, the bride and ____ hold candles with flowers and ribbons.",
+   "options": [
+    "groom",
+    "guest",
+    "waiter",
+    "driver"
+   ],
+   "answer": "groom",
+   "ev": 5,
+   "explain": "**Bride and groom** = **cô dâu và chú rể**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "This beautiful old tradition could ____ in a wedding today.",
+   "options": [
+    "be included",
+    "include",
+    "including",
+    "included"
+   ],
+   "answer": "be included",
+   "ev": 6,
+   "explain": "Bị động với động từ khuyết thiếu: **could + be + V3** → **be included**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "The couple can use their candles to light a big candle ____ the end of the ceremony.",
+   "options": [
+    "at",
+    "on",
+    "with",
+    "of"
+   ],
+   "answer": "at",
+   "ev": 7,
+   "explain": "Cụm **at the end of** = **vào cuối**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "Flowers have always ____ a very important part in Indian weddings.",
+   "options": [
+    "played",
+    "done",
+    "made",
+    "given"
+   ],
+   "answer": "played",
+   "ev": 9,
+   "explain": "**Play an important part in** = **đóng vai trò quan trọng trong**."
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "A ____ tradition is that the brother of the groom throws flowers over the heads of the couple at the end of the ceremony.",
+   "options": [
+    "lasting",
+    "last",
+    "lastly",
+    "lasted"
+   ],
+   "answer": "lasting",
+   "ev": 10,
+   "explain": "**A lasting tradition** = **truyền thống lâu đời**. (last: cuối cùng · lastly: sau cùng)"
+  },
+  {
+   "round": 1,
+   "type": "cloze",
+   "q": "A lasting tradition is that the brother of the groom ____ flowers over the heads of the couple at the end of the ceremony.",
+   "options": [
+    "throws",
+    "throw",
+    "throwing",
+    "to throw"
+   ],
+   "answer": "throws",
+   "ev": 10,
+   "explain": "Chủ ngữ **the brother** số ít, thì hiện tại đơn → **throws**."
+  },
+  {
+   "type": "tf",
+   "q": "At a German wedding, the bride and groom hold candles with flowers and ribbons.",
+   "answer": "True",
+   "ev": 5,
+   "explain": "Đúng. Cô dâu và chú rể **cầm nến kết hoa và ruy băng**.",
+   "round": 2
+  },
+  {
+   "type": "tf",
+   "q": "Flowers are not important in Indian weddings.",
+   "answer": "False",
+   "ev": 9,
+   "explain": "Sai. Hoa luôn đóng vai trò **rất quan trọng** (a very important part).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What does the “coup de mariage” look like?",
+   "options": [
+    "It is a cup with two handles.",
+    "It is a big candle.",
+    "It is a bunch of flowers.",
+    "It is a ribbon with two colours."
+   ],
+   "answer": "It is a cup with two handles.",
+   "ev": 0,
+   "explain": "“Coup de mariage” là **chiếc cốc có hai quai** (two handles).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What does drinking from the same cup show?",
+   "options": [
+    "Togetherness.",
+    "Good luck.",
+    "Wealth.",
+    "Respect for old people."
+   ],
+   "answer": "Togetherness.",
+   "ev": 2,
+   "explain": "Uống chung một cốc thể hiện **sự gắn kết** (togetherness).",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What happens at the end of an Indian wedding ceremony?",
+   "options": [
+    "Flowers are thrown over the couple.",
+    "The couple drink from the same cup.",
+    "The guests light a big candle.",
+    "The bride gives away her cup."
+   ],
+   "answer": "Flowers are thrown over the couple.",
+   "ev": 10,
+   "explain": "Cuối buổi lễ, em/anh chú rể **tung hoa lên đầu cặp đôi**.",
+   "round": 2
+  },
+  {
+   "type": "mc",
+   "q": "What does the two-handled cup add to modern weddings?",
+   "options": [
+    "A special touch.",
+    "A new song.",
+    "More guests.",
+    "A longer ceremony."
+   ],
+   "answer": "A special touch.",
+   "ev": 3,
+   "explain": "Chiếc cốc tạo thêm **nét đặc biệt** (a special touch) cho đám cưới hiện đại.",
+   "round": 2
+  }
+ ],
+ "bai-37": [
+  {
+   "type": "tf",
+   "q": "Wearing something old helps the bride remember her family and the past.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Cô dâu mang vật cũ để **nhớ về gia đình và quá khứ**."
+  },
+  {
+   "type": "tf",
+   "q": "“Something new” is always the wedding dress.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. Có thể là váy cưới, nhưng **thường là đôi giày mới** (a pair of new shoes)."
+  },
+  {
+   "type": "tf",
+   "q": "A friend’s scarf can be “something borrowed”.",
+   "answer": "True",
+   "ev": 6,
+   "explain": "Đúng. **Khăn hoặc nhẫn của bạn** (a friend’s scarf or ring) là đồ mượn."
+  },
+  {
+   "type": "tf",
+   "q": "Very few brides in America follow this old saying.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. **Hầu hết** (most) cô dâu ở Mỹ làm theo câu nói này."
+  },
+  {
+   "type": "gap",
+   "q": "A friend’s ring can be something ____.",
+   "options": "OPT4",
+   "answer": "borrowed",
+   "ev": 6,
+   "explain": "**Something borrowed** = **vật đi mượn**."
+  },
+  {
+   "type": "gap",
+   "q": "Something blue is a sign of ____ between the couple.",
+   "options": "OPT4",
+   "answer": "trust",
+   "ev": 7,
+   "explain": "**Trust** = **sự tin tưởng**."
+  },
+  {
+   "type": "gap",
+   "q": "Something new brings good ____ and hope for a happy future.",
+   "options": [
+    "luck",
+    "food",
+    "news",
+    "weather"
+   ],
+   "answer": "luck",
+   "ev": 4,
+   "explain": "**Good luck** = **may mắn**."
+  },
+  {
+   "type": "gap",
+   "q": "Today, some brides paint their ____ light blue.",
+   "options": [
+    "nails",
+    "shoes",
+    "rings",
+    "walls"
+   ],
+   "answer": "nails",
+   "ev": 8,
+   "explain": "**Nails** = **móng tay**."
+  },
+  {
+   "type": "mc",
+   "q": "Where does this old saying come from?",
+   "options": [
+    "England.",
+    "America.",
+    "France.",
+    "India."
+   ],
+   "answer": "England.",
+   "ev": 1,
+   "explain": "Câu nói cổ này đến từ **nước Anh** (from England)."
+  },
+  {
+   "type": "mc",
+   "q": "What is “something new” often?",
+   "options": [
+    "A pair of new shoes.",
+    "A new house.",
+    "A new car.",
+    "A new ring."
+   ],
+   "answer": "A pair of new shoes.",
+   "ev": 5,
+   "explain": "Thường là **một đôi giày mới** (a pair of new shoes)."
+  },
+  {
+   "type": "mc",
+   "q": "Which of these can a bride wear as “something old”?",
+   "options": [
+    "Her mother’s wedding dress.",
+    "A friend’s scarf.",
+    "A pair of new shoes.",
+    "Light blue nails."
+   ],
+   "answer": "Her mother’s wedding dress.",
+   "ev": 3,
+   "explain": "Cô dâu có thể mặc **váy cưới của mẹ** (her mother’s wedding dress)."
+  },
+  {
+   "type": "mc",
+   "q": "What does “something borrowed” show?",
+   "options": [
+    "The bride’s friends and family want to help her.",
+    "The bride has no money for a wedding.",
+    "The couple trust each other.",
+    "The bride misses the past."
+   ],
+   "answer": "The bride’s friends and family want to help her.",
+   "ev": 6,
+   "explain": "Nó cho thấy cô dâu có **bạn bè và người thân muốn giúp đỡ**."
+  }
  ]
 }

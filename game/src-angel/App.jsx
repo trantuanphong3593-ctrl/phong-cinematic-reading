@@ -17,6 +17,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -221,7 +222,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -258,7 +259,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -794,8 +795,34 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'mc', q: 'Where is Angel Falls?', options: ['In the jungles of Venezuela', 'In the mountains of Viet Nam', 'In a city in the USA', 'On an island in Japan'], answer: 'In the jungles of Venezuela', ev: 1,
     explain: 'Thác nằm trong những **khu rừng rậm hoang vắng** (lonely jungles) của **Venezuela**.' },
   { type: 'mc', q: 'What did the local people call the falls?', options: ['The Churún Merú', 'Angel Falls', 'The Silver Thread', 'Jimmie Angel'], answer: 'The Churún Merú', ev: 10,
-    explain: 'Thác mang tên phi công **Jimmie Angel**, nhưng người dân địa phương gọi nó là **Churún Merú**.' }
+    explain: 'Thác mang tên phi công **Jimmie Angel**, nhưng người dân địa phương gọi nó là **Churún Merú**.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 6 câu trên là đề gốc, phải đứng đầu ---
+  { type: 'tf', q: "Jimmie Angel was a pilot.", answer: "True", ev: 9,
+    explain: "Đúng. Jimmie Angel là **phi công** (a pilot)." },
+  { type: 'tf', q: "The waterfall looks like a golden river.", answer: "False", ev: 4,
+    explain: "Sai. Thác trông như **một sợi chỉ bạc** (a silver thread) treo từ trên mây." },
+  { type: 'tf', q: "Visitors can see the spectacular scenery of the Falls.", answer: "True", ev: 5,
+    explain: "Đúng. Du khách ngắm được **phong cảnh hùng vĩ** (spectacular scenery)." },
+  { type: 'tf', q: "The best way to get to the Falls is by bus.", answer: "False", ev: 2,
+    explain: "Sai. Cách tốt nhất là đi **bằng máy bay** (by air)." },
+  { type: 'gap', q: "Angel Falls is the ____ waterfall in the world.", options: ["highest", "higher", "high", "height"], answer: "highest", ev: 0,
+    explain: "Có **the** và **in the world** nên dùng **so sánh nhất**: the **highest**." },
+  { type: 'gap', q: "It looks like a silver ____ hanging from the clouds.", options: ["thread", "coin", "ring", "spoon"], answer: "thread", ev: 4,
+    explain: "**A silver thread** = **sợi chỉ bạc**." },
+  { type: 'gap', q: "Jimmie Angel discovered the falls in ____.", options: ["1937", "1973", "1837", "2012"], answer: "1937", ev: 9,
+    explain: "Ông phát hiện ra thác vào năm **1937**." },
+  { type: 'gap', q: "The water drops straight ____ the cliff.", options: ["down", "up", "under", "behind"], answer: "down", ev: 6,
+    explain: "**Drop down** = **đổ xuống**." },
+  { type: 'mc', q: "What was Jimmie Angel's job?", options: ["A pilot.", "A doctor.", "A sailor.", "A farmer."], answer: "A pilot.", ev: 9,
+    explain: "Ông là **phi công** (a pilot)." },
+  { type: 'mc', q: "How much higher is Angel Falls than any other falls?", options: ["Over 1,000 feet.", "About 100 feet.", "Over 5,000 feet.", "About 10 feet."], answer: "Over 1,000 feet.", ev: 3,
+    explain: "Thác cao hơn mọi thác khác **hơn 1.000 feet**." },
+  { type: 'mc', q: "What does the fine spray do in the sun?", options: ["It sparkles.", "It turns black.", "It becomes ice.", "It makes a loud noise."], answer: "It sparkles.", ev: 7,
+    explain: "Bụi nước **lấp lánh** (sparkles) dưới nắng." },
+  { type: 'mc', q: "Why is the waterfall called Angel Falls?", options: ["It was named after Jimmie Angel.", "It looks like an angel.", "An angel lives there.", "It is near a church."], answer: "It was named after Jimmie Angel.", ev: 8,
+    explain: "Thác được **đặt theo tên** (named after) Jimmie Angel." }
 ];
+const PER = 6;   // số câu mỗi lần chơi
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
 function Bold({ text }) {
   return String(text).split(/(\*\*[^*]+\*\*)/).map((p, i) => p.startsWith('**')
@@ -822,7 +849,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -857,8 +884,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -875,13 +904,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -906,6 +936,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -915,6 +946,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -990,9 +1022,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã thám hiểm trọn thác Angel.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã thám hiểm trọn thác Angel.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

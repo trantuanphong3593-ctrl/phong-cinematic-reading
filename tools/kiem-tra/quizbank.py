@@ -7,6 +7,9 @@ QZ=json.load(open(f'lessons/{LES}/quiz.json')); BANK=QZ['questions']; L13=LES in
 if LES=='bai-01':
     k=[q for q in json.load(open('lessons/bai-01/lesson.json'))['questions'] if 'best title' in q['q']][0]; BANK.append({'type':'mc','q':k['q'],'answer':k['options'][k['answer']]})
 N=len(BANK)//3; K=json.load(open('lessons/index.json')); K=K if isinstance(K,list) else K['lessons']; K=next(x['grade'] for x in K if x['id']==LES); LA,LB=('9/5','9/12') if K==9 else ('7/1','7/3')
+KH=K in(6,8)   # khối 6, 8 chỉ có "lớp khác": gửi họ tên thay cho STT
+W1=json.dumps({'lop':str(K),'ten':'Em Thử Một','khac':True} if KH else {'lop':LA,'stt':'60','ten':'Em Thử'}); W2=json.dumps({'lop':str(K),'ten':'Em Thử Hai','khac':True} if KH else {'lop':LA,'stt':'59','ten':'Em Hai'})
+K1,K3=(f'{K}|em thử một',f'{K}|trần văn ba') if KH else (LA+'|60',LB+'|12')
 DIEM=lambda k:round(k/N*10,2); FA=DIEM(N-2)
 chuan=lambda x:re.sub(r'\W+','',re.sub(r'^[ABCD]\.\s*','',x.strip()).replace('_',''))
 def tim(pg):
@@ -37,15 +40,15 @@ with sync_playwright() as p:
             else: r.fulfill(json={'ok':True,'progress':{}})
         c.route('**/script.google.com/**',sv); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.goto('http://localhost:8765/site.json')
-        pg.evaluate('()=>{localStorage.clear();localStorage.setItem("rq-who",JSON.stringify({lop:"%s",stt:"60",ten:"Em Thử"}))}' % LA)
+        pg.evaluate('w=>{localStorage.clear();localStorage.setItem("rq-who",w)}',W1)
         pg.goto(U); pg.reload(); pg.wait_for_selector('h3[lang=en]')
         T0=time.time(); a=tra(pg,2); line=pg.inner_text('[data-lan]'); T(tag+' lần 1: báo lần làm đầu tiên','đầu tiên' in line,line); T(tag+f' đúng {N-2}/{N}',f'{N-2}/{N}' in pg.inner_text('dl'))
         pg.screenshot(path=f'{OUT}/qb1-{tag}.png',full_page=True)
         pg.click('text=CHƠI LẠI THỬ THÁCH'); pg.wait_for_selector('h3[lang=en]'); d=tra(pg); line=pg.inner_text('[data-lan]')
-        T(tag+' lần 2: nhớ điểm lần đầu','thứ 2' in line and f'{FA:g}/10' in line,line); rec=dat(pg)[LA+'|60']; T(tag+' tổng thời gian khớp đồng hồ',abs(list(rec.values())[0]['sec']-(time.time()-T0))<4,(round(list(rec.values())[0]['sec'],1),round(time.time()-T0,1))); T(tag+' 2 lần đầu không lặp câu',not {q for q,_ in a}&{q for q,_ in d})
+        T(tag+' lần 2: nhớ điểm lần đầu','thứ 2' in line and f'{FA:g}/10' in line,line); rec=dat(pg)[K1]; T(tag+' tổng thời gian khớp đồng hồ',abs(list(rec.values())[0]['sec']-(time.time()-T0))<4,(round(list(rec.values())[0]['sec'],1),round(time.time()-T0,1))); T(tag+' 2 lần đầu không lặp câu',not {q for q,_ in a}&{q for q,_ in d})
         pg.screenshot(path=f'{OUT}/qb2-{tag}.png',full_page=True)
         pg.click('[data-me] >> text=GỬI ĐIỂM'); pg.wait_for_selector('text=Đã nộp điểm'); s=posts[-1]
-        T(tag+' gửi: 10 điểm + tries 2 + lần đầu',s['score']==10 and s['tries']==2 and s['firstScore']==FA and s['lessonId']==LES and s['studentNo']==60 and s['totalSeconds']>=s['seconds'],{k:s[k] for k in s if k!='submissionId'})
+        T(tag+' gửi: 10 điểm + tries 2 + lần đầu',s['score']==10 and s['tries']==2 and s['firstScore']==FA and s['lessonId']==LES and (s.get('studentName')=='Em Thử Một' if KH else s['studentNo']==60) and s['totalSeconds']>=s['seconds'],{k:s[k] for k in s if k!='submissionId'})
         # trả lời 1 câu rồi tải lại trang = vẫn tính 1 lần
         pg.click('text=CHƠI LẠI THỬ THÁCH'); pg.wait_for_selector('h3[lang=en]'); pg.locator('[role=group][aria-label="Các lựa chọn"] button').first.click(); time.sleep(.2); pg.reload(); pg.wait_for_selector('h3[lang=en]')
         tra(pg); T(tag+' thoát giữa chừng vẫn đếm','thứ 4' in pg.inner_text('[data-lan]'),pg.inner_text('[data-lan]'))
@@ -56,11 +59,11 @@ with sync_playwright() as p:
             if chuan(x.inner_text())==chuan(key['answer']): x.click(); break
         pg.click('[role=status] button'); pg.wait_for_selector('[data-perfect]'); T(tag+' phục thù xong: vẫn lần 5, điểm giữ nguyên','thứ 5' in pg.inner_text('[data-lan]') and f'{N-1}/{N}' in pg.inner_text('dl'))
         # em khác cùng máy: đếm riêng
-        pg.evaluate('()=>localStorage.setItem("rq-who",JSON.stringify({lop:"%s",stt:"59",ten:"Em Hai"}))' % LA); pg.reload(); pg.wait_for_selector('h3[lang=en]'); tra(pg); T(tag+' em khác cùng máy: lần đầu tiên','đầu tiên' in pg.inner_text('[data-lan]'))
+        pg.evaluate('w=>localStorage.setItem("rq-who",w)',W2); pg.reload(); pg.wait_for_selector('h3[lang=en]'); tra(pg); T(tag+' em khác cùng máy: lần đầu tiên','đầu tiên' in pg.inner_text('[data-lan]'))
         # khách làm 2 lần rồi mới nhập STT
         pg.evaluate('()=>localStorage.removeItem("rq-who")'); pg.reload(); pg.wait_for_selector('h3[lang=en]'); tra(pg,2); pg.click('text=CHƠI LẠI THỬ THÁCH'); pg.wait_for_selector('h3[lang=en]'); tra(pg)
-        pg.click('[data-send] >> button:text-is("%s")' % LB); pg.fill('[data-send] input','12'); pg.click('[data-send] >> text=GỬI ĐIỂM >> nth=-1'); pg.wait_for_selector('text=Đã nộp điểm'); s=posts[-1]
-        T(tag+' khách nhập STT lúc gửi: 2 lần, lần đầu đúng',s['tries']==2 and s['firstScore']==FA and s['classCode']==LB,s.get('firstScore')); k=dat(pg); T(tag+' phần của khách đã chuyển cho em đó',all(v['n']==0 for v in k['khach'].values()) and all(v['n']==2 for v in k[LB+'|12'].values()))
+        pg.click('[data-send] >> button:text-is("%s")' % (f'Lớp {K} khác' if KH else LB)); pg.fill('[data-send] input','Trần Văn Ba' if KH else '12'); pg.click('[data-send] >> text=GỬI ĐIỂM >> nth=-1'); pg.wait_for_selector('text=Đã nộp điểm'); s=posts[-1]
+        T(tag+' khách nhập STT lúc gửi: 2 lần, lần đầu đúng',s['tries']==2 and s['firstScore']==FA and s['classCode']==(str(K) if KH else LB),s.get('firstScore')); k=dat(pg); T(tag+' phần của khách đã chuyển cho em đó',all(v['n']==0 for v in k['khach'].values()) and all(v['n']==2 for v in k[K3].values()))
         T(tag+' trang không bị tràn ngang',pg.evaluate('()=>document.documentElement.scrollWidth<=innerWidth+1')); T(tag+' không lỗi JS',not errs,errs[:2]); c.close()
     b.close()
 print(f'{n-len(bad)}/{n}',bad); sys.exit(bool(bad))

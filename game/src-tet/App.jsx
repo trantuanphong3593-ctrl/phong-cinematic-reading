@@ -15,6 +15,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -207,7 +208,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -244,7 +245,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -986,8 +987,34 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'mc', q: 'What do Vietnamese people use plants and flowers for at Tet?', options: ['For decorations and offerings', 'For selling to tourists', 'For cooking traditional food', 'For taking pictures only'], answer: 'For decorations and offerings', ev: 10,
     explain: 'Người Việt dùng cây và hoa để trang trí (decorations) và cúng lễ (offerings).' },
   { type: 'mc', q: 'Why do people hang small bells and lanterns on the bamboo pole?', options: ['To chase away bad luck and pray for a lucky new year', 'To light up the yard at night', 'To welcome tourists to the village', 'To decorate the flower village'], answer: 'To chase away bad luck and pray for a lucky new year', ev: 16,
-    explain: 'Họ treo chuông nhỏ và đèn lồng để xua đuổi vận xui và cầu một năm mới may mắn.' }
+    explain: 'Họ treo chuông nhỏ và đèn lồng để xua đuổi vận xui và cầu một năm mới may mắn.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 6 câu trên là đề gốc, phải đứng đầu ---
+  { type: 'tf', q: "The girl in the photo is at Sa Dec Flower Village.", answer: "True", ev: 2,
+    explain: "Đúng. Trang nói: \"She's at Sa Dec Flower Village\" (làng hoa Sa Đéc)." },
+  { type: 'tf', q: "Trang's family never visits flower villages.", answer: "False", ev: [6, 7],
+    explain: "Sai. Gia đình Trang thường (usually) đến làng Nhật Tân." },
+  { type: 'tf', q: "People put the bamboo pole in the yard of the communal house.", answer: "True", ev: 14,
+    explain: "Đúng. Người ta dựng cây nêu ở sân đình (the yard of the communal house)." },
+  { type: 'tf', q: "Plants and flowers are not important at Tet.", answer: "False", ev: 11,
+    explain: "Sai. Cây và hoa là phần quan trọng (an important part) của truyền thống Tết." },
+  { type: 'gap', q: "Trang's family usually buys ____ trees and peach blossoms.", options: ["kumquat", "coconut", "banana", "pine"], answer: "kumquat", ev: 7,
+    explain: "Kumquat trees = cây quất (tắc)." },
+  { type: 'gap', q: "People hang decorative items like small bells and ____ on the pole.", options: ["lanterns", "mirrors", "hats", "umbrellas"], answer: "lanterns", ev: 15,
+    explain: "Lanterns = đèn lồng." },
+  { type: 'gap', q: "They want to chase away bad ____.", options: ["luck", "weather", "food", "homework"], answer: "luck", ev: 16,
+    explain: "Bad luck = điều xui xẻo." },
+  { type: 'gap', q: "Elena is fond of ____ the flowers.", options: ["admiring", "admire", "admired", "admires"], answer: "admiring", ev: 4,
+    explain: "Be fond of + V-ing = thích làm gì → admiring." },
+  { type: 'mc', q: "Who is the girl in the photo?", options: ["Trang's cousin", "Trang's classmate", "Elena's sister", "Elena's friend"], answer: "Trang's cousin", ev: 1,
+    explain: "Đó là em họ (cousin) của Trang." },
+  { type: 'mc', q: "What is the \"tall tree\" in the photo?", options: ["A bamboo pole", "A peach tree", "A kumquat tree", "A Christmas tree"], answer: "A bamboo pole", ev: 13,
+    explain: "Đó thật ra là cây nêu bằng tre (a bamboo pole)." },
+  { type: 'mc', q: "Why do many people visit flower villages before Tet?", options: ["To take pictures with the flowers", "To see the communal house", "To learn how to cook", "To hang small bells"], answer: "To take pictures with the flowers", ev: 3,
+    explain: "Nhiều người đến để chụp ảnh với hoa đang nở." },
+  { type: 'mc', q: "Where does Trang's family usually buy peach blossoms?", options: ["In Nhat Tan Village", "In Sa Dec Flower Village", "At the communal house", "In a supermarket"], answer: "In Nhat Tan Village", ev: 7,
+    explain: "Gia đình Trang thường mua ở làng Nhật Tân." }
 ];
+const PER = 6;   // số câu mỗi lần chơi
 
 function Words({ text, onWord }) {
   return text.split(VOCAB_RE).map((p, j) => VOCAB[p]
@@ -1053,8 +1080,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: document.title.split(' - ')[0], sentences: (typeof PRACTICE_TEXTS !== 'undefined' ? ['', ...PRACTICE_TEXTS] : ['']), questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: document.title.split(' - ')[0], sentences: (typeof PRACTICE_TEXTS !== 'undefined' ? ['', ...PRACTICE_TEXTS] : ['']), questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -1071,13 +1100,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -1102,6 +1132,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: 6 }, stars: right >= 6 ? 3 : right >= 4 ? 2 : right >= 2 ? 1 : 0 });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1111,6 +1142,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1147,7 +1179,7 @@ function Lesson({ onIntro }) {
             <span className="text-white">ĐIỂM <b className="text-yellow-300">{score}</b></span>
             <span className={combo > 1 ? 'text-orange-300' : 'text-slate-400'}>COMBO x{combo}</span>
             {Juice.fever() && <span className='text-orange-400 animate-pulse' data-fever>🔥 FEVER x2</span>}
-            <span className="text-slate-400 ml-auto">{rm && !rm.done ? <span className="text-orange-300" data-rm-left={rm.queue.length}>🔥 PHỤC THÙ · còn {rm.queue.length} câu</span> : <>Câu {Math.min(idx + 1, QUESTIONS.length)}/{QUESTIONS.length}</>}</span>
+            <span className="text-slate-400 ml-auto">{rm && !rm.done ? <span className="text-orange-300" data-rm-left={rm.queue.length}>🔥 PHỤC THÙ · còn {rm.queue.length} câu</span> : <>Câu {Math.min(idx + 1, QS.length)}/{QS.length}</>}</span>
           </div>
         </header>
         {!over || (rm && !rm.done) ? (
@@ -1183,12 +1215,13 @@ function Lesson({ onIntro }) {
             <p className="text-5xl mt-2 tracking-widest" aria-label={stars + ' sao'}>{[0, 1, 2].map(i => <span key={i} className={i < stars ? 'text-yellow-300' : 'text-slate-600'}>★</span>)}</p>
             <dl className="grid grid-cols-3 gap-2 mt-4 font-pixel text-xl">
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Điểm</dt><dd className="text-3xl text-white">{score}</dd></div>
-              <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{QUESTIONS.length}</dd></div>
+              <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{QS.length}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === QUESTIONS.length ? 'Xuất sắc! Em đã khám phá trọn phong tục Tết.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt 6/6.' : 'Đừng lo! Đọc lại hội thoại, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === QS.length ? 'Xuất sắc! Em đã khám phá trọn phong tục Tết.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả hội thoại thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / 6 * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

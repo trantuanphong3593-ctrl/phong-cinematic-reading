@@ -17,6 +17,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -244,7 +245,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -281,7 +282,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -884,8 +885,54 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: 'At what age do Khmer boys come to live and study in a temple?', options: ['At the age of 12', 'At the age of 6', 'At the age of 18', 'At the age of 20'], answer: 'At the age of 12', ev: 7,
     explain: 'Các cậu bé Khmer vào chùa sống và học từ **12 tuổi**, trong vài năm trước khi trưởng thành.' },
   { round: 2, type: 'mc', q: 'What do Khmer boys learn in the temple?', options: ['Buddhism, the Khmer language and their traditional culture', 'Farming, fishing and handicrafts', 'Maths, science and English', 'How to drive and swim'], answer: 'Buddhism, the Khmer language and their traditional culture', ev: 8,
-    explain: 'Ở chùa, các em học **đạo Phật**, **chữ Khmer**, cách **cư xử** và **văn hóa truyền thống** (truyện dân gian, bài hát, điệu múa).' }
+    explain: 'Ở chùa, các em học **đạo Phật**, **chữ Khmer**, cách **cư xử** và **văn hóa truyền thống** (truyện dân gian, bài hát, điệu múa).' },
+  // --- Câu thêm 12/2026 (Claude soạn); 11 câu trên là đề gốc, phải đứng đầu ---
+  { round: 1, type: 'gap', q: "There are about 1.3 million Khmer people living in the ____ provinces of Soc Trang, Tra Vinh, and Can Tho.", options: ["southern", "northern", "coldest", "highest"], answer: "southern", ev: 0,
+    explain: "Đây là các tỉnh **miền Nam** (southern)." },
+  { round: 1, type: 'gap', q: "They ____ a living by farming, fishing and producing handicraft products.", options: ["earn", "spend", "lose", "pay"], answer: "earn", ev: 1,
+    explain: "**Earn a living** = **kiếm sống**." },
+  { round: 1, type: 'gap', q: "They earn a living by farming, fishing and producing ____ products.", options: ["handicraft", "plastic", "electric", "chemical"], answer: "handicraft", ev: 1,
+    explain: "**Handicraft products** = **hàng thủ công**." },
+  { round: 1, type: 'gap', q: "The Khmer live ____ with other ethnic groups in the Mekong Delta.", options: ["harmoniously", "harmonious", "harmony", "harmonise"], answer: "harmoniously", ev: 2,
+    explain: "Sau động từ **live** cần **trạng từ** → **harmoniously** (hoà thuận)." },
+  { round: 1, type: 'gap', q: "The Khmer live with other ethnic groups while keeping their ____ culture and lifestyle.", options: ["unique", "foreign", "boring", "modern"], answer: "unique", ev: 2,
+    explain: "**Unique** = **độc đáo, riêng biệt**." },
+  { round: 1, type: 'gap', q: "The Khmer live with other ethnic groups in the Mekong ____.", options: ["Delta", "Island", "Desert", "Ocean"], answer: "Delta", ev: 2,
+    explain: "**The Mekong Delta** = **đồng bằng sông Cửu Long**." },
+  { round: 1, type: 'gap', q: "The Khmer are ____. They have a temple in every village.", options: ["Buddhists", "tourists", "scientists", "pilots"], answer: "Buddhists", ev: 3,
+    explain: "**Buddhists** = **người theo đạo Phật**." },
+  { round: 1, type: 'gap', q: "There is a temple in ____ village.", options: ["every", "all", "many", "some of"], answer: "every", ev: 4,
+    explain: "Trước danh từ số ít **village** dùng **every** (mỗi)." },
+  { round: 1, type: 'gap', q: "The temples are the village ____ too.", options: ["schools", "shops", "hotels", "farms"], answer: "schools", ev: 6,
+    explain: "Chùa cũng là **trường học** (schools) của làng." },
+  { round: 1, type: 'gap', q: "Khmer boys come to live and study in a temple for several ____.", options: ["years", "hours", "days", "minutes"], answer: "years", ev: 7,
+    explain: "Các em ở chùa **vài năm** (several years)." },
+  { round: 1, type: 'gap', q: "Khmer boys live and study in a temple before they become ____.", options: ["adults", "babies", "tourists", "drivers"], answer: "adults", ev: 7,
+    explain: "**Adults** = **người trưởng thành**." },
+  { round: 1, type: 'gap', q: "There, they learn to read and ____ the Khmer language.", options: ["write", "sell", "build", "cook"], answer: "write", ev: 8,
+    explain: "**Read and write** = **đọc và viết**." },
+  { round: 1, type: 'gap', q: "They also learn how to ____ towards their grandparents and parents.", options: ["behave", "drive", "shout", "borrow"], answer: "behave", ev: 9,
+    explain: "**Behave towards** = **cư xử với**." },
+  { round: 1, type: 'gap', q: "They learn how to behave towards teachers, old ____, and others.", options: ["people", "houses", "books", "clothes"], answer: "people", ev: 9,
+    explain: "**Old people** = **người già**." },
+  { round: 1, type: 'gap', q: "They learn basic ____ of their traditional culture.", options: ["knowledge", "know", "knowing", "known"], answer: "knowledge", ev: 10,
+    explain: "Sau tính từ **basic** cần **danh từ** → **knowledge** (kiến thức)." },
+  { round: 1, type: 'gap', q: "They learn folk tales, ____, and dances.", options: ["songs", "sports", "maths", "films"], answer: "songs", ev: 10,
+    explain: "Các em học truyện dân gian, **bài hát** (songs) và điệu múa." },
+  { round: 2, type: 'tf', q: "Many Khmer people live in Soc Trang, Tra Vinh, and Can Tho.", answer: "True", ev: 0,
+    explain: "Đúng. Có khoảng **1,3 triệu** người Khmer sống ở các tỉnh này." },
+  { round: 2, type: 'tf', q: "Khmer boys stay in a temple for only a few days.", answer: "False", ev: 7,
+    explain: "Sai. Các em ở chùa **vài năm** (several years)." },
+  { round: 2, type: 'mc', q: "How do the Khmer earn a living?", options: ["By farming, fishing and making handicrafts", "By working in big factories", "By teaching foreign languages", "By selling cars and boats"], answer: "By farming, fishing and making handicrafts", ev: 1,
+    explain: "Họ sống bằng **trồng trọt, đánh cá và làm hàng thủ công**." },
+  { round: 2, type: 'mc', q: "Where is there a temple?", options: ["In every Khmer village", "Only in Can Tho", "In every city in Viet Nam", "Only near the river"], answer: "In every Khmer village", ev: 4,
+    explain: "**Làng nào** (every village) của người Khmer cũng có chùa." },
+  { round: 2, type: 'mc', q: "What are Khmer temples used as?", options: ["Places of worship and schools", "Markets and hospitals", "Hotels and theatres", "Farms and shops"], answer: "Places of worship and schools", ev: [5, 6],
+    explain: "Chùa vừa là **nơi thực hành tôn giáo**, vừa là **trường học** của làng." },
+  { round: 2, type: 'mc', q: "Which of these is part of the traditional culture that Khmer boys learn?", options: ["Folk tales", "Computer games", "Football", "Photography"], answer: "Folk tales", ev: 10,
+    explain: "Các em học **truyện dân gian** (folk tales), bài hát và điệu múa." }
 ];
+const PER = 11;   // số câu mỗi lần chơi
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
 function Bold({ text }) {
   return String(text).split(/(\*\*[^*]+\*\*)/).map((p, i) => p.startsWith('**')
@@ -913,7 +960,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -948,8 +995,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -966,13 +1015,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -997,6 +1047,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1006,6 +1057,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1081,9 +1133,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn văn hóa Khmer.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn văn hóa Khmer.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

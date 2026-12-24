@@ -16,6 +16,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -225,7 +226,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -262,7 +263,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -823,8 +824,42 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: 'Which movie did they film in Trang An?', options: ['Kong: Skull Island', 'Harry Potter', 'Frozen', 'Toy Story'], answer: 'Kong: Skull Island', ev: 8,
     explain: 'Bộ phim **Kong: Skull Island** đã được **quay** (filmed) ở Tràng An.' },
   { round: 2, type: 'mc', q: 'Why should you bring a good camera phone?', options: ['Because every corner is perfect for a selfie.', 'Because the caves are very dark.', 'Because you have a lot of homework.', 'Because the river is cold.'], answer: 'Because every corner is perfect for a selfie.', ev: 10,
-    explain: 'Nên mang điện thoại chụp ảnh tốt **vì góc nào cũng đẹp để tự chụp ảnh** (selfie).' }
+    explain: 'Nên mang điện thoại chụp ảnh tốt **vì góc nào cũng đẹp để tự chụp ảnh** (selfie).' },
+  // --- Câu thêm 12/2026 (Claude soạn); 8 câu trên là đề gốc, phải đứng đầu ---
+  { round: 1, type: 'gap', q: "You must check out Trang An ____ Ninh Binh.", options: ["in", "on", "at", "to"], answer: "in", ev: 1,
+    explain: "Trước tên tỉnh dùng giới từ **in**." },
+  { round: 1, type: 'gap', q: "It is really one of the ____ places in Viet Nam.", options: ["coolest", "cooler", "cool", "coolly"], answer: "coolest", ev: 2,
+    explain: "**One of the + so sánh nhất**: one of the **coolest** places." },
+  { round: 1, type: 'gap', q: "Imagine sitting on a small wooden ____.", options: ["boat", "bike", "bus", "horse"], answer: "boat", ev: 3,
+    explain: "**A wooden boat** = **thuyền gỗ**." },
+  { round: 1, type: 'gap', q: "You get to go right through deep, dark ____!", options: ["caves", "clouds", "cities", "shops"], answer: "caves", ev: 5,
+    explain: "**Caves** = **hang động**." },
+  { round: 1, type: 'gap', q: "It's a bit ____ but very exciting.", options: ["spooky", "sleepy", "cheap", "hungry"], answer: "spooky", ev: 6,
+    explain: "**Spooky** = **rờn rợn, hơi đáng sợ**." },
+  { round: 1, type: 'gap', q: "The mountains there are huge and ____.", options: ["green", "noisy", "flat", "small"], answer: "green", ev: 7,
+    explain: "Núi ở đó **to lớn và xanh** (huge and green)." },
+  { round: 1, type: 'gap', q: "The air is super ____.", options: ["fresh", "dirty", "loud", "dark"], answer: "fresh", ev: 9,
+    explain: "**Fresh air** = **không khí trong lành**." },
+  { round: 1, type: 'gap', q: "You'll take a ____ from homework.", options: ["break", "test", "lesson", "bus"], answer: "break", ev: 9,
+    explain: "**Take a break** = **nghỉ giải lao**." },
+  { round: 1, type: 'gap', q: "Talk to your ____ and teachers.", options: ["parents", "pets", "pens", "pictures"], answer: "parents", ev: 11,
+    explain: "Hãy nói với **bố mẹ** (parents) và thầy cô." },
+  { round: 1, type: 'gap', q: "You won't ____ it!", options: ["regret", "enjoy", "like", "eat"], answer: "regret", ev: 12,
+    explain: "**You won't regret it** = **Bạn sẽ không hối tiếc đâu**." },
+  { round: 2, type: 'tf', q: "The river in Trang An is clear and blue.", answer: "True", ev: 3,
+    explain: "Đúng. Dòng sông **trong xanh** (a clear blue river)." },
+  { round: 2, type: 'tf', q: "The mountains in Trang An are small and brown.", answer: "False", ev: 7,
+    explain: "Sai. Núi ở đó **to lớn và xanh** (huge and green)." },
+  { round: 2, type: 'mc', q: "What can you go through in Trang An?", options: ["Deep, dark caves.", "Busy streets.", "A big market.", "A rice field."], answer: "Deep, dark caves.", ev: 5,
+    explain: "Em được đi xuyên qua **những hang động sâu và tối** (deep, dark caves)." },
+  { round: 2, type: 'mc', q: "What is the air like in Trang An?", options: ["It is super fresh.", "It is very dirty.", "It is too hot.", "It is full of smoke."], answer: "It is super fresh.", ev: 9,
+    explain: "Không khí **rất trong lành** (super fresh)." },
+  { round: 2, type: 'mc', q: "Who should you talk to about the trip?", options: ["Your parents and teachers.", "A film star.", "A pilot.", "A shop assistant."], answer: "Your parents and teachers.", ev: 11,
+    explain: "Hãy nói với **bố mẹ và thầy cô** (parents and teachers)." },
+  { round: 2, type: 'mc', q: "How can you travel on the river in Trang An?", options: ["On a small wooden boat.", "On a big ship.", "By motorbike.", "On a horse."], answer: "On a small wooden boat.", ev: 3,
+    explain: "Em ngồi trên **chiếc thuyền gỗ nhỏ** (a small wooden boat)." }
 ];
+const PER = 8;   // số câu mỗi lần chơi
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
 function Bold({ text }) {
   return String(text).split(/(\*\*[^*]+\*\*)/).map((p, i) => p.startsWith('**')
@@ -851,7 +886,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -886,8 +921,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -904,13 +941,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -935,6 +973,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -944,6 +983,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1019,9 +1059,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn Tràng An.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn Tràng An.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

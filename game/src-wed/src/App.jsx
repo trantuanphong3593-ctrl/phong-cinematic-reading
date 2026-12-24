@@ -18,6 +18,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -247,7 +248,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -284,7 +285,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -879,24 +880,26 @@ const READING_CLS = 'bg-sky-300/40 outline outline-2 outline-sky-400 rounded';
 
 
 /* ========================= PHẦN 2: CHUYÊN GIA PHONG TỤC CƯỚI 16-BIT ========================= */
-// Nguyên văn bài đọc 3 đoạn (Pháp, Đức, Ấn Độ); {1}..{6} là 6 ô trống của đề gốc.
+// Nguyên văn bài đọc 3 đoạn (Pháp, Đức, Ấn Độ), đã điền đủ đáp án. 6 ô trống trong bài đổi theo các câu cloze rút được (numberGaps).
 const SENTENCES = DECK ? DECK.sentences : [
   'A lovely custom from France is the “coup de mariage”, a cup with two handles.',
-  'The cup was kept to be used from one {1} to another.',
+  'The cup was kept to be used from one generation to another.',
   'Drinking from the same cup shows “togetherness”.',
-  'Today, {2} same custom is still popular at many weddings, and the two-handled cup adds a special touch to modern weddings.',
-  'In the past, these cups {3} very difficult to find.',
+  'Today, the same custom is still popular at many weddings, and the two-handled cup adds a special touch to modern weddings.',
+  'In the past, these cups were very difficult to find.',
   'At a wedding in Germany, the bride and groom hold candles with flowers and ribbons.',
-  'This beautiful old {4} could be included in a wedding today.',
+  'This beautiful old tradition could be included in a wedding today.',
   'The couple can use their candles to light a big candle at the end of the ceremony.',
-  'These candles could then be used {5} the big candle.',
-  'Flowers have always played a very {6} part in Indian weddings.',
+  'These candles could then be used to light the big candle.',
+  'Flowers have always played a very important part in Indian weddings.',
   'A lasting tradition is that the brother of the groom throws flowers over the heads of the couple at the end of the ceremony.'
 ];
 const PARAS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10]];
 const HEADS = ['🇫🇷 France', '🇩🇪 Germany', '🇮🇳 India'];
-const GAP_ANS = { 1: 'generation', 2: 'the', 3: 'were', 4: 'tradition', 5: 'to light', 6: 'important' };
-const fullText = s => s.replace(/\{(\d)\}/g, (_, n) => GAP_ANS[n]);   // câu đã điền đáp án (đọc to, luyện tập)
+const cutOf = q => { const i = [].concat(q.ev)[0], [pre] = q.q.split('____'), full = q.q.replace('____', q.answer).replace(/\.$/, ''); return { i, at: SENTENCES[i].indexOf(full) + pre.length }; };   // vị trí ô trống trong bài đọc
+/* Các câu cloze của đề: xếp theo thứ tự trong bài đọc, đánh số ô trống 1, 2, 3… */
+const numberGaps = qs => { const c = qs.filter(q => q.type === 'cloze').map(q => ({ ...q, cut: cutOf(q) })).sort((a, b) => a.cut.i - b.cut.i || a.cut.at - b.cut.at).map((q, k) => ({ ...q, gap: k + 1 })); return [...c, ...qs.filter(q => q.type !== 'cloze')]; };
+const gapText = (i, gaps) => gaps.filter(q => q.cut.i === i).sort((a, b) => b.cut.at - a.cut.at).reduce((t, q) => t.slice(0, q.cut.at) + '{' + q.gap + '}' + t.slice(q.cut.at + q.answer.length), SENTENCES[i]);
 const VOCAB = DECK ? DECK.vocab : {
   'custom': { type: 'n.', vi: 'phong tục' },
   'handles': { type: 'n.', vi: 'quai (cốc, tách)' },
@@ -912,17 +915,17 @@ const VOCAB = DECK ? DECK.vocab : {
 const VOCAB_RE = DECK ? DECK.re : /\b(brother of the groom|bride and groom|lasting tradition|togetherness|generation|ceremony|handles|ribbons|custom|couple)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [
   // Vòng 1: 6 câu điền từ A/B/C/D (đúng đề gốc)
-  { round: 1, type: 'cloze', gap: 1, q: 'The cup was kept to be used from one ____ to another.', options: ['ancestor', 'generation', 'ceremony', 'worshipper'], answer: 'generation', ev: 1,
+  { round: 1, type: 'cloze', q: 'The cup was kept to be used from one ____ to another.', options: ['ancestor', 'generation', 'ceremony', 'worshipper'], answer: 'generation', ev: 1,
     explain: 'Cụm **from one generation to another** = từ **thế hệ** này sang thế hệ khác. (ancestor: tổ tiên · ceremony: nghi lễ · worshipper: người thờ cúng)' },
-  { round: 1, type: 'cloze', gap: 2, q: 'Today, ____ same custom is still popular at many weddings.', options: ['some', 'a', 'the', 'an'], answer: 'the', ev: 3,
+  { round: 1, type: 'cloze', q: 'Today, ____ same custom is still popular at many weddings.', options: ['some', 'a', 'the', 'an'], answer: 'the', ev: 3,
     explain: '**the same** = cùng một, giống nhau: "same" luôn đi với mạo từ **the**. Ở đây nói lại đúng **phong tục** (custom) đã nhắc ở trên.' },
-  { round: 1, type: 'cloze', gap: 3, q: 'In the past, these cups ____ very difficult to find.', options: ['were', 'have been', 'had been', 'are'], answer: 'were', ev: 4,
+  { round: 1, type: 'cloze', q: 'In the past, these cups ____ very difficult to find.', options: ['were', 'have been', 'had been', 'are'], answer: 'were', ev: 4,
     explain: 'Có **In the past** (trong quá khứ) → dùng **thì quá khứ đơn**; chủ ngữ số nhiều "these cups" → **were**.' },
-  { round: 1, type: 'cloze', gap: 4, q: 'This beautiful old ____ could be included in a wedding today.', options: ['reunion', 'tradition', 'festival', 'worship'], answer: 'tradition', ev: 6,
+  { round: 1, type: 'cloze', q: 'This beautiful old ____ could be included in a wedding today.', options: ['reunion', 'tradition', 'festival', 'worship'], answer: 'tradition', ev: 6,
     explain: '**This beautiful old tradition** = **truyền thống** xưa đẹp đẽ này (việc cầm nến kết hoa). (reunion: sự đoàn tụ · festival: lễ hội · worship: sự thờ cúng)' },
-  { round: 1, type: 'cloze', gap: 5, q: 'These candles could then be used ____ the big candle.', options: ['lighting', 'to light', 'light', 'lighted'], answer: 'to light', ev: 8,
+  { round: 1, type: 'cloze', q: 'These candles could then be used ____ the big candle.', options: ['lighting', 'to light', 'light', 'lighted'], answer: 'to light', ev: 8,
     explain: 'Câu bị động **be used + to V** = được dùng **để** làm gì → **be used to light** (được dùng để thắp). Khác với "be used to + V-ing" = quen với việc gì.' },
-  { round: 1, type: 'cloze', gap: 6, q: 'Flowers have always played a very ____ part in Indian weddings.', options: ['import', 'importance', 'importantly', 'important'], answer: 'important', ev: 9,
+  { round: 1, type: 'cloze', q: 'Flowers have always played a very ____ part in Indian weddings.', options: ['import', 'importance', 'importantly', 'important'], answer: 'important', ev: 9,
     explain: 'Sau trạng từ "very" và trước danh từ "part" cần **tính từ** → **important**. Cụm **play an important part in** = đóng vai trò **quan trọng** trong.' },
   // Vòng 2: 3 câu đọc hiểu nhanh
   { round: 2, type: 'tf', q: 'In the past, it was easy to find two-handled cups like the “coup de mariage”.', answer: 'False', ev: 4,
@@ -930,8 +933,46 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: 'What can the bride and groom in Germany do with their candles at the end of the ceremony?', options: ['They can use them to light a big candle.', 'They can give them to the guests.', 'They can put them on the wedding cake.', 'They can throw them over the couple.'], answer: 'They can use them to light a big candle.', ev: [5, 7],
     explain: '**Cô dâu và chú rể** (bride and groom) cầm nến kết hoa và **ruy băng**; cuối **buổi lễ** (ceremony) họ dùng nến để **thắp một ngọn nến lớn**.' },
   { round: 2, type: 'mc', q: 'Who throws flowers over the heads of the couple at an Indian wedding?', options: ['The father of the bride.', 'The brother of the groom.', 'The chef of the wedding.', 'The friends of the couple.'], answer: 'The brother of the groom.', ev: 10,
-    explain: 'Một **truyền thống lâu đời** (lasting tradition): **anh / em trai của chú rể** tung hoa lên đầu **cặp đôi** khi buổi lễ kết thúc.' }
+    explain: 'Một **truyền thống lâu đời** (lasting tradition): **anh / em trai của chú rể** tung hoa lên đầu **cặp đôi** khi buổi lễ kết thúc.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 9 câu trên là đề gốc, phải đứng đầu ---
+  { round: 1, type: 'cloze', q: "A lovely ____ from France is the “coup de mariage”, a cup with two handles.", options: ["custom", "costume", "customer", "cost"], answer: "custom", ev: 0,
+    explain: "**Custom** = **phong tục**. (costume: trang phục · customer: khách hàng · cost: chi phí)" },
+  { round: 1, type: 'cloze', q: "A lovely custom from France is the “coup de mariage”, a cup ____ two handles.", options: ["with", "of", "at", "by"], answer: "with", ev: 0,
+    explain: "**A cup with two handles** = chiếc cốc **có** hai quai." },
+  { round: 1, type: 'cloze', q: "The cup ____ to be used from one generation to another.", options: ["was kept", "kept", "keeps", "is keeping"], answer: "was kept", ev: 1,
+    explain: "Chiếc cốc **được giữ lại** → **câu bị động quá khứ**: was/were + V3 → **was kept**." },
+  { round: 1, type: 'cloze', q: "____ from the same cup shows “togetherness”.", options: ["Drinking", "Drink", "Drank", "Drunk"], answer: "Drinking", ev: 2,
+    explain: "Động từ làm **chủ ngữ** thì dùng **V-ing** → **Drinking**." },
+  { round: 1, type: 'cloze', q: "Drinking from the same cup ____ “togetherness”.", options: ["shows", "show", "showing", "shown"], answer: "shows", ev: 2,
+    explain: "Chủ ngữ là **V-ing** (số ít) → động từ thêm **-s**: **shows**." },
+  { round: 1, type: 'cloze', q: "Today, the same custom is still ____ at many weddings.", options: ["popular", "popularity", "popularly", "popularise"], answer: "popular", ev: 3,
+    explain: "Sau **is still** cần **tính từ** → **popular** (phổ biến)." },
+  { round: 1, type: 'cloze', q: "At a wedding in Germany, the bride and ____ hold candles with flowers and ribbons.", options: ["groom", "guest", "waiter", "driver"], answer: "groom", ev: 5,
+    explain: "**Bride and groom** = **cô dâu và chú rể**." },
+  { round: 1, type: 'cloze', q: "This beautiful old tradition could ____ in a wedding today.", options: ["be included", "include", "including", "included"], answer: "be included", ev: 6,
+    explain: "Bị động với động từ khuyết thiếu: **could + be + V3** → **be included**." },
+  { round: 1, type: 'cloze', q: "The couple can use their candles to light a big candle ____ the end of the ceremony.", options: ["at", "on", "with", "of"], answer: "at", ev: 7,
+    explain: "Cụm **at the end of** = **vào cuối**." },
+  { round: 1, type: 'cloze', q: "Flowers have always ____ a very important part in Indian weddings.", options: ["played", "done", "made", "given"], answer: "played", ev: 9,
+    explain: "**Play an important part in** = **đóng vai trò quan trọng trong**." },
+  { round: 1, type: 'cloze', q: "A ____ tradition is that the brother of the groom throws flowers over the heads of the couple at the end of the ceremony.", options: ["lasting", "last", "lastly", "lasted"], answer: "lasting", ev: 10,
+    explain: "**A lasting tradition** = **truyền thống lâu đời**. (last: cuối cùng · lastly: sau cùng)" },
+  { round: 1, type: 'cloze', q: "A lasting tradition is that the brother of the groom ____ flowers over the heads of the couple at the end of the ceremony.", options: ["throws", "throw", "throwing", "to throw"], answer: "throws", ev: 10,
+    explain: "Chủ ngữ **the brother** số ít, thì hiện tại đơn → **throws**." },
+  { round: 2, type: 'tf', q: "At a German wedding, the bride and groom hold candles with flowers and ribbons.", answer: "True", ev: 5,
+    explain: "Đúng. Cô dâu và chú rể **cầm nến kết hoa và ruy băng**." },
+  { round: 2, type: 'tf', q: "Flowers are not important in Indian weddings.", answer: "False", ev: 9,
+    explain: "Sai. Hoa luôn đóng vai trò **rất quan trọng** (a very important part)." },
+  { round: 2, type: 'mc', q: "What does the “coup de mariage” look like?", options: ["It is a cup with two handles.", "It is a big candle.", "It is a bunch of flowers.", "It is a ribbon with two colours."], answer: "It is a cup with two handles.", ev: 0,
+    explain: "“Coup de mariage” là **chiếc cốc có hai quai** (two handles)." },
+  { round: 2, type: 'mc', q: "What does drinking from the same cup show?", options: ["Togetherness.", "Good luck.", "Wealth.", "Respect for old people."], answer: "Togetherness.", ev: 2,
+    explain: "Uống chung một cốc thể hiện **sự gắn kết** (togetherness)." },
+  { round: 2, type: 'mc', q: "What happens at the end of an Indian wedding ceremony?", options: ["Flowers are thrown over the couple.", "The couple drink from the same cup.", "The guests light a big candle.", "The bride gives away her cup."], answer: "Flowers are thrown over the couple.", ev: 10,
+    explain: "Cuối buổi lễ, em/anh chú rể **tung hoa lên đầu cặp đôi**." },
+  { round: 2, type: 'mc', q: "What does the two-handled cup add to modern weddings?", options: ["A special touch.", "A new song.", "More guests.", "A longer ceremony."], answer: "A special touch.", ev: 3,
+    explain: "Chiếc cốc tạo thêm **nét đặc biệt** (a special touch) cho đám cưới hiện đại." }
 ];
+const PER = 9;   // số câu mỗi lần chơi
 const vocabOf = w => VOCAB[w] || VOCAB[Object.keys(VOCAB).find(k => k.toLowerCase() === String(w).toLowerCase())];
 
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
@@ -947,21 +988,21 @@ function Words({ text, onWord }) {
     : <React.Fragment key={j}>{p}</React.Fragment>);
 }
 const READ_ID = i => 's' + i;
-function GapText({ text, onWord, filled }) {
+function GapText({ text, onWord, filled, gaps }) {
   return text.split(/(\{\d\})/).map((p, j) => {
     const m = p.match(/^\{(\d)\}$/);
     if (!m) return <Words key={j} text={p} onWord={onWord} />;
     const n = +m[1], f = filled[n];
     return f
-      ? <b key={j} data-gap={n} data-ok={f === 'ok' ? 1 : 0} className={`px-1 rounded transition-colors ${f === 'ok' ? 'text-emerald-700 bg-emerald-100' : 'text-orange-700 bg-orange-100'}`}><sup className="font-pixel text-xs mr-0.5">({n})</sup><Words text={GAP_ANS[n]} onWord={onWord} /></b>
+      ? <b key={j} data-gap={n} data-ok={f === 'ok' ? 1 : 0} className={`px-1 rounded transition-colors ${f === 'ok' ? 'text-emerald-700 bg-emerald-100' : 'text-orange-700 bg-orange-100'}`}><sup className="font-pixel text-xs mr-0.5">({n})</sup><Words text={(gaps.find(q => q.gap === n) || {}).answer || ''} onWord={onWord} /></b>
       : <span key={j} data-gap={n} className="inline-block min-w-[74px] text-center border-b-4 border-slate-400 font-pixel text-slate-500 leading-none mx-0.5">({n})</span>;
   });
 }
 function Passage(props) {   // DECK: đề tùy chỉnh → bài đọc chung
   return DECK ? <DeckPassage deck={DECK} marks={props.marks} focus={props.focus} render={t => <Words text={t} onWord={props.onWord} />} /> : <PassageOrig {...props} />;
 }
-function PassageOrig({ marks, focus, onWord, cur, filled }) {
-  const span = (i, k) => <React.Fragment key={i}><span id={'s' + i} className={`rounded px-0.5 transition-colors duration-500 ${marks.includes(i) ? 'bg-yellow-300' : ''} ${focus === i ? 'ring-4 ring-yellow-400 animate-pulse' : ''} ${cur === i ? READING_CLS : ''}`}><GapText text={SENTENCES[i]} onWord={onWord} filled={filled} /></span>{' '}</React.Fragment>;
+function PassageOrig({ marks, focus, onWord, cur, filled, gaps }) {
+  const span = (i, k) => <React.Fragment key={i}><span id={'s' + i} className={`rounded px-0.5 transition-colors duration-500 ${marks.includes(i) ? 'bg-yellow-300' : ''} ${focus === i ? 'ring-4 ring-yellow-400 animate-pulse' : ''} ${cur === i ? READING_CLS : ''}`}><GapText text={gapText(i, gaps)} onWord={onWord} filled={filled} gaps={gaps} /></span>{' '}</React.Fragment>;
   return (
     <div className="bg-white border-4 border-slate-900 shadow-[4px_4px_0_#0f172a] text-[18px] leading-8 text-slate-900" lang="en" data-paras>
       <h3 className="font-pixel text-2xl px-3 py-1 border-b-4 border-slate-900 bg-rose-300 text-rose-950">💍 WEDDING TRADITIONS AROUND THE WORLD</h3>
@@ -970,7 +1011,7 @@ function PassageOrig({ marks, focus, onWord, cur, filled }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -1005,8 +1046,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : numberGaps(drawQuiz(QUESTIONS, PER, LESSON_ID))));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -1024,13 +1067,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -1056,6 +1100,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1065,6 +1110,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(numberGaps(drawQuiz(QUESTIONS, PER, LESSON_ID))); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFilled({}); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1079,7 +1125,7 @@ function Lesson({ onIntro }) {
   const opts = Q.type === 'tf' ? ['True', 'False'] : Q.options;
   const stars = starsOf(right);
   const typeName = (Q.round === 1 ? 'Vòng 1 · ' : 'Vòng 2 · ') + { tf: 'True / False', gap: 'Điền từ', mc: 'Trắc nghiệm', cloze: 'Điền từ (A/B/C/D) · chỗ trống (' + Q.gap + ')' }[Q.type];
-  const newRound = Q.round === 2 && idx === QUESTIONS.findIndex(q => q.round === 2);
+  const newRound = Q.round === 2 && idx === QS.findIndex(q => q.round === 2);
 
   return (
     <div className="grid grid-cols-1 gap-4 p-3 sm:p-4 lg:grid-cols-2">
@@ -1090,7 +1136,7 @@ function Lesson({ onIntro }) {
         </header>
         <div ref={scrollRef} className="overflow-y-auto px-4 py-3 max-h-[40vh] lg:max-h-[calc(100dvh-170px)]">
           <p className="text-xs text-slate-500 mb-2">Chạm từ <b className="underline">in đậm, gạch chân</b> để xem nghĩa.</p>
-          <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} filled={filled} />
+          <Passage marks={marks} focus={focus} onWord={openWord} cur={reader.cur} filled={filled} gaps={QS.filter(q => q.cut)} />
         </div>
       </section>
 
@@ -1142,9 +1188,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã thành chuyên gia phong tục cưới.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã thành chuyên gia phong tục cưới.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">
@@ -1179,7 +1226,7 @@ function useImages(assets) {
 }
 
 /* Phần 3 Luyện tập: các câu của bài đọc (lấy câu ví dụ và câu điền từ) */
-const PRACTICE_TEXTS = SENTENCES.map(fullText);
+const PRACTICE_TEXTS = SENTENCES;
 
 function App() {
   const [arenaSub, setArenaSub] = useState(() => (location.hash === '#the-thao' ? 'sport' : location.hash === '#dau-truong' ? 'action' : (store.get('rq-arena-sub') || 'action')));

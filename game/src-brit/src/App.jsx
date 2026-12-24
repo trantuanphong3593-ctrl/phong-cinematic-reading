@@ -18,6 +18,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -285,7 +286,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -322,7 +323,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -986,8 +987,34 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'mc', q: 'What must runners do in the pancake race?', options: ['Wear an apron and scarf, and flip the pancake as they run.', 'Wear a uniform, and eat the pancake as they run.', 'Carry a cake, and walk slowly to the finish line.', 'Throw the pancake to the crowd at the finish line.'], answer: 'Wear an apron and scarf, and flip the pancake as they run.', ev: [4, 5],
     explain: 'Người chạy mặc **tạp dề và khăn** (apron and scarf) truyền thống, cầm chảo và phải **lật bánh** (flip) khi chạy; ai về **vạch đích** (finish line) trước cùng chiếc bánh thì thắng.' },
   { type: 'mc', q: 'Which sentence about Christmas and New Year in Britain is correct?', options: ['People place gifts under Christmas trees, and they sing Auld Lang Syne on New Year\'s Eve.', 'People place gifts under their beds, and they sing Jingle Bells on New Year\'s Eve.', 'People cook only fish and chips, and they sing Auld Lang Syne on New Year\'s Eve.', 'People decorate the trees on 1st January, and nobody sings on New Year\'s Eve.'], answer: 'People place gifts under Christmas trees, and they sing Auld Lang Syne on New Year\'s Eve.', ev: [9, 12],
-    explain: 'Dịp Giáng sinh mọi người **trang trí cây thông** (decorate the trees) và đặt quà dưới gốc; đêm Giao thừa mọi người hát bài **Auld Lang Syne**.' }
+    explain: 'Dịp Giáng sinh mọi người **trang trí cây thông** (decorate the trees) và đặt quà dưới gốc; đêm Giao thừa mọi người hát bài **Auld Lang Syne**.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 6 câu trên là đề gốc, phải đứng đầu ---
+  { type: 'tf', q: "People make pancakes on Shrove Tuesday.", answer: "True", ev: 2,
+    explain: "Đúng. **Shrove Tuesday** chính là Pancake Day, ngày mọi người **làm bánh kếp**." },
+  { type: 'tf', q: "British people start preparing for Christmas on 25th December.", answer: "False", ev: 7,
+    explain: "Sai. Mọi người chuẩn bị **từ rất lâu trước đó** (long before the event)." },
+  { type: 'tf', q: "Families have reunions at Christmas.", answer: "True", ev: 10,
+    explain: "Đúng. Dịp Giáng sinh, mọi người **sum họp gia đình** (have family reunions)." },
+  { type: 'tf', q: "The last person to reach the finish line wins the pancake race.", answer: "False", ev: 6,
+    explain: "Sai. Người **đầu tiên** (the first person) về đích cùng chiếc bánh là người thắng." },
+  { type: 'gap', q: "Christmas is on ____.", options: OPT4, answer: "25th December", ev: 7,
+    explain: "Giáng sinh vào ngày **25 tháng 12**." },
+  { type: 'gap', q: "At midnight, people can hear ____ ringing in the New Year.", options: OPT4, answer: "Big Ben", ev: 12,
+    explain: "Tiếng chuông **Big Ben** vang lên báo năm mới." },
+  { type: 'gap', q: "Runners carry a ____ with a pancake in it.", options: ["pan", "bag", "box", "cup"], answer: "pan", ev: 4,
+    explain: "**Pan** = **chảo**." },
+  { type: 'gap', q: "People decorate the trees and place ____ under them.", options: ["gifts", "shoes", "pancakes", "pans"], answer: "gifts", ev: 9,
+    explain: "**Gifts** = **quà**." },
+  { type: 'mc', q: "Where do crowds gather on New Year's Eve?", options: ["At Trafalgar Square or Piccadilly Circus.", "At a village temple.", "At the finish line of a race.", "On the beach."], answer: "At Trafalgar Square or Piccadilly Circus.", ev: 11,
+    explain: "Đám đông tụ tập ở **quảng trường Trafalgar hoặc Piccadilly Circus**." },
+  { type: 'mc', q: "What do people often imagine when they think of the British?", options: ["Drinking tea and eating fish and chips.", "Flying kites and swimming.", "Eating noodles and spring rolls.", "Playing drums in the street."], answer: "Drinking tea and eating fish and chips.", ev: 0,
+    explain: "Người ta thường nghĩ đến **uống trà và ăn cá chiên khoai tây**." },
+  { type: 'mc', q: "Who wins the pancake race?", options: ["The first person to finish with their pancake.", "The person with the biggest pancake.", "The person who eats the most pancakes.", "The runner with the nicest apron."], answer: "The first person to finish with their pancake.", ev: 6,
+    explain: "Người thắng là **người đầu tiên về đích cùng chiếc bánh**." },
+  { type: 'mc', q: "What do people do at Christmas?", options: ["Wear their best clothes and cook traditional foods.", "Hold a pancake race in the street.", "Watch fireworks over the London Eye.", "Wear a traditional apron and scarf."], answer: "Wear their best clothes and cook traditional foods.", ev: 10,
+    explain: "Mọi người **nấu món truyền thống, mặc quần áo đẹp nhất** và sum họp." }
 ];
+const PER = 6;   // số câu mỗi lần chơi
 const vocabOf = w => VOCAB[w] || VOCAB[Object.keys(VOCAB).find(k => k.toLowerCase() === String(w).toLowerCase())];   // khoá có chữ hoa (Shrove Tuesday)
 
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
@@ -1016,7 +1043,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -1051,8 +1078,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -1069,13 +1098,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -1100,6 +1130,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1109,6 +1140,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1185,9 +1217,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn các lễ hội nước Anh.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn các lễ hội nước Anh.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">
