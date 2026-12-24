@@ -10,20 +10,19 @@ import BugFixer from '../../academy/BugFixer.jsx';
 const IDS = ['S', 'W', 'P', 'H', 'V', 'C'], COL = { S: '#38bdf8', W: '#facc15', P: '#7dd3fc', H: '#fb7185', V: '#4ade80', C: '#94a3b8' };
 const TIP = {
   S: ['S', 'Người đang ước. Nhìn chủ ngữ này để chọn wish hay wishes!'], W: ['wish / wishes', 'I / You / We / They → wish. He / She / It → wishes.'], P: ['S', 'Người hoặc vật trong điều ước. Có thể trùng với người ước, cũng có thể là it, you, they…'], C: ['…', 'Phần còn lại của câu: đồ vật, thời gian, cách làm.'],
-  Wre: ['hope / hopes', 'Điều còn có thể xảy ra thì dùng hope, không dùng wish.'], 'Hre+': ['will', 'Có thể xảy ra thật nên không lùi thì: giữ nguyên will.'], 'Hre-': ['won’t', 'Phủ định: won’t + V nguyên mẫu.'], Vre: ['V nguyên mẫu', 'Sau will / won’t động từ giữ nguyên mẫu.'],
   'Hpr-': ['didn’t', 'Ước phủ định ở hiện tại: didn’t + V nguyên mẫu.'], 'Hfu+': ['would / could', 'will lùi 1 thì thành would. Ước cho chính mình thì dùng could, không dùng would.'], 'Hfu-': ['wouldn’t', 'Mong người khác đừng làm điều gì đó: wouldn’t + V nguyên mẫu.'], 'Hpa+': ['had', 'Nuối tiếc chuyện đã qua thì phải có had đứng trước V3.'], 'Hpa-': ['hadn’t', 'Chuyện đã xảy ra mà mình ước là không: hadn’t + V3/ed.'],
   'Vpr+': ['V2/ed', 'has lùi 1 thì thành had. Riêng to be thì dùng were, còn can thì thành could + V.'], 'Vpr-': ['V nguyên mẫu', 'Đã có didn’t thì động từ trở về nguyên mẫu.'], Vfu: ['V nguyên mẫu', 'Sau would / could động từ luôn giữ nguyên mẫu.'], Vpa: ['V3/ed', 'Sau had / hadn’t là V3/ed: studied, missed, done, gone.']
 };
-const TIME = [['re', 'Loại 1', 'Có thể'], ['pr', 'Loại 2', 'Hiện tại'], ['pa', 'Loại 3', 'Quá khứ'], ['fu', 'would', 'Mong đổi']];
+const TIME = [['pr', 'Hiện tại'], ['fu', 'Tương lai'], ['pa', 'Quá khứ']];
 function Station1({ imgs, onDone }) {
-  const [tm, setTm] = useState('re'), [sg, setSg] = useState('+'), [tip, setTip] = useState(null), [seen, setSeen] = useState(['re+']), k = tm + sg, M = MACH[k], done = useRef(false), nar = useNarrow(), all = Object.keys(MACH).length;
+  const [tm, setTm] = useState('pr'), [sg, setSg] = useState('+'), [tip, setTip] = useState(null), [seen, setSeen] = useState(['pr+']), k = tm + sg, M = MACH[k], done = useRef(false), nar = useNarrow(), all = Object.keys(MACH).length;
   const change = (b, c) => { const n = b + c; if (n === k) return; setTm(b); setSg(c); setTip(null); Sound.play('slide'); setSeen(s => (s.includes(n) ? s : [...s, n])); };
   useEffect(() => { if (seen.length === all && !done.current) { done.current = true; setTimeout(onDone, 600); } }, [seen]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const n = M.b.length, per = nar ? 3 : n, hh = nar ? 84 : 112, sw = on => `font-pixel text-xl sm:text-2xl min-h-[48px] px-[7px] sm:px-4 border-4 ${on ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-slate-800 text-white border-slate-500'}`, tk = tip === 'W' && tm === 're' ? 'Wre' : tip === 'H' ? 'H' + k : tip === 'V' ? (tm === 'pr' ? 'V' + k : 'V' + tm) : tip;
+  const n = M.b.length, per = nar ? 3 : n, hh = nar ? 84 : 112, sw = on => `font-pixel text-xl sm:text-2xl min-h-[48px] px-3 sm:px-4 border-4 ${on ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-slate-800 text-white border-slate-500'}`, tk = tip === 'H' ? 'H' + k : tip === 'V' ? (tm === 'pr' ? 'V' + k : 'V' + tm) : tip;
   return (
     <div data-station="1" data-machine={k}>
       <div className="flex flex-wrap gap-x-5 gap-y-2 justify-center">
-        <div className="flex gap-1" role="group" aria-label="Loại điều ước">{TIME.map(([a, g, t]) => <button key={a} type="button" aria-label={`${g}: ${t}`} aria-pressed={tm === a} data-time={a} className={sw(tm === a)} onClick={() => change(a, sg)}><span className="block text-base sm:text-lg leading-none opacity-80">{g}</span><span className="whitespace-nowrap leading-none">{t}</span></button>)}</div>
+        <div className="flex gap-1" role="group" aria-label="Loại điều ước">{TIME.map(([a, t]) => <button key={a} type="button" aria-label={`Ước ${t}`} aria-pressed={tm === a} data-time={a} className={sw(tm === a)} onClick={() => change(a, sg)}><span className="hidden sm:inline">Ước </span>{t}</button>)}</div>
         <div className="flex gap-1" role="group" aria-label="Dạng câu">{[['+', 'Khẳng định'], ['-', 'Phủ định']].map(([a, t]) => <button key={a} type="button" aria-pressed={sg === a} data-sign={a} className={sw(sg === a)} onClick={() => change(tm, a)}>({a === '-' ? '–' : a}) {t}</button>)}</div>
       </div>
       <div className="mt-4 border-4 border-white bg-slate-950 p-2 sm:p-3 shadow-[6px_6px_0_#000]">
@@ -33,7 +32,7 @@ function Station1({ imgs, onDone }) {
         <p className="text-[13px] text-slate-300 text-center mt-2">Bấm vào từng khối màu để xem Leo giải thích.</p>
       </div>
       <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[20px] sm:text-[24px] font-bold leading-snug" lang="en">{machText(M)}</p><Hear text={machText(M)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p>
-        <div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">{tm === 're' ? 'First Conditional' : 'Thêm ví dụ'}: <b lang="en">{M.e2}</b></p><Hear text={M.e2} /></div></div>
+        <div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en">{M.e2}</b></p><Hear text={M.e2} /></div></div>
       <Say imgs={imgs} pose={tip ? 0 : 2}>{tip ? <><b>{TIP[tk][0]}</b>: {TIP[tk][1]}</> : `Gạt 2 công tắc để ghép đủ ${all} câu ước nhé! Đã ghép ${seen.length}/${all}.`}</Say>
       <p className="text-center font-pixel text-xl text-yellow-300 mt-3" data-seen={seen.length}>🪄 {seen.length}/{all} CÔNG THỨC</p>
     </div>
@@ -41,23 +40,23 @@ function Station1({ imgs, onDone }) {
 }
 
 /* ---------- TRẠM 2: điều ước này ở thời nào? ---------- */
-const BK = [['re', '🍀', 'Loại 1', 'Có thể', 'hope + will', 'bg-emerald-800'], ['pr', '🌞', 'Loại 2', 'Hiện tại', 'V2/ed, were', 'bg-sky-800'], ['pa', '⏪', 'Loại 3', 'Quá khứ', 'had + V3', 'bg-amber-800'], ['fu', '🚀', 'Mong', 'Thay đổi', 'would / could', 'bg-violet-800']];
-const HINT = { re: 'maybe, might là chuyện còn có thể xảy ra.', pr: 'đây là sự thật bây giờ, không có dấu hiệu quá khứ hay sắp tới.', pa: 'tìm từ chỉ chuyện đã qua trong câu nhé.', fu: 'câu này nói chuyện chưa tới.' };
+const BK = [['pr', '🌞', 'Hiện tại', 'V2/ed (were, could)', 'bg-sky-800'], ['pa', '⏪', 'Quá khứ', 'had + V3', 'bg-amber-800'], ['fu', '🚀', 'Tương lai', 'would / could + V', 'bg-emerald-800']];
+const HINT = { pr: 'đây là sự thật bây giờ, không có dấu hiệu quá khứ hay sắp tới.', pa: 'tìm từ chỉ chuyện đã qua trong câu nhé.', fu: 'câu này nói chuyện chưa tới.' };
 function Station2({ imgs, onDone }) {
-  const [list, setList] = useState(() => shuffle(SORT)), [i, setI] = useState(0), [st, setSt] = useState(null), [pick, setPick] = useState(''), [shake, setShake] = useState(0), [bas, setBas] = useState({ re: [], pr: [], pa: [], fu: [] }), T = useRef(null), V = list[i], over = i >= list.length;
+  const [list, setList] = useState(() => shuffle(SORT)), [i, setI] = useState(0), [st, setSt] = useState(null), [pick, setPick] = useState(''), [shake, setShake] = useState(0), [bas, setBas] = useState({ pr: [], pa: [], fu: [] }), T = useRef(null), V = list[i], over = i >= list.length;
   useEffect(() => () => { clearTimeout(T.current); Sound.stopVoice(); }, []);
   const put = r => { if (st === 'ok' || over) return; if (V.r[r]) { good(); Sound.say('leo', V.r[r], 350); setSt('ok'); setPick(r); setBas(b => ({ ...b, [r]: [...b[r], V.s] })); } else { bad(); setSt('bad'); setShake(s => s + 1); } };
   const next = () => { setSt(null); Sound.stopVoice(); if (i + 1 === list.length) onDone(); else Sound.play('swoosh'); setI(i + 1); };
   const P = useRef({}); P.current = { put, next, st };
-  useEffect(() => { const k = e => { if (e.repeat || document.querySelector('[role=dialog]')) return; const n = '1234'.indexOf(e.key); if (n >= 0) P.current.put(BK[n][0]); else if (e.key === 'Enter' && P.current.st === 'ok' && e.target.tagName !== 'BUTTON') P.current.next(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
-  const again = () => { setList(shuffle(SORT)); setI(0); setSt(null); setBas({ re: [], pr: [], pa: [], fu: [] }); Sound.play('click'); };
+  useEffect(() => { const k = e => { if (e.repeat || document.querySelector('[role=dialog]')) return; const n = '123'.indexOf(e.key); if (n >= 0) P.current.put(BK[n][0]); else if (e.key === 'Enter' && P.current.st === 'ok' && e.target.tagName !== 'BUTTON') P.current.next(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  const again = () => { setList(shuffle(SORT)); setI(0); setSt(null); setBas({ pr: [], pa: [], fu: [] }); Sound.play('click'); };
   return (
     <div data-station="2" data-i={i}>
-      <p className="text-center text-white text-[17px]">Sự thật thế này thì ước bằng giỏ nào? <span className="text-slate-300">(phím 1 2 3 4)</span></p>
-      <div className="min-h-[150px] py-3 flex items-center justify-center">{over ? <p className="font-pixel text-4xl text-emerald-300" data-over>🎉 {SORT.length}/{SORT.length} ĐIỀU ƯỚC!</p> : <div key={i + '-' + shake} className={`relative border-4 border-white px-4 sm:px-8 py-3 text-center min-w-[210px] ${st === 'ok' ? 'bg-emerald-700' : 'bg-indigo-900'} ${shake && st === 'bad' ? 'animate-[shake_.35s]' : 'hv-drop'}`} data-verb={V.s}><p className="text-[13px] text-slate-200 leading-none mb-1">Sự thật</p><p className={`${st === 'ok' ? 'text-[17px]' : 'text-[22px] sm:text-[27px]'} font-bold leading-tight text-white`} lang="en">{V.s}</p>{st === 'ok' && <p className="mt-2 text-[20px] sm:text-[25px] font-bold leading-tight text-yellow-300" lang="en" data-wish>⭐ {V.r[pick]}</p>}{st === 'ok' && <Sparks />}</div>}</div>
+      <p className="text-center text-white text-[17px]">Muốn ước điều ngược lại thì dùng giỏ nào? <span className="text-slate-300">(phím 1 2 3)</span></p>
+      <div className="min-h-[150px] py-3 flex items-center justify-center">{over ? <p className="font-pixel text-4xl text-emerald-300" data-over>🎉 6/6 ĐIỀU ƯỚC!</p> : <div key={i + '-' + shake} className={`relative border-4 border-white px-4 sm:px-8 py-3 text-center min-w-[210px] ${st === 'ok' ? 'bg-emerald-700' : 'bg-indigo-900'} ${shake && st === 'bad' ? 'animate-[shake_.35s]' : 'hv-drop'}`} data-verb={V.s}><p className="text-[13px] text-slate-200 leading-none mb-1">Sự thật</p><p className={`${st === 'ok' ? 'text-[17px]' : 'text-[22px] sm:text-[27px]'} font-bold leading-tight text-white`} lang="en">{V.s}</p>{st === 'ok' && <p className="mt-2 text-[20px] sm:text-[25px] font-bold leading-tight text-yellow-300" lang="en" data-wish>⭐ {V.r[pick]}</p>}{st === 'ok' && <Sparks />}</div>}</div>
       {st === 'ok' && <div className="text-center mb-3 flex items-center justify-center gap-4"><Hear text={V.r[pick]} /><button type="button" data-next-sort onClick={next} className="font-pixel text-2xl min-h-[48px] px-5 bg-yellow-300 text-amber-950 shadow-[0_0_0_3px_#000,0_0_0_5px_#fff]">{i + 1 === list.length ? 'Xong ▶' : 'Câu tiếp ▶'}</button></div>}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">{BK.map(([r, ic, g, n, f, c]) => <button key={r} type="button" disabled={over || st === 'ok'} onClick={() => put(r)} data-basket={r} data-ok={!over && V.r[r] ? 1 : 0} className={`border-4 border-white p-2 sm:p-3 min-h-[120px] sm:min-h-[180px] flex flex-col text-left ${c} shadow-[5px_5px_0_#000]`}><span className="font-pixel text-2xl sm:text-4xl text-white leading-none"><span className="block text-lg sm:text-2xl text-slate-200">{ic} {g}</span><span className="whitespace-nowrap">{n}</span><span className="block text-lg sm:text-2xl text-yellow-300 mt-1">{f}</span></span><span className="flex flex-col gap-1 mt-2 w-full">{bas[r].map(v => <span key={v} className="bg-white text-slate-900 font-semibold text-[13px] sm:text-[16px] leading-tight px-1 sm:px-2 py-[2px] border-2 border-black" lang="en">{v}</span>)}</span></button>)}</div>
-      <Say imgs={imgs} pose={st === 'ok' || over ? 1 : st === 'bad' ? 2 : 0} tone={st || (over ? 'ok' : '')}>{over ? 'Giỏi quá! Xem chuyện còn cơ hội không, rồi nhìn thời gian để lùi thì.' : st === 'ok' ? <>Đúng rồi! {V.why}</> : st === 'bad' ? <>Chưa đúng! Gợi ý: {HINT[Object.keys(V.r)[0]]}</> : 'Chuyện này còn có thể xảy ra, đang trái ý mình, đã qua hay cần thay đổi? Bấm giỏ nhé!'}</Say>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">{BK.map(([r, ic, n, f, c]) => <button key={r} type="button" disabled={over || st === 'ok'} onClick={() => put(r)} data-basket={r} data-ok={!over && V.r[r] ? 1 : 0} className={`border-4 border-white p-2 sm:p-3 min-h-[180px] flex flex-col text-left ${c} shadow-[5px_5px_0_#000]`}><span className="font-pixel text-2xl sm:text-4xl text-white leading-none">{ic} <span className="whitespace-nowrap">{n}</span><span className="block text-lg sm:text-2xl text-yellow-300 mt-1">{f}</span></span><span className="flex flex-col gap-1 mt-2 w-full">{bas[r].map(v => <span key={v} className="bg-white text-slate-900 font-semibold text-[13px] sm:text-[16px] leading-tight px-1 sm:px-2 py-[2px] border-2 border-black" lang="en">{v}</span>)}</span></button>)}</div>
+      <Say imgs={imgs} pose={st === 'ok' || over ? 1 : st === 'bad' ? 2 : 0} tone={st || (over ? 'ok' : '')}>{over ? 'Giỏi quá! Nhìn thời gian của sự thật trước, rồi mới lùi 1 thì.' : st === 'ok' ? <>Đúng rồi! {V.why}</> : st === 'bad' ? <>Chưa đúng! Gợi ý: {HINT[Object.keys(V.r)[0]]}</> : 'Sự thật này là chuyện bây giờ, đã qua hay sắp tới? Bấm giỏ nhé!'}</Say>
       {over && <div className="text-center mt-4"><Again onClick={again} /></div>}
     </div>
   );
@@ -88,5 +87,5 @@ function Station3({ imgs, onDone }) {
 }
 
 /* ---------- TRẠM 4: bắt lỗi kinh điển ---------- */
-const Station4 = p => <BugFixer {...p} bugs={BUGS} ready="Đèn thần đã sẵn sàng!" done="Năm lỗi này hay gặp trong bài kiểm tra lắm. Nhớ rồi thì khỏi phải ước đậu!" />;
+const Station4 = p => <BugFixer {...p} bugs={BUGS} ready="Đèn thần đã sẵn sàng!" done="Bốn lỗi này hay gặp trong bài kiểm tra lắm. Nhớ rồi thì khỏi phải ước đậu!" />;
 export const STATIONS = [[Station1, '🪄', 'Máy ghép câu'], [Station2, '🧺', 'Phân loại'], [Station3, '🔄', 'Đổi sang wish'], [Station4, '🐞', 'Bắt lỗi']];

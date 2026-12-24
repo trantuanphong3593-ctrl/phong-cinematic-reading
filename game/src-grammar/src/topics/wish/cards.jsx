@@ -1,4 +1,4 @@
-/* 5 thẻ bài giảng Wish Clauses */
+/* 4 thẻ bài giảng Wish Clauses */
 import React from 'react';
 import { LEC, BACK, SIGNS } from './data.js';
 import { Hi, Sec, Row, Ex } from '../../academy/kit.jsx';
@@ -8,30 +8,23 @@ const Red = ({ t, no, yes, children }) => <div className="mt-3 border-4 border-s
 const Sign = ({ i }) => <p className="mt-3 border-4 border-slate-900 bg-amber-300 text-slate-900 px-3 py-2">🔎 Dấu hiệu: <b lang="en">{SIGNS[i][2]}</b></p>;
 export const CARDS = [
   { t: 'Nguyên tắc vàng: LÙI 1 THÌ', leo: 'Điều ước thường trái với sự thật. Muốn ước thì bước lùi một thì, nhớ nha!', pose: 0, body: () => <>
-    <p className="text-slate-900">Câu <Hi>wish</Hi> nói điều mình mong nhưng <b>trái với sự thật</b> hoặc <b>khó xảy ra</b>, nên động từ sau <Hi>wish</Hi> phải <b>lùi 1 thì</b>. Điều <b>còn có thể xảy ra</b> thì không lùi, em xem ở thẻ 2.</p>
+    <p className="text-slate-900">Câu <Hi>wish</Hi> nói điều mình mong nhưng <b>trái với sự thật</b> hoặc <b>khó xảy ra</b>, nên động từ sau <Hi>wish</Hi> phải <b>lùi 1 thì</b>.</p>
     <div className="mt-3 border-4 border-slate-900 bg-white text-slate-900" role="table" aria-label="Bảng lùi một thì"><div className="grid grid-cols-[1fr_auto_1fr] bg-indigo-900 text-yellow-300 font-pixel text-2xl leading-none px-2 py-2"><span>Sự thật</span><span /><span className="text-right">Sau wish</span></div>
       {BACK.map(([a, b, x], i) => <div key={a} role="row" className={`grid grid-cols-[1fr_auto_1fr] items-center px-2 py-1 border-t-2 border-slate-300 ${i % 2 ? 'bg-sky-50' : ''}`}><b className="text-indigo-800">{a}</b><span className="font-pixel text-3xl leading-none text-rose-600 hv-bob" aria-label="lùi thành">⏪</span><span className="text-right"><b className="text-rose-700">{b}</b><span className="block text-[0.8em] text-slate-600" lang="en">{x}</span></span></div>)}</div>
     <div className="grid sm:grid-cols-2 gap-3 mt-3"><div className="border-4 border-slate-900 bg-sky-100 p-2"><p className="font-bold text-slate-900 mb-1">I / You / We / They + <Hi>wish</Hi></p><E x={LEC.a1} /></div><div className="border-4 border-slate-900 bg-amber-100 p-2"><p className="font-bold text-slate-900 mb-1">He / She / It + <Hi>wishes</Hi></p><E x={LEC.a2} /></div></div>
     <p className="mt-3 text-slate-900">Sau <Hi>wish</Hi> có thể thêm <b lang="en">that</b>, nghĩa không đổi: <b lang="en">I wish (that) I had a dog.</b></p></> },
-  { t: 'LOẠI 1: CÓ THỂ XẢY RA', leo: 'Chuyện còn cơ hội thành thật thì chưa cần lùi thì. Cứ hy vọng rồi cố gắng, meo!', pose: 1, body: () => <>
-    <p className="text-slate-900 mb-3">Điều mình mong <b>vẫn có thể xảy ra</b> ở hiện tại hoặc sắp tới: dùng <Hi>hope</Hi>, đi cùng <b lang="en">First Conditional</b> (câu điều kiện loại 1). <b>Không lùi thì.</b></p>
-    <Sec t="MONG ĐIỀU CÓ THỂ XẢY RA"><Row s="+" c="bg-emerald-600" f={<>S + <Hi>hope(s)</Hi> + S + <Hi c={V}>will + V</Hi></>} en={LEC.h1[0]} vi={LEC.h1[1]} /><Row s="–" c="bg-rose-600" f={<>S + <Hi>hope(s)</Hi> + S + <Hi c={V}>won't + V</Hi></>} en={LEC.h2[0]} vi={LEC.h2[1]} /></Sec>
-    <Sec className="mt-3" t="FIRST CONDITIONAL: NẾU THÀNH THẬT THÌ…"><Row s="IF" c="bg-amber-600" f={<><Hi>If</Hi> + S + <Hi c={V}>V(s/es)</Hi>, S + <Hi c={V}>will + V</Hi></>} en={LEC.h3[0]} vi={LEC.h3[1]} /></Sec>
-    <div className="mt-3 border-4 border-slate-900 bg-violet-100 p-3"><p className="text-slate-900 mb-2">Ghép hai câu lại: <b>điều mong</b> rồi đến <b>kết quả</b>.</p><E x={LEC.h4} /></div>
-    <Red t="CÓ THỂ XẢY RA: KHÔNG DÙNG wish + will!" no="I wish I will pass the test." yes="I hope I will pass the test." />
-    <div className="grid sm:grid-cols-2 gap-3 mt-3 text-slate-900"><div className="border-4 border-slate-900 bg-emerald-200 p-2"><p>🍀 Còn cơ hội</p><p className="font-bold" lang="en">I hope I will have time tonight.</p></div><div className="border-4 border-slate-900 bg-sky-200 p-2"><p>🌞 Trái sự thật (Loại 2)</p><p className="font-bold" lang="en">I wish I had time now.</p></div></div><Sign i={0} /></> },
-  { t: 'LOẠI 2: TRÁI VỚI HIỆN TẠI', leo: 'Bây giờ không có mà muốn có thì dùng V2. Bây giờ chưa làm được mà muốn làm được thì dùng could!', pose: 2, body: () => <>
+  { t: 'Ước ở HIỆN TẠI: DẠNG CHÍNH', leo: 'Bây giờ không có mà muốn có thì dùng V2. Bây giờ chưa làm được mà muốn làm được thì dùng could!', pose: 2, body: () => <>
     <Sec t="TRÁI VỚI SỰ THẬT BÂY GIỜ"><Row s="+" c="bg-emerald-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>V2/ed</Hi></>} en={LEC.b1[0]} vi={LEC.b1[1]} /><Row s="–" c="bg-rose-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>didn't + V</Hi></>} en={LEC.b2[0]} vi={LEC.b2[1]} /><Row s="★" c="bg-amber-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>could + V</Hi></>} en={LEC.b4[0]} vi={LEC.b4[1]} /></Sec>
     <Red t="TO BE: ƯU TIÊN were CHO MỌI CHỦ NGỮ!" no="I wish I am taller." yes="I wish I were taller.">Với I / he / she / it, was cũng được chấp nhận (sách giáo khoa có câu dùng was). Khi làm bài, em chọn were là an toàn nhất.</Red>
-    <div className="mt-3 border-4 border-slate-900 bg-white p-2"><E x={LEC.b3} /></div><Sign i={1} /></> },
-  { t: 'LOẠI 3: TRÁI VỚI QUÁ KHỨ', leo: 'Chuyện đã qua thì không sửa được, chỉ còn nuối tiếc: had + V3. Hu hu, con cá hôm qua…', pose: 2, body: () => <>
-    <Sec t="NUỐI TIẾC CHUYỆN ĐÃ QUA"><Row s="+" c="bg-emerald-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>had + V3/ed</Hi></>} en={LEC.d1[0]} vi={LEC.d1[1]} /><Row s="–" c="bg-rose-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>hadn't + V3/ed</Hi></>} en={LEC.d2[0]} vi={LEC.d2[1]} /></Sec>
-    <Sign i={2} /></> },
-  { t: 'MONG THAY ĐỔI: would / could', leo: 'Mong trời tạnh, mong bạn đến… Chuyện sắp tới thì gọi would hoặc could!', pose: 0, body: () => <>
-    <Sec t="CHUYỆN SẮP TỚI, CHUYỆN MONG THAY ĐỔI"><Row s="+" c="bg-emerald-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>would + V</Hi></>} en={LEC.c1[0]} vi={LEC.c1[1]} /><Row s="–" c="bg-rose-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>wouldn't + V</Hi></>} en={LEC.c3[0]} vi={LEC.c3[1]} /><Row s="★" c="bg-amber-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>could + V</Hi></>} en={LEC.c4[0]} vi={LEC.c4[1]} /></Sec>
-    <div className="mt-3 border-4 border-slate-900 bg-violet-100 p-3"><p className="text-slate-900 mb-2"><b>would</b>: mong <b>người khác, sự việc</b> thay đổi. <b>could</b>: mong <b>có thể</b> làm được. Ước cho chính mình thì chọn could.</p><p className="text-slate-900 mb-2">would cũng dùng khi khó chịu với thói quen của người khác: <b lang="en">I wish they wouldn't make noise every day.</b></p><E x={LEC.c2} /></div>
+    <div className="mt-3 border-4 border-slate-900 bg-white p-2"><E x={LEC.b3} /></div><Sign i={0} /></> },
+  { t: 'Ước ở TƯƠNG LAI: MONG THAY ĐỔI', leo: 'Mong trời tạnh, mong bạn đến… Chuyện sắp tới thì gọi would hoặc could!', pose: 0, body: () => <>
+    <Sec t="CHUYỆN SẮP TỚI, CHUYỆN MONG THAY ĐỔI"><Row s="+" c="bg-emerald-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>would / could + V</Hi></>} en={LEC.c1[0]} vi={LEC.c1[1]} /><Row s="–" c="bg-rose-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>wouldn't / couldn't + V</Hi></>} en={LEC.c3[0]} vi={LEC.c3[1]} /></Sec>
+    <div className="mt-3 border-4 border-slate-900 bg-violet-100 p-3"><p className="text-slate-900 mb-2"><b>would</b>: mong <b>người khác, sự việc</b> thay đổi. <b>could</b>: mong <b>có thể</b> làm được. Ước cho chính mình thì chọn could.</p><E x={LEC.c2} /></div>
     <Red t="SAU wish KHÔNG DÙNG will / can!" no="I wish it will stop raining." yes="I wish it would stop raining." />
     <Red t="ƯỚC CHO CHÍNH MÌNH: KHÔNG DÙNG would!" no="I wish I would run faster." yes="I wish I could run faster." />
-    <Sign i={3} />
-    <div className="mt-3 border-4 border-slate-900 bg-white p-3"><p className="font-pixel text-2xl leading-none text-indigo-800 mb-2">📌 NHỚ NHANH 4 KIỂU ƯỚC</p><div className="grid sm:grid-cols-2 gap-2">{SIGNS.map(([ic, n, s, f], i) => <div key={n} className={`border-4 border-slate-900 p-2 text-center text-slate-900 ${['bg-emerald-200', 'bg-sky-200', 'bg-amber-200', 'bg-violet-200'][i]}`}><p className="font-pixel text-2xl leading-none">{ic} {n}</p><p className="font-bold text-rose-700 mt-1">{f}</p><p className="text-[0.8em] text-slate-700" lang="en">{s}</p></div>)}</div></div></> }
+    <p className="mt-3 border-4 border-slate-900 bg-emerald-100 text-slate-900 p-3">💡 Chuyện tương lai <b>có thể xảy ra thật</b> thì dùng <Hi>hope</Hi>, không dùng wish: <b lang="en">I hope it will be sunny tomorrow.</b></p><Sign i={1} /></> },
+  { t: 'Ước ở QUÁ KHỨ', leo: 'Chuyện đã qua thì không sửa được, chỉ còn nuối tiếc: had + V3. Hu hu, con cá hôm qua…', pose: 2, body: () => <>
+    <Sec t="NUỐI TIẾC CHUYỆN ĐÃ QUA"><Row s="+" c="bg-emerald-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>had + V3/ed</Hi></>} en={LEC.d1[0]} vi={LEC.d1[1]} /><Row s="–" c="bg-rose-600" f={<>S + <Hi>wish(es)</Hi> + S + <Hi c={V}>hadn't + V3/ed</Hi></>} en={LEC.d2[0]} vi={LEC.d2[1]} /></Sec>
+    <Sign i={2} />
+    <div className="mt-3 border-4 border-slate-900 bg-white p-3"><p className="font-pixel text-2xl leading-none text-indigo-800 mb-2">📌 NHỚ NHANH 3 ĐIỀU ƯỚC</p><div className="grid sm:grid-cols-3 gap-2">{SIGNS.map(([ic, n, s, f], i) => <div key={n} className={`border-4 border-slate-900 p-2 text-center text-slate-900 ${['bg-sky-200', 'bg-emerald-200', 'bg-amber-200'][i]}`}><p className="font-pixel text-2xl leading-none">{ic} {n}</p><p className="font-bold text-rose-700 mt-1">{f}</p><p className="text-[0.8em] text-slate-700" lang="en">{s}</p></div>)}</div></div></> }
 ];
