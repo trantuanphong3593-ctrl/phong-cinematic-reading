@@ -77,13 +77,152 @@ function sparkles(g, t, x, y, r, n = 6) {
     g.fillStyle = k % 2 ? '#fff6c0' : '#ffffff'; g.fillRect(px - z / 2, py, z, 1); g.fillRect(px, py - z / 2, 1, z);
   }
 }
-/* Dưới nước khi lặn: phủ xanh, tia nắng, bọt khí, cá nhỏ */
-function underwater(g, t, a) {
-  g.fillStyle = `rgba(10,90,140,${0.55 * a})`; g.fillRect(0, 0, W, H);
+/* ---------- CẢNH LẶN: 3 bối cảnh (rạn san hô → thảm cỏ biển → vòm đá) ----------
+   Nền là ảnh src/img/lan-*.webp (tranh pixel vẽ bằng tools/gen-lan-bien.html; thay bằng ảnh Gemini thì giữ nguyên tên file). Mỗi khung chỉ vẽ thêm sinh vật + bọt khí nên nhẹ máy. */
+const DIVE = [0.2, 0.82];   // đoạn đang lặn của thanh tiến độ
+const DIVE_SPOTS = [
+  { key: 'reef', en: 'Coral reef', vi: 'Rạn san hô', m: [2, 6], fog: '30,150,190' },
+  { key: 'grass', en: 'Seagrass & sea turtle', vi: 'Thảm cỏ biển & rùa biển', m: [6, 10], fog: '20,130,150' },
+  { key: 'arch', en: 'Deep rock arch', vi: 'Vòm đá biển sâu', m: [10, 16], fog: '10,60,130' }
+];
+const UWK = 2;   // mỗi điểm vẽ = nửa điểm khung 320 (lưới 640x360) cho nét mịn
+function uwPen(g) {
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * UWK) / UWK, Math.round(y * UWK) / UWK, w, h); };
+  const ball = (cx, cy, rx, ry, C) => {   // khối tròn 4 sắc độ, sáng từ trên trái
+    for (let y = -ry; y <= ry; y += 0.5) for (let x = -rx; x <= rx; x += 0.5) {
+      const d = (x * x) / (rx * rx) + (y * y) / (ry * ry); if (d > 1) continue;
+      const l = (-x / rx - y / ry * 1.3) * 0.5 + (((x * 2 + y * 2) & 1) ? 0.07 : -0.07);
+      px(cx + x, cy + y, 0.5, 0.5, d > 0.86 && l < 0.25 ? C[0] : l > 0.42 ? C[3] : l > 0.02 ? C[2] : C[1]);
+    }
+  };
+  return { px, ball };
+}
+/* --- Sinh vật: vẽ sẵn mỗi con vài dáng vào canvas nhỏ (1 lần), sau đó chỉ dán ảnh --- */
+function critter(key, w, h, fn) {
+  if (CACHE[key]) return CACHE[key];
+  const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const q = c.getContext('2d'); q.setTransform(2, 0, 0, 2, 0, 0); fn(uwPen(q), q); c.cw = w; c.ch = h; return (CACHE[key] = c);
+}
+const FISH = {
+  clown: { C: ['#7a2a0a', '#e85f12', '#ff8a2a', '#ffc070'], fin: '#d84a0a', st: (x, y, L) => Math.abs(x - L * 0.36) < 1.2 || Math.abs(x + L * 0.05) < 1.4 || Math.abs(x + L * 0.42) < 0.9 ? '#ffffff' : 0, L: 9, h: 4.6 },
+  butter: { C: ['#8a6a08', '#e8b818', '#ffde40', '#fff6a8'], fin: '#e8a810', st: (x, y, L) => Math.abs(x - L * 0.55) < 1 || Math.abs(x + L * 0.62) < 0.8 ? '#20243a' : 0, L: 7.5, h: 6 },
+  tang: { C: ['#0a1c5a', '#1c4ad0', '#3a7af4', '#8ac0ff'], fin: '#ffd020', st: (x, y, L) => y < 0.6 && y > -2.4 && x < L * 0.4 && x > -L * 0.7 && !(Math.abs(y + 0.9) < 0.7 && x > -L * 0.3 && x < 0) ? '#101a48' : 0, L: 9, h: 5.4 },
+  silver: { C: ['#2a5a80', '#7ab0d0', '#c0e4f4', '#ffffff'], fin: '#5a90b4', st: (x, y) => Math.abs(y) < 0.4 ? '#ffe070' : 0, L: 5, h: 1.9 },
+  rose: { C: ['#6a1a5a', '#c03a9a', '#f06ac0', '#ffc0e8'], fin: '#ffa030', st: (x, y, L) => x < -L * 0.1 ? '#ffb83a' : 0, L: 6, h: 3.2 }
+};
+function fishImg(kind, f) {
+  const F = FISH[kind], w = Math.ceil(F.L * 2 + 12), h = Math.ceil(F.h * 2 + 8);
+  return critter('fish-' + kind + f, w, h, u => {
+    const cx = w / 2 + 2, cy = h / 2, tw = [2.4, 1.5, 2.9][f];
+    for (let i = 0; i < 5.5; i += 0.5) { const hh = 0.8 + i * 0.75 * (tw / 2.4); u.px(cx - F.L - i, cy - hh - 0.5, 0.5, hh * 2 + 1, F.C[0]); u.px(cx - F.L - i, cy - hh, 0.5, hh * 2, F.fin); }   // đuôi
+    for (let i = -F.L * 0.5; i < F.L * 0.35; i += 0.5) { const q = 1 - Math.abs(i + 0.5) / (F.L * 0.55); if (q > 0) { u.px(cx + i, cy - F.h - q * 2, 0.5, q * 2 + 1.5, F.fin); u.px(cx + i, cy + F.h - 1.5, 0.5, q * 1.6 + 1.5, F.fin); } }   // vây
+    for (let y = -F.h; y <= F.h; y += 0.5) for (let x = -F.L; x <= F.L; x += 0.5) {
+      const ry = F.h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / F.L, 2.1)), 0.62); if (Math.abs(y) > ry) continue;
+      const s = F.st(x, y, F.L), e = Math.abs(y) > ry - 0.6; u.px(cx + x, cy + y, 0.5, 0.5, e ? F.C[0] : s || (y < -ry * 0.3 ? F.C[3] : y < ry * 0.35 ? F.C[2] : F.C[1]));
+    }
+    u.px(cx - F.L * 0.08, cy + 0.5, 2.5, 1.5 + (f === 1 ? 0.5 : 0), F.fin);
+    if (kind !== 'silver') { u.px(cx + F.L * 0.62 - 0.5, cy - 1.8, 2, 2, '#fff'); u.px(cx + F.L * 0.62 + 0.5, cy - 1.3, 1, 1, '#0a0a20'); } else u.px(cx + F.L * 0.6, cy - 0.5, 0.5, 0.5, '#0a0a20');
+  });
+}
+function turtleImg(f) {
+  return critter('turtle' + f, 56, 44, u => {
+    const cx = 26, cy = 21, G = ['#1c3a20', '#4a7a3a', '#78a850', '#b8d880'], S = ['#3a2410', '#7a5220', '#a87a30', '#dcb060'], a = [-0.9, -0.1, 0.75][f];
+    const flip = (x, y, L, w, an, C) => { for (let d = 0; d < L; d += 0.5) { const q = d / L, ww = w * Math.sin(Math.PI * (0.18 + q * 0.8)), X = x + Math.cos(an + q * 0.5) * d, Y = y + Math.sin(an + q * 0.5) * d; u.px(X - ww / 2 - 0.5, Y - 0.5, ww + 1, 1.5, C[0]); } for (let d = 0; d < L - 1; d += 0.5) { const q = d / L, ww = w * Math.sin(Math.PI * (0.18 + q * 0.8)), X = x + Math.cos(an + q * 0.5) * d, Y = y + Math.sin(an + q * 0.5) * d; u.px(X - ww / 2, Y, ww, 0.5, (d * 2 | 0) % 4 ? C[2] : C[3]); } };
+    flip(cx - 13, cy + 2, 10, 4.5, 2.7 + a * 0.3, G);
+    u.ball(cx + 19, cy - 1, 6, 4.6, G); u.px(cx + 20.5, cy - 3, 2, 2, '#fff'); u.px(cx + 21.5, cy - 2.5, 1, 1.5, '#0a0a20'); u.px(cx + 22, cy + 1.5, 3, 0.5, G[0]); u.px(cx + 12, cy - 1.5, 4, 4, G[1]);
+    u.ball(cx, cy + 2, 15, 6, ['#6a5a30', '#d8c880', '#e8dca0', '#f8f0c8']); u.ball(cx, cy - 1, 16, 8.5, S);
+    for (let i = -2; i <= 2; i++) { const x = cx + i * 5.6; for (let y = -6; y < 5; y += 0.5) u.px(x + Math.sin(y / 1.8 + i) * 1.1, cy + y, 0.5, 0.5, S[0]); } for (let x = -14; x < 14; x += 0.5) u.px(cx + x, cy - 1 + Math.sin(x / 2.8) * 0.8, 0.5, 0.5, S[0]);
+    flip(cx + 8, cy + 4, 17, 6.5, 1.9 + a, G);
+  });
+}
+function rayImg(f) {
+  return critter('ray' + f, 76, 40, u => {
+    const cx = 40, cy = 20, s = [-9, 0, 8][f], C = ['#1c2c50', '#5a7299', '#86a0c4', '#c8dcf0'];
+    for (let d = 0; d < 26; d += 0.5) u.px(cx - 14 - d, cy + 1 + Math.sin(d / 7 + f) * 1.4, 1, 1, C[0]);
+    for (const sd of [-1, 1]) for (let q = 0; q <= 1; q += 0.02) { const L = 15 * (1 - q) * (1 - q * 0.3) + 1, X = cx - 1 - q * 7, Y = cy + (sd < 0 ? -1 : 1) * q * 5 + s * q * q * (sd < 0 ? 1 : 1.15) + (sd < 0 ? -q * 5 : q * 3); u.px(X - L, Y - 1, L * 1.9, 2, C[0]); u.px(X - L + 1, Y - 0.5, L * 1.9 - 2, 1, sd < 0 ? C[1] : C[2]); }
+    u.ball(cx, cy, 15, 4.8, C); u.px(cx - 8, cy + 2.5, 18, 1, '#d8e6f0'); u.px(cx + 13, cy - 2.5, 5, 1.5, C[1]); u.px(cx + 13, cy + 1.5, 5, 1.5, C[1]); u.px(cx + 10.5, cy - 1.5, 1.5, 1.5, '#fff'); u.px(cx + 11, cy - 1, 1, 1, '#0a0a20');
+  });
+}
+function jellyImg(f) {
+  return critter('jelly' + f, 26, 40, (u, q) => {
+    const w = [9, 10, 8][f], h = [8, 7, 9][f]; q.globalAlpha = 0.85;
+    for (let y = -h; y <= 1; y += 0.5) { const r = w * Math.sqrt(Math.max(0, 1 - (y * y) / (h * h))); u.px(13 - r, 11 + y, r * 2, 0.5, y < -h * 0.55 ? '#eafcff' : y < -1 ? '#b4e6ff' : '#7ab8f0'); u.px(13 - r, 11 + y, 0.5, 0.5, '#f4ffff'); u.px(13 + r, 11 + y, 0.5, 0.5, '#5a90d8'); }
+    for (let k = -3; k <= 3; k++) for (let y = 12; y < 26 + (k % 2 ? 8 : 4); y += 0.5) u.px(13 + k * 2.4 + Math.sin(y / 3 + f * 2.1 + k) * 1.2, y, 0.5, 0.5, y > 24 ? '#8ac4f4' : '#d4f2ff');
+    for (let k = -1; k <= 1; k++) u.px(12 + k * 3.4, 6.5, 1.8, 2, '#8cb8ff');
+  });
+}
+/* Ảnh sinh vật giáo viên gửi (dải 6 ô): clownfish, butterflyfish, blue tang, turtle, manta ray, jellyfish */
+const LIFE = ['clown', 'butter', 'tang', 'turtle', 'ray', 'jelly'];
+function swimmer(g, t, kind, x, y, h, dir, ph = 0) {
+  const I = DIVE_IMGS.life, k = LIFE.indexOf(kind), f = reduceMotion ? 0 : [0, 1, 2, 1][Math.floor(t / (kind === 'turtle' || kind === 'ray' ? 230 : kind === 'jelly' ? 260 : 110) + ph) % 4];
+  g.save(); g.translate(x, y); g.scale(dir, 1);
+  if (I && I.naturalWidth && k >= 0) {
+    const cw = I.naturalWidth / 6, ch = I.naturalHeight, s = h / ch, sw = reduceMotion ? 0 : Math.sin(t / (kind === 'turtle' || kind === 'ray' ? 420 : 160) + ph);
+    g.imageSmoothingEnabled = true; g.rotate(sw * 0.05); g.scale(1, kind === 'turtle' || kind === 'ray' || kind === 'jelly' ? 1 + sw * 0.05 : 1); g.drawImage(I, k * cw, 0, cw, ch, -cw * s / 2, -h / 2, cw * s, h);
+  } else { const im = kind === 'turtle' ? turtleImg(f) : kind === 'ray' ? rayImg(f) : kind === 'jelly' ? jellyImg(f) : fishImg(kind, f), s = h / im.ch; g.imageSmoothingEnabled = false; g.drawImage(im, -im.cw * s / 2, -h / 2, im.cw * s, h); }
+  g.restore(); g.imageSmoothingEnabled = false;
+}
+const across = (t, sp, ph, dir, m = 40) => { const L = W + m * 2, q = ((reduceMotion ? 0 : t * sp) + ph * L) % L; return dir > 0 ? q - m : W + m - q; };
+function school(g, t, kind, n, x, y, h, dir) { for (let k = 0; k < n; k++) swimmer(g, t, kind, x + (hash(k, 7) - 0.5) * 62, y + (hash(7, k) - 0.5) * 26 + (reduceMotion ? 0 : Math.sin(t / 500 + k) * 1.5), h, dir, k); }
+function kelp(g, t, x, y, h, c, c2, k) {   // cỏ biển đung đưa
+  for (let i = 0; i < h; i += 2) { const s = reduceMotion ? 0 : Math.sin(t / 900 + k * 0.7 + i / 12) * (i / h) * 4; g.fillStyle = i % 6 < 2 ? c2 : c; g.fillRect(x + s, y - i, i > h - 4 ? 1 : 2, 2); }
+}
+const GRASS = Array.from({ length: 46 }, (_, k) => ({ x: k * 7.1 + hash(k, 2) * 5, y: 166 + hash(3, k) * 18, h: 16 + hash(k, 9) * 20 })).filter(b => b.x < 118 || b.x > 196 || b.y > 176);
+function sunRays(g, t, a, c) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 5; k++) { const x = 20 + k * 66 + (reduceMotion ? 0 : Math.sin(t / 1400 + k * 1.3) * 12), w = 10 + (k % 3) * 8, q = a * (0.6 + 0.4 * Math.sin(t / 1100 + k * 2)); const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, `rgba(${c},${q})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w + 44, 150); g.lineTo(x + 18, 150); g.fill(); }
+  g.restore();
+}
+function bubbles(g, t, n, seed) {
   if (reduceMotion) return;
-  for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(200,240,255,${0.08 * a})`; g.beginPath(); const x = 40 + k * 80 + Math.sin(t / 900 + k) * 10; g.moveTo(x, 0); g.lineTo(x + 18, 0); g.lineTo(x + 40, H); g.lineTo(x + 10, H); g.fill(); }
-  for (let k = 0; k < 14; k++) { const q = ((t / 2200) + k / 14) % 1, x = 30 + (k * 23) % 260 + Math.sin(t / 300 + k) * 3; g.strokeStyle = `rgba(255,255,255,${0.7 * a})`; g.beginPath(); g.arc(x, H - q * H, 1.2 + (k % 3), 0, 7); g.stroke(); }
-  for (let k = 0; k < 5; k++) { const x = ((t / 30) * (k % 2 ? 1 : -1) + k * 90) % (W + 40), xx = x < -20 ? x + W + 40 : x, y = 60 + k * 18; g.fillStyle = ['#f8a020', '#f8e040', '#f06a8a', '#5ad0f8', '#f8a020'][k]; g.fillRect(xx, y, 8, 4); g.fillRect(xx + (k % 2 ? -3 : 8), y - 1, 3, 6); }
+  for (let k = 0; k < n; k++) { const q = (t / (3600 + (k % 4) * 700) + hash(k, seed)) % 1, x = hash(seed, k) * W + Math.sin(t / 380 + k) * 3, y = H - q * (H + 10), r = 1 + (k % 3); g.fillStyle = 'rgba(210,245,255,.28)'; g.fillRect(x - r, y - r + 0.5, r * 2, r * 2 - 1); g.fillRect(x - r + 0.5, y - r, r * 2 - 1, r * 2); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x - r + 0.5, y - r + 0.5, 1, 1); }
+}
+const loadImg = src => { const i = new Image(); i.src = src; return i; };
+const DIVE_IMGS = { reef: loadImg(IMG_REEF), grass: loadImg(IMG_GRASS), arch: loadImg(IMG_ARCH) };   // sau này thêm life: dải 6 sinh vật · diver: dải 3 dáng người lặn
+/* Vẽ 1 bối cảnh dưới nước. i: thứ tự; q: 0→1 trong bối cảnh (nền trôi ngang nhẹ như đang bơi tới) */
+function diveSpot(p, i, t, q) {
+  const g = p.g, key = DIVE_SPOTS[i].key, im = DIVE_IMGS[key], z = 1.1, dx = reduceMotion ? 0 : -(W * (z - 1)) * q, dy = -(H * (z - 1)) * 0.75;
+  if (im && im.naturalWidth) { g.imageSmoothingEnabled = im.naturalWidth > 700; g.drawImage(im, dx, dy, W * z, H * z); g.imageSmoothingEnabled = false; } else { g.fillStyle = `rgb(${DIVE_SPOTS[i].fog})`; g.fillRect(0, 0, W, H); }
+  if (key === 'reef') {
+    sunRays(g, t, 0.34, '190,250,255');
+    school(g, t, 'silver', 12, across(t, 0.026, 0.1, -1, 60), 62, 6, -1);
+    swimmer(g, t, 'tang', across(t, 0.03, 0.62, 1), 88, 19, 1); swimmer(g, t, 'tang', across(t, 0.03, 0.55, 1), 99, 16, 1, 2);
+    swimmer(g, t, 'butter', across(t, 0.02, 0.3, -1), 116, 21, -1); swimmer(g, t, 'butter', across(t, 0.02, 0.36, -1), 106, 18, -1, 1);
+    [0, 1, 2].forEach(k => swimmer(g, t, 'clown', 148 + k * 13 + Math.sin(t / 700 + k * 2) * 9, 148 + k * 5 + Math.sin(t / 420 + k) * 2, 15 - k, Math.cos(t / 700 + k * 2) > 0 ? 1 : -1, k));
+  } else if (key === 'grass') {
+    sunRays(g, t, 0.28, '210,255,220');
+    school(g, t, 'rose', 7, across(t, 0.024, 0.7, 1, 60), 74, 11, 1);
+    swimmer(g, t, 'turtle', 118 + q * 96, 104 + Math.sin(t / 700) * 4, 54, 1); swimmer(g, t, 'turtle', 46 + q * 60, 76 + Math.sin(t / 800 + 2) * 3, 28, 1, 1);
+    GRASS.forEach((b, k) => kelp(g, t, b.x, b.y, b.h, k % 3 ? '#2f9a5a' : '#48b868', k % 3 ? '#1f7a48' : '#2f9a5a', k));
+    swimmer(g, t, 'butter', across(t, 0.018, 0.85, -1), 138, 17, -1);
+  } else {
+    glow(g, 160, 84, 60 + (reduceMotion ? 0 : Math.sin(t / 900) * 5), '190,245,255', 0.3); sunRays(g, t, 0.16, '130,210,255');
+    school(g, t, 'silver', 16, 160 + Math.sin(t / 1300) * 34, 80, 6, Math.cos(t / 1300) > 0 ? 1 : -1);
+    swimmer(g, t, 'ray', -10 + q * 300, 116 - q * 34 + Math.sin(t / 600) * 3, 58, 1);
+    [[48, 74, 34], [272, 62, 40], [236, 118, 26]].forEach(([x, y, h], k) => { glow(g, x, y, h * 0.6, '150,220,255', 0.28); swimmer(g, t, 'jelly', x + Math.sin(t / 1500 + k) * 5, y - ((reduceMotion ? 0 : t / 260) + k * 9) % 22 + 11, h, 1, k); });
+    swimmer(g, t, 'tang', across(t, 0.026, 0.15, -1), 134, 16, -1);
+  }
+  bubbles(g, t, 16, i + 2);
+}
+/* Người lặn: dải 3 dáng (đạp chân 1, đạp chân 2, vẫy tay). Chưa có ảnh thì không vẽ người. */
+function diver(g, t, x, y, h, wave) {
+  const im = DIVE_IMGS.diver; if (!im || !im.naturalWidth) return;
+  const k = wave ? 2 : reduceMotion ? 0 : Math.floor(t / 260) % 2, cw = im.naturalWidth / 3, s = h / im.naturalHeight;
+  g.save(); g.translate(x, y + (reduceMotion ? 0 : Math.sin(t / 420) * 2)); g.rotate(reduceMotion ? 0 : Math.sin(t / 700) * 0.05); g.imageSmoothingEnabled = true; g.drawImage(im, k * cw, 0, cw, im.naturalHeight, -cw * s / 2, -h / 2, cw * s, h); g.restore(); g.imageSmoothingEnabled = false;
+  if (!reduceMotion) for (let i = 0; i < 4; i++) { const q = (t / 1300 + i / 4) % 1; g.fillStyle = `rgba(255,255,255,${0.8 * (1 - q)})`; g.fillRect(x + cw * s * 0.36 + Math.sin(t / 200 + i) * 2, y - h * 0.3 - q * 34, 2, 2); }
+}
+/* q0: 0→1 suốt đoạn lặn; a: độ hiện (chìm xuống / ngoi lên bằng mặt nước dâng) */
+function underwater(p, t, q0, a) {
+  const g = p.g, n = DIVE_SPOTS.length, s = Math.min(n - 1e-6, Math.max(0, q0) * n), i = Math.floor(s), q = s - i, line = (1 - a) * (H + 14) - 10;
+  g.save();
+  if (a < 1) { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 4) g.lineTo(x, line + Math.sin(x / 16 + t / 160) * 3); g.lineTo(W, H); g.clip(); }
+  diveSpot(p, i, t, q);
+  if (q > 0.86 && i < n - 1) {   // chuyển bối cảnh: màn bọt khí quét ngang
+    const e = (q - 0.86) / 0.14; g.save(); g.beginPath(); g.moveTo(W, 0); for (let y = 0; y <= H; y += 4) g.lineTo(W + 24 - e * (W + 48) + Math.sin(y / 11 + t / 120) * 7, y); g.lineTo(W, H); g.clip(); diveSpot(p, i + 1, t, 0); g.restore();
+    for (let k = 0; k < 40; k++) { const y = hash(k, 5) * H, x = W + 24 - e * (W + 48) + Math.sin(y / 11 + t / 120) * 7 + (hash(5, k) - 0.5) * 26, r = 1 + hash(k, k) * 3.5; g.fillStyle = k % 3 ? 'rgba(235,252,255,.9)' : 'rgba(150,225,245,.9)'; g.fillRect(x - r, y - r + 0.5, r * 2, r * 2 - 1); g.fillRect(x - r + 0.5, y - r, r * 2 - 1, r * 2); }
+  }
+  diver(g, t, 96 + Math.sin(q0 * 9) * 14, 84 + Math.sin(q0 * 12) * 12, 58, i === 1 && q > 0.35 && q < 0.75);
+  g.restore();
+  if (a < 1 && a > 0) { g.fillStyle = 'rgba(255,255,255,.9)'; for (let x = 0; x <= W; x += 3) g.fillRect(x, line + Math.sin(x / 16 + t / 160) * 3 - 1, 3, 2); }   // mặt nước
 }
 
 /* ========================= PHẦN 1: INTRO ========================= */
@@ -106,7 +245,7 @@ const SUBS = {
   fin2: { who: 'TripXL postcard', v: 'n5', en: 'Great! Your [Phu Quoc trip] is ready. Let’s go to the lesson game!', vi: 'Tuyệt! Chuyến đi [Phú Quốc] của em đã sẵn sàng. Vào game bài học thôi!' }
 };
 const plainText = s => s.replace(/[[\]]/g, '');
-const ACTS = [{ q: 0, en: 'Swimming', icon: '🏊' }, { q: 0.34, en: 'Diving', icon: '🤿' }, { q: 0.67, en: 'Resting on the beach', icon: '🏖️' }];
+const ACTS = [{ q: 0, en: 'Swimming', icon: '🏊' }, { q: DIVE[0], en: 'Diving', icon: '🤿' }, { q: DIVE[1], en: 'Resting on the beach', icon: '🏖️' }];
 const TIPS = [
   { place: '🛕 Temples & villages', ok: 'DRESS MODESTLY', bad: 'WEAR SWIMWEAR', ask: 'q2', wrong: 'w0', sub: 'a3', tag: '👕 Dress modestly — respect local customs', gear: -1 },
   { place: '🏖️ At beaches in certain seasons', ok: 'BE CAUTIOUS OF JELLYFISH', bad: 'IGNORE SAFETY GUIDELINES', ask: 'q3', wrong: 'w1', sub: 'a4', tag: '🪼 Be cautious of jellyfish — follow safety guidelines', gear: 2 },
@@ -159,8 +298,8 @@ function Intro({ onLesson, imgs }) {
       const I = imgsRef.current, S = g.scene, st = cv.dataset.step;
       ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
       if (S === 'explore' && g.holding && g.prog < 1) {
-        g.prog = Math.min(1, g.prog + dt / 5400);
-        bub += dt; if (bub > 380) { bub = 0; Sound.play(g.prog > 0.34 && g.prog < 0.67 ? 'bubble' : 'splash'); }
+        g.prog = Math.min(1, g.prog + dt / 11000);
+        bub += dt; if (bub > 520) { bub = 0; Sound.play(g.prog > DIVE[0] && g.prog < DIVE[1] ? 'bubble' : 'splash'); }
         const v = Math.floor(g.prog * 100); if (v !== lastPct) { lastPct = v; setPct(v); }
         if (holdRef.current) holdRef.current.style.setProperty('--p', g.prog);
         if (g.prog >= 1) {
@@ -173,12 +312,13 @@ function Intro({ onLesson, imgs }) {
       const sh = g.wrongT && now - g.wrongT < 400 && !reduceMotion ? Math.round(Math.sin((now - g.wrongT) / 30) * 3) : 0;
 
       if (S === 'title' || (S === 'explore' && !g.marketT) || S === 'tips') {
-        ctx.save(); ctx.translate(sh, 0); beachBg(p, I); ctx.restore();
-        waves(ctx, now, seaY(I), shoreOf(I)); softClouds(ctx, now, [14, 30, 22], 0.35);
+        const under = S === 'explore' && g.prog > DIVE[0] + 0.05 && g.prog < DIVE[1] - 0.05;   // đang ở hẳn dưới nước: khỏi vẽ bãi biển phía sau
+        if (!under) { ctx.save(); ctx.translate(sh, 0); beachBg(p, I); ctx.restore();
+        waves(ctx, now, seaY(I), shoreOf(I)); softClouds(ctx, now, [14, 30, 22], 0.35); }
         if (S === 'explore') {
-          const q = g.prog, dive = q > 0.34 && q < 0.67 ? Math.min(1, (q - 0.34) / 0.05, (0.67 - q) / 0.05) : 0;
-          if (dive > 0) underwater(ctx, now, dive);
-          gearS(ctx, I, 0, 290, 172, 26);
+          const q = g.prog, dive = q > DIVE[0] && q < DIVE[1] ? Math.min(1, (q - DIVE[0]) / 0.05, (DIVE[1] - q) / 0.05) : 0;
+          if (dive > 0) underwater(p, now, (q - DIVE[0]) / (DIVE[1] - DIVE[0]), dive);
+          if (!dive) gearS(ctx, I, 0, 290, 172, 26);
           if (g.fullT) sparkles(ctx, now, 160, 100, 50, 10);
         } else if (S === 'tips') {
           ctx.fillStyle = 'rgba(8,20,30,.35)'; ctx.fillRect(0, 0, W, H);
@@ -237,6 +377,7 @@ function Intro({ onLesson, imgs }) {
   const okTag = 'absolute font-pixel text-amber-950 bg-yellow-300 border-4 border-black px-2 pointer-events-none shadow-[4px_4px_0_#000] leading-tight';
   const tagS = okTag.replace('absolute ', '');
   const actOn = q => (step === 'dive' ? pct / 100 : 1) >= q;
+  const dq = (pct / 100 - DIVE[0]) / (DIVE[1] - DIVE[0]) * DIVE_SPOTS.length, di = Math.floor(dq), spot = dq > 0.05 && dq < DIVE_SPOTS.length ? { ...DIVE_SPOTS[di], depth: Math.round(DIVE_SPOTS[di].m[0] + (DIVE_SPOTS[di].m[1] - DIVE_SPOTS[di].m[0]) * (dq - di)) } : null;   // nơi đang lặn + độ sâu
 
   return (
     <div className="flex flex-col">
@@ -251,6 +392,7 @@ function Intro({ onLesson, imgs }) {
           {ACTS.map(a => <span key={a.en} data-act={a.en} data-on={actOn(a.q) ? 1 : 0} className={`px-2 border-2 leading-tight ${actOn(a.q) ? 'bg-yellow-300 text-amber-950 border-black' : 'bg-slate-800/80 text-slate-300 border-slate-500'}`}>{a.icon} {a.en}</span>)}
         </div>}
         {scene === 'explore' && (step === 'dive' || step === 'dived') && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={step === 'dive' ? pct : 100} style={{ right: '3%', top: '4%', fontSize: 'min(2.4vw, 17px)' }} lang="en">🤿 EXPLORE · {step === 'dive' ? pct : 100}%</p>}
+        {scene === 'explore' && step === 'dive' && spot && <p className="absolute left-[3%] bottom-[4%] font-pixel text-white bg-slate-900/80 border-2 border-cyan-300 px-2 py-0.5 pointer-events-none leading-tight" data-spot={spot.key} style={{ fontSize: 'min(2.8vw, 20px)' }}><b className="text-yellow-300 font-normal" lang="en">🌊 {spot.en}</b> <span className="text-cyan-100">· {spot.vi} · {spot.depth} m</span></p>}
         {scene === 'explore' && (step === 'market' || step === 'done') && <p className={`${okTag} right-[3%] top-[4%] max-w-[56%]`} data-tag="market" style={{ fontSize: 'min(2.8vw, 20px)' }} lang="en">🦀 Night Markets: Fresh seafood & unique souvenirs</p>}
         {scene === 'tips' && <div className="absolute left-[3%] top-[4%] right-[3%] flex flex-col gap-1 items-start pointer-events-none" data-tips>
           <p className={`${tagS} bg-white`} style={{ fontSize: 'min(3vw, 21px)' }} lang="en">🧳 TIPS FOR TRAVELLERS · {step === 'done' ? 3 : tip + 1}/3</p>

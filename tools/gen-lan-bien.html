@@ -1,0 +1,98 @@
+<!-- Vẽ sẵn 3 nền cảnh lặn bài 40 (rạn san hô, cỏ biển, vòm đá): mở trang rồi gọi go('reef'|'grass'|'arch') → ảnh PNG 640x360 -->
+<canvas></canvas><script>const W=320,H=180,hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};const UWK=2;function glow(g, x, y, r, c, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function uwPen(g) {
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * UWK) / UWK, Math.round(y * UWK) / UWK, w, h); };
+  const grad = (y0, y1, C) => {   // chuyển màu có chấm xen kẽ kiểu 16-bit
+    const N = 28, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], hx = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+    const at = q => { const z = q * (C.length - 1), a = Math.min(C.length - 2, Math.floor(z)), f = z - a, m = hx(C[a]), n = hx(C[a + 1]); return `rgb(${m.map((v, k) => Math.round(v + (n[k] - v) * f))})`; };   // 28 dải màu, chấm xen kẽ giữa 2 dải liền nhau nên thu nhỏ không bị sọc
+    for (let y = y0; y < y1; y += 0.5) { const q = (y - y0) / (y1 - y0) * (N - 1), i = Math.floor(q), e = q - i, c0 = at(i / (N - 1)), c1 = at(Math.min(1, (i + 1) / (N - 1))); px(0, y, W, 0.5, c0); for (let x = 0; x < W; x += 0.5) if (e > (B[((y * 2) & 3) * 4 + ((x * 2) & 3)] + 0.5) / 16) px(x, y, 0.5, 0.5, c1); }
+  };
+  const ball = (cx, cy, rx, ry, C) => {   // khối tròn 4 sắc độ, sáng từ trên trái
+    for (let y = -ry; y <= ry; y += 0.5) for (let x = -rx; x <= rx; x += 0.5) {
+      const d = (x * x) / (rx * rx) + (y * y) / (ry * ry); if (d > 1) continue;
+      const l = (-x / rx - y / ry * 1.3) * 0.5 + (((x * 2 + y * 2) & 1) ? 0.07 : -0.07);
+      px(cx + x, cy + y, 0.5, 0.5, d > 0.86 && l < 0.25 ? C[0] : l > 0.42 ? C[3] : l > 0.02 ? C[2] : C[1]);
+    }
+  };
+  return { px, grad, ball };
+}
+function sandFloor(u, y0, amp, seed, C) {
+  for (let x = 0; x < W; x += 0.5) {
+    const h = y0 + Math.sin(x / 38 + seed) * amp + Math.sin(x / 13 + seed * 2) * amp * 0.25;
+    u.px(x, h, 0.5, H - h, C[1]); u.px(x, h, 0.5, 1.5, C[2]);
+    for (let y = h + 3; y < H; y += 3.5) if (Math.sin(x / 6 + y * 1.7 + Math.sin(x / 21) * 2) > 0.72) u.px(x, y, 0.5, 0.5 + (y - h) / 40, (y | 0) % 2 ? C[0] : C[2]);
+  }
+  for (let i = 0; i < 90; i++) { const x = hash(i, seed + 3) * W, y = y0 + 8 + hash(seed + 5, i) * (H - y0 - 8); u.px(x, y, 1, 0.5, i % 3 ? C[2] : C[0]); }
+}
+function farHills(u, y0, amp, seed, c, c2) { for (let x = 0; x < W; x += 0.5) { const h = y0 - Math.abs(Math.sin(x / 44 + seed)) * amp - Math.abs(Math.sin(x / 17 + seed * 3)) * amp * 0.4; u.px(x, h, 0.5, H - h, c); u.px(x, h, 0.5, 1, c2); } }
+/* san hô cành */
+function branch(u, x, y, len, a, w, C, d = 0) {
+  if (len < 2.5 || d > 5) { u.px(x - 0.5, y - 0.5, 1.5, 1.5, C[3]); return; }
+  const n = Math.ceil(len * 2);
+  for (let i = 0; i <= n; i++) { const q = i / n, X = x + Math.cos(a) * len * q, Y = y + Math.sin(a) * len * q; u.px(X - w / 2 - 0.5, Y, w + 1, 1, C[0]); u.px(X - w / 2, Y, w, 1, C[1]); u.px(X - w / 2, Y, Math.max(0.5, w * 0.45), 1, C[2]); }
+  const X = x + Math.cos(a) * len, Y = y + Math.sin(a) * len, r = hash(Math.round(X * 3), Math.round(Y * 3));
+  branch(u, X, Y, len * (0.66 + r * 0.14), a - 0.36 - r * 0.2, Math.max(1, w * 0.72), C, d + 1);
+  branch(u, X, Y, len * (0.6 + r * 0.2), a + 0.34 + r * 0.22, Math.max(1, w * 0.72), C, d + 1);
+}
+/* quạt biển */
+function seaFan(u, x, y, r, C) {
+  for (let a = -2.75; a <= -0.4; a += 0.1) for (let d = 2; d < r * (0.86 + 0.14 * Math.sin(a * 9)); d += 0.5) { const X = x + Math.cos(a + Math.sin(d / 5) * 0.05) * d, Y = y + Math.sin(a) * d; u.px(X, Y, 0.5, 0.5, d > r * 0.75 ? C[3] : (d * 2 | 0) % 5 ? C[2] : C[1]); }
+  for (let d = 4; d < r; d += 3) for (let a = -2.75; a <= -0.4; a += 0.6 / d) u.px(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.5, 0.5, C[1]);
+  u.px(x - 1, y - 4, 2, 5, C[0]);
+}
+/* san hô não */
+function brain(u, x, y, rx, ry, C) { u.ball(x, y, rx, ry, C); for (let Y = -ry; Y < ry; Y += 0.5) for (let X = -rx; X < rx; X += 0.5) if ((X * X) / (rx * rx) + (Y * Y) / (ry * ry) < 0.84 && Math.abs(Math.sin(X * 0.9 + Math.sin(Y * 0.8) * 2.1)) < 0.2) u.px(x + X, y + Y, 0.5, 0.5, C[0]); }
+/* san hô bàn */
+function table(u, x, y, w, C) { for (let i = 0; i < 9; i++) u.px(x - 3 + i * 0.12, y - i, 6 - i * 0.24, 1, C[0]); u.ball(x, y - 11, w, 3.6, C); for (let i = -w + 2; i < w - 1; i += 2) u.px(x + i, y - 14 + Math.abs(i) / w * 2.2, 1, 1, C[3]); }
+/* san hô ống */
+function tubes(u, x, y, n, C) { for (let i = 0; i < n; i++) { const h = 9 + hash(i, x | 0) * 13, X = x + i * 4.2 - n * 2, w = 3.5; u.px(X - 0.5, y - h - 0.5, w + 1, h + 2, C[0]); u.px(X, y - h, w, h + 1, C[1]); u.px(X, y - h, 1.2, h + 1, C[2]); u.px(X, y - h, w, 1.5, C[3]); u.px(X + 1, y - h + 0.5, 1.5, 1, C[0]); } }
+function rock(u, x, y, rx, ry, C) { u.ball(x, y, rx, ry, C); for (let i = 0; i < rx * 2; i++) { const a = hash(i, rx | 0) * 6.28, d = Math.sqrt(hash(rx | 0, i)) * 0.8; u.px(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, 1.5, 0.5, i % 2 ? C[0] : C[3]); } }
+function star5(u, x, y, r, c, c2) { for (let k = 0; k < 5; k++) for (let d = 0; d < r; d += 0.5) { const a = -1.57 + k * 1.2566; u.px(x + Math.cos(a) * d - 0.75, y + Math.sin(a) * d * 0.7 - 0.5, 1.8 - d / r, 1.5 - d / r * 0.7, d % 2 ? c : c2); } }
+const CO = {
+  pink: ['#7a1f4e', '#c93d78', '#ee6f9f', '#ffb3cc'], orange: ['#8a3512', '#d8621f', '#f58f3a', '#ffc879'], violet: ['#3d2a78', '#6a48b8', '#9270dd', '#c9b2ff'], red: ['#6a1626', '#b02a3a', '#dd4f4f', '#ff9c84'],
+  yellow: ['#80601a', '#c89a28', '#ecc548', '#fff0a0'], teal: ['#0f5a5e', '#1c8f8a', '#3cc0ae', '#a0f0d8'], green: ['#1f5a34', '#33894a', '#58b45f', '#aee08c'], rock: ['#1c3450', '#345474', '#4f7694', '#7ea6ba'], deep: ['#0c1a40', '#1a2f62', '#2c4a84', '#4c74b0']
+};
+function drawReef(p) {
+  const g = p.g, u = uwPen(g);
+  u.grad(0, 150, ['#9cf0ee', '#58d6e2', '#2cb2d4', '#1c90c0', '#1a78ac']);
+  farHills(u, 118, 16, 1.2, '#2a94bc', '#46b0cc'); farHills(u, 132, 14, 2.6, '#2284a8', '#40a4bc');
+  for (let i = 0; i < 9; i++) branch(u, 12 + i * 37, 128 + (i % 3) * 3, 6 + (i % 4), -1.57, 1.5, ['#1f7a9e', '#2486a8', '#3296b4', '#4aaac0']);   // san hô xa
+  sandFloor(u, 148, 4, 0.7, ['#c9b98a', '#eadcae', '#fff6d6']);
+  rock(u, 26, 152, 34, 20, CO.rock); rock(u, 296, 154, 36, 24, CO.rock); rock(u, 268, 166, 18, 10, CO.rock);
+  seaFan(u, 14, 136, 34, CO.violet); branch(u, 40, 140, 13, -1.5, 4, CO.pink); tubes(u, 62, 156, 4, CO.yellow); brain(u, 24, 156, 15, 11, CO.green); table(u, 52, 170, 17, CO.teal); branch(u, 84, 168, 8, -1.6, 3, CO.orange);
+  seaFan(u, 306, 134, 32, CO.red); branch(u, 280, 140, 13, -1.65, 4, CO.orange); brain(u, 302, 158, 17, 12, CO.pink); tubes(u, 258, 162, 4, CO.violet); table(u, 268, 176, 18, CO.yellow); branch(u, 236, 170, 8, -1.5, 3, CO.pink);
+  brain(u, 122, 174, 9, 6, CO.yellow); brain(u, 204, 176, 10, 6, CO.teal); star5(u, 156, 168, 5, '#f07a30', '#ffb060'); star5(u, 184, 160, 3.5, '#d84a5a', '#ff9a90');
+  for (let i = 0; i < 7; i++) { const x = 144 + i * 1.6; u.px(x, 175 - (i % 2) - 3, 1, 5, '#e87aa8'); u.px(x, 171 - (i % 2), 1.5, 1.5, '#ffd0e0'); }   // hải quỳ
+}
+function drawGrass(p) {
+  const g = p.g, u = uwPen(g);
+  u.grad(0, 150, ['#8cead8', '#4cccc8', '#2aa8b8', '#1c88a4', '#187292']);
+  farHills(u, 124, 12, 0.4, '#2a93a4', '#4cb0b0'); farHills(u, 138, 12, 3.1, '#5aa8a0', '#8cc8b4');
+  for (let x = 0; x < W; x += 2) { const h = 5 + hash(x, 4) * 8, y = 138 - Math.abs(Math.sin(x / 44 + 3.1)) * 8; u.px(x, y - h, 1, h + 4, x % 3 ? '#2c8a78' : '#3aa084'); }
+  sandFloor(u, 146, 5, 2.2, ['#b9b487', '#dcd6a8', '#f6f2cc']);
+  rock(u, 60, 152, 20, 13, CO.rock); rock(u, 82, 158, 11, 7, CO.rock); rock(u, 262, 150, 24, 15, CO.rock); branch(u, 54, 142, 7, -1.6, 2.5, CO.orange); brain(u, 72, 146, 6, 5, CO.pink); tubes(u, 262, 138, 3, CO.violet); brain(u, 278, 144, 7, 5, CO.yellow);
+  star5(u, 130, 162, 5.5, '#e8543a', '#ffa070'); star5(u, 206, 172, 4, '#f0a030', '#ffd880');
+  [[166, 170], [104, 173], [226, 160]].forEach(([x, y], i) => { u.ball(x, y, 4, 3, i % 2 ? CO.pink : ['#8a6a4a', '#d8b890', '#f4dcb8', '#fffaf0']); for (let k = -2; k <= 2; k++) u.px(x + k * 1.4, y - 1.5, 0.5, 3.5, '#a8805a'); });
+}
+function drawArch(p) {
+  const g = p.g, u = uwPen(g);
+  u.grad(0, H, ['#1f6ab8', '#1a58a4', '#15468c', '#103672', '#0c2858']);
+  glow(g, 160, 82, 120, '120,225,255', 0.75); glow(g, 160, 76, 66, '220,255,255', 0.6);
+  farHills(u, 142, 14, 1.9, '#1c5698', '#2f74b4');
+  sandFloor(u, 156, 4, 4.1, ['#3e6a9a', '#5d8cb8', '#8cb8d6']);
+  // vòm đá: khối ngoài trừ ô trống hình elip
+  const inA = (x, y) => { const n = Math.sin(x / 7) * 3 + Math.sin(y / 9 + x / 23) * 4, ox = (x - 160) / (132 + n * 1.4), oy = (y - 170) / (152 + n * 1.2), ix = (x - 160) / (74 + n), iy = (y - 168) / (112 + n); return ox * ox + oy * oy < 1 && ix * ix + iy * iy > 1; };
+  for (let y = 0; y < 168; y += 0.5) for (let x = 14; x < 306; x += 0.5) {
+    if (!inA(x, y)) continue;
+    const edge = !inA(x, y - 2) || !inA(x - 2, y), under = !inA(x, y + 3) || !inA(x + (x < 160 ? 3 : -3), y), t = Math.sin(x / 5 + Math.sin(y / 7) * 2) + Math.sin(y / 4 + x / 11) + (((x * 2 + y * 2) & 1) ? 0.18 : -0.18);
+    u.px(x, y, 0.5, 0.5, under ? '#3f86c0' : edge ? CO.deep[3] : t > 1.1 ? CO.deep[2] : t > -0.7 ? CO.deep[1] : CO.deep[0]);
+  }
+  [[52, 104, 17, 'violet'], [268, 98, 18, 'red'], [96, 46, 13, 'orange'], [226, 48, 13, 'pink'], [160, 19, 12, 'violet']].forEach(([x, y, r, c]) => seaFan(u, x, y, r, CO[c]));
+  [[74, 74, 7, 'orange'], [246, 72, 7, 'yellow'], [124, 30, 6, 'pink'], [196, 30, 6, 'orange'], [40, 150, 10, 'pink'], [284, 150, 10, 'orange']].forEach(([x, y, l, c]) => branch(u, x, y, l, -1.57, 2.5, CO[c]));
+  brain(u, 62, 162, 13, 9, CO.violet); tubes(u, 90, 172, 4, CO.orange); brain(u, 262, 164, 14, 10, CO.teal); tubes(u, 238, 172, 4, CO.pink); table(u, 24, 176, 16, CO.red); table(u, 300, 176, 16, CO.yellow); star5(u, 170, 168, 4, '#ff8a5a', '#ffd0a0');
+}
+window.go=n=>{const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);({reef:drawReef,grass:drawGrass,arch:drawArch})[n]({g});return c.toDataURL('image/png')}</script>
