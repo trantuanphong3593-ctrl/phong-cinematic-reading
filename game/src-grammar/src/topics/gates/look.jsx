@@ -1,5 +1,5 @@
 /* Past Simple vs Present Perfect: ảnh mặc định, vai diễn, tranh dự phòng và cảnh vẽ của Cốt truyện "Two Gates of Time" */
-import LEO from '../past/leo.png';   // tạm dùng Mèo Thám Tử, chờ ảnh Mèo Giám Tuyển
+import LEO from './leo.png';
 import HERO from '../../img/hero.png';
 import { BG_GATES, BG_HALL } from './bg.js';
 import { R } from '../../draw.js';
