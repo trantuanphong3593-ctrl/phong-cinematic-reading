@@ -15,6 +15,7 @@ if (/^bai-0[1-3]$/.test(id)) {
     if (q.type === 'mcq') return { type: 'mc', ...b, options: q.options, answer: q.options[q.answer] };
     const o = G[g++] || [], a = o.find(x => q.answer.map(y => y.toLowerCase()).includes(String(x).toLowerCase())); return { type: 'gap', ...b, options: o, answer: a };
   }).filter(q => !/best title/i.test(q.q));
+  (JSON.parse(fs.readFileSync('tools/quizbank/cau-moi.json', 'utf8'))[id] || []).forEach(q => questions.push({ ...q, ev: [].concat(q.ev) }));
   save({ id, sentences, vocab, questions }); process.exit(0);
 }
 function lit(name) {   // lấy nguyên văn giá trị sau "const NAME = (DECK ? … :)"

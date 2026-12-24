@@ -13,6 +13,8 @@ import Sports from './sports/Sports.jsx';   // tab 4 🏆 Thể Thao
 import Arcade from './arcade/Hub.jsx';     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';   // xu, trứng, thú cưng, Fever
 import { Gate, GateLock, GateToast, useGate, setGateText } from './gate/Gate.jsx';   // khóa tab 4 + 5, sao trên bản đồ (theo từng học sinh)
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
+import CAU_MOI from './quizbank/cau-moi-1-3.json';   // câu thêm 12/2026 (ev = số thứ tự câu trong bài đọc)
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
 
@@ -171,7 +173,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -208,7 +210,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -364,13 +366,15 @@ function prepare(L) {
     const ans = (q.answer || []).find(a => ch.includes(String(a))) || String((q.answer || [''])[0]);
     return { ...base, type: 'gap', q: q.q.replace(/_{3,}/, '____'), options: ch.length ? ch : [ans], answer: ans };
   });
+  const per = qs.length;   // số câu mỗi lần chơi = đề gốc trong lesson.json (đứng đầu ngân hàng)
+  (CAU_MOI[LESSON_ID] || []).forEach(q => qs.push({ ...q, options: q.type === 'tf' ? ['True', 'False'] : q.options, ev: [].concat(q.ev).map(n => sents[n].id) }));
   const words = {};
   L.vocab.forEach(v => { words[v.word.toLowerCase()] = BASE + 'audio/w-' + slug(v.word) + '.mp3'; });
   /* Cho game + Sổ từ: ev là số thứ tự câu; bỏ câu “best title” (cần cả bài đọc trước mặt) */
   const at = {}; sents.forEach(s => { at[s.id] = s.n; });
   qs.forEach(q => { q.evn = q.ev.map(e => at[e]).filter(n => n != null); });
   const gq = qs.filter(q => !/best title/i.test(q.q)).map(q => ({ ...q, ev: q.evn }));
-  return { gq, title: L.passage.title, lessonTitle: L.title, paras, sents, re, qs, words, texts: sents.map(s => s.en) };
+  return { per, gq, title: L.passage.title, lessonTitle: L.title, paras, sents, re, qs, words, texts: sents.map(s => s.en) };
 }
 
 function Words({ text, re, onWord }) {
@@ -402,7 +406,9 @@ function Passage({ D, marks, focus, onWord, cur }) {
 }
 
 function Lesson({ D, onStory, onPractice }) {
-  const N = D.qs.length;
+  const N = D.per;
+  const [QS, setQS] = useState(() => drawQuiz(D.qs, N, LESSON_ID));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -419,7 +425,7 @@ function Lesson({ D, onStory, onPractice }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(D.sents.map(s => s.audio || ''));
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx, Q = D.qs[qi], done = picked !== null, lastQ = idx === N - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx, Q = QS[qi], done = picked !== null, lastQ = idx === N - 1;
   const starsOf = r => (r >= N ? 3 : r >= N - 2 ? 2 : r >= Math.ceil(N / 2) - 1 ? 1 : 0);
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word: baseOf(word), x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
@@ -427,6 +433,7 @@ function Lesson({ D, onStory, onPractice }) {
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done)) run.current.answer(Q);
     if (!(rm && !rm.done) && !/best title/i.test(Q.q)) (ok ? bookRight : bookWrong)({ ...Q, ev: Q.evn });   // 📒 SỔ TỪ
     setPicked(opt);
     if (!ok && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -452,6 +459,7 @@ function Lesson({ D, onStory, onPractice }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(''); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       saveProgress({ quiz: { right, total: N }, stars: starsOf(right) }, N);
+      run.current.finish(Math.round(right / N * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -460,6 +468,7 @@ function Lesson({ D, onStory, onPractice }) {
   };
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(''); };
   const restart = () => {
+    setQS(drawQuiz(D.qs, N, LESSON_ID)); run.current = makeRun(LESSON_ID);
     Sound.play('click'); setRm(null); setWrongs([]); Juice.resetRun(); setHide([]); setBlocked(false);
     setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(''); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -535,8 +544,9 @@ function Lesson({ D, onStory, onPractice }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{N}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === N ? T.ok : hearts > 0 ? `Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ${N}/${N}.` : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
-            {attempt.sid && <SendBox score={Math.round(right / N * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            <p className="mt-4 text-[17px]">{right === N ? T.ok : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
+            {attempt.sid && <SendBox run={run.current} score={Math.round(right / N * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000] juice-pop"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

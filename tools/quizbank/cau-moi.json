@@ -1448,5 +1448,1863 @@
    "ev": 11,
    "explain": "Hãy tuân theo **hướng dẫn an toàn** (safety guidelines) ở bãi biển."
   }
+ ],
+ "bai-18": [
+  {
+   "type": "tf",
+   "q": "England is located on the island of Great Britain.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Nước Anh nằm **trên đảo Great Britain** (located on the island of Great Britain)."
+  },
+  {
+   "type": "tf",
+   "q": "Fish and chips appeared in England in the 18th century.",
+   "answer": "False",
+   "ev": 8,
+   "explain": "Sai. Người ta tin rằng món này xuất hiện vào **thế kỷ 19** (the 19th century)."
+  },
+  {
+   "type": "tf",
+   "q": "Fish and chip shops can only be found in the United Kingdom.",
+   "answer": "False",
+   "ev": 15,
+   "explain": "Sai. Ngày nay **nhiều nước** (many countries) cũng có cửa hàng fish and chips."
+  },
+  {
+   "type": "tf",
+   "q": "Fish and chips is served hot.",
+   "answer": "True",
+   "ev": 13,
+   "explain": "Đúng. Món này được **dọn nóng** (served hot) làm món chính."
+  },
+  {
+   "type": "gap",
+   "q": "London is one of the world's leading financial and cultural ____.",
+   "options": [
+    "centers",
+    "islands",
+    "villages",
+    "dishes"
+   ],
+   "answer": "centers",
+   "ev": 1,
+   "explain": "Luân Đôn là một trong những **trung tâm** (centers) tài chính và văn hoá hàng đầu thế giới."
+  },
+  {
+   "type": "gap",
+   "q": "Typical English cuisine has ____ over many centuries.",
+   "options": [
+    "developed",
+    "disappeared",
+    "stopped",
+    "closed"
+   ],
+   "answer": "developed",
+   "ev": 7,
+   "explain": "Ẩm thực Anh đã **phát triển** (developed) qua nhiều thế kỷ."
+  },
+  {
+   "type": "gap",
+   "q": "People have considered fish and chips to be England's national ____.",
+   "options": [
+    "dish",
+    "team",
+    "flag",
+    "park"
+   ],
+   "answer": "dish",
+   "ev": 10,
+   "explain": "Fish and chips được xem là **món ăn quốc gia** (national dish) của Anh."
+  },
+  {
+   "type": "gap",
+   "q": "Fish and chips is becoming more and more ____ in other countries.",
+   "options": [
+    "popular",
+    "dangerous",
+    "difficult",
+    "traditional"
+   ],
+   "answer": "popular",
+   "ev": 15,
+   "explain": "Món này ngày càng **phổ biến** (popular) ở các nước khác."
+  },
+  {
+   "type": "mc",
+   "q": "What are England's landscapes like?",
+   "options": [
+    "They are diverse, from rolling hills to bustling urban areas.",
+    "They are flat, with only farms and small villages.",
+    "They are covered with deserts and high mountains.",
+    "They are full of forests, without any big cities."
+   ],
+   "answer": "They are diverse, from rolling hills to bustling urban areas.",
+   "ev": 2,
+   "explain": "Nước Anh có **cảnh quan đa dạng** (diverse landscapes): từ đồi thoai thoải đến đô thị nhộn nhịp."
+  },
+  {
+   "type": "mc",
+   "q": "Where did the earliest fish and chip shop open?",
+   "options": [
+    "In London",
+    "In Scotland",
+    "In the countryside",
+    "In another country"
+   ],
+   "answer": "In London",
+   "ev": 9,
+   "explain": "Cửa hàng fish and chips **đầu tiên** (the earliest) mở ở **Luân Đôn**."
+  },
+  {
+   "type": "mc",
+   "q": "What do people say about fish and chips?",
+   "options": [
+    "It is the most English dish of all.",
+    "It is the most expensive dish in England.",
+    "It is a new dish from another country.",
+    "It is only good for breakfast."
+   ],
+   "answer": "It is the most English dish of all.",
+   "ev": 7,
+   "explain": "Người ta nói fish and chips là **món ăn đậm chất Anh nhất** (the most English dish of all)."
+  },
+  {
+   "type": "mc",
+   "q": "Which of these are also well-known in England?",
+   "options": [
+    "Tea, scones, and puddings",
+    "Noodles and spring rolls",
+    "Pizza and pasta",
+    "Rice and curry"
+   ],
+   "answer": "Tea, scones, and puddings",
+   "ev": 4,
+   "explain": "**Trà, bánh scone và bánh pudding** cũng nổi tiếng ở Anh."
+  }
+ ],
+ "bai-19": [
+  {
+   "type": "tf",
+   "q": "Angkor Wat is the largest religious monument in the world.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Angkor Wat là **công trình tôn giáo lớn nhất** thế giới (the largest religious monument)."
+  },
+  {
+   "type": "tf",
+   "q": "Group two's project is about Windsor Castle.",
+   "answer": "False",
+   "ev": [
+    12,
+    13
+   ],
+   "explain": "Sai. Nhóm hai nói về **Đình Bảng** (Dinh Bang Communal House). Lâu đài Windsor là của nhóm ba."
+  },
+  {
+   "type": "tf",
+   "q": "Windsor Castle was built about a hundred years ago.",
+   "answer": "False",
+   "ev": 19,
+   "explain": "Sai. Lâu đài Windsor được xây khoảng **một nghìn năm** trước (a thousand years ago)."
+  },
+  {
+   "type": "tf",
+   "q": "Dinh Bang Communal House is about 300 years old.",
+   "answer": "True",
+   "ev": 14,
+   "explain": "Đúng. Đình Bảng khoảng **300 năm tuổi**."
+  },
+  {
+   "type": "gap",
+   "q": "Angkor Wat is a World ____ Site.",
+   "options": [
+    "Heritage",
+    "Music",
+    "Sports",
+    "Business"
+   ],
+   "answer": "Heritage",
+   "ev": 8,
+   "explain": "**World Heritage Site** = **Di sản Thế giới**."
+  },
+  {
+   "type": "gap",
+   "q": "____ of visitors go to Angkor Wat every year.",
+   "options": [
+    "Millions",
+    "Thousands",
+    "Hundreds",
+    "Dozens"
+   ],
+   "answer": "Millions",
+   "ev": 9,
+   "explain": "Mỗi năm có **hàng triệu** (millions of) du khách đến Angkor Wat."
+  },
+  {
+   "type": "gap",
+   "q": "Dinh Bang Communal House is a national ____ site.",
+   "options": [
+    "historic",
+    "modern",
+    "sports",
+    "camping"
+   ],
+   "answer": "historic",
+   "ev": 13,
+   "explain": "**National historic site** = **di tích lịch sử quốc gia**."
+  },
+  {
+   "type": "gap",
+   "q": "Windsor Castle has been the home for about ____ English kings and queens.",
+   "options": [
+    "40",
+    "36",
+    "300",
+    "12"
+   ],
+   "answer": "40",
+   "ev": 20,
+   "explain": "Đây là nơi ở của khoảng **40** vua và nữ hoàng Anh."
+  },
+  {
+   "type": "mc",
+   "q": "What is group three's project about?",
+   "options": [
+    "Windsor Castle",
+    "Angkor Wat",
+    "Dinh Bang Communal House",
+    "A museum in Bac Ninh"
+   ],
+   "answer": "Windsor Castle",
+   "ev": [
+    17,
+    18
+   ],
+   "explain": "Nhóm ba giới thiệu **lâu đài Windsor** ở Anh."
+  },
+  {
+   "type": "mc",
+   "q": "Where is Dinh Bang Communal House?",
+   "options": [
+    "In Bac Ninh Province",
+    "In Ha Noi",
+    "In Cambodia",
+    "In England"
+   ],
+   "answer": "In Bac Ninh Province",
+   "ev": 13,
+   "explain": "Đình Bảng ở **tỉnh Bắc Ninh**."
+  },
+  {
+   "type": "mc",
+   "q": "Why do we need to preserve our heritage?",
+   "options": [
+    "For future generations",
+    "To earn more money",
+    "To build new houses",
+    "To have fewer visitors"
+   ],
+   "answer": "For future generations",
+   "ev": 24,
+   "explain": "Chúng ta cần giữ gìn di sản **cho các thế hệ tương lai** (for future generations)."
+  },
+  {
+   "type": "mc",
+   "q": "What do we know thanks to preservation efforts?",
+   "options": [
+    "A lot about our history and life in the past",
+    "How to build a castle in one year",
+    "The names of all the visitors",
+    "What life will be like in the future"
+   ],
+   "answer": "A lot about our history and life in the past",
+   "ev": 26,
+   "explain": "Nhờ công tác **bảo tồn** (preservation), ta biết nhiều về **lịch sử và cuộc sống trong quá khứ**."
+  }
+ ],
+ "bai-20": [
+  {
+   "type": "tf",
+   "q": "Each one-room schoolhouse had many teachers.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. Mỗi trường chỉ có **một giáo viên** (just one teacher)."
+  },
+  {
+   "type": "tf",
+   "q": "At that time, most people lived on farms.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Thời đó, hầu hết mọi người **sống ở nông trại** (lived on farms)."
+  },
+  {
+   "type": "tf",
+   "q": "Students were often asked to memorise poems.",
+   "answer": "True",
+   "ev": 12,
+   "explain": "Đúng. Học sinh thường phải **học thuộc thơ** (memorise poems)."
+  },
+  {
+   "type": "tf",
+   "q": "Only children under ten studied in one-room schoolhouses.",
+   "answer": "False",
+   "ev": 6,
+   "explain": "Sai. Học sinh từ **5–6 tuổi đến 13–14 tuổi** hoặc lớn hơn đều học ở đây."
+  },
+  {
+   "type": "gap",
+   "q": "Most of the one-room schoolhouses only had about fifteen to ____ children.",
+   "options": [
+    "twenty",
+    "fifty",
+    "seventy",
+    "ninety"
+   ],
+   "answer": "twenty",
+   "ev": 4,
+   "explain": "Hầu hết chỉ có khoảng **15 đến 20** học sinh."
+  },
+  {
+   "type": "gap",
+   "q": "The students would stand up and ____ the answer.",
+   "options": [
+    "recite",
+    "draw",
+    "hide",
+    "forget"
+   ],
+   "answer": "recite",
+   "ev": 10,
+   "explain": "**Recite** = **đọc to, trả bài**. Học sinh đứng lên trả bài."
+  },
+  {
+   "type": "gap",
+   "q": "One teacher instructed all students and taught all ____.",
+   "options": [
+    "subjects",
+    "sports",
+    "parents",
+    "farmers"
+   ],
+   "answer": "subjects",
+   "ev": 7,
+   "explain": "Một giáo viên dạy **tất cả các môn** (all subjects)."
+  },
+  {
+   "type": "gap",
+   "q": "Students had to memorise famous ____ and important facts.",
+   "options": [
+    "speeches",
+    "buildings",
+    "farmers",
+    "games"
+   ],
+   "answer": "speeches",
+   "ev": 13,
+   "explain": "Học sinh phải học thuộc các **bài diễn văn** (speeches) nổi tiếng."
+  },
+  {
+   "type": "mc",
+   "q": "When did most children go to one-room schoolhouses?",
+   "options": [
+    "In the 1800s and early 1900s",
+    "In the 1600s and 1700s",
+    "In the late 1900s",
+    "In the early 2000s"
+   ],
+   "answer": "In the 1800s and early 1900s",
+   "ev": 0,
+   "explain": "Đó là vào **những năm 1800 và đầu những năm 1900**."
+  },
+  {
+   "type": "mc",
+   "q": "How did students answer the teacher's questions?",
+   "options": [
+    "They stood up and recited the answers.",
+    "They wrote the answers in a letter.",
+    "They drew pictures on the board.",
+    "They asked their parents to answer."
+   ],
+   "answer": "They stood up and recited the answers.",
+   "ev": 10,
+   "explain": "Học sinh **đứng lên và đọc to câu trả lời** (stand up and recite the answer)."
+  },
+  {
+   "type": "mc",
+   "q": "How old were the youngest students?",
+   "options": [
+    "Five or six",
+    "Nine or ten",
+    "Thirteen or fourteen",
+    "Two or three"
+   ],
+   "answer": "Five or six",
+   "ev": 6,
+   "explain": "Học sinh nhỏ nhất khoảng **5 hoặc 6 tuổi** (from the age of five or six)."
+  },
+  {
+   "type": "mc",
+   "q": "What did students do a lot of in one-room schoolhouses?",
+   "options": [
+    "Reciting and memorising",
+    "Painting and singing",
+    "Farming and cooking",
+    "Travelling and reading maps"
+   ],
+   "answer": "Reciting and memorising",
+   "ev": 8,
+   "explain": "Học sinh **trả bài** (reciting) và **học thuộc lòng** (memorising) rất nhiều."
+  }
+ ],
+ "bai-21": [
+  {
+   "type": "tf",
+   "q": "Edinburgh is the capital city of Scotland.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Edinburgh là **thủ đô** (the capital city) của Scotland."
+  },
+  {
+   "type": "tf",
+   "q": "Edinburgh Castle has few things for visitors to see.",
+   "answer": "False",
+   "ev": 8,
+   "explain": "Sai. Lâu đài có **nhiều báu vật** (many treasures) nên là nơi **phải xem** (a must-see)."
+  },
+  {
+   "type": "tf",
+   "q": "Princess Street Gardens is one of the most delightful gardens in Britain.",
+   "answer": "True",
+   "ev": [
+    10,
+    11
+   ],
+   "explain": "Đúng. Đây là một trong những khu vườn **đẹp, dễ chịu nhất** (most delightful) nước Anh."
+  },
+  {
+   "type": "tf",
+   "q": "Few visitors come to the Edinburgh Fringe Festival.",
+   "answer": "False",
+   "ev": 13,
+   "explain": "Sai. Lễ hội thu hút **hàng nghìn** (thousands and thousands of) du khách mỗi năm."
+  },
+  {
+   "type": "gap",
+   "q": "This city is an exciting ____ of something traditional and something modern.",
+   "options": [
+    "mix",
+    "lack",
+    "end",
+    "fear"
+   ],
+   "answer": "mix",
+   "ev": 3,
+   "explain": "Edinburgh là **sự pha trộn** (mix) thú vị giữa truyền thống và hiện đại."
+  },
+  {
+   "type": "gap",
+   "q": "To millions of visitors, Edinburgh Castle is a ____.",
+   "options": [
+    "must-see",
+    "mistake",
+    "secret",
+    "problem"
+   ],
+   "answer": "must-see",
+   "ev": 8,
+   "explain": "**A must-see** = **nơi nhất định phải đến xem**."
+  },
+  {
+   "type": "gap",
+   "q": "Edinburgh is really a place no traveler should ____.",
+   "options": [
+    "ignore",
+    "visit",
+    "remember",
+    "enjoy"
+   ],
+   "answer": "ignore",
+   "ev": 14,
+   "explain": "**Ignore** = **bỏ qua**. Không du khách nào nên bỏ qua Edinburgh."
+  },
+  {
+   "type": "gap",
+   "q": "The Royal Mile is one of the longest and most ____ streets for buildings in Britain.",
+   "options": [
+    "splendid",
+    "ordinary",
+    "boring",
+    "dangerous"
+   ],
+   "answer": "splendid",
+   "ev": 7,
+   "explain": "**Splendid** = **lộng lẫy, tráng lệ**."
+  },
+  {
+   "type": "mc",
+   "q": "Where is Princess Street?",
+   "options": [
+    "Directly below the castle",
+    "In the old town",
+    "Behind the Palace of Holyroodhouse",
+    "On the west coast of Scotland"
+   ],
+   "answer": "Directly below the castle",
+   "ev": 9,
+   "explain": "Phố Princess ở khu phố mới, **ngay bên dưới lâu đài** (directly below the castle)."
+  },
+  {
+   "type": "mc",
+   "q": "What is the Edinburgh Fringe Festival?",
+   "options": [
+    "A series of arts festivals",
+    "A sports competition",
+    "A food market",
+    "A royal wedding"
+   ],
+   "answer": "A series of arts festivals",
+   "ev": 13,
+   "explain": "Đây là **chuỗi các lễ hội nghệ thuật** (a series of arts festivals)."
+  },
+  {
+   "type": "mc",
+   "q": "Why is Edinburgh Castle a must-see?",
+   "options": [
+    "Because there are many treasures",
+    "Because it is free for everyone",
+    "Because it is a modern building",
+    "Because the festival is held there"
+   ],
+   "answer": "Because there are many treasures",
+   "ev": 8,
+   "explain": "Vì lâu đài có **nhiều báu vật** (many treasures)."
+  },
+  {
+   "type": "mc",
+   "q": "Where are most of Edinburgh's sights?",
+   "options": [
+    "In the old town and the new town",
+    "In two small villages",
+    "In Princess Street Gardens",
+    "Outside the city"
+   ],
+   "answer": "In the old town and the new town",
+   "ev": 5,
+   "explain": "Hầu hết điểm tham quan nằm ở **khu phố cổ và khu phố mới**."
+  }
+ ],
+ "bai-25": [
+  {
+   "type": "tf",
+   "q": "Tom has some local specialities for Mi.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Tom có mang **đặc sản địa phương** (local specialities) cho Mi."
+  },
+  {
+   "type": "tf",
+   "q": "The ride to the top of Langbiang Mountain was boring.",
+   "answer": "False",
+   "ev": 9,
+   "explain": "Sai. Chuyến đi lên đỉnh rất **hồi hộp, thú vị** (thrilling)."
+  },
+  {
+   "type": "tf",
+   "q": "Tom and his family danced and sang with the locals.",
+   "answer": "True",
+   "ev": 22,
+   "explain": "Đúng. Họ đã **nhảy múa và ca hát với người dân địa phương** (the locals)."
+  },
+  {
+   "type": "tf",
+   "q": "Tom and his family saw the gong show in the morning.",
+   "answer": "False",
+   "ev": 21,
+   "explain": "Sai. Họ xem cồng chiêng vào **buổi tối** (in the evening)."
+  },
+  {
+   "type": "gap",
+   "q": "They took an ____ of Langbiang Mountain.",
+   "options": [
+    "eco-tour",
+    "exam",
+    "interview",
+    "order"
+   ],
+   "answer": "eco-tour",
+   "ev": 10,
+   "explain": "**Eco-tour** = **chuyến du lịch sinh thái**."
+  },
+  {
+   "type": "gap",
+   "q": "They had a ____ tour around Cu Lan Village.",
+   "options": [
+    "brilliant",
+    "terrible",
+    "boring",
+    "dangerous"
+   ],
+   "answer": "brilliant",
+   "ev": 17,
+   "explain": "**Brilliant** = **tuyệt vời**."
+  },
+  {
+   "type": "gap",
+   "q": "In the evening, they saw an interesting ____ show.",
+   "options": [
+    "gong",
+    "fashion",
+    "puppet",
+    "magic"
+   ],
+   "answer": "gong",
+   "ev": 21,
+   "explain": "**Gong show** = **buổi biểu diễn cồng chiêng**."
+  },
+  {
+   "type": "gap",
+   "q": "It was a really ____ evening.",
+   "options": [
+    "memorable",
+    "lonely",
+    "sad",
+    "ordinary"
+   ],
+   "answer": "memorable",
+   "ev": 24,
+   "explain": "**Memorable** = **đáng nhớ**."
+  },
+  {
+   "type": "mc",
+   "q": "What food did Tom try in the evening?",
+   "options": [
+    "Grilled pork",
+    "Grilled fish",
+    "Fried chicken",
+    "Seafood soup"
+   ],
+   "answer": "Grilled pork",
+   "ev": 23,
+   "explain": "Tom ăn thử **thịt heo nướng** (grilled pork)."
+  },
+  {
+   "type": "mc",
+   "q": "What will Tom show Mi?",
+   "options": [
+    "Some pictures he took there",
+    "A video of the gong show",
+    "His new jeep",
+    "A map of Da Lat"
+   ],
+   "answer": "Some pictures he took there",
+   "ev": 25,
+   "explain": "Tom sẽ cho Mi xem **những bức ảnh** cậu chụp ở đó."
+  },
+  {
+   "type": "mc",
+   "q": "What is the area of Langbiang Mountain rich in?",
+   "options": [
+    "Flora and fauna",
+    "Gold and silver",
+    "Rice and coffee",
+    "Rivers and lakes"
+   ],
+   "answer": "Flora and fauna",
+   "ev": 11,
+   "explain": "Khu vực này giàu **hệ thực vật và động vật** (flora and fauna)."
+  },
+  {
+   "type": "mc",
+   "q": "What did Tom do after he got to the top of the mountain?",
+   "options": [
+    "He took an eco-tour and pictures.",
+    "He watched a puppet show.",
+    "He went back to the village at once.",
+    "He bought some souvenirs."
+   ],
+   "answer": "He took an eco-tour and pictures.",
+   "ev": [
+    10,
+    14
+   ],
+   "explain": "Lên tới đỉnh, Tom đi **tham quan sinh thái** rồi **chụp ảnh** phong cảnh."
+  }
+ ],
+ "bai-26": [
+  {
+   "type": "tf",
+   "q": "The writer went to Singapore without his or her parents.",
+   "answer": "True",
+   "ev": [
+    0,
+    14
+   ],
+   "explain": "Đúng. Người viết đi **một mình** (on my own), không có bố mẹ."
+  },
+  {
+   "type": "tf",
+   "q": "The students worked in groups of ten.",
+   "answer": "False",
+   "ev": 4,
+   "explain": "Sai. Các bạn làm việc theo **nhóm năm người** (groups of five)."
+  },
+  {
+   "type": "tf",
+   "q": "The students did not get lost on their way to the destination.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Họ có **bị lạc** (getting lost) trước khi đến nơi."
+  },
+  {
+   "type": "tf",
+   "q": "The students discussed and shared their own traditions and customs.",
+   "answer": "True",
+   "ev": 10,
+   "explain": "Đúng. Họ **thảo luận và chia sẻ** truyền thống, phong tục của nước mình."
+  },
+  {
+   "type": "gap",
+   "q": "On the second day of the course, they had special ____ activities.",
+   "options": [
+    "team-building",
+    "house-building",
+    "cooking",
+    "farming"
+   ],
+   "answer": "team-building",
+   "ev": 3,
+   "explain": "**Team-building activities** = **hoạt động xây dựng tinh thần đồng đội**."
+  },
+  {
+   "type": "gap",
+   "q": "They searched for a location on a ____ that the school staff gave them.",
+   "options": [
+    "map",
+    "phone",
+    "menu",
+    "ticket"
+   ],
+   "answer": "map",
+   "ev": 4,
+   "explain": "Nhân viên trường đưa cho họ một **tấm bản đồ** (map)."
+  },
+  {
+   "type": "gap",
+   "q": "They explored Chinatown and bought ____ for their parents and friends.",
+   "options": [
+    "souvenirs",
+    "textbooks",
+    "vegetables",
+    "furniture"
+   ],
+   "answer": "souvenirs",
+   "ev": 11,
+   "explain": "**Souvenirs** = **quà lưu niệm**."
+  },
+  {
+   "type": "gap",
+   "q": "After the trip, the writer felt ____.",
+   "options": [
+    "proud",
+    "bored",
+    "angry",
+    "ashamed"
+   ],
+   "answer": "proud",
+   "ev": 14,
+   "explain": "Người viết thấy **tự hào** (proud) về bản thân."
+  },
+  {
+   "type": "mc",
+   "q": "Where did the students go at the weekend?",
+   "options": [
+    "To the Discovery Centre",
+    "To the Botanic Gardens",
+    "To Chinatown",
+    "To Malaysia"
+   ],
+   "answer": "To the Discovery Centre",
+   "ev": 12,
+   "explain": "Cuối tuần họ đến **Discovery Centre**."
+  },
+  {
+   "type": "mc",
+   "q": "What surprised the students about Singapore?",
+   "options": [
+    "Its cleanliness and discipline",
+    "Its cold weather",
+    "Its cheap food",
+    "Its old buildings"
+   ],
+   "answer": "Its cleanliness and discipline",
+   "ev": 2,
+   "explain": "Họ ngạc nhiên về **sự sạch sẽ và kỷ luật** (cleanliness and discipline)."
+  },
+  {
+   "type": "mc",
+   "q": "What did the students do over the remaining days?",
+   "options": [
+    "They attended English lessons and worked on projects.",
+    "They searched for a location on a map.",
+    "They stayed in the hotel with their parents.",
+    "They travelled to China and India."
+   ],
+   "answer": "They attended English lessons and worked on projects.",
+   "ev": [
+    8,
+    9
+   ],
+   "explain": "Những ngày còn lại, họ **học tiếng Anh và làm dự án**."
+  },
+  {
+   "type": "mc",
+   "q": "Why did the writer feel proud after the trip?",
+   "options": [
+    "Because of leaving the comfort zone",
+    "Because of winning a competition",
+    "Because of learning five languages",
+    "Because of buying many souvenirs"
+   ],
+   "answer": "Because of leaving the comfort zone",
+   "ev": 14,
+   "explain": "Người viết tự hào vì đi được không có bố mẹ và **bước ra khỏi vùng an toàn** (leaving my comfort zone)."
+  }
+ ],
+ "bai-27": [
+  {
+   "type": "tf",
+   "q": "The One Pillar Pagoda is a historic Buddhist temple in Ha Noi.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Đây là một **ngôi chùa Phật giáo lịch sử** ở Hà Nội."
+  },
+  {
+   "type": "tf",
+   "q": "In his dream, the Emperor met a woman on a lotus flower.",
+   "answer": "False",
+   "ev": 3,
+   "explain": "Sai. Trong mơ, nhà vua gặp **một người đàn ông** (a man) ngồi trên đài sen."
+  },
+  {
+   "type": "tf",
+   "q": "In the dream, the man gave the King a baby boy.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. Người ấy trao cho nhà vua **một bé trai** (a baby boy)."
+  },
+  {
+   "type": "tf",
+   "q": "The pagoda was built before the Queen gave birth to a boy.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. Nhà vua ra lệnh xây chùa **khi hoàng hậu đã sinh con trai**."
+  },
+  {
+   "type": "gap",
+   "q": "The pagoda is located near Ho Chi Minh's ____.",
+   "options": [
+    "Mausoleum",
+    "Airport",
+    "University",
+    "Market"
+   ],
+   "answer": "Mausoleum",
+   "ev": 1,
+   "explain": "Chùa ở gần **Lăng** (Mausoleum) Chủ tịch Hồ Chí Minh."
+  },
+  {
+   "type": "gap",
+   "q": "The man was sitting on a great ____ flower.",
+   "options": [
+    "lotus",
+    "rose",
+    "peach",
+    "cherry"
+   ],
+   "answer": "lotus",
+   "ev": 3,
+   "explain": "**Lotus flower** = **hoa sen**."
+  },
+  {
+   "type": "gap",
+   "q": "Months later, the Queen gave ____ to a boy.",
+   "options": [
+    "birth",
+    "money",
+    "food",
+    "advice"
+   ],
+   "answer": "birth",
+   "ev": 5,
+   "explain": "**Give birth to** = **sinh con**."
+  },
+  {
+   "type": "gap",
+   "q": "The pagoda looks like the lotus ____ in the dream.",
+   "options": [
+    "seat",
+    "garden",
+    "leaf",
+    "picture"
+   ],
+   "answer": "seat",
+   "ev": 5,
+   "explain": "Chùa được xây giống **đài sen** (lotus seat) trong giấc mơ."
+  },
+  {
+   "type": "mc",
+   "q": "Where is the pagoda in Ha Noi?",
+   "options": [
+    "In the western part of the city",
+    "In the eastern part of the city",
+    "In the northern part of the city",
+    "In the southern part of the city"
+   ],
+   "answer": "In the western part of the city",
+   "ev": 1,
+   "explain": "Chùa ở **phía tây** (the western part) thành phố."
+  },
+  {
+   "type": "mc",
+   "q": "When did the Emperor order the construction of the pagoda?",
+   "options": [
+    "When the Queen gave birth to a boy",
+    "When he first became emperor",
+    "Before he had the dream",
+    "After the Queen died"
+   ],
+   "answer": "When the Queen gave birth to a boy",
+   "ev": 5,
+   "explain": "Nhà vua ra lệnh xây chùa **khi hoàng hậu sinh con trai**."
+  },
+  {
+   "type": "mc",
+   "q": "Where was the lotus flower in the dream?",
+   "options": [
+    "In a square-shaped pond",
+    "In a round lake",
+    "On top of a mountain",
+    "In front of the palace gate"
+   ],
+   "answer": "In a square-shaped pond",
+   "ev": 3,
+   "explain": "Đài sen ở trong **một cái hồ hình vuông** (a square-shaped pond)."
+  },
+  {
+   "type": "mc",
+   "q": "What is special about the pagoda?",
+   "options": [
+    "It is supported by only one pillar.",
+    "It has a hundred rooms.",
+    "It is made of gold.",
+    "It stands on top of a hill."
+   ],
+   "answer": "It is supported by only one pillar.",
+   "ev": 5,
+   "explain": "Chùa chỉ được đỡ bằng **một cây cột** (only one pillar)."
+  }
+ ],
+ "bai-32": [
+  {
+   "type": "tf",
+   "q": "The students set up their camps before they explored the park.",
+   "answer": "True",
+   "ev": 6,
+   "explain": "Đúng. Họ **dựng trại** (set up our camps) trước rồi mới đi khám phá."
+  },
+  {
+   "type": "tf",
+   "q": "The students went to Ba Vi by train.",
+   "answer": "False",
+   "ev": 3,
+   "explain": "Sai. Họ đi bằng **xe khách** (on a coach)."
+  },
+  {
+   "type": "tf",
+   "q": "Ba Vi National Park is home to hundreds of wildlife species.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Nơi đây là nhà của **hàng trăm loài động vật hoang dã** (hundreds of wildlife species)."
+  },
+  {
+   "type": "tf",
+   "q": "The students did not like the food of the area.",
+   "answer": "False",
+   "ev": 15,
+   "explain": "Sai. Họ rất **ấn tượng** (impressed) với hoạt động, phong cảnh và **món ăn** ở đây."
+  },
+  {
+   "type": "gap",
+   "q": "They reached the campsite after about ____.",
+   "options": "OPT4",
+   "answer": "two hours",
+   "ev": 5,
+   "explain": "Sau khoảng **hai tiếng** (two hours), họ đến nơi cắm trại."
+  },
+  {
+   "type": "gap",
+   "q": "At night, they burnt wood for a ____.",
+   "options": [
+    "campfire",
+    "barbecue",
+    "signal",
+    "candle"
+   ],
+   "answer": "campfire",
+   "ev": 9,
+   "explain": "**Campfire** = **lửa trại**."
+  },
+  {
+   "type": "gap",
+   "q": "They took deep breaths of the fresh ____ in the Botanical Garden.",
+   "options": [
+    "air",
+    "milk",
+    "fruit",
+    "grass"
+   ],
+   "answer": "air",
+   "ev": 7,
+   "explain": "**Fresh air** = **không khí trong lành**."
+  },
+  {
+   "type": "gap",
+   "q": "On the next day, they went ____ to Thuong Temple.",
+   "options": [
+    "trekking",
+    "swimming",
+    "sailing",
+    "cycling"
+   ],
+   "answer": "trekking",
+   "ev": 12,
+   "explain": "**Go trekking** = **đi bộ đường dài**."
+  },
+  {
+   "type": "mc",
+   "q": "Who told the students about the legend Son Tinh and Thuy Tinh?",
+   "options": [
+    "Their guide",
+    "Their teacher",
+    "Their parents",
+    "The coach driver"
+   ],
+   "answer": "Their guide",
+   "ev": 13,
+   "explain": "Họ học được điều này từ **người hướng dẫn** (our guide)."
+  },
+  {
+   "type": "mc",
+   "q": "Where was the campsite?",
+   "options": [
+    "In Ngoc Hoa cave area",
+    "At Tan Vien Peak",
+    "In the Botanical Garden",
+    "Next to Thuong Temple"
+   ],
+   "answer": "In Ngoc Hoa cave area",
+   "ev": 5,
+   "explain": "Khu cắm trại nằm ở **khu vực hang Ngọc Hoa**."
+  },
+  {
+   "type": "mc",
+   "q": "What did the students enjoy in the Botanical Garden?",
+   "options": [
+    "The diversity of the flora",
+    "The campfire and dancing",
+    "The legend Son Tinh and Thuy Tinh",
+    "The milk products"
+   ],
+   "answer": "The diversity of the flora",
+   "ev": 7,
+   "explain": "Họ thích **sự đa dạng của hệ thực vật** (the diversity of the flora)."
+  },
+  {
+   "type": "mc",
+   "q": "What were the team-building activities like?",
+   "options": [
+    "They were exciting and memorable.",
+    "They were long and boring.",
+    "They were too difficult.",
+    "They were dangerous."
+   ],
+   "answer": "They were exciting and memorable.",
+   "ev": 11,
+   "explain": "Các hoạt động rất **thú vị và đáng nhớ** (exciting and memorable)."
+  }
+ ],
+ "bai-38": [
+  {
+   "type": "tf",
+   "q": "Firstly, you should set clear and realistic goals.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Việc đầu tiên là **đặt mục tiêu rõ ràng, thực tế** (clear and realistic goals)."
+  },
+  {
+   "type": "tf",
+   "q": "Checking social media helps you complete your tasks faster.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. Lướt mạng xã hội là việc **tốn thời gian** (time-wasting)."
+  },
+  {
+   "type": "tf",
+   "q": "A to-do list can help you stay on track.",
+   "answer": "True",
+   "ev": 4,
+   "explain": "Đúng. **To-do list** giúp em **đi đúng kế hoạch** (staying on track)."
+  },
+  {
+   "type": "tf",
+   "q": "You should focus on many different things while doing a task.",
+   "answer": "False",
+   "ev": 6,
+   "explain": "Sai. Em nên **tập trung vào việc đang làm** (focus on the task at hand)."
+  },
+  {
+   "type": "gap",
+   "q": "Taking regular breaks can help prevent ____.",
+   "options": "OPT4",
+   "answer": "burnout",
+   "ev": 7,
+   "explain": "**Burnout** = **kiệt sức**. Nghỉ giải lao đều đặn giúp tránh kiệt sức."
+  },
+  {
+   "type": "gap",
+   "q": "It is essential to regularly review and ____ your schedule.",
+   "options": "OPT4",
+   "answer": "adjust",
+   "ev": 8,
+   "explain": "**Adjust** = **điều chỉnh**. Em nên xem lại và điều chỉnh lịch thường xuyên."
+  },
+  {
+   "type": "gap",
+   "q": "You must identify what is the most important and ____.",
+   "options": [
+    "urgent",
+    "boring",
+    "expensive",
+    "enjoyable"
+   ],
+   "answer": "urgent",
+   "ev": 3,
+   "explain": "**Urgent** = **gấp, khẩn cấp**."
+  },
+  {
+   "type": "gap",
+   "q": "Focus on the task at hand and work ____ to complete it.",
+   "options": [
+    "efficiently",
+    "carelessly",
+    "slowly",
+    "noisily"
+   ],
+   "answer": "efficiently",
+   "ev": 6,
+   "explain": "**Efficiently** = **một cách hiệu quả**."
+  },
+  {
+   "type": "mc",
+   "q": "What should you do with distractions?",
+   "options": [
+    "Say no to them.",
+    "Put them at the top of your list.",
+    "Share them with your friends.",
+    "Do them before your tasks."
+   ],
+   "answer": "Say no to them.",
+   "ev": 5,
+   "explain": "Em cần học cách **nói không** (say no) với những thứ gây xao nhãng."
+  },
+  {
+   "type": "mc",
+   "q": "What can regular breaks help increase?",
+   "options": [
+    "Productivity",
+    "Burnout",
+    "Distractions",
+    "Homework"
+   ],
+   "answer": "Productivity",
+   "ev": 7,
+   "explain": "Nghỉ giải lao giúp **tăng năng suất** (increase productivity)."
+  },
+  {
+   "type": "mc",
+   "q": "Why should you regularly review your schedule?",
+   "options": [
+    "To make sure you are making progress towards your goals",
+    "To have more time for social media",
+    "To avoid setting any goals",
+    "To make your to-do list much longer"
+   ],
+   "answer": "To make sure you are making progress towards your goals",
+   "ev": 8,
+   "explain": "Để chắc rằng em **đang tiến gần tới mục tiêu** (making progress towards your goals)."
+  },
+  {
+   "type": "mc",
+   "q": "What can you achieve by following these tips?",
+   "options": [
+    "Success in all aspects of your life",
+    "More distractions at work",
+    "A life without any goals",
+    "A longer working day"
+   ],
+   "answer": "Success in all aspects of your life",
+   "ev": 9,
+   "explain": "Em có thể **thành công trong mọi mặt của cuộc sống** (success in all aspects of your life)."
+  }
+ ],
+ "bai-39": [
+  {
+   "type": "tf",
+   "q": "London is situated on the River Thames.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Luân Đôn nằm **bên sông Thames** (situated on the River Thames)."
+  },
+  {
+   "type": "tf",
+   "q": "London Bridge is the oldest of London's bridges.",
+   "answer": "True",
+   "ev": 3,
+   "explain": "Đúng. **London Bridge** là cây cầu **lâu đời nhất** (the oldest one)."
+  },
+  {
+   "type": "tf",
+   "q": "Tower Bridge was designed to look very different from the Tower of London.",
+   "answer": "False",
+   "ev": 4,
+   "explain": "Sai. Cầu được thiết kế để **hài hoà** (blend in) với Tháp Luân Đôn gần đó."
+  },
+  {
+   "type": "tf",
+   "q": "All people in Britain think that London is clean and quiet.",
+   "answer": "False",
+   "ev": 12,
+   "explain": "Sai. Một số người thấy Luân Đôn rất **ồn ào và bẩn** (noisy and dirty)."
+  },
+  {
+   "type": "gap",
+   "q": "The London Underground is commonly known as ____.",
+   "options": "OPT4",
+   "answer": "the Tube",
+   "ev": 10,
+   "explain": "Tàu điện ngầm Luân Đôn thường được gọi là **the Tube**."
+  },
+  {
+   "type": "gap",
+   "q": "The royal family lives in ____.",
+   "options": "OPT4",
+   "answer": "Buckingham Palace",
+   "ev": 13,
+   "explain": "Hoàng gia sống ở **cung điện Buckingham**."
+  },
+  {
+   "type": "gap",
+   "q": "The West End boasts theatres, cinemas, ____, and stores.",
+   "options": [
+    "museums",
+    "farms",
+    "factories",
+    "beaches"
+   ],
+   "answer": "museums",
+   "ev": 8,
+   "explain": "West End có nhà hát, rạp phim, **bảo tàng** (museums) và cửa hàng."
+  },
+  {
+   "type": "gap",
+   "q": "Many people live in the suburbs and ____ to work by train or bus.",
+   "options": [
+    "commute",
+    "sail",
+    "refuse",
+    "forget"
+   ],
+   "answer": "commute",
+   "ev": 9,
+   "explain": "**Commute** = **đi làm hằng ngày** từ nhà đến chỗ làm."
+  },
+  {
+   "type": "mc",
+   "q": "What is Docklands now?",
+   "options": [
+    "A business centre",
+    "A royal palace",
+    "A comedy club",
+    "A fishing village"
+   ],
+   "answer": "A business centre",
+   "ev": 7,
+   "explain": "Docklands đã được xây lại thành **trung tâm kinh doanh** (a business centre)."
+  },
+  {
+   "type": "mc",
+   "q": "Which bridge is the most unique in London?",
+   "options": [
+    "Tower Bridge",
+    "London Bridge",
+    "The Tube",
+    "Shaftesbury Bridge"
+   ],
+   "answer": "Tower Bridge",
+   "ev": 4,
+   "explain": "**Tower Bridge** là cây cầu độc đáo nhất (the most unique bridge)."
+  },
+  {
+   "type": "mc",
+   "q": "Why do many people working in London prefer to live in the suburbs?",
+   "options": [
+    "Because housing near the city centre is expensive",
+    "Because there are no buses in the city centre",
+    "Because the suburbs have more theatres",
+    "Because their offices are in the suburbs"
+   ],
+   "answer": "Because housing near the city centre is expensive",
+   "ev": 9,
+   "explain": "Vì **giá nhà gần trung tâm cao** (the high cost of housing)."
+  },
+  {
+   "type": "mc",
+   "q": "What do many people visit Oxford Street for?",
+   "options": [
+    "Its shops",
+    "Its bridges",
+    "Its royal palace",
+    "Its port"
+   ],
+   "answer": "Its shops",
+   "ev": 12,
+   "explain": "Nhiều người đến phố Oxford để **mua sắm** (the shops of Oxford Street)."
+  }
+ ],
+ "bai-01": [
+  {
+   "type": "tf",
+   "q": "Ms Hoa chose Nam because she liked his voice.",
+   "answer": "True",
+   "ev": 2,
+   "explain": "Đúng. Cô Hoa chọn Nam vì **thích giọng hát** của cậu."
+  },
+  {
+   "type": "tf",
+   "q": "There were fewer than one hundred people in the hall.",
+   "answer": "False",
+   "ev": 8,
+   "explain": "Sai. Trong hội trường có **hơn ba trăm người** (more than three hundred people)."
+  },
+  {
+   "type": "tf",
+   "q": "Nam forgot the last line of the song.",
+   "answer": "False",
+   "ev": 9,
+   "explain": "Sai. Nam quên **câu đầu tiên** (the first line)."
+  },
+  {
+   "type": "tf",
+   "q": "Lan was sitting in the front row.",
+   "answer": "True",
+   "ev": 12,
+   "explain": "Đúng. Lan ngồi ở **hàng ghế đầu** (in the front row)."
+  },
+  {
+   "type": "tf",
+   "q": "Nam has never sung at a school event since that night.",
+   "answer": "False",
+   "ev": 18,
+   "explain": "Sai. Từ đêm đó Nam đã hát ở **thêm ba sự kiện** của trường (three more school events)."
+  },
+  {
+   "type": "tf",
+   "q": "Nam still feels a little nervous before every performance.",
+   "answer": "True",
+   "ev": 19,
+   "explain": "Đúng. Nam **vẫn hơi hồi hộp** (still feel a little nervous) trước mỗi lần biểu diễn."
+  },
+  {
+   "type": "mc",
+   "q": "Who helped Nam when he forgot the words?",
+   "options": [
+    "His best friend, Lan",
+    "His music teacher, Ms Hoa",
+    "His little brother",
+    "One of his parents"
+   ],
+   "answer": "His best friend, Lan",
+   "ev": [
+    12,
+    13
+   ],
+   "explain": "**Lan**, bạn thân của Nam, mỉm cười và hát khẽ câu đầu cùng cậu."
+  },
+  {
+   "type": "mc",
+   "q": "How long was the hall silent?",
+   "options": [
+    "About five seconds",
+    "About five minutes",
+    "About two minutes",
+    "About half an hour"
+   ],
+   "answer": "About five seconds",
+   "ev": 10,
+   "explain": "Hội trường im lặng khoảng **năm giây**, nhưng Nam thấy dài như năm phút."
+  },
+  {
+   "type": "mc",
+   "q": "What did Nam do after Lan sang the first line with him?",
+   "options": [
+    "He took a deep breath and continued.",
+    "He ran away from the stage.",
+    "He asked Ms Hoa for help.",
+    "He stopped the music."
+   ],
+   "answer": "He took a deep breath and continued.",
+   "ev": 14,
+   "explain": "Nam **hít một hơi thật sâu và hát tiếp**."
+  },
+  {
+   "type": "mc",
+   "q": "What did everyone do at the end of the performance?",
+   "options": [
+    "They clapped.",
+    "They left the hall.",
+    "They laughed at Nam.",
+    "They kept silent."
+   ],
+   "answer": "They clapped.",
+   "ev": 16,
+   "explain": "Mọi người **vỗ tay** (clapped), vài bạn còn đứng dậy."
+  },
+  {
+   "type": "mc",
+   "q": "What important lesson has Nam learnt?",
+   "options": [
+    "A mistake is not the end.",
+    "Practice is a waste of time.",
+    "Only famous people should sing.",
+    "Friends should not help each other."
+   ],
+   "answer": "A mistake is not the end.",
+   "ev": 19,
+   "explain": "Nam rút ra bài học: **mắc lỗi chưa phải là hết** (a mistake is not the end)."
+  },
+  {
+   "type": "mc",
+   "q": "What has that night given Nam?",
+   "options": [
+    "Real confidence",
+    "A new microphone",
+    "A big prize",
+    "A singing job"
+   ],
+   "answer": "Real confidence",
+   "ev": 20,
+   "explain": "Đêm đó cho Nam **sự tự tin thật sự** (real confidence)."
+  },
+  {
+   "type": "gap",
+   "q": "When Nam stood behind the curtain, his hands started ____.",
+   "options": [
+    "shaking",
+    "clapping",
+    "writing",
+    "singing"
+   ],
+   "answer": "shaking",
+   "ev": 5,
+   "explain": "Tay Nam bắt đầu **run** (shaking) vì hồi hộp."
+  },
+  {
+   "type": "gap",
+   "q": "There were more than ____ hundred people in the hall.",
+   "options": [
+    "three",
+    "two",
+    "five",
+    "nine"
+   ],
+   "answer": "three",
+   "ev": 8,
+   "explain": "Có hơn **ba trăm** (three hundred) người."
+  },
+  {
+   "type": "gap",
+   "q": "It was the most ____ moment of Nam's life.",
+   "options": [
+    "embarrassing",
+    "relaxing",
+    "boring",
+    "peaceful"
+   ],
+   "answer": "embarrassing",
+   "ev": 11,
+   "explain": "**Embarrassing** = **ngượng, xấu hổ**."
+  },
+  {
+   "type": "gap",
+   "q": "Everyone clapped, and some classmates even stood ____.",
+   "options": [
+    "up",
+    "down",
+    "over",
+    "in"
+   ],
+   "answer": "up",
+   "ev": 16,
+   "explain": "**Stand up** = **đứng dậy**."
+  }
+ ],
+ "bai-02": [
+  {
+   "type": "tf",
+   "q": "Duong's army camp was in Son Tay.",
+   "answer": "True",
+   "ev": 0,
+   "explain": "Đúng. Trại quân đội ở **Sơn Tây**."
+  },
+  {
+   "type": "tf",
+   "q": "Life in the army camp was the same as Duong's life at home.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. **Mọi thứ đều khác** (Everything was different) cuộc sống ở nhà."
+  },
+  {
+   "type": "tf",
+   "q": "Duong received letters from his parents in the camp.",
+   "answer": "True",
+   "ev": 7,
+   "explain": "Đúng. Dương có những giây phút xúc động khi **nhận thư của bố mẹ**."
+  },
+  {
+   "type": "tf",
+   "q": "Akiko spent her evenings studying alone.",
+   "answer": "False",
+   "ev": 13,
+   "explain": "Sai. Buổi tối, họ **chơi cờ bàn và bi-a** (board games and billiards) cùng nhau."
+  },
+  {
+   "type": "tf",
+   "q": "Akiko's campus was in the centre of New York City.",
+   "answer": "False",
+   "ev": 10,
+   "explain": "Sai. Trường ở **vùng ngoại ô** (on the outskirts) thành phố New York."
+  },
+  {
+   "type": "tf",
+   "q": "It was the first time Akiko had travelled without her parents.",
+   "answer": "True",
+   "ev": 16,
+   "explain": "Đúng. Đó là **lần đầu tiên** cô đi xa không có bố mẹ."
+  },
+  {
+   "type": "mc",
+   "q": "What were the classes in the army camp like?",
+   "options": [
+    "Training courses for soldiers",
+    "Music lessons for beginners",
+    "English classes for tourists",
+    "Cooking courses for families"
+   ],
+   "answer": "Training courses for soldiers",
+   "ev": 2,
+   "explain": "Lớp học giống **khoá huấn luyện cho bộ đội** (training courses for soldiers)."
+  },
+  {
+   "type": "mc",
+   "q": "What did Duong and his friends do in the evening?",
+   "options": [
+    "They read books or worked in teams.",
+    "They played board games and billiards.",
+    "They called their parents many times.",
+    "They visited the city centre."
+   ],
+   "answer": "They read books or worked in teams.",
+   "ev": 3,
+   "explain": "Buổi tối, các bạn **đọc sách hoặc làm việc nhóm**."
+  },
+  {
+   "type": "mc",
+   "q": "Who walked the students through many exciting activities?",
+   "options": [
+    "The team leaders",
+    "Their parents",
+    "The English teachers",
+    "The tourists"
+   ],
+   "answer": "The team leaders",
+   "ev": 4,
+   "explain": "**Các trưởng nhóm** (team leaders) hướng dẫn họ."
+  },
+  {
+   "type": "mc",
+   "q": "What could Akiko view from the top of Rockefeller Centre?",
+   "options": [
+    "The whole city",
+    "The army camp",
+    "Her own house",
+    "Only the campus"
+   ],
+   "answer": "The whole city",
+   "ev": 15,
+   "explain": "Từ đó, cô ngắm được **toàn thành phố** (the whole city) bên dưới."
+  },
+  {
+   "type": "mc",
+   "q": "How did the students in Thornwood try to communicate?",
+   "options": [
+    "In English",
+    "In Japanese",
+    "By writing letters",
+    "By using pictures"
+   ],
+   "answer": "In English",
+   "ev": 12,
+   "explain": "Mọi người cố gắng **nói tiếng Anh** với nhau."
+  },
+  {
+   "type": "mc",
+   "q": "How did Akiko feel after the trip?",
+   "options": [
+    "She felt like she grew up a lot.",
+    "She felt tired of travelling.",
+    "She felt sorry for her friends.",
+    "She felt lonely and sad."
+   ],
+   "answer": "She felt like she grew up a lot.",
+   "ev": 16,
+   "explain": "Cô thấy mình **trưởng thành lên nhiều** (grew up a lot)."
+  },
+  {
+   "type": "gap",
+   "q": "Duong and his friends could only call their parents ____ a day.",
+   "options": [
+    "once",
+    "twice",
+    "three times",
+    "five times"
+   ],
+   "answer": "once",
+   "ev": 6,
+   "explain": "Chỉ được gọi cho bố mẹ **một lần** (once) mỗi ngày."
+  },
+  {
+   "type": "gap",
+   "q": "Duong's course was strict but ____.",
+   "options": [
+    "exciting",
+    "boring",
+    "easy",
+    "relaxing"
+   ],
+   "answer": "exciting",
+   "ev": 8,
+   "explain": "Khoá học nghiêm khắc nhưng **thú vị** (exciting)."
+  },
+  {
+   "type": "gap",
+   "q": "Akiko and her friends had an enjoyable campus ____.",
+   "options": [
+    "tour",
+    "fire",
+    "exam",
+    "rule"
+   ],
+   "answer": "tour",
+   "ev": 11,
+   "explain": "**Campus tour** = **chuyến tham quan khuôn viên trường**."
+  },
+  {
+   "type": "gap",
+   "q": "Akiko stayed in a campus on the ____ of New York City.",
+   "options": [
+    "outskirts",
+    "bridges",
+    "rivers",
+    "roofs"
+   ],
+   "answer": "outskirts",
+   "ev": 10,
+   "explain": "**On the outskirts of** = **ở vùng ngoại ô**."
+  }
+ ],
+ "bai-03": [
+  {
+   "type": "tf",
+   "q": "Mr Nam walked to school every day.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Mỗi ngày ông dậy sớm và **đi bộ đến trường** (walked to school)."
+  },
+  {
+   "type": "tf",
+   "q": "People in Mr Nam's village often travelled to other places.",
+   "answer": "False",
+   "ev": 7,
+   "explain": "Sai. Họ **hiếm khi** (rarely) đi ra khỏi làng."
+  },
+  {
+   "type": "tf",
+   "q": "Mai only learns from teachers and textbooks.",
+   "answer": "False",
+   "ev": 10,
+   "explain": "Sai. Ngoài thầy cô và sách, Mai còn **dùng Internet**."
+  },
+  {
+   "type": "tf",
+   "q": "Most children in Mai's village have fewer private learning facilities than city students.",
+   "answer": "True",
+   "ev": 15,
+   "explain": "Đúng. Trẻ em trong làng có **ít phương tiện học tập riêng hơn** học sinh thành phố."
+  },
+  {
+   "type": "tf",
+   "q": "Life was simple when Mr Nam was a student.",
+   "answer": "True",
+   "ev": 6,
+   "explain": "Đúng. Ông kể: \"**Life then was simple**\" (Cuộc sống thời đó đơn giản)."
+  },
+  {
+   "type": "tf",
+   "q": "There are no computers at Mai's school.",
+   "answer": "False",
+   "ev": 16,
+   "explain": "Sai. Trường Mai có **thư viện và máy tính** (a library and computers)."
+  },
+  {
+   "type": "mc",
+   "q": "What did learning depend on in Mr Nam's time?",
+   "options": [
+    "Teachers and textbooks",
+    "TV programmes",
+    "Libraries and labs",
+    "Online sources"
+   ],
+   "answer": "Teachers and textbooks",
+   "ev": 2,
+   "explain": "Thời đó, việc học chủ yếu dựa vào **thầy cô và sách giáo khoa**."
+  },
+  {
+   "type": "mc",
+   "q": "What does Google help Mai do?",
+   "options": [
+    "Find the answers to almost any questions",
+    "Walk to school more quickly",
+    "Travel outside her village",
+    "Buy cheaper textbooks"
+   ],
+   "answer": "Find the answers to almost any questions",
+   "ev": 12,
+   "explain": "Google giúp Mai **tìm câu trả lời cho hầu hết mọi câu hỏi**."
+  },
+  {
+   "type": "mc",
+   "q": "Why didn't Mr Nam know much about the world around him?",
+   "options": [
+    "Because he rarely travelled outside his village",
+    "Because he never went to school",
+    "Because he did not like his teachers",
+    "Because he lived in a big city"
+   ],
+   "answer": "Because he rarely travelled outside his village",
+   "ev": 7,
+   "explain": "Vì ông và mọi người **hiếm khi ra khỏi làng**."
+  },
+  {
+   "type": "mc",
+   "q": "What does the Internet provide students with?",
+   "options": [
+    "Documents, clips, and programmes",
+    "Notebooks, pens, and rulers",
+    "Teachers for every class",
+    "Bookshops near their homes"
+   ],
+   "answer": "Documents, clips, and programmes",
+   "ev": 11,
+   "explain": "Internet cung cấp **tài liệu, đoạn phim ngắn và chương trình** (documents, clips, and programmes)."
+  },
+  {
+   "type": "mc",
+   "q": "What does Mai think of learning today?",
+   "options": [
+    "It is easier and more convenient.",
+    "It is harder and more boring.",
+    "It is the same as in the past.",
+    "It is too expensive for her."
+   ],
+   "answer": "It is easier and more convenient.",
+   "ev": 9,
+   "explain": "Mai thấy việc học ngày nay **dễ hơn và tiện lợi hơn**."
+  },
+  {
+   "type": "mc",
+   "q": "What does Mr Nam do?",
+   "options": [
+    "He is a farmer.",
+    "He is a teacher.",
+    "He is a bookseller.",
+    "He is a doctor."
+   ],
+   "answer": "He is a farmer.",
+   "ev": 0,
+   "explain": "Ông Nam là một **nông dân** (farmer) 70 tuổi."
+  },
+  {
+   "type": "gap",
+   "q": "Mr Nam's school had no library or ____.",
+   "options": [
+    "lab",
+    "teacher",
+    "student",
+    "textbook"
+   ],
+   "answer": "lab",
+   "ev": 3,
+   "explain": "Trường không có thư viện hay **phòng thí nghiệm** (lab)."
+  },
+  {
+   "type": "gap",
+   "q": "Learning today has become more ____.",
+   "options": [
+    "independent",
+    "dangerous",
+    "silent",
+    "difficult"
+   ],
+   "answer": "independent",
+   "ev": 14,
+   "explain": "**Independent** = **tự lập, độc lập**."
+  },
+  {
+   "type": "gap",
+   "q": "The Internet allows Mai to pursue her own ____.",
+   "options": [
+    "interests",
+    "mistakes",
+    "homework",
+    "grandparents"
+   ],
+   "answer": "interests",
+   "ev": 13,
+   "explain": "**Pursue your own interests** = **theo đuổi sở thích của mình**."
+  },
+  {
+   "type": "gap",
+   "q": "Mr Nam learned by ____ notes during class.",
+   "options": [
+    "taking",
+    "selling",
+    "losing",
+    "borrowing"
+   ],
+   "answer": "taking",
+   "ev": 5,
+   "explain": "**Take notes** = **ghi chép**."
+  }
  ]
 }

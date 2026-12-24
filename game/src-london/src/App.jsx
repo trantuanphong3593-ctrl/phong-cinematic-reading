@@ -19,6 +19,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -246,7 +247,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -283,7 +284,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -875,8 +876,34 @@ const QUESTIONS = DECK ? DECK.questions : [
       'The Bank of England and the London Stock Exchange.',
       'The quiet suburbs outside London.'],
     answer: 'The pubs and comedy clubs of Covent Garden and the stalls of Camden market.', ev: 14,
-    explain: 'Giới trẻ **bị thu hút** (lured) tới các quán rượu, câu lạc bộ hài kịch ở **Covent Garden**, các buổi nhạc sống và quầy hàng ở **chợ Camden**.' }
+    explain: 'Giới trẻ **bị thu hút** (lured) tới các quán rượu, câu lạc bộ hài kịch ở **Covent Garden**, các buổi nhạc sống và quầy hàng ở **chợ Camden**.' },
+  // --- Câu thêm 12/2026 (Claude soạn); 6 câu trên là đề gốc, phải đứng đầu ---
+  { type: 'tf', q: "London is situated on the River Thames.", answer: "True", ev: 1,
+    explain: "Đúng. Luân Đôn nằm **bên sông Thames** (situated on the River Thames)." },
+  { type: 'tf', q: "London Bridge is the oldest of London's bridges.", answer: "True", ev: 3,
+    explain: "Đúng. **London Bridge** là cây cầu **lâu đời nhất** (the oldest one)." },
+  { type: 'tf', q: "Tower Bridge was designed to look very different from the Tower of London.", answer: "False", ev: 4,
+    explain: "Sai. Cầu được thiết kế để **hài hoà** (blend in) với Tháp Luân Đôn gần đó." },
+  { type: 'tf', q: "All people in Britain think that London is clean and quiet.", answer: "False", ev: 12,
+    explain: "Sai. Một số người thấy Luân Đôn rất **ồn ào và bẩn** (noisy and dirty)." },
+  { type: 'gap', q: "The London Underground is commonly known as ____.", options: OPT4, answer: "the Tube", ev: 10,
+    explain: "Tàu điện ngầm Luân Đôn thường được gọi là **the Tube**." },
+  { type: 'gap', q: "The royal family lives in ____.", options: OPT4, answer: "Buckingham Palace", ev: 13,
+    explain: "Hoàng gia sống ở **cung điện Buckingham**." },
+  { type: 'gap', q: "The West End boasts theatres, cinemas, ____, and stores.", options: ["museums", "farms", "factories", "beaches"], answer: "museums", ev: 8,
+    explain: "West End có nhà hát, rạp phim, **bảo tàng** (museums) và cửa hàng." },
+  { type: 'gap', q: "Many people live in the suburbs and ____ to work by train or bus.", options: ["commute", "sail", "refuse", "forget"], answer: "commute", ev: 9,
+    explain: "**Commute** = **đi làm hằng ngày** từ nhà đến chỗ làm." },
+  { type: 'mc', q: "What is Docklands now?", options: ["A business centre", "A royal palace", "A comedy club", "A fishing village"], answer: "A business centre", ev: 7,
+    explain: "Docklands đã được xây lại thành **trung tâm kinh doanh** (a business centre)." },
+  { type: 'mc', q: "Which bridge is the most unique in London?", options: ["Tower Bridge", "London Bridge", "The Tube", "Shaftesbury Bridge"], answer: "Tower Bridge", ev: 4,
+    explain: "**Tower Bridge** là cây cầu độc đáo nhất (the most unique bridge)." },
+  { type: 'mc', q: "Why do many people working in London prefer to live in the suburbs?", options: ["Because housing near the city centre is expensive", "Because there are no buses in the city centre", "Because the suburbs have more theatres", "Because their offices are in the suburbs"], answer: "Because housing near the city centre is expensive", ev: 9,
+    explain: "Vì **giá nhà gần trung tâm cao** (the high cost of housing)." },
+  { type: 'mc', q: "What do many people visit Oxford Street for?", options: ["Its shops", "Its bridges", "Its royal palace", "Its port"], answer: "Its shops", ev: 12,
+    explain: "Nhiều người đến phố Oxford để **mua sắm** (the shops of Oxford Street)." }
 ];
+const PER = 6;   // số câu mỗi lần chơi
 const vocabOf = w => VOCAB[w] || VOCAB[Object.keys(VOCAB).find(k => k.toLowerCase() === String(w).toLowerCase())];
 
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
@@ -905,7 +932,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -940,8 +967,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -958,13 +987,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -989,6 +1019,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -998,6 +1029,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1073,9 +1105,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã trở thành Chuyên gia khám phá London.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã trở thành Chuyên gia khám phá London.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">

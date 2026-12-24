@@ -17,6 +17,7 @@ import Sports from './sports/Sports.jsx';   // SPORTS-TAB: tab 4 🏆 Đấu Tr�
 import Arcade from './arcade/Hub.jsx';
 import { Juice, JuiceHeader, PowerBar, useJuice } from './juice/Juice.jsx';  // JUICE     // tab 5 🕹️ Khu Vui Chơi 5 Game (tools/arcade)
 import { Gate, GateLock, GateToast, useGate } from './gate/Gate.jsx';  // GATE: khóa tab 4 + 5
+import { drawQuiz, makeRun, mmss } from './quizbank/quizbank.js';  // NGÂN HÀNG CÂU HỎI + số lần làm
 import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx';  // DECK: đổi đề nhanh cho giáo viên
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
@@ -241,7 +242,7 @@ const Send = (() => {
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();
 
-function SendBox({ score, secs, sid, onNewSid }) {
+function SendBox({ score, secs, sid, onNewSid, run }) {
   // Mã lớp 1 chữ số ("6", "7", "8", "9") = "lớp khác": gửi họ và tên thay cho số thứ tự.
   const khac = c => /^\d$/.test(c);
   const [url, setUrl] = useState(null);
@@ -278,7 +279,7 @@ function SendBox({ score, secs, sid, onNewSid }) {
     Sound.play('click'); Send.setWho(who);
     let id = sid;
     if (s.st === 'rejected') { Send.drop(sid); id = Send.newId(); onNewSid(id); }
-    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id });
+    const ok = Send.submit({ ...data, lessonId: LESSON_ID, score, seconds: secs, submissionId: id, ...(run ? run.sendAs(who) : {}) });
     setMsg(ok ? '' : 'Máy không lưu được bài (bộ nhớ trình duyệt bị chặn). Hãy báo thầy/cô.');
   };
   let line;
@@ -930,8 +931,34 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'mc', q: 'Where does the Royal Mile stretch from and to?', options: ['From Edinburgh Castle to the Palace of Holyroodhouse', 'From Princess Street to Princess Street Gardens', 'From the Palace of Holyroodhouse to the east coast', 'From the new town to the old town'], answer: 'From Edinburgh Castle to the Palace of Holyroodhouse', ev: 6,
     explain: 'Con phố **trung cổ** (medieval) Royal Mile dài hơn một dặm, từ **Lâu đài Edinburgh** đến **Cung điện Holyroodhouse**.' },
   { type: 'mc', q: 'When is the Edinburgh Fringe Festival held?', options: ['In August', 'In December', 'In January', 'Every month'], answer: 'In August', ev: 13,
-    explain: 'Lễ hội Fringe là chuỗi lễ hội nghệ thuật tổ chức vào **tháng Tám** (August), thu hút hàng nghìn du khách **hằng năm** (annually).' }
+    explain: 'Lễ hội Fringe là chuỗi lễ hội nghệ thuật tổ chức vào **tháng Tám** (August), thu hút hàng nghìn du khách **hằng năm** (annually).' },
+  // --- Câu thêm 12/2026 (Claude soạn); 6 câu trên là đề gốc, phải đứng đầu ---
+  { type: 'tf', q: "Edinburgh is the capital city of Scotland.", answer: "True", ev: 0,
+    explain: "Đúng. Edinburgh là **thủ đô** (the capital city) của Scotland." },
+  { type: 'tf', q: "Edinburgh Castle has few things for visitors to see.", answer: "False", ev: 8,
+    explain: "Sai. Lâu đài có **nhiều báu vật** (many treasures) nên là nơi **phải xem** (a must-see)." },
+  { type: 'tf', q: "Princess Street Gardens is one of the most delightful gardens in Britain.", answer: "True", ev: [10, 11],
+    explain: "Đúng. Đây là một trong những khu vườn **đẹp, dễ chịu nhất** (most delightful) nước Anh." },
+  { type: 'tf', q: "Few visitors come to the Edinburgh Fringe Festival.", answer: "False", ev: 13,
+    explain: "Sai. Lễ hội thu hút **hàng nghìn** (thousands and thousands of) du khách mỗi năm." },
+  { type: 'gap', q: "This city is an exciting ____ of something traditional and something modern.", options: ["mix", "lack", "end", "fear"], answer: "mix", ev: 3,
+    explain: "Edinburgh là **sự pha trộn** (mix) thú vị giữa truyền thống và hiện đại." },
+  { type: 'gap', q: "To millions of visitors, Edinburgh Castle is a ____.", options: ["must-see", "mistake", "secret", "problem"], answer: "must-see", ev: 8,
+    explain: "**A must-see** = **nơi nhất định phải đến xem**." },
+  { type: 'gap', q: "Edinburgh is really a place no traveler should ____.", options: ["ignore", "visit", "remember", "enjoy"], answer: "ignore", ev: 14,
+    explain: "**Ignore** = **bỏ qua**. Không du khách nào nên bỏ qua Edinburgh." },
+  { type: 'gap', q: "The Royal Mile is one of the longest and most ____ streets for buildings in Britain.", options: ["splendid", "ordinary", "boring", "dangerous"], answer: "splendid", ev: 7,
+    explain: "**Splendid** = **lộng lẫy, tráng lệ**." },
+  { type: 'mc', q: "Where is Princess Street?", options: ["Directly below the castle", "In the old town", "Behind the Palace of Holyroodhouse", "On the west coast of Scotland"], answer: "Directly below the castle", ev: 9,
+    explain: "Phố Princess ở khu phố mới, **ngay bên dưới lâu đài** (directly below the castle)." },
+  { type: 'mc', q: "What is the Edinburgh Fringe Festival?", options: ["A series of arts festivals", "A sports competition", "A food market", "A royal wedding"], answer: "A series of arts festivals", ev: 13,
+    explain: "Đây là **chuỗi các lễ hội nghệ thuật** (a series of arts festivals)." },
+  { type: 'mc', q: "Why is Edinburgh Castle a must-see?", options: ["Because there are many treasures", "Because it is free for everyone", "Because it is a modern building", "Because the festival is held there"], answer: "Because there are many treasures", ev: 8,
+    explain: "Vì lâu đài có **nhiều báu vật** (many treasures)." },
+  { type: 'mc', q: "Where are most of Edinburgh's sights?", options: ["In the old town and the new town", "In two small villages", "In Princess Street Gardens", "Outside the city"], answer: "In the old town and the new town", ev: 5,
+    explain: "Hầu hết điểm tham quan nằm ở **khu phố cổ và khu phố mới**." }
 ];
+const PER = 6;   // số câu mỗi lần chơi
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
 function Bold({ text }) {
   return String(text).split(/(\*\*[^*]+\*\*)/).map((p, i) => p.startsWith('**')
@@ -958,7 +985,7 @@ function PassageOrig({ marks, focus, onWord, cur }) {
   );
 }
 
-const NQ = QUESTIONS.length;
+const NQ = DECK ? QUESTIONS.length : PER;
 const starsOf = r => (r >= NQ ? 3 : r >= NQ - 2 ? 2 : r >= Math.ceil(NQ / 3) ? 1 : 0);
 
 function WordPop({ pop, onClose }) {
@@ -993,8 +1020,10 @@ function perfectAward(id) {
   try { const a = JSON.parse(localStorage.getItem('rq-perfect') || '[]'); if (a.includes(id)) return false; a.push(id); localStorage.setItem('rq-perfect', JSON.stringify(a)); return true; } catch (e) { return false; }
 }
 /* Mẫu đề cho nút "📋 Copy mẫu": lấy từ chính bài này */
-const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS, vocab: VOCAB });
+const deckTemplate = () => makeTemplate({ title: SENTENCES[0], sentences: SENTENCES, questions: QUESTIONS.slice(0, PER), vocab: VOCAB });
 function Lesson({ onIntro }) {
+  const [QS, setQS] = useState(() => (DECK ? QUESTIONS : drawQuiz(QUESTIONS, PER, LESSON_ID)));   // đề của lần chơi này
+  const run = useRef(null); if (!run.current && !DECK) run.current = makeRun(LESSON_ID);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hearts, setHearts] = useState(3);
@@ -1011,13 +1040,14 @@ function Lesson({ onIntro }) {
   const scrollRef = useRef(null), qRef = useRef(null), t0 = useRef(Date.now());
   const reader = useReader(READ);
   const [attempt, setAttempt] = useState({ sid: '', secs: 0 });
-  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QUESTIONS[qi], done = picked !== null, lastQ = idx === QUESTIONS.length - 1;
+  const qi = rm && !rm.done ? rm.queue[0] : idx; const Q = QS[qi], done = picked !== null, lastQ = idx === QS.length - 1;
 
   const openWord = (word, el) => { Sound.play('pop'); const r = el.getBoundingClientRect(); setPop({ word, x: r.left + r.width / 2, y: r.bottom, top: r.top }); };
   const closeWord = useCallback(() => setPop(null), []);
   const choose = opt => {
     if (done || (over && !(rm && !rm.done))) return;
     const ok = opt === Q.answer;
+    if (!(rm && !rm.done) && run.current) run.current.answer(Q);
     if (!(rm && !rm.done)) (ok ? bookRight : bookWrong)(Q);   // 📒 SỔ TỪ
     setPicked(opt);
     if (opt !== Q.answer && !(rm && !rm.done)) setWrongs(w => w.includes(qi) ? w : [...w, qi]);
@@ -1042,6 +1072,7 @@ function Lesson({ onIntro }) {
     if (hearts <= 0 || lastQ) {
       setOver(true); setFocus(-1); if (hearts > 0) Juice.win(); Sound.play(hearts > 0 ? 'done' : 'wrong');
       !DECK && saveProgress({ quiz: { right, total: NQ }, stars: starsOf(right) });
+      if (run.current) run.current.finish(Math.round(right / PER * 1000) / 100);
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
@@ -1051,6 +1082,7 @@ function Lesson({ onIntro }) {
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
   const restart = () => {
     setRm(null); setWrongs([]);
+    if (!DECK) { setQS(drawQuiz(QUESTIONS, PER, LESSON_ID)); run.current = makeRun(LESSON_ID); }
     Sound.play('click');
     Juice.resetRun(); setHide([]); setBlocked(false); setIdx(0); setPicked(null); setHearts(3); setScore(0); setCombo(0); setBest(0); setRight(0); setMarks([]); setFocus(-1); setOver(false);
     t0.current = Date.now(); setAttempt({ sid: '', secs: 0 });
@@ -1126,9 +1158,10 @@ function Lesson({ onIntro }) {
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Đúng</dt><dd className="text-3xl text-white">{right}/{NQ}</dd></div>
               <div className="bg-slate-800 p-2"><dt className="text-slate-400">Combo</dt><dd className="text-3xl text-white">x{best}</dd></div>
             </dl>
-            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn thủ đô Edinburgh.' : hearts > 0 ? 'Tốt lắm! Đọc lại các câu tô vàng rồi thử lại để đạt ' + NQ + '/' + NQ + '.' : 'Đừng lo! Đọc lại bài, chú ý các câu tô vàng, rồi chơi lại nhé.'}</p>
+            <p className="mt-4 text-[17px]">{right === NQ ? 'Xuất sắc! Em đã khám phá trọn thủ đô Edinburgh.' : hearts > 0 ? 'Tốt lắm! Đọc lại cả bài rồi chơi lại. Lần sau câu hỏi sẽ khác.' : 'Đừng lo! Đọc lại cả bài thật kỹ rồi chơi lại nhé. Lần sau câu hỏi sẽ khác.'}</p>
+            {run.current && run.current.sum && <p data-lan={run.current.sum.n} className="mt-3 text-[16px] text-sky-200">{run.current.sum.n > 1 ? <>📊 Lần làm thứ <b>{run.current.sum.n}</b>{' · '}Điểm lần đầu: <b>{run.current.sum.first}/10</b>{' · '}Tổng thời gian: <b>{mmss(run.current.sum.sec)}</b></> : <>📊 Lần làm đầu tiên{' · '}Thời gian: <b>{mmss(run.current.sum.sec)}</b></>}</p>}
             {DECK && <p data-deck-nosend className="mt-3 text-[15px] text-amber-300">📝 Đang dùng đề tùy chỉnh của giáo viên — phần gửi điểm tạm tắt.</p>}
-            {attempt.sid && !DECK && <SendBox score={Math.round(right / NQ * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
+            {attempt.sid && !DECK && <SendBox run={run.current} score={Math.round(right / PER * 1000) / 100} secs={attempt.secs} sid={attempt.sid} onNewSid={id => setAttempt(a => ({ ...a, sid: id }))} />}
             {!rm && wrongs.length > 0 && <button type="button" data-rematch onClick={startRematch} className="mt-5 block w-full font-pixel text-2xl sm:text-3xl leading-tight min-h-[56px] px-4 py-2 bg-orange-500 text-white animate-pulse hover:animate-none shadow-[inset_-4px_-4px_0_#9a3412,0_0_0_3px_#000,0_0_0_6px_#fde047]">🔥 LÀM LẠI {wrongs.length} CÂU SAI ĐỂ NHẬN HUY HIỆU HOÀN HẢO</button>}
             {rm && rm.done && <div data-perfect className="mt-5 border-4 border-yellow-300 bg-amber-950 p-3 shadow-[0_0_0_3px_#000]"><p className="font-pixel text-3xl sm:text-4xl text-yellow-300">🏅 HUY HIỆU HOÀN HẢO!</p><p className="text-[17px] text-amber-50">Em đã sửa đúng cả {rm.total} câu sai{rm.tries > rm.total ? ` (sau ${rm.tries} lượt trả lời)` : ' ngay lần làm lại đầu tiên'}.{rm.bonus ? ' Thưởng lần đầu +20 🪙!' : ''}</p></div>}
             <div className="flex flex-wrap gap-3 justify-center mt-5">
