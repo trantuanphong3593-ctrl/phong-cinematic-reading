@@ -21,8 +21,9 @@ async def m():
                     await pg.locator('[data-opt][data-ok="1"]').click(); await pg.wait_for_timeout(1000); 
                 else:
                     if s in '1345': await pg.wait_for_timeout(700); await pg.screenshot(path=f'/tmp/t6/grs{s}-{nm}.png')
-                    if await pg.locator('[data-dialog=typing]').count(): await pg.locator('[data-next]').click(); await pg.wait_for_timeout(60)
-                    await pg.locator('[data-next]').click(); await pg.wait_for_timeout(120)
+                    # bấm trong cùng 1 nhịp với lúc kiểm tra: chữ có thể vừa chạy xong giữa 2 lệnh, bấm thừa sẽ nhảy sang câu hỏi
+                    await pg.evaluate("document.querySelector('[data-dialog=typing]')&&document.querySelector('[data-next]').click()"); await pg.wait_for_timeout(60)
+                    await pg.evaluate("document.querySelector('[data-dialog=full]')&&document.querySelector('[data-next]')?.click()"); await pg.wait_for_timeout(120)
             ok(nm+' hết truyện → Học Viện', await pg.locator('[data-academy="1"]').count()==1); j=await pg.evaluate("JSON.parse(localStorage['rq-juice-v1']).coins"); ok(nm+' truyện: 6 câu đúng được xu', j>=60, j); ok(nm+' không tràn ngang', await ov())
             for k in range(4):
                 await pg.wait_for_timeout(350); ok(nm+f' thẻ {k+1}', await pg.locator('[data-lecture]').get_attribute('data-lecture')==str(k+1) and await ov()); await pg.screenshot(path=f'/tmp/t6/grl{k+1}-{nm}.png',full_page=True)
