@@ -28,7 +28,7 @@
       "unit": "Unit 6: Vietnamese lifestyle: then and now",
       "title": "Learning Then and Now",
       "hook_vi": "Đi bộ đến trường, học thuộc từng trang vở — hay hỏi Google mọi câu hỏi?",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "intro-bai-03.html"
     },
     {
@@ -38,7 +38,7 @@
       "level": "A2",
       "title": "Pho Master",
       "hook_vi": "Hầm xương, thái thịt, nấu một tô phở — rồi vượt thử thách của chủ quán!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/pho-reading.html",
       "unit": "Unit 5: Food and drink"
     },
@@ -50,7 +50,7 @@
       "unit": "Unit 4: Music and arts",
       "title": "A Water Puppet Show",
       "hook_vi": "Con rối tự đi trên mặt nước? Vào hậu trường xem bí mật, rồi giải mã bức thư của Mary!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/water-puppet.html"
     },
     {
@@ -61,7 +61,7 @@
       "unit": "Unit 5: Our customs and traditions",
       "title": "A Village Festival Day",
       "hook_vi": "Vừa chèo thuyền vừa nấu cơm, nhảy xuống sông bắt vịt — rồi khám phá ngày hội làng!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/village-festival.html"
     },
     {
@@ -71,8 +71,8 @@
       "level": "A2",
       "unit": "Unit 5: Our customs and traditions",
       "title": "Tet Customs & Traditions",
-      "hook_vi": "Chụp ảnh ở làng hoa Sa Đéc, chọn cây ở chợ Nhật Tân, dựng cây nêu xua mây đen — rồi khám phá phong tục Tết!",
-      "cover": "cover.png",
+      "hook_vi": "Chụp ảnh ở làng hoa Sa Đéc, chọn cây ở làng Nhật Tân, dựng cây nêu xua mây đen — rồi khám phá phong tục Tết!",
+      "cover": "cover.webp",
       "intro": "game/tet-traditions.html"
     },
     {
@@ -83,7 +83,7 @@
       "unit": "Unit 5: Food and drink",
       "title": "At a Vietnamese Restaurant",
       "hook_vi": "Ghi món cho gia đình Mark, chọn canh chua tôm hay cá, tính tiền nước bí đao rồi bưng ra bàn!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/restaurant-order.html"
     },
     {
@@ -94,7 +94,7 @@
       "unit": "Unit 5: Food and drink",
       "title": "Vietnamese Food Facts",
       "hook_vi": "Việt Nam xuất khẩu gạo hạng mấy? Ăn mì gói nhiều nhất châu Á? Mở kho tàng hơn 100 loại chè và gần 200 loại bánh!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/food-facts.html"
     },
     {
@@ -105,7 +105,7 @@
       "unit": "Unit 4: Music and arts",
       "title": "Trinh Cong Son",
       "hook_vi": "Đi theo bản đồ cuộc đời nhạc sĩ Trịnh Công Sơn, sáng tác 600 ca khúc và mang âm nhạc ra khắp thế giới!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/trinh-cong-son.html"
     },
     {
@@ -116,7 +116,7 @@
       "unit": "Hỏi đường (Asking for directions)",
       "title": "Lost in Hoi An",
       "hook_vi": "Phong, Nick và Khang bị lạc ở phố cổ Hội An! Nghe cô gái chỉ đường và dẫn cả nhóm đến Nhà cổ Tấn Ký.",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/lost-in-hoi-an.html"
     },
     {
@@ -127,7 +127,7 @@
       "unit": "Khu phố của em (My neighbourhood)",
       "title": "Khang's Blog: My Neighbourhood",
       "hook_vi": "Đọc blog của Khang: khu phố ven biển Đà Nẵng có gì đáng yêu, và hai điều Khang không thích là gì?",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/khangs-blog.html"
     },
     {
@@ -138,7 +138,7 @@
       "unit": "Kỳ quan thiên nhiên Việt Nam (Natural wonders of Viet Nam)",
       "title": "Natural Wonders of Viet Nam",
       "hook_vi": "Gõ cửa vào Câu lạc bộ Địa lý: chỉnh nét slide Gành Đá Đĩa, tìm đảo Tuần Châu trên Vịnh Hạ Long, và đoán ảnh số 3 bí ẩn!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/natural-wonders.html"
     },
     {
@@ -149,7 +149,7 @@
       "unit": "Kỳ quan thiên nhiên Việt Nam (Natural wonders of Viet Nam)",
       "title": "Ha Long Bay & Mui Ne",
       "hook_vi": "Khám phá đảo, hang động, hải sản Hạ Long rồi đạp xe lướt xuống đồi cát nhiều màu ở Mũi Né!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/ha-long-mui-ne.html"
     },
     {
@@ -160,7 +160,7 @@
       "unit": "Unit 4: My neighbourhood (Workbook)",
       "title": "Good Neighbourhood Rules",
       "hook_vi": "Nhặt rác, giảm tiếng ồn ban đêm, lái xe chậm qua phố hẹp: cùng học 4 quy tắc vàng của khu phố văn minh!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/neighbourhood-rules.html"
     },
     {
@@ -171,7 +171,7 @@
       "unit": "Unit 5: Natural wonders of Viet Nam (Workbook)",
       "title": "Angel Falls - Venezuela",
       "hook_vi": "Bay qua rừng rậm Venezuela, đo thác nước cao nhất thế giới 3.212 feet và giải mã hai cái tên của thác Angel!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/angel-falls.html"
     },
     {
@@ -182,7 +182,7 @@
       "unit": "Unit 5: Natural wonders of Viet Nam (Workbook)",
       "title": "Trang An School Trip",
       "hook_vi": "Ngồi thuyền gỗ chèo xuyên hang tối ở Tràng An, đoán bộ phim từng quay tại đây và chụp một tấm selfie thật đẹp!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/trang-an-trip.html"
     },
     {
@@ -193,7 +193,7 @@
       "unit": "Unit 4: Remembering the past (Reading)",
       "title": "England & Fish and Chips",
       "hook_vi": "Mở tiệm Fish & Chips ở Luân Đôn thập niên 1860, chiên cá khoai vàng giòn và khám phá vì sao người Anh gìn giữ món ăn truyền thống này!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/fish-and-chips.html"
     },
     {
@@ -215,7 +215,7 @@
       "unit": "Unit 4: Remembering the past (Reading · Workbook)",
       "title": "One-Room Schoolhouses",
       "hook_vi": "Rung chuông ngôi trường một phòng giữa nông trại: đoán sĩ số lớp, đứng dậy đọc to và giữ nút học thuộc thơ, diễn văn, sự kiện!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/one-room-schoolhouses.html"
     },
     {
@@ -226,7 +226,7 @@
       "unit": "Unit 4: Remembering the past (Reading · Workbook)",
       "title": "Edinburgh - Royal City of Scotland",
       "hook_vi": "Dạo bước con phố trung cổ Royal Mile, mở rương báu vật của lâu đài Edinburgh và bắn pháo hoa mừng lễ hội Fringe tháng Tám!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/edinburgh.html"
     },
     {
@@ -237,7 +237,7 @@
       "unit": "Unit 4: Ethnic groups of Viet Nam (Reading · Workbook)",
       "title": "Stilt Houses of Viet Nam",
       "hook_vi": "Chọn vật liệu, leo cầu thang 9 bậc vào gian bếp lửa và mở khoá nhà Rông: khám phá nhà sàn của các dân tộc Việt Nam!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/stilt-houses.html"
     },
     {
@@ -248,7 +248,7 @@
       "unit": "Unit 4: Ethnic groups of Viet Nam (Reading · Workbook)",
       "title": "The Khmer People of Viet Nam",
       "hook_vi": "Chọn ba nghề mưu sinh ở đồng bằng sông Cửu Long và vào chùa học cùng cậu bé Khmer 12 tuổi: đạo Phật, chữ Khmer, lễ phép và văn hóa dân gian!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/khmer-people.html"
     },
     {
@@ -259,7 +259,7 @@
       "unit": "Unit 5: Our customs and traditions (Reading · Workbook)",
       "title": "A Longevity Celebration",
       "hook_vi": "Mùng 5 Tết về làng Bình An: chọn quà chúc thọ, chụp ảnh gia đình cùng các cụ và giữ nút nấu 4 món tiệc mừng thọ!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/longevity-celebration.html"
     },
     {
@@ -270,7 +270,7 @@
       "unit": "Unit 5: Our experiences (Reading · Workbook)",
       "title": "Tom's Da Lat Adventure",
       "hook_vi": "Lái xe jeep lên đỉnh Langbiang, cưỡi ngựa ở làng Cù Lần rồi nhảy múa bên lửa trại đêm cồng chiêng cùng Tom!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/da-lat-adventure.html"
     },
     {
@@ -281,7 +281,7 @@
       "unit": "Unit 5: Our experiences (Reading · Workbook)",
       "title": "Singapore Summer Course",
       "hook_vi": "Tự mình sang Singapore 10 ngày: cùng nhóm 5 bạn quốc tế tìm đích trên bản đồ suốt 4 tiếng, rồi khám phá phố người Hoa và Discovery Centre!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/singapore-summer-course.html"
     },
     {
@@ -292,7 +292,7 @@
       "unit": "Unit 4: Remembering the past (Reading · Workbook)",
       "title": "The One Pillar Pagoda",
       "hook_vi": "Giải mã truyền thuyết Chùa Một Cột: giấc mơ đóa sen giữa hồ vuông của nhà vua và ngôi chùa vươn lên khỏi mặt nước!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/one-pillar-pagoda.html"
     },
     {
@@ -303,7 +303,7 @@
       "unit": "Unit 4: Music and arts (Reading · Workbook)",
       "title": "Charlie Chaplin",
       "hook_vi": "Bước vào rạp phim câm: mở khoá hành trình từ cậu bé nhảy guốc gỗ ở Luân Đôn đến huyền thoại Gã lang thang và giải Oscar danh dự!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/charlie-chaplin.html"
     },
     {
@@ -314,7 +314,7 @@
       "unit": "Unit 5: Food and drink (Reading · Workbook)",
       "title": "Bun Bo Hue - Minh's Food Blog",
       "hook_vi": "Vào bếp cùng blog của Minh: ninh nồi nước dùng cay – mặn – ngọt và hoàn thiện tô bún bò Huế từ cố đô!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/bun-bo-hue.html"
     },
     {
@@ -325,7 +325,7 @@
       "unit": "Unit 4: Ethnic groups of Viet Nam (Getting Started)",
       "title": "Lai's Village in Tuyen Quang",
       "hook_vi": "Gặp Lai – bạn người Tày ở Tuyên Quang: gọi đúng tên nhà sàn, khám phá bản làng 16 nóc nhà bên ruộng bậc thang và gảy đàn tính mở khoá văn hoá người Tày!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/lai-village.html"
     },
     {
@@ -336,7 +336,7 @@
       "unit": "Unit 3: Community service (Test Yourself · Workbook)",
       "title": "Street Painting Festival",
       "hook_vi": "Cầm hộp phấn đến lễ hội Lake Worth: tìm nguồn gốc nghệ thuật vẽ đường phố từ thế kỷ 16, rồi giữ nút vẽ tranh phấn khổng lồ cùng 600 họa sĩ!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/street-painting.html"
     },
     {
@@ -347,7 +347,7 @@
       "unit": "Unit 5: Our experiences (Reading · Workbook)",
       "title": "Ba Vi National Park Camping Trip",
       "hook_vi": "Lên xe khách đi cắm trại Ba Vì: khám phá Vườn Bách Thảo, đốt lửa trại ca hát, lên Đền Thượng nghe chuyện Sơn Tinh - Thủy Tinh và nếm cơm lam, gà đồi!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/ba-vi-camping.html"
     },
     {
@@ -358,7 +358,7 @@
       "unit": "Unit 5: Our customs and traditions (Reading · Workbook)",
       "title": "Popular Traditions in Britain",
       "hook_vi": "Khám phá lễ hội nước Anh: chạy đua tung bánh kếp ngày Shrove Tuesday, trang trí cây thông Giáng sinh và đón giao thừa với pháo hoa London Eye, chuông Big Ben!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/british-traditions.html"
     },
     {
@@ -369,7 +369,7 @@
       "unit": "Unit 5: Our customs and traditions (Reading · Workbook)",
       "title": "Wedding Traditions around the World",
       "hook_vi": "Du lịch vòng quanh thế giới xem phong tục cưới: uống chung cốc hai quai ở Pháp, thắp nến kết hoa ở Đức và tung mưa cánh hoa ở Ấn Độ!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/wedding-traditions.html"
     },
     {
@@ -380,7 +380,7 @@
       "unit": "Unit 5: Food and drink (Reading · Workbook)",
       "title": "Jungle Juice Bar - Green Blast",
       "hook_vi": "Mở quầy nước Jungle Juice Bar: chọn mật ong thay đường, giữ nút xay ly Green Blast và săn giá học sinh, ưu đãi mua 2 tặng 1!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/jungle-juice-bar.html"
     },
     {
@@ -391,7 +391,7 @@
       "unit": "Unit 3: Community service (Reading)",
       "title": "Bright Future School - Community Service",
       "hook_vi": "Ngày hội cộng đồng trường Bright Future: ghép 3 dự án đúng người được giúp, giữ nút đổi giấy lấy cây và thu hoạch rau tặng trường bạn!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/bright-future-fair.html"
     },
     {
@@ -402,7 +402,7 @@
       "unit": "Unit 5: Our customs and traditions (Reading)",
       "title": "Something Old, Something New",
       "hook_vi": "Chuẩn bị cho cô dâu 4 món đồ may mắn: chọn đồ cũ, đồ mới, đồ đi mượn, giữ nút sơn móng tay xanh nhạt và xem MV “I Do” của 911!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/something-old-new.html"
     },
     {
@@ -413,7 +413,7 @@
       "unit": "Unit 3: Healthy living for teens (Reading · Workbook)",
       "title": "Time Management Master",
       "hook_vi": "Làm chủ thời gian với 5 chiến lược vàng: ưu tiên việc quan trọng, lập to-do list, dựng khiên chặn mạng xã hội và giữ nút nạp năng lượng!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/time-management.html"
     },
     {
@@ -424,7 +424,7 @@
       "unit": "Unit 3: Healthy living for teens (Test Yourself)",
       "title": "London - Cosmopolitan Capital",
       "hook_vi": "Khám phá London: chọn cây cầu cổ nhất, giữ nút đi tàu the Tube từ ngoại ô vào trung tâm và mở khoá 3 điểm nhấn của thành phố đa văn hoá!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/london.html"
     },
     {
@@ -435,7 +435,7 @@
       "unit": "Revision (Unit 1–5)",
       "title": "Phu Quoc Island - TripXL Guide",
       "hook_vi": "Lên kế hoạch du lịch Phú Quốc: giữ nút để bơi, lặn và nghỉ trên bãi biển, mở khoá chợ đêm hải sản, rồi chọn đúng 3 lời khuyên cho du khách!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/phu-quoc.html"
     },
     {
@@ -446,7 +446,7 @@
       "unit": "Revision (Unit 1–5)",
       "title": "Cozy Room Colour Designer",
       "hook_vi": "Làm họa sĩ sơn nhà: chọn đúng màu cho phòng ăn, phòng ngủ, giữ nút sơn vàng làm sáng phòng học và chọn màu giúp phòng khách thư giãn!",
-      "cover": "cover.png",
+      "cover": "cover.webp",
       "intro": "game/cozy-room-colours.html"
     }
   ]

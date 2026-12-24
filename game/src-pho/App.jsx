@@ -1080,12 +1080,14 @@ function App() {
   const gate = useGate(LESSON_ID);   // GATE: 3 tab đầu xong mới mở tab 4 + 5
   const [shown, setShown] = useState(true);
   const [muted, setMuted] = useState(Sound.muted);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh');
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-xl sm:text-2xl min-h-[44px] px-3 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
@@ -1095,9 +1097,9 @@ function App() {
         <a href="../index.html" className="font-pixel text-xl min-h-[44px] min-w-[44px] px-2 grid place-items-center bg-slate-800 text-white shadow-[0_0_0_3px_#fff] hover:bg-slate-700" aria-label="Về danh sách bài">◀<span className="hidden md:inline ml-1">Danh sách bài</span></a>
         <h1 className="font-pixel text-2xl text-yellow-300 mr-auto hidden 2xl:block">PHỞ MASTER</h1>
         <nav className="flex shadow-[0_0_0_3px_#fff] mr-auto 2xl:mr-0" aria-label="Chọn phần">
-          <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>🎮 <span className="hidden sm:inline">Chơi </span>Intro</button>
-          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>📖 <span className="hidden sm:inline">Vào </span>Bài Học</button>
-          <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>✏️ Luyện Tập</button>
+          <button type="button" className={tab(mode === 'intro')} aria-pressed={mode === 'intro'} onClick={() => switchTo('intro')}>1. <span className="hidden sm:inline">Game </span>Intro</button>
+          <button type="button" className={tab(mode === 'lesson')} aria-pressed={mode === 'lesson'} onClick={() => switchTo('lesson')}>2. <span className="hidden sm:inline">Game </span>Bài Học</button>
+          <button type="button" className={tab(mode === 'practice')} aria-pressed={mode === 'practice'} onClick={() => switchTo('practice')}>3. Luyện tập</button>
           <button type="button" className={tab(mode === 'arena')} aria-pressed={mode === 'arena'} onClick={() => switchTo('arena')}>{gate.ok ? '' : '🔒'}4. ⚔️<span className="hidden sm:inline"> Đấu Trường</span></button>
           <button type="button" className={tab(mode === 'arcade')} aria-pressed={mode === 'arcade'} onClick={() => switchTo('arcade')}>{gate.ok ? '' : '🔒'}5. 🕹️<span className="hidden sm:inline"> Khu Vui Chơi</span></button>
         </nav>

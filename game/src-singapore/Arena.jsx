@@ -9,7 +9,7 @@
    Âm thanh: Web Audio tự tổng hợp (FIGHT!, đại bác, cầu lửa, laser, nổ, gạch vỡ, nạp Ultimate, nhạc chiến thắng). Không gửi điểm.
    ===================================================================== */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Juice, PowerBar, useJuice, skinDraw } from './juice/Juice.jsx';  // JUICE
+import { Juice, PowerBar, useJuice, skinDraw, seeFrame } from './juice/Juice.jsx';  // JUICE
 import { makeFxLayer, blit } from './pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
 import * as FX from './pixelfx/fx.js';
 import { makeMixer, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ
@@ -444,6 +444,7 @@ function Arena({ lessonId, questions, vocab, bg, Sound }) {
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [screen, answer, placeBet]);
 
+  useEffect(() => { if (screen === 'battle') seeFrame(); }, [screen]);
   // Vòng vẽ 60 fps
   useEffect(() => {
     if (screen !== 'battle') return undefined;

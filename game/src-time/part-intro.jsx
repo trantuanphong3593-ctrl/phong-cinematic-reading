@@ -266,7 +266,7 @@ function Intro({ onLesson, imgs }) {
   const holdUp = () => { G.current.holding = false; };
   const pickPrio = ok => {
     touch(); if (locked) return; clearLater();
-    if (!ok) { G.current.wrongT = performance.now(); setWrong('EASIEST & FUNNIEST FIRST'); Sound.play('wrong'); say(SUBS.w1); return; }
+    if (!ok) { G.current.wrongT = performance.now(); setWrong('EASIEST & MOST FUN FIRST'); Sound.play('wrong'); say(SUBS.w1); return; }
     G.current.prioT = performance.now(); setWrong(''); setLocked(true); setStep('prioOk'); Sound.play('correct'); later(250, () => Sound.play('sparkle'));
     chain([SUBS.a1], () => { setLocked(false); setStep('todo'); say(SUBS.q2); });
   };
@@ -333,7 +333,7 @@ function Intro({ onLesson, imgs }) {
         <p className="font-pixel text-[21px] leading-tight text-sky-100 mt-1"><Marked text={sub.vi} /></p>
         <div className="flex flex-wrap gap-3 justify-end mt-3">
           {scene === 'title' && <button className={gold} onClick={click(() => go('plan'))}>START TIME QUEST ⏰</button>}
-          {scene === 'plan' && step === 'prio' && !locked && [['MOST IMPORTANT & URGENT FIRST', true], ['EASIEST & FUNNIEST FIRST', false]].map(([label, ok]) =>
+          {scene === 'plan' && step === 'prio' && !locked && [['MOST IMPORTANT & URGENT FIRST', true], ['EASIEST & MOST FUN FIRST', false]].map(([label, ok]) =>
             <button key={label} className={`${plain} ${wrong === label ? 'ring-4 ring-rose-400' : ''}`} data-ok={ok ? 1 : 0} onClick={() => pickPrio(ok)}>{label}</button>)}
           {scene === 'plan' && step === 'todo' && <button className={gold} onClick={makeTodo}>CREATE SCHEDULE / TO-DO LIST 📋</button>}
           {scene === 'plan' && step === 'done' && <button className={gold} onClick={click(() => go('focus'))}>NEXT ▶</button>}

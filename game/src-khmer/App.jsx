@@ -855,7 +855,7 @@ const VOCAB = DECK ? DECK.vocab : {
   'harmoniously': { type: 'adv.', vi: 'một cách hòa thuận' },
   'ethnic groups': { type: 'n. phr.', vi: 'các dân tộc, nhóm dân tộc' },
   'unique culture': { type: 'n. phr.', vi: 'nền văn hóa độc đáo' },
-  'buddhists': { type: 'n.', vi: 'người theo đạo Phật, Phật tử' },
+  'Buddhists': { type: 'n.', vi: 'người theo đạo Phật, Phật tử' },
   'practise their religion': { type: 'v. phr.', vi: 'thực hành tôn giáo (tín ngưỡng) của họ' },
   'behave': { type: 'v.', vi: 'cư xử' },
   'community': { type: 'n.', vi: 'cộng đồng' },
@@ -892,8 +892,9 @@ function Bold({ text }) {
     ? <b key={i} className="underline decoration-2 decoration-yellow-300 underline-offset-4">{p.slice(2, -2)}</b>
     : <React.Fragment key={i}>{p}</React.Fragment>);
 }
+const vocabOf = w => VOCAB[w] || VOCAB[Object.keys(VOCAB).find(k => k.toLowerCase() === String(w).toLowerCase())];   // khoá có chữ hoa (tên riêng)
 function Words({ text, onWord }) {
-  return text.split(VOCAB_RE).map((p, j) => VOCAB[p.toLowerCase()]
+  return text.split(VOCAB_RE).map((p, j) => vocabOf(p)
     ? <button key={j} type="button" onClick={e => onWord(p, e.currentTarget)}
         className="underline decoration-[3px] decoration-amber-600 underline-offset-4 font-bold text-inherit hover:text-amber-700 rounded">{p}</button>
     : <React.Fragment key={j}>{p}</React.Fragment>);
@@ -924,7 +925,7 @@ function WordPop({ pop, onClose }) {
     return () => { document.removeEventListener('pointerdown', h); document.removeEventListener('keydown', k); };
   }, [pop, onClose]);
   if (!pop) return null;
-  const v = VOCAB[pop.word.toLowerCase()], w = Math.min(280, window.innerWidth - 16);
+  const v = vocabOf(pop.word), w = Math.min(280, window.innerWidth - 16);
   const left = Math.max(8, Math.min(window.innerWidth - w - 8, pop.x - w / 2));
   const below = pop.y + 120 < window.innerHeight;
   return (
@@ -1129,12 +1130,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

@@ -1042,7 +1042,7 @@ function Lesson({ onIntro }) {
   const newRound = Q.round === 2 && idx === QUESTIONS.findIndex(q => q.round === 2);
 
   return (
-    <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 p-3 sm:p-4 lg:grid-cols-2">
       <section className="bg-amber-50 border-4 border-white shadow-[6px_6px_0_#000] flex flex-col min-h-0">
         <header className="flex items-center justify-between gap-2 px-4 py-2 border-b-4 border-slate-700 bg-sky-900">
           <h2 className="font-pixel text-2xl text-yellow-200">{DECK ? '📜 ' + DECK.title : "📜 Bài đọc · Bright Future School"}</h2>
@@ -1067,8 +1067,8 @@ function Lesson({ onIntro }) {
         </header>
         {!over || (rm && !rm.done) ? (
           <div className="p-4">
-            {idx === 0 && <p className="font-pixel text-2xl text-amber-950 bg-yellow-300 border-4 border-black px-2 mb-3 w-max shadow-[4px_4px_0_#000]" data-round1>🤝 VÒNG 1 · GHÉP NHANH 5 DỰ ÁN</p>}
-            {newRound && <p className="font-pixel text-2xl text-amber-950 bg-yellow-300 border-4 border-black px-2 mb-3 w-max shadow-[4px_4px_0_#000]" data-round2>🎯 VÒNG 2 · ĐỌC HIỂU</p>}
+            {idx === 0 && <p className="font-pixel text-2xl text-amber-950 bg-yellow-300 border-4 border-black px-2 mb-3 w-max max-w-full shadow-[4px_4px_0_#000]" data-round1>🤝 VÒNG 1 · GHÉP NHANH 5 DỰ ÁN</p>}
+            {newRound && <p className="font-pixel text-2xl text-amber-950 bg-yellow-300 border-4 border-black px-2 mb-3 w-max max-w-full shadow-[4px_4px_0_#000]" data-round2>🎯 VÒNG 2 · ĐỌC HIỂU</p>}
             <p className="font-pixel text-lg text-indigo-300">{typeName}</p>
             <h3 ref={qRef} tabIndex={-1} className="text-[20px] leading-snug font-semibold mt-1 mb-4 outline-none" lang="en">
               {Q.type === 'proj' ? <><span className="block text-[16px] font-normal text-slate-300 mb-1">Mô tả này là dự án nào? · <i lang="en">Which project is it?</i></span>“{Q.q}”</>
@@ -1153,12 +1153,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

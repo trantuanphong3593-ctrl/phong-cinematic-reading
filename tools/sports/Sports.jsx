@@ -4,7 +4,7 @@
    🏀 Bóng rổ: 8 câu tính điểm; đúng ném bóng +2, 3 câu đúng liên tiếp 🔥 ON FIRE ném bóng lửa +3; sai ném trượt.
    Phím: TEAM RED 1 2 3 4 · TEAM BLUE 7 8 9 0 (chọn góc sút: 1 2 3 / 7 8 9). Âm thanh Web Audio tự tổng hợp, tắt theo nút 🔊 của bài. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Juice } from '../juice/Juice.jsx';
+import { Juice, seeFrame } from '../juice/Juice.jsx';
 /* Hiệu ứng pixel: thư viện pixelfx (MIT, github.com/patch-gg/pixelfx) — bản chép một phần trong ../pixelfx */
 import { createFrame, clearFrame, createFx, composite } from '../pixelfx/core/index.js';
 import * as FX_POW from '../pixelfx/fx/explosions/cartoon-pow.js';
@@ -17,6 +17,7 @@ import * as FX_THUD from '../pixelfx/fx/impacts/blunt-hit.js';
 /* Vận động viên Canva (19/12): mỗi tờ 5 ô — 0 sút phạt (sau lưng), 1–2 chạy, 3 ném rổ, 4 đứng cầm bóng */
 import RED_IMG from './img/red.png';
 import BLUE_IMG from './img/blue.png';
+import { makeMixer, bookRight, bookWrong } from '../sotu/core.js';   // 📒 SỔ TỪ
 import { useOnline, OnlineLobby, OppBox } from '../online/Online.jsx';   // ONLINE: 2 máy qua Firebase
 import KEEPER_IMG from './img/keeper.png';
 import PEN_IMG from './img/pen.png';       // Canva MAHeLiw_mWw (sau lưng): 0 áo đỏ số 7 đứng, 1 số 7 sút chân phải (đứng bên trái bóng), 2 áo xanh nhạt số 10 đứng, 3 số 10 sút chân trái (đứng bên phải bóng)   // Canva MAHeK2U4VA4: 0 thủ môn đứng, 1 thủ môn bay người sang phải, 2 cúp vàng
@@ -64,8 +65,8 @@ const plain = s => String(s).replace(/\*\*/g, '');
 function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
-    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, tag: 'ĐỌC HIỂU' });
-    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, tag: q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
+    if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, ev: q.ev, explain: q.explain, tag: 'ĐỌC HIỂU' });
+    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain, tag: q.gr ? q.gr : q.type === 'gap' ? 'ĐIỀN TỪ' : 'ĐỌC HIỂU' });
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
@@ -179,14 +180,18 @@ function player(g, cx, by, c, now, pose = 'stand', o = {}) {
   g.restore();
 }
 
-export default function Sports({ lessonId, questions, vocab, Sound }) {
+/* only: chỉ 1 môn (trang Grammar: 'pen'); offline: ẩn nút chơi online */
+export default function Sports({ lessonId, questions, vocab, Sound, only = null, offline = false }) {
   const sfx = useMemo(() => makeSfx(Sound), [Sound]);
   const pool0 = useMemo(() => buildPool(questions, vocab), [questions, vocab]);
   const poolRef = useRef([]);
-  const nextQ = () => { if (!poolRef.current.length) poolRef.current = shuffle(pool0); const q = poolRef.current.pop(); return { ...q, opts: shuffle(q.opts) }; };
+  /* 📒 SỔ TỪ: như ở Đấu Trường — đấu với máy hoặc online mới ghi; câu ôn chỉ trộn khi đấu với máy */
+  const mixRef = useRef(null); if (!mixRef.current) mixRef.current = makeMixer(3);
+  const book = (t, ok) => { const s = G.current; if (s && s.q && (nr.current.on ? t === nr.current.me : cpu && t === 0)) (ok ? bookRight : bookWrong)(s.q); };
+  const nextQ = () => { const s = G.current, rq = cpu && !nr.current.on && !(s && s.sport === 'pen' && s.turn === 1) ? mixRef.current.next() : null; if (rq) return rq; if (!poolRef.current.length) poolRef.current = shuffle(pool0); const q = poolRef.current.pop(); return { ...q, opts: shuffle(q.opts) }; };
   const [screen, setScreen] = useState('select');   // select | game | over
   const [names0, setNames] = useState(() => { try { const n = JSON.parse(localStorage.getItem('rq-sport-names')); if (n && n.length === 2) return n; } catch (e) { /* bỏ qua */ } return ['TEAM RED', 'TEAM BLUE']; });
-  const [vs, setVs] = useState('2p'), [lv, setLv] = useState(() => { const v = +localStorage.getItem('rq-arena-level'); return v >= 0 && v < 4 ? v : 1; }), [sport0, setSport] = useState('pen'), sport = sport0;
+  const [vs, setVs] = useState('2p'), [lv, setLv] = useState(() => { const v = +localStorage.getItem('rq-arena-level'); return v >= 0 && v < 4 ? v : 1; }), [sport0, setSport] = useState(only || 'pen'), sport = sport0;
   const [ui, setUi] = useState({});   // phần React: câu hỏi, đã chọn, nút góc sút...
   const cvRef = useRef(null), G = useRef(null), timers = useRef([]);
   const later = (ms, f) => { const t = setTimeout(f, ms); timers.current.push(t); return t; };
@@ -211,7 +216,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   const start = op => {   // op: tên môn do chủ phòng gửi (máy khách)
     const remote = typeof op === 'string'; if (nr.current.guest && !remote) return; const sport = remote ? op : sport0; if (remote) setSport(op); emit({ k: 'start', sp: sport });
     clearAll(); try { if (!onl) localStorage.setItem('rq-sport-names', JSON.stringify(names)); localStorage.setItem('rq-arena-level', String(lv)); } catch (e) { /* bỏ qua */ }
-    poolRef.current = shuffle(pool0); Juice.playing(true, !cpu); Juice.resetRun(['me', 'p2']);
+    mixRef.current.reset(); poolRef.current = shuffle(pool0); Juice.playing(true, !cpu); Juice.resetRun(['me', 'p2']);
     G.current = { sport, score: [0, 0], floats: [], parts: [], hype: 0.3, winner: -1, over: false,
       // luân lưu
       turn: 0, kicks: [[], []], phase: 'ask', ball: null, keeper: { x: 160, dive: 0, t0: 0 }, net: 0,
@@ -299,7 +304,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     }
     if (cpu && t === 1 && !fromCpu) return;
     if (s.sport === 'pen' && (t !== s.turn || s.phase !== 'ask')) return;
-    emit({ k: 'a', t, i }); s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok;
+    emit({ k: 'a', t, i }); s.answered[t] = true; const ok = s.q.opts[i] === s.q.ans; s.right[t] = ok; book(t, ok);
     setUi(u => { const p = (u.picked || [-1, -1]).slice(); p[t] = i; return { ...u, picked: p }; });
     if (mine(t) && !s.final) { if (ok) Juice.correct({ who: whoOf(t), quiet: true }); else Juice.miss({ who: whoOf(t) }); }   // câu cuối: chấm lúc cả 2 chốt
     if (s.sport === 'pen') penAnswer(t, ok);
@@ -434,6 +439,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
     return () => clearInterval(iv);
   }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (screen === 'game') seeFrame(); }, [screen]);
   /* phím: RED 1-4 · BLUE 7-0 */
   useEffect(() => {
     if (screen !== 'game') return;
@@ -572,8 +578,8 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
   if (screen === 'select') return (
     <div className="max-w-4xl mx-auto p-3 sm:p-4" data-sport="select">
       <div className="bg-slate-900 border-4 border-white shadow-[8px_8px_0_#000] p-3 sm:p-4">
-        <h2 className="font-pixel text-3xl text-yellow-300 text-center leading-none">🏆 ĐẤU TRƯỜNG THỂ THAO 16-BIT</h2>
-        <p className="text-center text-slate-300 text-[14px] mt-1">Trả lời câu hỏi đọc hiểu & từ vựng của bài để ghi bàn, tăng tốc, ném rổ!</p>
+        <h2 className="font-pixel text-3xl text-yellow-300 text-center leading-none">{only === 'pen' ? '⚽ LUÂN LƯU 2 ĐỘI' : '🏆 ĐẤU TRƯỜNG THỂ THAO 16-BIT'}</h2>
+        <p className="text-center text-slate-300 text-[14px] mt-1">{only === 'pen' ? 'Trả lời đúng để được chọn góc sút: Trái, Giữa hoặc Phải!' : 'Trả lời câu hỏi đọc hiểu & từ vựng của bài để ghi bàn, tăng tốc, ném rổ!'}</p>
         {!onl && <div className="grid sm:grid-cols-2 gap-2 mt-3">
           {[0, 1].map(t => (
             <label key={t} className="block border-4 p-2" style={{ borderColor: COL[t].main, background: COL[t].dark + '55' }}>
@@ -585,7 +591,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
         <div className="flex flex-wrap gap-2 justify-center mt-3">
           <button type="button" className={`${BTN} ${vs === '2p' ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); if (onl) net.leave(); setVs('2p'); }} data-vs="2p">👥 2 ĐỘI CÙNG MÁY</button>
           <button type="button" className={`${BTN} ${vs === 'cpu' ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); if (onl) net.leave(); setVs('cpu'); }} data-vs="cpu">🤖 ĐẤU VỚI MÁY</button>
-          <button type="button" className={`${BTN} ${onl ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); setVs('online'); }} data-vs="online">🌐 ONLINE 2 MÁY</button>
+          {!offline && <button type="button" className={`${BTN} ${onl ? 'bg-yellow-300 text-black' : 'bg-slate-700 text-white'}`} onClick={() => { sfx('click'); setVs('online'); }} data-vs="online">🌐 ONLINE 2 MÁY</button>}
         </div>
         {onl && <OnlineLobby net={net} sfx={sfx} what="Chọn môn rồi bấm VÀO SÂN." />}
         {cpu && <div className="flex flex-wrap gap-2 justify-center mt-2" data-levels>
@@ -593,7 +599,7 @@ export default function Sports({ lessonId, questions, vocab, Sound }) {
           <p className="w-full text-center text-[13px] text-slate-300">{L.icon} {L.name}: {L.note}</p>
         </div>}
         <div className="grid sm:grid-cols-3 gap-2 mt-3">
-          {SPORTS.map(sp => (
+          {SPORTS.filter(sp => !only || sp.id === only).map(sp => (
             <button key={sp.id} type="button" disabled={onl && net.guest} onClick={() => { sfx('click'); setSport(sp.id); }} data-pick={sp.id}
               className={`text-left border-4 p-3 ${sport === sp.id ? 'border-yellow-300 bg-indigo-900 shadow-[0_0_16px_#fde047]' : 'border-slate-600 bg-slate-950'}`}>
               <span className="block text-4xl">{sp.icon}</span>

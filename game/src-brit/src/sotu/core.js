@@ -53,7 +53,8 @@ function settle(me) {
 }
 /* Trả lời SAI ở bất kỳ game nào */
 export function bookWrong(q) {
-  if (!q || !q.q && !q.sid) return; const all = rd(), me = mine(all), id = idOf(q), old = me.it[id];
+  if (!q || !q.q && !q.sid || !LES && !q.sid) return;   // trang không đặt bài (Grammar): không ghi sổ
+  const all = rd(), me = mine(all), id = idOf(q), old = me.it[id];
   const was = old && due(old), x = old || make(q); if (!x) return;
   if (old && old.st < 2 && old.at === today() && old.due > today()) return;   // cùng ngày sai nhiều lần: chỉ tính 1
   me.it[id] = { ...x, st: 0, due: today() + GAP[0], n: (x.n || 0) + 1, at: today() }; trim(me.it);
@@ -79,7 +80,7 @@ export const dueQuestions = () => shuffle(list().filter(due)).map(x => toQuestio
 /* Trộn vào game: cứ câu thứ 3, 6, 9… lấy 1 câu tới hạn (mỗi mục 1 lần / lượt chơi). Trả null = dùng câu của bài */
 export function makeMixer(every = 3) {
   let n = 0, used = {};
-  return { reset() { n = 0; used = {}; }, next() { n++; if (n % every) return null; const c = list().filter(x => due(x) && !used[x.id]); if (!c.length) return null; const x = c[Math.floor(Math.random() * c.length)]; used[x.id] = 1; return toQuestion(x.id, x); } };
+  return { reset() { n = 0; used = {}; }, next() { if (!LES) return null; n++; if (n % every) return null; const c = list().filter(x => due(x) && !used[x.id]); if (!c.length) return null; const x = c[Math.floor(Math.random() * c.length)]; used[x.id] = 1; return toQuestion(x.id, x); } };
 }
 export function bookState() {
   const l = list(), t = today(), d = l.filter(due), w = l.filter(x => x.st < 2 && x.due > t), k = l.filter(x => x.st === 2);

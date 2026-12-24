@@ -567,13 +567,15 @@ function App() {
       .then(L => { const d = prepare(L); setBook(LESSON_ID, VOCAB, d.texts, giveGift); setD(d); document.title = L.title + ' · Reading Game'; })
       .catch(e => setErr('Không tải được bài (' + e.message + '). Kiểm tra mạng rồi tải lại trang.'));
   }, []);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
     if (m === 'intro') { location.href = STORY_URL; return; }   // phần 1 nằm ở trang truyện
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', location.search + (mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#bai-hoc')); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-xl lg:text-2xl min-h-[44px] px-2 sm:px-3 lg:px-4 text-center ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;   // chữ được xuống dòng: màn nhỏ không tràn ngang

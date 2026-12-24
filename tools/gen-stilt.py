@@ -24,7 +24,7 @@ VOICE = {'v1': (R, S[0]), 'v2': (R, S[1]), 'v3': (R, S[2]), 'v4': (R, S[3] + ' '
  'n1': (N, "What are stilt houses made from? Choose the right materials!"),
  'n2': (N, "No! Stilt houses are made from natural materials."),
  'n3': (N, "Hold the button to climb the staircase!"),
- 'n4': (N, "Where do the stilt houses of the Tay and Nung look? Choose the right answer!"),
+ 'n4': (N, "What do the stilt houses of the Tay and Nung usually overlook? Choose the right answer!"),
  'n5': (N, "Not the ocean! Try again."),
  'n6': (N, "Press the button to unlock the Rong house!")}
 vs = {}

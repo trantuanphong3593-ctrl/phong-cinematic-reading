@@ -22,7 +22,7 @@ import BOSS2_IMG from './img/boss2.png';     // golem đá, rồng lửa (trùm 
 import TOWERS2_IMG from './img/towers2.png'; // tháp lửa, tháp sét, tháp phép   // dơi, orc giáp, hải âu, đĩa bay, chuột vàng đội vương miện
 
 /* 4 mức độ dùng chung cho 5 game (mỗi game tự đổi thông số theo k = 0..3) */
-import { Juice, PowerBar, useJuice, skinDraw, canvasSpot } from '../juice/Juice.jsx';  // JUICE
+import { Juice, PowerBar, useJuice, skinDraw, canvasSpot, seeFrame } from '../juice/Juice.jsx';  // JUICE
 export { Juice, skinDraw, canvasSpot };
 export const LEVELS = [
   { id: 'de', name: 'DỄ', icon: '🐣' }, { id: 'tb', name: 'TRUNG BÌNH', icon: '🙂' },
@@ -263,13 +263,13 @@ export const GOLD = `${BTN} bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px
 export const DARK = `${BTN} bg-indigo-800 text-white shadow-[inset_-3px_-3px_0_#1e1b4b,inset_3px_3px_0_#a5b4fc,0_0_0_3px_#000]`;
 /* Khung game: thanh trên (nút ⬅️ Đổi Game, tên, điểm, kỷ lục) + canvas + phần dưới */
 export function Frame({ title, onBack, score, hi, cvRef, onPointer, children, top, overlay, canvasProps = {}, q, powers = true }) {
-  useJuice(); useEffect(() => { runReset(); FXL.clear(); Juice.skinClear(); Juice.playing(true); return () => Juice.playing(false); }, []);
+  useJuice(); useEffect(() => { runReset(); FXL.clear(); Juice.skinClear(); Juice.playing(true); seeFrame(); return () => Juice.playing(false); }, []);
   return (
     <section className="max-w-4xl mx-auto p-2 sm:p-3" data-game={title}>
       <div className="flex items-center gap-2 bg-black border-4 border-white border-b-0 px-2 py-1">
-        <button type="button" className={`${DARK} text-xl`} onClick={onBack} data-back>⬅️ Đổi Game</button>
-        <p className="font-pixel text-2xl text-yellow-300 flex-1 truncate">{title}</p>
-        <p className="font-pixel text-xl text-white" data-score={score}>⭐ {score}</p>
+        <button type="button" className={`${DARK} text-lg sm:text-xl whitespace-nowrap shrink-0`} onClick={onBack} data-back>⬅️ Đổi Game</button>
+        <p className="font-pixel text-[19px] leading-[0.95] sm:text-2xl text-yellow-300 flex-1 min-w-0 sm:truncate">{title}</p>
+        <p className="font-pixel text-xl text-white whitespace-nowrap" data-score={score}>⭐ {score}</p>
         <p className="font-pixel text-lg text-slate-400 hidden sm:block">🏆 {hi}</p>
       </div>
       {top}

@@ -219,7 +219,7 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
           <p className="text-center text-[17px] sm:text-[19px] text-white mt-1 leading-relaxed" lang="en" data-progress>
             {sent.w.map((w, j) => j < sent.idx || peek
               ? <span key={j} className={j < sent.idx ? 'text-emerald-300 font-semibold' : 'text-sky-200'}>{w} </span>
-              : <span key={j} className={j === sent.idx ? 'bg-yellow-300 text-black px-1 mr-1 font-mono' : 'text-slate-500 mr-1 font-mono'}>{w[0]}{'_'.repeat(Math.max(0, w.length - 1))}</span>)}
+              : <span key={j} className={`inline-block mr-1.5 font-mono ${j === sent.idx ? 'bg-yellow-300 text-black px-1' : 'text-slate-400'}`}>{w[0]}{'_'.repeat(Math.max(0, w.length - 1))}</span>)}
           </p>
           <div className="text-center mt-1"><button type="button" className={`${DARK} text-lg`} onClick={doPeek} disabled={peek || hud.over} data-peek>👀 Xem cả câu 2 giây (−30 điểm)</button></div>
         </div>

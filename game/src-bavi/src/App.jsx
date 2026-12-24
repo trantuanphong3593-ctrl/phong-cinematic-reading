@@ -1132,12 +1132,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

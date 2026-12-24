@@ -617,14 +617,14 @@ const SUBS = {
   noon: { who: 'Home party · Tiệc tại nhà', v: 'v7', en: 'At noon, families hold a [home party] for their elders.', vi: 'Buổi trưa, các gia đình tổ chức [tiệc tại nhà] mừng các cụ.' },
   customary: { who: 'Home party · Tiệc tại nhà', v: 'v8', en: 'It is [customary] for the family members to [cook for their elders].', vi: 'Theo [phong tục], các thành viên trong gia đình [nấu ăn cho các cụ].' },
   cook: { who: 'Nấu ăn', v: 'n4', en: 'Hold the button to [cook for the elders]!', vi: 'Nhấn giữ nút để [nấu ăn cho các cụ]!' },
-  dishes: { who: 'Traditional dishes · Món truyền thống', v: 'v9', en: 'The traditional dishes served are [five-colour sticky rice], [steamed chicken], [spring rolls], and [deep-fried fish].', vi: 'Các món truyền thống được dọn ra là [xôi ngũ sắc], [gà luộc], [nem rán] và [cá chiên giòn].' },
+  dishes: { who: 'Traditional dishes · Món truyền thống', v: 'v9', en: 'The traditional dishes served are [five-colour sticky rice], [steamed chicken], [spring rolls], and [deep-fried fish].', vi: 'Các món truyền thống được dọn ra là [xôi ngũ sắc], [gà hấp], [nem rán] và [cá chiên giòn].' },
   important: { who: 'Ý nghĩa', v: 'v10', en: 'The longevity celebration is [important to all villagers].', vi: 'Lễ mừng thọ [quan trọng với tất cả dân làng].' },
   respect: { who: 'Ý nghĩa', v: 'v11', en: 'It is an opportunity for them to [show their respect] to the elders.', vi: 'Đó là dịp để mọi người [thể hiện lòng kính trọng] với các cụ.' },
   gather: { who: 'Ý nghĩa', v: 'v12', en: 'It is also a great time for [family gatherings].', vi: 'Đó cũng là dịp tuyệt vời để [gia đình sum họp].' }
 };
 const DISHES = [
   { icon: '🍚', en: 'Five-colour sticky rice', vi: 'xôi ngũ sắc' },
-  { icon: '🍗', en: 'Steamed chicken', vi: 'gà luộc' },
+  { icon: '🍗', en: 'Steamed chicken', vi: 'gà hấp' },
   { icon: '🥢', en: 'Spring rolls', vi: 'nem rán' },
   { icon: '🐟', en: 'Deep-fried fish', vi: 'cá chiên giòn' }
 ];
@@ -947,7 +947,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'gap', q: 'The village leaders offer each elder a "longevity flag" and a bunch of ____.', options: ['candies', 'toys', 'flowers', 'rice'], answer: 'flowers', ev: 6,
     explain: 'Lãnh đạo làng **chúc mừng** (congratulate) các cụ, tặng mỗi cụ một **cờ thọ** (longevity flag) và một **bó hoa** (a bunch of flowers).' },
   { type: 'mc', q: 'Which dish is NOT mentioned as a traditional dish at the home party?', options: ['Steamed chicken', 'Spring rolls', 'Beef noodle soup', 'Five-colour sticky rice'], answer: 'Beef noodle soup', ev: 10,
-    explain: '4 món truyền thống là **xôi ngũ sắc**, **gà luộc**, **nem rán** và **cá chiên giòn**. Bài không nhắc đến **phở bò** (beef noodle soup).' },
+    explain: '4 món truyền thống là **xôi ngũ sắc**, **gà hấp**, **nem rán** và **cá chiên giòn**. Bài không nhắc đến **phở bò** (beef noodle soup).' },
   { type: 'mc', q: 'Why is the longevity celebration important to all villagers?', options: ['It is a contest for the best cook.', 'It is an opportunity to show respect to the elders.', 'It is the only day the temple is open.', 'It is a time to buy new clothes.'], answer: 'It is an opportunity to show respect to the elders.', ev: 12,
     explain: 'Lễ mừng thọ là dịp để dân làng **thể hiện lòng kính trọng** (show their respect) với các cụ, và cũng là dịp **gia đình sum họp** (family gatherings).' }
 ];
@@ -1194,12 +1194,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

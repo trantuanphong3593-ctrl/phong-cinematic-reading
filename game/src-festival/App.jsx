@@ -528,7 +528,7 @@ const SUBS = {
 };
 const DISHES = [
   { k: 'sticky', icon: '🍙', name: 'Sticky Rice', vi: 'Xôi', v: 'v7', en: 'Sticky rice — a [traditional] dish.', vvi: 'Xôi — món ăn [truyền thống].' },
-  { k: 'chicken', icon: '🍗', name: 'Steamed Chicken', vi: 'Gà luộc', v: 'v8', en: 'Steamed chicken — a [traditional] dish.', vvi: 'Gà luộc — món ăn [truyền thống].' },
+  { k: 'chicken', icon: '🍗', name: 'Steamed Chicken', vi: 'Gà hấp', v: 'v8', en: 'Steamed chicken — a [traditional] dish.', vvi: 'Gà hấp — món ăn [truyền thống].' },
   { k: 'buncha', icon: '🍜', name: 'Bun Cha', vi: 'Bún chả', v: 'v9', en: 'Bun cha — food that [children love]!', vvi: 'Bún chả — món [trẻ em thích]!' },
   { k: 'pizza', icon: '🍕', name: 'Pizza', vi: 'Pizza', v: 'v10', en: 'Pizza! [Children love] it too!', vvi: 'Pizza! [Trẻ em] cũng [rất thích]!' }
 ];
@@ -875,7 +875,7 @@ const VOCAB = DECK ? DECK.vocab : {
   'competitions': { type: 'n.', vi: 'các cuộc thi (số ít: competition)' },
   'boat race': { type: 'n.', vi: 'cuộc đua thuyền' },
   'referee': { type: 'n.', vi: 'trọng tài' },
-  'Contestants': { type: 'n.', vi: 'người dự thi, thí sinh (số ít: contestant)' },
+  'contestants': { type: 'n.', vi: 'người dự thi, thí sinh (số ít: contestant)' },
   'festival goers': { type: 'n.', vi: 'người đi xem hội, người dự lễ hội' },
   'communal house': { type: 'n.', vi: 'đình làng' },
   'elders': { type: 'n.', vi: 'các cụ cao niên, người lớn tuổi' },
@@ -897,8 +897,9 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: 'Câu cuối bài: lễ hội giúp giữ gìn truyền thống, kết nối mọi người và thắt chặt tình cảm gia đình.' }
 ];
 
+const vocabOf = w => VOCAB[w] || VOCAB[Object.keys(VOCAB).find(k => k.toLowerCase() === String(w).toLowerCase())];   // khoá có chữ hoa (tên riêng)
 function Words({ text, onWord }) {
-  return text.split(VOCAB_RE).map((p, j) => VOCAB[p]
+  return text.split(VOCAB_RE).map((p, j) => vocabOf(p)
     ? <button key={j} type="button" onClick={e => onWord(p, e.currentTarget)}
         className="underline decoration-[3px] decoration-amber-600 underline-offset-4 font-bold text-inherit hover:text-amber-700 rounded">{p}</button>
     : <React.Fragment key={j}>{p}</React.Fragment>);
@@ -932,7 +933,7 @@ function WordPop({ pop, onClose }) {
     return () => { document.removeEventListener('pointerdown', h); document.removeEventListener('keydown', k); };
   }, [pop, onClose]);
   if (!pop) return null;
-  const v = VOCAB[pop.word], w = Math.min(280, window.innerWidth - 16);
+  const v = vocabOf(pop.word), w = Math.min(280, window.innerWidth - 16);
   const left = Math.max(8, Math.min(window.innerWidth - w - 8, pop.x - w / 2));
   const below = pop.y + 120 < window.innerHeight;
   return (
@@ -1137,12 +1138,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

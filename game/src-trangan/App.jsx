@@ -499,9 +499,9 @@ const SUBS = {
   movie: { who: 'Phim trường', v: 'n2', en: 'Which movie did they [film] in Trang An? Choose the right one!', vi: 'Bộ phim nào đã được [quay] ở Tràng An? Chọn đúng nhé!' },
   notThat: { who: 'Gợi ý', v: 'n3', en: 'Not that one! Try again.', vi: 'Không phải phim đó! Chọn lại nhé.' },
   kong: { who: 'Trang An · Tràng An', v: 'v4', en: 'The mountains there are huge and green. Did you know they [filmed] the movie [Kong: Skull Island] right here?', vi: 'Núi ở đó to lớn và xanh mướt. Bạn có biết người ta đã [quay] phim [Kong: Skull Island] ngay tại đây không?' },
-  selfie: { who: 'Selfie', v: 'n4', en: 'Now take a [selfie]!', vi: 'Giờ chụp một tấm [ảnh tự sướng] nào!' },
+  selfie: { who: 'Selfie', v: 'n4', en: 'Now take a [selfie]!', vi: 'Giờ tự chụp một tấm [ảnh selfie] nào!' },
   fresh: { who: 'Trang An · Tràng An', v: 'v5', en: "The air is [super fresh], and you'll take a [break from homework]. Don't forget to bring a good [camera phone] because every corner is perfect for a [selfie].",
-    vi: 'Không khí [cực kỳ trong lành], và bạn được [tạm nghỉ làm bài tập]. Đừng quên mang theo [điện thoại chụp ảnh] tốt vì góc nào cũng đẹp để [chụp ảnh tự sướng].' },
+    vi: 'Không khí [cực kỳ trong lành], và bạn được [tạm nghỉ làm bài tập]. Đừng quên mang theo [điện thoại chụp ảnh] tốt vì góc nào cũng đẹp để [chụp ảnh selfie].' },
   finish: { who: 'Trang An · Tràng An', v: 'v6', en: "Talk to your parents and teachers and make your dream trip to Trang An a reality. You won't [regret] it!", vi: 'Hãy nói với bố mẹ và thầy cô để biến chuyến đi mơ ước đến Tràng An thành hiện thực. Bạn sẽ không [hối tiếc] đâu!' }
 };
 const MEMORY = [
@@ -823,7 +823,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 2, type: 'mc', q: 'Which movie did they film in Trang An?', options: ['Kong: Skull Island', 'Harry Potter', 'Frozen', 'Toy Story'], answer: 'Kong: Skull Island', ev: 8,
     explain: 'Bộ phim **Kong: Skull Island** đã được **quay** (filmed) ở Tràng An.' },
   { round: 2, type: 'mc', q: 'Why should you bring a good camera phone?', options: ['Because every corner is perfect for a selfie.', 'Because the caves are very dark.', 'Because you have a lot of homework.', 'Because the river is cold.'], answer: 'Because every corner is perfect for a selfie.', ev: 10,
-    explain: 'Nên mang điện thoại chụp ảnh tốt **vì góc nào cũng đẹp để chụp ảnh tự sướng** (selfie).' }
+    explain: 'Nên mang điện thoại chụp ảnh tốt **vì góc nào cũng đẹp để tự chụp ảnh** (selfie).' }
 ];
 // Giải thích tiếng Việt: **từ** → in đậm + gạch chân
 function Bold({ text }) {
@@ -1068,12 +1068,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

@@ -691,7 +691,7 @@ function polaroid(p, t, fn, x, y, w, h) {
 const SUBS = {
   hi: { who: 'Tom', v: 'v1', en: "Hi, Mi. I've been back from [Da Lat]. I have some [local specialities] for you.", vi: 'Chào Mi. Mình vừa ở [Đà Lạt] về. Mình có ít [đặc sản địa phương] cho bạn.' },
   thanks: { who: 'Mi', v: 'v2', en: 'Thanks, Tom. I guess you and your family [had a great time] there.', vi: 'Cảm ơn Tom. Mình đoán bạn và gia đình đã [có khoảng thời gian tuyệt vời] ở đó.' },
-  visit: { who: 'Tom', v: 'v3', en: 'Yeah, We visited [Langbiang Mountain] and [Cu Lan Village]. We saw a [gong show] in the evening.', vi: 'Ừ, bọn mình đã đến [núi Langbiang] và [làng Cù Lần]. Buổi tối bọn mình xem [biểu diễn cồng chiêng].' },
+  visit: { who: 'Tom', v: 'v3', en: 'Yeah, we visited [Langbiang Mountain] and [Cu Lan Village]. We saw a [gong show] in the evening.', vi: 'Ừ, bọn mình đã đến [núi Langbiang] và [làng Cù Lần]. Buổi tối bọn mình xem [biểu diễn cồng chiêng].' },
   ask: { who: 'Mi', v: 'v4', en: 'What did you do on [Langbiang Mountain]?', vi: 'Bạn đã làm gì trên [núi Langbiang]?' },
   hold: { who: 'Lên đỉnh Langbiang', v: 'n1', en: 'Hold the button to [ride the jeep] to the top!', vi: 'Nhấn giữ nút để [đi xe jeep] lên đỉnh!' },
   jeep: { who: 'Tom', v: 'v5', en: 'We [rode a jeep] to the top. It was a [thrilling ride] up there.', vi: 'Bọn mình [đi xe jeep] lên đỉnh. Đó là một [chuyến đi đầy hồi hộp].' },
@@ -699,7 +699,7 @@ const SUBS = {
     vi: 'Sau đó bọn mình đi [tour du lịch sinh thái] núi Langbiang. Người ta nói khu vực này có [hệ động thực vật] phong phú với hơn [150] [loài] cây và động vật.' },
   photoAsk: { who: 'Chụp ảnh', v: 'n2', en: 'Take a photo of the [magnificent scenery]!', vi: 'Chụp ảnh [phong cảnh hùng vĩ] nào!' },
   amazing: { who: 'Mi', v: 'v7', en: 'Sounds amazing! What did you do then?', vi: 'Nghe tuyệt quá! Sau đó bạn làm gì?' },
-  photo: { who: 'Tom', v: 'v8', en: 'We took pictures of the [magnificent scenery], It was really [enjoyable]!', vi: 'Bọn mình chụp ảnh [phong cảnh hùng vĩ], thật sự rất [vui]!' },
+  photo: { who: 'Tom', v: 'v8', en: 'We took pictures of the [magnificent scenery]. It was really [enjoyable]!', vi: 'Bọn mình chụp ảnh [phong cảnh hùng vĩ], thật sự rất [vui]!' },
   explore: { who: 'Mi', v: 'v9', en: 'Then did you explore [Cu Lan Village]?', vi: 'Rồi bạn có khám phá [làng Cù Lần] không?' },
   choose: { who: 'Làng Cù Lần', v: 'n3', en: 'What did Tom do in Cu Lan Village? Choose the right activity!', vi: 'Tom đã làm gì ở làng Cù Lần? Chọn đúng hoạt động nhé!' },
   noski: { who: 'Gợi ý', v: 'n4', en: 'Not [skiing]! Read again.', vi: 'Không phải [trượt tuyết]! Đọc lại nhé.' },
@@ -1035,11 +1035,11 @@ const READING_CLS = 'bg-sky-300/40 outline outline-2 outline-sky-400 rounded';
 const DIALOGUE = [
   { who: 'Tom', s: ['Hi, Mi.', "I've been back from Da Lat.", 'I have some local specialities for you.'] },
   { who: 'Mi', s: ['Thanks, Tom.', 'I guess you and your family had a great time there.'] },
-  { who: 'Tom', s: ['Yeah, We visited Langbiang Mountain and Cu Lan Village.', 'We saw a gong show in the evening.'] },
+  { who: 'Tom', s: ['Yeah, we visited Langbiang Mountain and Cu Lan Village.', 'We saw a gong show in the evening.'] },
   { who: 'Mi', s: ['What did you do on Langbiang Mountain?'] },
   { who: 'Tom', s: ['We rode a jeep to the top.', 'It was a thrilling ride up there.', 'Then we took an eco-tour of Langbiang Mountain.', 'They said that the area is rich in flora and fauna with more than 150 plant and animal species.'] },
   { who: 'Mi', s: ['Sounds amazing!', 'What did you do then?'] },
-  { who: 'Tom', s: ['We took pictures of the magnificent scenery, It was really enjoyable!'] },
+  { who: 'Tom', s: ['We took pictures of the magnificent scenery. It was really enjoyable!'] },
   { who: 'Mi', s: ['Then did you explore Cu Lan Village?'] },
   { who: 'Tom', s: ['Yes.', 'We had a brilliant tour around the village.', 'We also rode horses and a jeep along a stream.'] },
   { who: 'Mi', s: ['That must have been exciting, Tom.'] },
@@ -1332,12 +1332,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

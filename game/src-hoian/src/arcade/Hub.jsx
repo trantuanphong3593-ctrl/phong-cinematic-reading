@@ -15,7 +15,8 @@ const GAMES = [
   { id: 'whack', C: Whack, icon: '🔨', name: 'ĐẬP CHUỘT TỪ VỰNG', en: 'WHACK-A-MOLE', desc: '60 giây! Đập thật nhanh chú chuột cầm biển đáp án đúng, đập nhầm mất tim.', col: 'from-amber-700 to-amber-950', unit: '' }
 ];
 
-export default function Arcade({ lessonId, questions, vocab, Sound, sentences, evIdx = true }) {
+/* only: chỉ hiện các game này (trang Grammar); extra: thẻ thêm vào cuối; title, note: chữ đầu trang */
+export default function Arcade({ lessonId, questions, vocab, Sound, sentences, evIdx = true, only = null, extra = null, title = '🕹️ KHU VUI CHƠI 5 GAME', note = '16-Bit Arcade Hub · câu hỏi lấy từ bài học · điểm cao lưu trên máy này' }) {
   setLesson(sentences, vocab, evIdx);
   const [game, setGame] = useState(null), [ver, setVer] = useState(0), [mode, setMode] = useState('q');
   const [level, setLevel] = useState(() => { try { return Math.min(3, +localStorage.getItem('rq-arcade-level') || 0); } catch (e) { return 0; } });
@@ -26,24 +27,25 @@ export default function Arcade({ lessonId, questions, vocab, Sound, sentences, e
   if (game) { const G = GAMES.find(x => x.id === game).C; return <G key={game + mode + lvId} lessonId={lessonId} nextQ={nextQ} sfx={sfx} onBack={back} level={level} mode={mode} hiId={`${game}${mode === 'q' ? '' : '-' + mode}-${lvId}`} />; }
   return (
     <section className="max-w-5xl mx-auto p-3" data-arcade="menu" data-v={ver}>
-      <h2 className="font-pixel text-4xl sm:text-5xl text-center text-yellow-300 drop-shadow-[3px_3px_0_#c2410c] leading-none">🕹️ KHU VUI CHƠI 5 GAME</h2>
-      <p className="text-center text-slate-300 mt-1 text-[15px]">16-Bit Arcade Hub · câu hỏi lấy từ bài học · điểm cao lưu trên máy này</p>
+      <h2 className="font-pixel text-4xl sm:text-5xl text-center text-yellow-300 drop-shadow-[3px_3px_0_#c2410c] leading-none">{title}</h2>
+      <p className="text-center text-slate-300 mt-1 text-[15px]">{note}</p>
       <div className="flex flex-wrap justify-center items-center gap-2 mt-3" role="group" aria-label="Chọn mức độ">
         <span className="font-pixel text-2xl text-white">MỨC ĐỘ:</span>
         {LEVELS.map((lv, k) => <button key={lv.id} type="button" data-alevel={lv.id} aria-pressed={level === k} onClick={() => pickLv(k)}
           className={`font-pixel text-xl min-h-[44px] px-3 border-4 ${level === k ? 'bg-yellow-300 text-amber-950 border-white' : 'bg-slate-800 text-white border-slate-500'}`}>{lv.icon} {lv.name}</button>)}
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-        {GAMES.map(g => (
+        {GAMES.filter(g => !only || only.includes(g.id)).map(g => (
           <div key={g.id} data-card={g.id} className={`bg-gradient-to-b ${g.col} border-4 border-white shadow-[6px_6px_0_#000] p-3 flex flex-col`}>
             <div className="border-4 border-black bg-black/40 text-center py-2 text-5xl">{g.icon}</div>
-            <p className="font-pixel text-3xl text-yellow-300 leading-none mt-2">{g.name}</p>
+            <p className="font-pixel text-3xl text-yellow-300 leading-none mt-2">{only ? g.name.replace(' TỪ VỰNG', '') : g.name}</p>
             <p className="font-pixel text-lg text-white/70 leading-none">{g.en}</p>
-            <p className="text-[14px] text-white/90 mt-1 flex-1">{g.desc}</p>
+            <p className="text-[14px] text-white/90 mt-1 flex-1">{only ? g.desc.replace(/ Chế độ 🧩.*$/, '') : g.desc}</p>
             <p className="font-pixel text-xl text-white mt-1">🏆 Kỷ lục: <span data-hi={g.id}>{getHi(lessonId, `${g.id}-${lvId}`)}{g.unit}</span> <span className="text-white/60 text-lg">({LEVELS[level].name})</span></p>
             <button type="button" className={`${GOLD} text-2xl mt-2`} data-play={g.id} onClick={() => { sfx('click'); setMode('q'); setGame(g.id); }}>▶ CHƠI NGAY</button>
-            {(g.modes || []).map(m => <button key={m.id} type="button" className={`${DARK} text-xl mt-2`} data-play={`${g.id}-${m.id}`} onClick={() => { sfx('click'); setMode(m.id); setGame(g.id); }}>{m.name} <span className="text-white/70 text-lg">· 🏆 {getHi(lessonId, `${g.id}-${m.id}-${lvId}`)}</span></button>)}
+            {(only ? [] : g.modes || []).map(m => <button key={m.id} type="button" className={`${DARK} text-xl mt-2`} data-play={`${g.id}-${m.id}`} onClick={() => { sfx('click'); setMode(m.id); setGame(g.id); }}>{m.name} <span className="text-white/70 text-lg">· 🏆 {getHi(lessonId, `${g.id}-${m.id}-${lvId}`)}</span></button>)}
           </div>))}
+        {extra}
       </div>
     </section>
   );

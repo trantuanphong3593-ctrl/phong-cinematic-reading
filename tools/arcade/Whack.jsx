@@ -1,4 +1,5 @@
 /* 🔨 ĐẬP CHUỘT TỪ VỰNG — bãi cỏ 3x3, 60 giây, 3 tim; chuột đội mũ cầm biển A–D thò lên 2–3 giây; đập đúng +100 và nhanh dần; đập nhầm -1 tim */
+import { BookBadge } from '../sotu/SoTu.jsx';
 import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, GameOver, getHi, saveHi, plain, byLv, drawNpc, NPC } from './common.jsx';
 
 const HOLES = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => ({ x: 70 + c * 90, y: 62 + r * 46 })));
@@ -73,9 +74,9 @@ export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 
   });
 
   return (
-    <Frame q={q} title="🔨 ĐẬP CHUỘT TỪ VỰNG" onBack={onBack} score={hud.score} hi={hi} cvRef={cvRef} onPointer={hit}
+    <Frame q={q} title={q && q.gr ? '🔨 ĐẬP CHUỘT' : '🔨 ĐẬP CHUỘT TỪ VỰNG'} onBack={onBack} score={hud.score} hi={hi} cvRef={cvRef} onPointer={hit}
       top={q && <div className="bg-[#8a5a32] border-4 border-white border-b-0 px-2 py-1 shadow-[inset_0_-4px_0_#5a3a1a]" data-board>
-        <p className="text-white font-semibold text-center text-[15px] sm:text-[17px]" lang="en" data-q>{plain(q.q)}</p>
+        <BookBadge n={q.review} /><p className="text-white font-semibold text-center text-[15px] sm:text-[17px]" lang="en" data-q>{plain(q.q)}</p>
         <div className="grid grid-cols-2 gap-x-3 text-[13px] sm:text-[14px] text-amber-100">{q.opts.map((o, i) => <p key={i} className="leading-tight"><b className="font-pixel text-lg text-yellow-300">{LETTERS[i]}.</b> {plain(o)}</p>)}</div>
       </div>}
       overlay={hud.over && <GameOver score={hud.score} best={hud.best} win={hud.lives > 0} onAgain={again} onBack={onBack} />}>

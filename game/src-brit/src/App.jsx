@@ -632,7 +632,7 @@ function pancake(g, x, y, ph, flying) {   // ph: pha lật 0..1; bánh bay lên 
 
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
-  t1: { who: 'Popular Traditions in Britain', v: 'v1', en: 'When one thinks of the British, one often imagines people drinking [tea] and eating [fish and chips]. But there are many other traditions that British people have [maintained for centuries].', vi: 'Khi nghĩ về người Anh, ta thường hình dung cảnh mọi người uống [trà] và ăn [cá tẩm bột chiên khoai tây]. Nhưng còn rất nhiều truyền thống khác người Anh đã [gìn giữ qua nhiều thế kỷ].' },
+  t1: { who: 'Popular Traditions in Britain', v: 'v1', en: 'When one thinks of the British, one often imagines people drinking [tea] and eating [fish and chips]. But there are many other traditions that British people have [maintained for centuries].', vi: 'Khi nghĩ về người Anh, ta thường hình dung cảnh mọi người uống [trà] và ăn [cá và khoai tây chiên]. Nhưng còn rất nhiều truyền thống khác người Anh đã [gìn giữ qua nhiều thế kỷ].' },
   go: { who: 'Khám phá', v: 'n0', en: "Let's explore popular traditions in Britain!", vi: 'Cùng khám phá những truyền thống nổi tiếng ở nước Anh nào!' },
   p1: { who: 'Pancake Day', v: 'v2', en: '[Pancake Day] is also called [Shrove Tuesday], and it is a day people make pancakes. They hold a [pancake race].', vi: '[Ngày Bánh Kếp] còn gọi là [Shrove Tuesday], là ngày mọi người làm bánh kếp. Họ tổ chức [cuộc đua bánh kếp].' },
   p2: { who: 'Pancake race', v: 'v3', en: 'Runners wear a traditional [apron and scarf] and carry a pan with a pancake in it. They have to [flip] the pancake as they run. The first person to reach the [finish line] with their pancake is the winner.', vi: 'Người chạy mặc [tạp dề và khăn quàng] truyền thống, cầm chảo có bánh kếp. Họ phải [tung lật] bánh khi chạy. Ai về [vạch đích] đầu tiên mà bánh vẫn còn trong chảo là người thắng.' },
@@ -1234,12 +1234,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice(); Sound.songStop();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;

@@ -4,7 +4,7 @@
    🏀 Bóng rổ: 8 câu tính điểm; đúng ném bóng +2, 3 câu đúng liên tiếp 🔥 ON FIRE ném bóng lửa +3; sai ném trượt.
    Phím: TEAM RED 1 2 3 4 · TEAM BLUE 7 8 9 0 (chọn góc sút: 1 2 3 / 7 8 9). Âm thanh Web Audio tự tổng hợp, tắt theo nút 🔊 của bài. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Juice } from '../juice/Juice.jsx';
+import { Juice, seeFrame } from '../juice/Juice.jsx';
 /* Hiệu ứng pixel: thư viện pixelfx (MIT, github.com/patch-gg/pixelfx) — bản chép một phần trong ../pixelfx */
 import { createFrame, clearFrame, createFx, composite } from '../pixelfx/core/index.js';
 import * as FX_POW from '../pixelfx/fx/explosions/cartoon-pow.js';
@@ -439,6 +439,7 @@ export default function Sports({ lessonId, questions, vocab, Sound, only = null,
     return () => clearInterval(iv);
   }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (screen === 'game') seeFrame(); }, [screen]);
   /* phím: RED 1-4 · BLUE 7-0 */
   useEffect(() => {
     if (screen !== 'game') return;

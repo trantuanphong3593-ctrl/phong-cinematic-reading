@@ -127,6 +127,7 @@ html[data-rqt=gb] #root .bg-slate-900,html[data-rqt=gb] #root .bg-slate-950,html
 html[data-rqt=sunset] #root .bg-slate-900,html[data-rqt=sunset] #root .bg-slate-950,html[data-rqt=sunset] #root .bg-indigo-950{background-color:#33124a!important}
 html[data-rqt=gb] #root .bg-slate-800{background-color:#1f4420!important}
 html[data-rqt=sunset] #root .bg-slate-800{background-color:#4d1d62!important}
+header[class*=sticky]{background:#000}
 @media (max-width:639px){header[class*=sticky]>nav{order:5}}
 @keyframes jpIdle{50%{transform:translateY(-3px)}}
 @keyframes jpHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px) rotate(-8deg)}70%{transform:translateY(-6px)}}
@@ -298,7 +299,7 @@ function moveFollow() {
   bubble.classList.toggle('fl', f.r.left + f.m.x * k < innerWidth / 2);
 }
 function placePet() {
-  if (!petWrap) return; const dlg = !!document.querySelector('[role=dialog]'), fr = dlg ? null : frameEl(); feverEl.style.opacity = freezeEl.style.opacity = dlg ? 0 : 1;   // đang mở bảng thì ẩn chữ FEVER và thú
+  if (!petWrap) return; const dlg = !!document.querySelector('[role=dialog]'), fr = dlg ? null : frameEl(); feverEl.style.opacity = freezeEl.style.opacity = dlg || !fr ? 0 : 1;   // đang mở bảng thì ẩn chữ FEVER và thú
   follow.hide = dlg; if (dlg) { petWrap.style.display = petWrap2.style.display = 'none'; return; }
   if (fr) { const r = fr.getBoundingClientRect(), hd = document.querySelector('header.sticky, header[class*="sticky"]'), top = Math.max(r.top + r.height * 0.09 + 4, hd ? hd.getBoundingClientRect().bottom + 6 : 6), cx = r.left + r.width / 2;
     feverEl.style.visibility = fr.querySelector('[data-over],[data-end]') ? 'hidden' : 'visible'; feverEl.style.top = top + 'px'; feverEl.style.left = cx + 'px'; freezeEl.style.top = (top + 34) + 'px'; freezeEl.style.left = cx + 'px'; }
@@ -605,7 +606,25 @@ export function ShopModal({ onClose, start = 'skin' }) {
   );
 }
 /* Nút trên header: 🪙 xu + 🥚 tiến độ ấp trứng + 🛒 Cửa Hàng & Gacha */
+/* Điện thoại: thanh trên cùng có 3 hàng, khi cuộn chỉ giữ lại hàng 5 tab để màn chơi rộng hơn */
+function usePinTabs() {
+  useEffect(() => {
+    const h = document.querySelector('header[class*=sticky]'), n = h && [...h.children].find(x => x.tagName === 'NAV'); if (!n) return undefined;
+    const f = () => { h.style.top = innerWidth < 640 ? -Math.max(0, n.offsetTop - 6) + 'px' : ''; };
+    f(); addEventListener('resize', f); const o = window.ResizeObserver ? new ResizeObserver(f) : null; if (o) o.observe(h);
+    return () => { removeEventListener('resize', f); if (o) o.disconnect(); };
+  }, []);
+}
+/* Vào trận: cuộn cho khung chơi nằm ngay dưới thanh trên cùng */
+export function seeFrame() {
+  requestAnimationFrame(() => {
+    const e0 = document.querySelector('[data-juice-frame]'), e = e0 && (e0.closest('[data-game]') || e0); if (!e) return;
+    const h = document.querySelector('header[class*=sticky]'), pin = h ? h.offsetHeight + (parseFloat(h.style.top) || 0) : 0;
+    window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.pageYOffset - pin - 6));
+  });
+}
 export function JuiceHeader({ className = '' }) {
+  usePinTabs();
   const s = useJuice(); const [open, setOpen] = useState(null); const close = React.useCallback(() => setOpen(null), []);
   const eg = s.egg;
   return (<>

@@ -584,7 +584,7 @@ const SUBS = {
   climb: { who: 'Leo cầu thang', v: 'n3', en: 'Hold the button to climb the [staircase]!', vi: 'Nhấn giữ nút để leo [cầu thang]!' },
   kitchen: { who: 'Gian bếp', v: 'v6', en: 'The [most important place] in the house is the [kitchen].', vi: '[Nơi quan trọng nhất] trong nhà là [gian bếp].' },
   fire: { who: 'Gian bếp', v: 'v7', en: 'It has an [open fire] in the middle of the house. It is the place for [family gatherings] and [receiving guests].', vi: 'Bếp có [ngọn lửa] ở giữa nhà. Đó là nơi [sum họp gia đình] và [tiếp khách].' },
-  where: { who: 'Hướng nhà', v: 'n4', en: 'Where do the stilt houses of the Tay and Nung look? Choose the right answer!', vi: 'Nhà sàn của người Tày và Nùng nhìn về đâu? Chọn đúng đáp án nhé!' },
+  where: { who: 'Hướng nhà', v: 'n4', en: 'What do the stilt houses of the Tay and Nung usually overlook? Choose the right answer!', vi: 'Nhà sàn của người Tày và Nùng thường nhìn ra đâu? Chọn đúng đáp án nhé!' },
   ocean: { who: 'Gợi ý', v: 'n5', en: 'Not the [ocean]! Try again.', vi: 'Không phải [biển]! Thử lại nhé.' },
   field: { who: 'Hướng nhà', v: 'v8', en: 'The stilt houses of the [Tay] and [Nung] usually [overlook a field].', vi: 'Nhà sàn của người [Tày] và [Nùng] thường [nhìn ra cánh đồng].' },
   thai: { who: 'Hướng nhà', v: 'v9', en: 'The stilt houses of the [Thai], however, [face mountains or a forest].', vi: 'Còn nhà sàn của người [Thái] lại [hướng ra núi hoặc rừng].' },
@@ -1185,12 +1185,14 @@ function App() {
   const [assets, setAssets] = useState(DEFAULT_ASSETS);
   const [imgs, errors] = useImages(assets);
   const [modal, setModal] = useState(false);
+  const nextMode = useRef(null);   // tab đang chuyển tới (bấm nhanh 2 tab vẫn nhận tab sau)
   const switchTo = m => {
-    if (m === mode) return;
+    if (m === (nextMode.current || mode)) return;
+    nextMode.current = m;
     Sound.play('swoosh'); Sound.stopVoice();
-    if (reduceMotion) { setMode(m); return; }
+    if (reduceMotion) { nextMode.current = null; setMode(m); return; }
     setShown(false);
-    setTimeout(() => { setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
+    setTimeout(() => { if (nextMode.current !== m) return; nextMode.current = null; setMode(m); setShown(true); window.scrollTo(0, 0); }, 260);
   };
   useEffect(() => { try { history.replaceState(null, '', mode === 'lesson' ? '#bai-hoc' : mode === 'practice' ? '#luyen-tap' : mode === 'arena' ? (arenaSub === 'sport' ? '#the-thao' : '#dau-truong') : mode === 'arcade' ? '#khu-vui-choi' : '#intro'); } catch (e) { /* bỏ qua */ } }, [mode, arenaSub]);
   const tab = active => `font-pixel text-lg sm:text-2xl min-h-[44px] px-2 sm:px-4 ${active ? 'bg-yellow-300 text-amber-950' : 'bg-slate-800 text-slate-300 hover:text-white'}`;
