@@ -12,7 +12,7 @@ export const DEFAULT_ASSETS = {
   heroSprite: HERO                // dải 4 ô: Mina đứng, Mina mừng, Ben đứng, Ben mừng
 };
 export const ASSET_INFO = {
-  twoGatesBg: { name: 'Hai Cánh Cổng', hint: 'Ảnh ngang 16:9; cửa kho ở giữa hơi lệch phải (47–74% chiều ngang), cổng cầu sát phải (79–100%), 1/3 dưới là sàn' },
+  twoGatesBg: { name: 'Hai Cánh Cổng', hint: 'Ảnh ngang 16:9; cửa kho ở giữa (41–67% chiều ngang), cổng cầu bên phải (74–98%), chân cổng ở 90% chiều cao' },
   sortingHallBg: { name: 'Sảnh Phân Loại', hint: 'Ảnh ngang 16:9; 1/4 dưới là sàn trống' },
   leoCuratorSprite: { name: 'Mèo Giám Tuyển Leo', hint: 'PNG tách nền: 1 hình đứng, hoặc dải ngang 3 ô (đứng, vui mừng, suy nghĩ)' },
   heroSprite: { name: 'Bạn đồng hành Mina / Ben', hint: 'PNG tách nền: 1 hình đứng, hoặc dải ngang 4 ô (Mina, Mina mừng, Ben, Ben mừng)' }
@@ -38,12 +38,14 @@ export function drawLeo(g, x, y, pose = 0) {
 }
 /* ---------- tranh dự phòng: sảnh hai cổng ---------- */
 const drawGatesBg = once(g => {
-  R(g, '#141338', 0, 0, 320, 126); for (let x = 0; x < 320; x += 32) R(g, '#1c1b4a', x, 0, 1, 126); R(g, '#0d0c28', 0, 0, 320, 6);
-  [14, 100].forEach(x => { R(g, '#4a5490', x, 0, 15, 126); R(g, '#6f7bc0', x + 2, 0, 4, 126); R(g, '#363e70', x + 11, 0, 4, 126); R(g, '#7b87cc', x - 3, 0, 21, 5); R(g, '#7b87cc', x - 3, 119, 21, 7); });
+  R(g, '#141338', 0, 0, 320, 162); for (let x = 0; x < 320; x += 32) R(g, '#1c1b4a', x, 0, 1, 162); R(g, '#0d0c28', 0, 0, 320, 6);
+  [14, 100].forEach(x => { R(g, '#4a5490', x, 0, 15, 162); R(g, '#6f7bc0', x + 2, 0, 4, 162); R(g, '#363e70', x + 11, 0, 4, 162); R(g, '#7b87cc', x - 3, 0, 21, 5); R(g, '#7b87cc', x - 3, 155, 21, 7); });
   R(g, '#7b87cc', 48, 8, 36, 92); R(g, '#2a1c5c', 51, 12, 30, 85); R(g, '#4a2f8c', 51, 70, 30, 27); [[56, 20], [70, 32], [60, 46], [74, 54], [66, 24]].forEach(([x, y]) => R(g, '#fff', x, y, 1, 1)); disc(g, '#e8e4ff', 73, 24, 3); R(g, '#7b87cc', 65, 12, 2, 85); R(g, '#7b87cc', 51, 44, 30, 2);
-  R(g, '#23224f', 0, 126, 320, 54); for (let y = 126, r = 0; y < 166; y += 10, r++) for (let x = (r % 2) * 20; x < 320; x += 40) R(g, '#2d2c62', x, y, 20, 10); R(g, '#5b639c', 0, 166, 320, 8); R(g, '#16153a', 0, 174, 320, 6);
+  R(g, '#23224f', 0, 162, 320, 18); for (let x = 0; x < 320; x += 40) R(g, '#2d2c62', x, 162, 20, 9); R(g, '#5b639c', 0, 171, 320, 4); R(g, '#16153a', 0, 175, 320, 5);
+  g.save(); g.translate(-20, 36);
   R(g, '#7a4a12', 148, 30, 92, 96); R(g, '#d99a2c', 150, 32, 88, 94); R(g, '#1c2244', 160, 42, 68, 84); disc(g, '#d99a2c', 194, 84, 32); disc(g, '#2a3260', 194, 84, 29); disc(g, '#d99a2c', 194, 84, 20); disc(g, '#1c2244', 194, 84, 17); for (let i = 0; i < 12; i++) disc(g, '#ffd86b', 194 + Math.cos(i * 0.5236) * 25, 84 + Math.sin(i * 0.5236) * 25, 2); disc(g, '#ffd86b', 194, 84, 7); disc(g, '#7a4a12', 194, 84, 4); [0, 1, 2, 3].forEach(i => { const a = i * 1.5708 + 0.78; for (let q = 8; q < 16; q++) R(g, '#ffd86b', 193 + Math.cos(a) * q, 83 + Math.sin(a) * q, 3, 3); });
-  R(g, '#8d97cc', 254, 58, 66, 68); disc(g, '#8d97cc', 291, 58, 34); R(g, '#7fe4ff', 264, 58, 54, 68); disc(g, '#7fe4ff', 291, 58, 27); R(g, '#3a9af4', 266, 58, 50, 66); disc(g, '#3a9af4', 291, 60, 24); R(g, '#a8dcff', 266, 84, 50, 18); [[268, 24], [277, 34], [286, 46], [296, 38], [306, 28]].forEach(([x, h]) => { R(g, '#3f69a8', x, 104 - h, 8, h); for (let y = 107 - h; y < 102; y += 5) R(g, '#dff3ff', x + 2, y, 4, 1); }); R(g, '#57a84a', 266, 102, 50, 22); for (let i = 0; i < 21; i++) R(g, i % 5 ? '#d8d2c2' : '#b5ad98', 291 - 2 - i, 103 + i, 5 + i * 2, 1);
+  g.restore(); g.save(); g.translate(-16, 36); R(g, '#8d97cc', 254, 58, 74, 68); disc(g, '#8d97cc', 291, 58, 34); R(g, '#7fe4ff', 264, 58, 54, 68); disc(g, '#7fe4ff', 291, 58, 27); R(g, '#3a9af4', 266, 58, 50, 66); disc(g, '#3a9af4', 291, 60, 24); R(g, '#a8dcff', 266, 84, 50, 18); [[268, 24], [277, 34], [286, 46], [296, 38], [306, 28]].forEach(([x, h]) => { R(g, '#3f69a8', x, 104 - h, 8, h); for (let y = 107 - h; y < 102; y += 5) R(g, '#dff3ff', x + 2, y, 4, 1); }); R(g, '#57a84a', 266, 102, 50, 22); for (let i = 0; i < 21; i++) R(g, i % 5 ? '#d8d2c2' : '#b5ad98', 291 - 2 - i, 103 + i, 5 + i * 2, 1);
+  g.restore();
 });
 /* ---------- tranh dự phòng: sảnh phân loại hiện vật ---------- */
 const RELIC = [
@@ -75,7 +77,7 @@ const plate = (g, x, y, t, c) => { g.font = '16px VT323, monospace'; const w = M
 /* bảng 5 hiện vật ở góc trái */
 function panel(g, lv, t) { R(g, '#0a0f1e', 5, 4, 84, 17); R(g, '#c98a2c', 5, 4, 84, 1); R(g, '#c98a2c', 5, 20, 84, 1); for (let i = 0; i < 5; i++) { const on = lv > i, x = 9 + i * 16; R(g, on ? '#c98a12' : '#39424f', x, 7, 13, 11); R(g, on ? '#ffd23f' : i === lv && t % 800 < 400 ? '#8b95a8' : '#5a6478', x + 1, 8, 11, 9); if (on) { R(g, '#0a7a3a', x + 3, 12, 2, 2); R(g, '#0a7a3a', x + 5, 13, 2, 2); R(g, '#0a7a3a', x + 7, 10, 2, 3); } } }
 /* đường bay của hiện vật: đứng chờ → bay vòng vào cổng đúng */
-const FROM = { gates: [82, 56], hall: [222, 62] }, TO = { gates: { box: [194, 84], br: [291, 96] }, hall: { box: [193, 146], br: [246, 136] } };
+const FROM = { gates: [82, 56], hall: [222, 62] }, TO = { gates: { box: [174, 122], br: [275, 132] }, hall: { box: [193, 146], br: [246, 136] } };
 let fk = '', ft = 0, rang = false;
 const flying = (s, now) => { if (!s.art || !s.happy) { fk = ''; return -1; } const k = s.key + '-' + s.qi; if (fk !== k) { fk = k; ft = now; rang = false; } const p = calm ? 1 : Math.min(1, (now - ft) / 700); if (p >= 1 && !rang) { rang = true; Sound.play(s.gate === 'box' ? 'brick' : 'clue'); } return calm ? 9 : (now - ft) / 700; };
 const glowRect = (g, c, x, y, w, h, a) => { g.fillStyle = c; for (let i = 0; i < 5; i++) { g.globalAlpha = a * (1 - i / 5); g.fillRect(x - i * 3, y - i * 3, w + i * 6, 3); g.fillRect(x - i * 3, y + h + i * 3 - 3, w + i * 6, 3); g.fillRect(x - i * 3, y - i * 3, 3, h + i * 6); g.fillRect(x + w + i * 3 - 3, y - i * 3, 3, h + i * 6); } g.globalAlpha = 1; };
@@ -95,9 +97,9 @@ export function drawBack({ g, s, t, now }) {
   const p = flying(s, now), inBox = p >= 1 && s.gate === 'box', onBr = p >= 1 && s.gate === 'br'; panel(g, s.lv || 0, t);
   if (s.bg === 'gates') {
     const b = s.glow === 'box' || s.glow === 'both' || inBox, r = s.glow === 'br' || s.glow === 'both' || onBr, a = 0.6 + 0.3 * Math.sin(t / 180);
-    if (b) { glowRect(g, '#ffb93c', 150, 32, 88, 93, a); for (let i = 0; i < 8; i++) { const q = (t / 1500 + i / 8) % 1; g.globalAlpha = 1 - q; R(g, '#ffe28a', 156 + (i * 31) % 78, 122 - q * 100, 2, 2); } g.globalAlpha = 1; }
-    if (r) { glowRect(g, '#7fe9ff', 256, 40, 62, 85, a); for (let i = 0; i < 6; i++) { const q = (t / 1600 + i / 6) % 1; g.globalAlpha = 0.8 * (1 - q); R(g, '#fff', 291 + ((i % 2) * 2 - 1) * q * 60, 100 + q * 46, 4, 2); } g.globalAlpha = 1; }
-    plate(g, 194, 18, 'PAST BOX', b ? '#c26a0a' : '#5c3a14'); plate(g, 290, 14, 'BRIDGE', r ? '#0c78c0' : '#1d3f78'); return;
+    if (b) { glowRect(g, '#ffb93c', 133, 73, 81, 89, a); for (let i = 0; i < 8; i++) { const q = (t / 1500 + i / 8) % 1; g.globalAlpha = 1 - q; R(g, '#ffe28a', 138 + (i * 31) % 72, 158 - q * 84, 2, 2); } g.globalAlpha = 1; }
+    if (r) { g.strokeStyle = '#7fe9ff'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { const q = 25 + i * 3; g.globalAlpha = a * (1 - i / 6); g.beginPath(); g.moveTo(275 - q, 163); g.lineTo(275 - q, 104); g.arc(275, 104, q, Math.PI, 0); g.lineTo(275 + q, 163); g.stroke(); } g.globalAlpha = 1; for (let i = 0; i < 6; i++) { const q = (t / 1600 + i / 6) % 1; g.globalAlpha = 0.8 * (1 - q); R(g, '#fff', 274 + ((i % 2) * 2 - 1) * q * 44, 136 + q * 36, 4, 2); } g.globalAlpha = 1; }
+    plate(g, 174, 63, 'PAST BOX', b ? '#c26a0a' : '#5c3a14'); plate(g, 275, 54, 'BRIDGE', r ? '#0c78c0' : '#1d3f78'); return;
   }
   const closed = inBox || (s.qi || 0) > 0; chest(g, closed, t, inBox); bridge(g, onBr, t); plate(g, 193, 120, 'PAST BOX', inBox ? '#c26a0a' : '#5c3a14'); plate(g, 271, 120, 'BRIDGE', onBr ? '#0c78c0' : '#1d3f78');
 }
