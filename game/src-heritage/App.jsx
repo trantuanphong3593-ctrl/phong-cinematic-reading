@@ -533,7 +533,7 @@ const SUBS = {
   mi2: { who: 'Mi · Group 1', v: 'v4', en: "They built it in the [12th century]. It's a [World Heritage Site]. Millions of visitors go there every year.", vi: 'Người ta xây nó vào [thế kỷ 12]. Đó là [Di sản Thế giới]. Hàng triệu du khách đến đó mỗi năm.' },
   g2: { who: 'Teacher · Cô giáo', v: 'v5', en: 'Thank you. I wish I could go there one day too. And now group two, please.', vi: 'Cảm ơn em. Cô ước một ngày nào đó cũng được đến đó. Giờ mời nhóm 2.' },
   nam: { who: 'Nam · Group 2', v: 'v6', en: "Our project is about [Dinh Bang Communal House] in Bac Ninh Province - a [national historic site]. People were building it for [36 years], and it's about [300 years old]!",
-    vi: 'Dự án của chúng em về [Đình Bảng] ở tỉnh Bắc Ninh - một [di tích lịch sử quốc gia]. Người ta đã xây nó trong [36 năm], và nó đã khoảng [300 tuổi]!' },
+    vi: 'Dự án của chúng em về [đình làng Đình Bảng] ở tỉnh Bắc Ninh - một [di tích lịch sử quốc gia]. Người ta đã xây nó trong [36 năm], và nó đã khoảng [300 tuổi]!' },
   unlock: { who: 'Mở khoá con số', v: 'n3', en: 'Tap the 2 cards to unlock the numbers of Dinh Bang!', vi: 'Chạm 2 thẻ để mở khoá các con số của Đình Bảng!' },
   great: { who: 'Teacher · Cô giáo', v: 'v7', en: "Great! It's quite [magnificent]!", vi: 'Tuyệt! Nó thật [nguy nga, tráng lệ]!' },
   g3: { who: 'Teacher · Cô giáo', v: 'v8', en: 'Now group three, please.', vi: 'Giờ mời nhóm 3.' },

@@ -962,7 +962,7 @@ const SENTENCES = DECK ? DECK.sentences : [
 const PARAS = [[0, 1], [2, 3, 4, 5, 6], [7, 8, 9, 10], [11, 12]];
 const HEADS = ['', '🥞 Pancake Day', '🎄 Christmas', '🎆 New Year Countdown'];
 const VOCAB = DECK ? DECK.vocab : {
-  'maintained for centuries': { type: 'v. phr.', vi: 'được gìn giữ qua nhiều thế kỷ' },
+  'maintained for centuries': { type: 'v. phr.', vi: 'gìn giữ qua nhiều thế kỷ (maintain)' },
   'Shrove Tuesday': { type: 'n.', vi: 'Ngày Thứ Ba Xưng Tội (Ngày Bánh Kếp)' },
   'apron': { type: 'n.', vi: 'tạp dề' },
   'flip': { type: 'v.', vi: 'lật, tung (bánh) lên' },

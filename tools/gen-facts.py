@@ -3,7 +3,7 @@ from viet import make, data_url
 N = 'af_heart'   # người dẫn chuyện (bài không có nhân vật)
 VOICE = [
  "Some interesting facts about Vietnamese food!",
- "Viet Nam is the second largest rice exporter in the world. Which rank is it?",
+ "Viet Nam is the second largest rice exporter in the world. What rank is it?",
  "Not the first! India is number one.",
  "Correct! Only smaller than India. And people in Viet Nam eat the largest quantity of instant noodles in Asia, even more than people in Japan!",
  "Viet Nam has many kinds of noodles, such as pho, bun, mien, and banh da. Hold to unlock the food treasure!",

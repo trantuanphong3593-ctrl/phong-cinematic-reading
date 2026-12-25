@@ -30,7 +30,7 @@ export function BossSprite({ b: BOSS, hit = false, size = 1, lock = false, class
 /* Từ dữ liệu bài → danh sách câu hỏi (giống các mini-game) */
 function build(d) {
   const out = [], V = d.vocab, ws = Object.keys(V), nm = { L: d.id, V, S: d.sentences };
-  d.questions.forEach(q => { const o = q.options && q.options.length ? q.options : ['True', 'False'], opts = q.type === 'tf' ? o : shuffle(o); out.push({ q: q.q.replace(/\*\*/g, ''), opts, ans: q.answer, good: opts.indexOf(q.answer), ev: q.ev, explain: q.explain, evText: [].concat(q.ev).map(i => d.sentences[i]).filter(Boolean).join(' ').replace(/\*\*/g, ''), src: nm }); });
+  d.questions.forEach(q => { const o = q.options && q.options.length ? q.options : ['True', 'False'], opts = q.type === 'tf' ? o : shuffle(o.length > 4 ? [q.answer, ...shuffle(o.filter(x => x !== q.answer)).slice(0, 3)] : o); out.push({ q: q.q.replace(/\*\*/g, ''), opts, ans: q.answer, good: opts.indexOf(q.answer), ev: q.ev, explain: q.explain, evText: [].concat(q.ev).map(i => d.sentences[i]).filter(Boolean).join(' ').replace(/\*\*/g, ''), src: nm }); });
   ws.forEach(w => { const ot = shuffle(ws.filter(x => x !== w)).slice(0, 3); if (ot.length < 3) return; const vi = V[w].vi, en = Math.random() < 0.5, opts = shuffle(en ? [vi, ...ot.map(x => V[x].vi)] : [w, ...ot]); out.push({ q: en ? `What does “${w}” mean?` : `Từ nào nghĩa là “${vi}”?`, opts, ans: en ? vi : w, good: opts.indexOf(en ? vi : w), word: w, vi, src: nm }); });
   return out;
 }

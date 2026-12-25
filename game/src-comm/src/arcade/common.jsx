@@ -33,6 +33,7 @@ export const byLv = (lv, arr) => arr[Math.max(0, Math.min(3, lv))];
 export const CW = 320, CH = 180, CK = 2, LETTERS = ['A', 'B', 'C', 'D'];
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const pick4 = q => { const o = q.options; return shuffle(o.length > 4 ? [q.answer, ...shuffle(o.filter(x => x !== q.answer)).slice(0, 3)] : o); };   // game chỉ có 4 nhãn A–D
 export const plain = s => String(s).replace(/\*\*/g, '');
 
 /* ---------- Câu hỏi: câu của bài + nghĩa từ vựng; hết thì xáo lại ---------- */
@@ -40,7 +41,7 @@ export function buildPool(questions, vocab) {
   const out = [];
   (questions || []).forEach(q => {
     if (q.type === 'tf') out.push({ q: q.q, opts: q.options && q.options.length ? q.options : ['True', 'False'], ans: q.answer, ev: q.ev, explain: q.explain });
-    else if (q.options) out.push({ q: q.q, opts: shuffle(q.options), ans: q.answer, ev: q.ev, explain: q.explain });
+    else if (q.options) out.push({ q: q.q, opts: pick4(q), ans: q.answer, ev: q.ev, explain: q.explain });
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {

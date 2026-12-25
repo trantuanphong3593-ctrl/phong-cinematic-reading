@@ -475,7 +475,7 @@ const SUBS = {
     vi: 'Người dân ở đây [thân thiện hơn], và đồ ăn [ngon hơn] những nơi khác.' },
   switch: { who: 'Hai điều không thích', v: 'n2', en: 'Khang [dislikes] two things. Hold the button to switch the view!', vi: 'Khang [không thích] hai điều. Nhấn giữ nút để chuyển khung cảnh!' },
   dislike: { who: 'Khang', v: 'v5', en: 'However, there are two things I [dislike] about it: there are many [modern buildings] and [offices]; and the streets are [busy] and [crowded].',
-    vi: 'Tuy nhiên, có hai điều mình [không thích]: có nhiều [tòa nhà hiện đại] và [văn phòng]; và đường phố thì [đông đúc] và [chật chội].' },
+    vi: 'Tuy nhiên, có hai điều mình [không thích]: có nhiều [tòa nhà hiện đại] và [văn phòng]; và đường phố thì [nhộn nhịp] và [đông đúc].' },
   finish: { who: "Khang's blog", v: 'n3', en: 'Posted by Khang at [4:55 PM] on [Friday, December 23rd].', vi: 'Khang đăng bài lúc [4 giờ 55 chiều] [thứ Sáu, ngày 23 tháng 12].' }
 };
 const LIKE_CARDS = [
@@ -490,7 +490,7 @@ const LIKES = [
 ];
 const DISLIKES = [
   { en: 'many modern buildings and offices', vi: 'nhiều tòa nhà hiện đại và văn phòng' },
-  { en: 'busy and crowded streets', vi: 'đường phố đông đúc, chật chội' }
+  { en: 'busy and crowded streets', vi: 'đường phố nhộn nhịp, đông đúc' }
 ];
 const plainText = s => s.replace(/[[\]]/g, '');
 
@@ -770,8 +770,8 @@ const VOCAB = DECK ? DECK.vocab : {
   'friendlier': { type: 'adj.', vi: 'thân thiện hơn (so sánh hơn của friendly)' },
   'dislike': { type: 'v.', vi: 'không thích' },
   'modern buildings': { type: 'n. phr.', vi: 'những tòa nhà hiện đại' },
-  'busy': { type: 'adj.', vi: 'đông đúc, nhộn nhịp (nhiều xe cộ qua lại)' },
-  'crowded': { type: 'adj.', vi: 'đông người, chật chội' }
+  'busy': { type: 'adj.', vi: 'nhộn nhịp, tấp nập (nhiều xe cộ qua lại)' },
+  'crowded': { type: 'adj.', vi: 'đông đúc, đông người' }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(outdoor activities|sandy beaches|fine weather|modern buildings|neighbourhood|suburbs|friendlier|dislike|busy|crowded)\b/g;
 const QUESTIONS = DECK ? DECK.questions : [
@@ -786,7 +786,7 @@ const QUESTIONS = DECK ? DECK.questions : [
   { type: 'mc', q: 'Where does Khang live?', options: ['In the suburbs of Da Nang City', 'In the centre of Da Nang City', 'In a village near Hoi An', 'In the suburbs of Ha Noi'], answer: 'In the suburbs of Da Nang City', ev: 0,
     explain: 'Câu đầu tiên: "I live in the **suburbs** of Da Nang City" — Khang sống ở **vùng ngoại ô** thành phố Đà Nẵng.' },
   { type: 'mc', q: 'Which of these does Khang DISLIKE about his neighbourhood?', options: ['Many modern buildings and offices', 'Beautiful parks', 'Sandy beaches', 'The food'], answer: 'Many modern buildings and offices', ev: 5,
-    explain: 'Hai điều Khang **không thích** (dislike): nhiều **tòa nhà hiện đại** và văn phòng; đường phố đông đúc, chật chội. Công viên, bãi biển, đồ ăn là điều Khang **thích**.' },
+    explain: 'Hai điều Khang **không thích** (dislike): nhiều **tòa nhà hiện đại** và văn phòng; đường phố nhộn nhịp, đông đúc. Công viên, bãi biển, đồ ăn là điều Khang **thích**.' },
   // --- Câu thêm 12/2026 (Claude soạn); 6 câu trên là đề gốc, phải đứng đầu ---
   { type: 'tf', q: "There are sandy beaches in Khang's neighbourhood.", answer: "True", ev: 2,
     explain: "Đúng. Khu của Khang có **bãi cát** (sandy beaches)." },

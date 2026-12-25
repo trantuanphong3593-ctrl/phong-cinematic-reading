@@ -536,7 +536,7 @@ function chest(p, x, y, k, t) {
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
   title: { who: 'Vietnamese Food Facts', v: 'v1', en: 'Some [interesting facts] about [Vietnamese food]!', vi: 'Vài [sự thật thú vị] về [ẩm thực Việt Nam]!' },
-  rank: { who: 'Kỷ lục 1 · Gạo', v: 'v2', en: 'Viet Nam is the [second largest] [rice exporter] in the world. Which rank is it?', vi: 'Việt Nam là [nước xuất khẩu gạo] [lớn thứ hai] thế giới. Hạng mấy nhỉ?' },
+  rank: { who: 'Kỷ lục 1 · Gạo', v: 'v2', en: 'Viet Nam is the [second largest] [rice exporter] in the world. What rank is it?', vi: 'Việt Nam là [nước xuất khẩu gạo] [lớn thứ hai] thế giới. Hạng mấy nhỉ?' },
   rankNo: { who: 'Kỷ lục 1 · Gạo', v: 'v3', en: 'Not the first! [India] is number one.', vi: 'Không phải hạng nhất! [Ấn Độ] mới đứng đầu.' },
   rankOk: { who: 'Kỷ lục 2 · Mì gói', v: 'v4', en: 'Correct! Only smaller than India. And people in Viet Nam eat the largest [quantity] of [instant noodles] in Asia, even more than people in Japan!',
     vi: 'Đúng rồi! Chỉ sau Ấn Độ. Và người Việt ăn [số lượng] [mì ăn liền] nhiều nhất châu Á, còn nhiều hơn cả người Nhật!' },
