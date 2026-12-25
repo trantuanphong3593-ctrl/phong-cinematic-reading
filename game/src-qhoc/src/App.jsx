@@ -646,7 +646,7 @@ function Intro({ onLesson, imgs }) {
           <div className="relative h-[8px] bg-slate-900 border-2 border-white mx-[8%]"><div className="absolute inset-y-0 left-0 bg-yellow-300" style={{ width: q * 100 + '%' }} /></div>
           <div className="flex justify-between mt-1">{CFG.stops.map(s => <span key={s[1]} className={`px-1 border-2 leading-none whitespace-nowrap ${q >= s[0] ? 'bg-yellow-300 text-amber-950 border-black' : 'bg-slate-800 text-slate-300 border-slate-500'}`} data-stop={s[1]} data-on={q >= s[0] ? 1 : 0} style={{ fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{s[1]}</span>)}</div>
         </div>}
-        {scene === 'visit' && inHold && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={Math.round(q * 100)} style={{ right: '3%', top: '4%', fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{CFG.meter} · {Math.round(q * 100)}%</p>}
+        {scene === 'visit' && step === 'hold' && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={Math.round(q * 100)} style={{ right: '3%', top: '4%', fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{CFG.meter} · {Math.round(q * 100)}%</p>}
         {scene === 'visit' && (step === 'arrived' || step === 'done') && <p className={`${tag} left-[3%] top-[4%] max-w-[66%] bg-yellow-300`} data-tag="hold" style={big} lang="en">{CFG.doneTag}</p>}
         {scene === 'cards' && last >= 0 && <p className={`${tag} left-[3%] top-[4%] max-w-[94%] bg-yellow-300`} data-tag={'spot' + last} style={big} lang="en">{CFG.spots[last][2]}</p>}
         {scene === 'cards' && CFG.spots.map((s, k) => { const on = opened.includes(k); return (
@@ -812,16 +812,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const PARAS = [[1, 2, 3], [4, 5, 6, 7, 8], [9, 10, 11], [12, 13]];
 const VOCAB = DECK ? DECK.vocab : {
-  "well-known": { type: "adj.", vi: "nổi tiếng, được nhiều người biết đến" },
-  "bank": { type: "n.", vi: "bờ (sông)" },
-  "royal": { type: "adj.", vi: "thuộc hoàng gia" },
-  "gifted": { type: "adj.", vi: "có năng khiếu" },
-  "entrance exam": { type: "n.", vi: "kì thi đầu vào" },
-  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất" },
-  "projectors": { type: "n. (projector)", vi: "máy chiếu" },
-  "labs": { type: "n. (lab)", vi: "phòng thực hành, phòng lab" },
-  "practise": { type: "v.", vi: "luyện tập" },
-  "schoolyard": { type: "n.", vi: "sân trường" }
+  "well-known": { type: "adj.", vi: "nổi tiếng, được nhiều người biết đến", no: ["gifted", "royal"] },
+  "bank": { type: "n.", vi: "bờ (sông)", no: [] },
+  "royal": { type: "adj.", vi: "thuộc hoàng gia", no: ["gifted", "well-known"] },
+  "gifted": { type: "adj.", vi: "có năng khiếu", no: ["well-known", "royal"] },
+  "entrance exam": { type: "n.", vi: "kì thi đầu vào", no: [] },
+  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất", no: ["labs", "projectors", "schoolyard"] },
+  "projectors": { type: "n. (projector)", vi: "máy chiếu", no: ["facilities", "labs"] },
+  "labs": { type: "n. (lab)", vi: "phòng thực hành, phòng lab", no: ["facilities"] },
+  "practise": { type: "v.", vi: "luyện tập", no: [] },
+  "schoolyard": { type: "n.", vi: "sân trường", no: ["bank"] }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(entrance exam|well-known|facilities|projectors|schoolyard|practise|gifted|royal|bank|labs)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [

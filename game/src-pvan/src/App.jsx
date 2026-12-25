@@ -486,7 +486,7 @@ const CFG = {
   ],
   [
    1,
-   "A green street"
+   "A green place"
   ]
  ],
  "doneTag": "🌳 Well done, Go Green Club!",
@@ -656,7 +656,7 @@ function Intro({ onLesson, imgs }) {
           <div className="relative h-[8px] bg-slate-900 border-2 border-white mx-[8%]"><div className="absolute inset-y-0 left-0 bg-yellow-300" style={{ width: q * 100 + '%' }} /></div>
           <div className="flex justify-between mt-1">{CFG.stops.map(s => <span key={s[1]} className={`px-1 border-2 leading-none whitespace-nowrap ${q >= s[0] ? 'bg-yellow-300 text-amber-950 border-black' : 'bg-slate-800 text-slate-300 border-slate-500'}`} data-stop={s[1]} data-on={q >= s[0] ? 1 : 0} style={{ fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{s[1]}</span>)}</div>
         </div>}
-        {scene === 'visit' && inHold && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={Math.round(q * 100)} style={{ right: '3%', top: '4%', fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{CFG.meter} · {Math.round(q * 100)}%</p>}
+        {scene === 'visit' && step === 'hold' && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={Math.round(q * 100)} style={{ right: '3%', top: '4%', fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{CFG.meter} · {Math.round(q * 100)}%</p>}
         {scene === 'visit' && (step === 'arrived' || step === 'done') && <p className={`${tag} left-[3%] top-[4%] max-w-[66%] bg-yellow-300`} data-tag="hold" style={big} lang="en">{CFG.doneTag}</p>}
         {scene === 'cards' && last >= 0 && <p className={`${tag} left-[3%] top-[4%] max-w-[94%] bg-yellow-300`} data-tag={'spot' + last} style={big} lang="en">{CFG.spots[last][2]}</p>}
         {scene === 'cards' && CFG.spots.map((s, k) => { const on = opened.includes(k); return (
@@ -829,16 +829,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const TURNS = [["Lan", [2, 3, 4]], ["Mr Hung", [5]], ["Nam", [6]], ["Mr Hung", [7]], ["Lan", [8]], ["Mr Hung", [9, 10]], ["Nam", [11]], ["Mr Hung", [12]], ["Lan", [13]], ["Mr Hung", [14, 15]], ["Nam", [16, 17]], ["Mr Hung", [18]], ["Lan", [19]], ["Mr Hung", [20]]];   // [người nói, các câu]
 const VOCAB = DECK ? DECK.vocab : {
-  "website": { type: "n.", vi: "trang web" },
-  "lower secondary schools": { type: "n. (số nhiều)", vi: "trường trung học cơ sở" },
-  "hard-working": { type: "adj.", vi: "chăm chỉ" },
-  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất" },
-  "gym": { type: "n.", vi: "nhà thể chất, phòng tập" },
-  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời" },
-  "picks up litter": { type: "v. phr. (pick up litter)", vi: "nhặt rác" },
-  "neighbourhood": { type: "n.", vi: "khu phố, vùng lân cận" },
-  "entrance exam": { type: "n.", vi: "kì thi đầu vào" },
-  "midterm test": { type: "n.", vi: "bài kiểm tra giữa kì" }
+  "website": { type: "n.", vi: "trang web", no: ["gym", "facilities", "midterm test", "entrance exam"] },
+  "lower secondary schools": { type: "n. (số nhiều)", vi: "trường trung học cơ sở", no: ["facilities"] },
+  "hard-working": { type: "adj.", vi: "chăm chỉ", no: [] },
+  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất", no: ["outdoor activities", "lower secondary schools", "website", "midterm test", "entrance exam", "gym"] },
+  "gym": { type: "n.", vi: "nhà thể chất, phòng tập", no: ["website"] },
+  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời", no: ["midterm test", "entrance exam"] },
+  "picks up litter": { type: "v. phr. (pick up litter)", vi: "nhặt rác", no: [] },
+  "neighbourhood": { type: "n.", vi: "khu phố, vùng lân cận", no: ["lower secondary schools", "gym"] },
+  "entrance exam": { type: "n.", vi: "kì thi đầu vào", no: ["midterm test"] },
+  "midterm test": { type: "n.", vi: "bài kiểm tra giữa kì", no: ["entrance exam", "outdoor activities", "gym", "website"] }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(lower secondary schools|outdoor activities|picks up litter|neighbourhood|entrance exam|hard-working|midterm test|facilities|website|gym)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [

@@ -9,7 +9,7 @@ RESPELL = [  # thứ tự quan trọng: cụm dài trước
  (r'\bSa Dec\b', 'Sah Deck'), (r'\bNhat Tan\b', 'Nyut Tun'),
  (r'\b[Pp]ho bo\b', 'fuh baw'), (r'\b[Pp]ho ga\b', 'fuh gah'), (r'\bPho\b', 'Fuh'), (r'\bpho\b', 'fuh'),
  (r'\b[Cc]anh chua\b', 'kahn choo-ah'), (r'\b[Bb]anh chung\b', 'bahn choong'), (r'\b[Bb]anh gai\b', 'bahn guy'), (r'\b[Bb]anh da\b', 'bahn dah'), (r'\b[Nn]em ran\b', 'nem zahn'), (r'\bmien\b', 'mee-en'), (r'\bche\b', 'cheh'), (r'\bbun \(vermicelli\)', 'boon (vermicelli)'), (r'\bbun,', 'boon,'), (r'\bBun cha\b', 'Boon chah'), (r'\bbun cha\b', 'boon chah'),
- (r'\bQuoc Hoc\b', 'Kwohk Hawk'), (r'\bLe Loi\b', 'Lay Loy'), (r'\bVo Nguyen Giap\b', 'Vaw Win Zahp'), (r'\bAnh Sao\b', 'Ahn Sao'), (r'(?<!Chi )\bMinh\b', 'Ming'), (r'\bHung\b', 'Hoong'), (r'\bPhong\b', 'Fong'), (r'\bDuong\b', 'Zuhng'), (r'\bNam\b', 'Nahm'), (r'\bLan\b', 'Lahn'),
+ (r'\bLe Loi\b', 'Lay Loy'), (r'\bAnh Sao\b', 'Ahn Sao'), (r'\bPhong\b', 'Fong'), (r'\bDuong\b', 'Zuhng'), (r'\bNam\b', 'Nahm'), (r'\bLan\b', 'Lahn'),
  (r'\bMai\b', 'My'),
 ]
 def respell(t):
@@ -19,7 +19,7 @@ def has_viet(t): return any(re.search(a, t) for a, _ in RESPELL)
 
 # Đọc tên Việt bằng KÝ HIỆU ÂM (IPA) thay vì viết lại bằng chữ: giọng tiếng Anh phát âm gần tiếng Việt hơn
 # (vd "Hway" bị đọc thành chữ cái "aitch-way"). Mỗi âm tiết Việt mang trọng âm riêng như người Việt nói.
-PHON = [(r'\bNgoc Hoa\b', 'ŋˈɔk hwˈɑː'), (r'\b[Bb]un bo Hue\b', 'bˈun bˈɔ hwˈeː'), (r'(?<=called )bun\b', 'bˈun'), (r'\bHue\b', 'hwˈeː'), (r'\bHoa\b', 'hwˈɑː')]
+PHON = [(r'\bQuoc Hoc\b', 'kwˈɔk hˈɔk'), (r'\bVo Nguyen Giap\b', 'vˈəʊ wˈɪn zˈæp'), (r'(?<!Chi )\bMinh\b', 'mˈɪn'), (r'\bHung\b', 'hˈʊŋ'), (r'\bNgoc Hoa\b', 'ŋˈɔk hwˈɑː'), (r'\b[Bb]un bo Hue\b', 'bˈun bˈɔ hwˈeː'), (r'(?<=called )bun\b', 'bˈun'), (r'\bHue\b', 'hwˈeː'), (r'\bHoa\b', 'hwˈɑː')]
 def _eng(chunk, lang):
     lead = re.match(r'^[\s).,;:!?-]*', chunk).group(0); body = chunk[len(lead):]
     p = re.sub(r'[\s-]', '', lead); p = p or (',' if '-' in lead else ''); p = p + ' ' if p else ''

@@ -644,7 +644,7 @@ function Intro({ onLesson, imgs }) {
           <div className="relative h-[8px] bg-slate-900 border-2 border-white mx-[8%]"><div className="absolute inset-y-0 left-0 bg-yellow-300" style={{ width: q * 100 + '%' }} /></div>
           <div className="flex justify-between mt-1">{CFG.stops.map(s => <span key={s[1]} className={`px-1 border-2 leading-none whitespace-nowrap ${q >= s[0] ? 'bg-yellow-300 text-amber-950 border-black' : 'bg-slate-800 text-slate-300 border-slate-500'}`} data-stop={s[1]} data-on={q >= s[0] ? 1 : 0} style={{ fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{s[1]}</span>)}</div>
         </div>}
-        {scene === 'visit' && inHold && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={Math.round(q * 100)} style={{ right: '3%', top: '4%', fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{CFG.meter} · {Math.round(q * 100)}%</p>}
+        {scene === 'visit' && step === 'hold' && <p className="absolute font-pixel text-white bg-black/70 border-2 border-white px-1 pointer-events-none leading-none" data-trip={Math.round(q * 100)} style={{ right: '3%', top: '4%', fontSize: 'max(11.5px, min(2.6vw, 17px))' }} lang="en">{CFG.meter} · {Math.round(q * 100)}%</p>}
         {scene === 'visit' && (step === 'arrived' || step === 'done') && <p className={`${tag} left-[3%] top-[4%] max-w-[66%] bg-yellow-300`} data-tag="hold" style={big} lang="en">{CFG.doneTag}</p>}
         {scene === 'cards' && last >= 0 && <p className={`${tag} left-[3%] top-[4%] max-w-[94%] bg-yellow-300`} data-tag={'spot' + last} style={big} lang="en">{CFG.spots[last][2]}</p>}
         {scene === 'cards' && CFG.spots.map((s, k) => { const on = opened.includes(k); return (
@@ -812,16 +812,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const PARAS = [[1, 2, 3], [4, 5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15]];
 const VOCAB = DECK ? DECK.vocab : {
-  "visually impaired": { type: "adj.", vi: "khiếm thị (không nhìn thấy hoặc nhìn rất kém)" },
-  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời" },
-  "prepared": { type: "V-ed (prepare)", vi: "đã chuẩn bị" },
-  "cheerful": { type: "adj.", vi: "vui vẻ" },
-  "showed us around": { type: "v. phr. (show … around)", vi: "dẫn chúng tôi đi tham quan" },
-  "modelling clay": { type: "n.", vi: "đất nặn" },
-  "real": { type: "adj.", vi: "thật, giống thật" },
-  "taught": { type: "V-ed (teach)", vi: "đã dạy" },
-  "experience": { type: "n.", vi: "trải nghiệm" },
-  "learnt": { type: "V-ed (learn)", vi: "đã học được" }
+  "visually impaired": { type: "adj.", vi: "khiếm thị (không nhìn thấy hoặc nhìn rất kém)", no: ["cheerful", "real"] },
+  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời", no: ["experience", "modelling clay"] },
+  "prepared": { type: "V-ed (prepare)", vi: "đã chuẩn bị", no: [] },
+  "cheerful": { type: "adj.", vi: "vui vẻ", no: ["visually impaired", "real"] },
+  "showed us around": { type: "v. phr. (show … around)", vi: "dẫn chúng tôi đi tham quan", no: [] },
+  "modelling clay": { type: "n.", vi: "đất nặn", no: [] },
+  "real": { type: "adj.", vi: "thật, giống thật", no: ["cheerful"] },
+  "taught": { type: "V-ed (teach)", vi: "đã dạy", no: ["prepared"] },
+  "experience": { type: "n.", vi: "trải nghiệm", no: ["outdoor activities"] },
+  "learnt": { type: "V-ed (learn)", vi: "đã học được", no: ["taught"] }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(outdoor activities|visually impaired|showed us around|modelling clay|experience|prepared|cheerful|taught|learnt|real)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [
@@ -833,7 +833,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Các bạn nặn trái cây bằng **đất nặn** (modelling clay)." },
   { type: 'gap', q: "It was a short visit, but it was a wonderful ____.", options: ["experience", "exam", "building", "gift"], answer: "experience", ev: 14,
     explain: "Chuyến thăm ngắn nhưng là một **trải nghiệm** (experience) tuyệt vời." },
-  { type: 'mc', q: "What did the Green Club do before the visit?", options: ["They read about the students’ activities and prepared gifts.", "They learnt a song and a dance.", "They made fruit from clay.", "They passed an entrance exam."], answer: "They read about the students’ activities and prepared gifts.", ev: 3,
+  { type: 'mc', q: "What did the Green Club do before the visit?", options: ["They read about the students’ activities and prepared gifts.", "They learnt a song and a dance from the students.", "They made a banana and an orange from clay.", "They passed a difficult entrance exam in June."], answer: "They read about the students’ activities and prepared gifts.", ev: 3,
     explain: "Trước chuyến đi, các bạn **đọc về hoạt động ngoài trời** của học sinh và **chuẩn bị quà**." },
   { type: 'mc', q: "Where was the art lesson?", options: ["In a room on the top floor", "In the school garden", "At the front door", "In the library"], answer: "In a room on the top floor", ev: 9,
     explain: "Tiết mĩ thuật ở **một phòng trên tầng cao nhất** (on the top floor)." },

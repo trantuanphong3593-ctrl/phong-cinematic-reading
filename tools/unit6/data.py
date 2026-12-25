@@ -87,7 +87,7 @@ L['bai-43']=dict(dir='anhsao',page='special-afternoon',title='A Special Afternoo
   tf('The Green Club got to the school in the morning.',0,4,'Các bạn đến trường lúc một giờ rưỡi **chiều** (in the afternoon).'),
   gap('The students made fruit from modelling ____.',['clay','paper','glass','sand'],10,'Các bạn nặn trái cây bằng **đất nặn** (modelling clay).'),
   gap('It was a short visit, but it was a wonderful ____.',['experience','exam','building','gift'],14,'Chuyến thăm ngắn nhưng là một **trải nghiệm** (experience) tuyệt vời.'),
-  mc('What did the Green Club do before the visit?',['They read about the students’ activities and prepared gifts.','They learnt a song and a dance.','They made fruit from clay.','They passed an entrance exam.'],3,'Trước chuyến đi, các bạn **đọc về hoạt động ngoài trời** của học sinh và **chuẩn bị quà**.'),
+  mc('What did the Green Club do before the visit?',['They read about the students’ activities and prepared gifts.','They learnt a song and a dance from the students.','They made a banana and an orange from clay.','They passed a difficult entrance exam in June.'],3,'Trước chuyến đi, các bạn **đọc về hoạt động ngoài trời** của học sinh và **chuẩn bị quà**.'),
   mc('Where was the art lesson?',['In a room on the top floor','In the school garden','At the front door','In the library'],9,'Tiết mĩ thuật ở **một phòng trên tầng cao nhất** (on the top floor).'),
   tf('The club visited the school last Saturday.',1,1,'Câu lạc bộ đến thăm trường vào **thứ Bảy tuần trước** (last Saturday).'),
   tf('The students at Anh Sao School were not friendly.',0,6,'Các bạn rất **thân thiện và vui vẻ** (friendly and cheerful).'),
@@ -168,7 +168,7 @@ L['bai-44']=dict(dir='pvan',page='school-interview',title='An Interview about Ou
   fin=('Mr Hung','v7','You’re welcome, and don’t forget the [midterm test] on Monday!','Không có gì, và đừng quên [bài kiểm tra giữa kì] vào thứ Hai nhé!')),
  cfg=dict(sub='🎤 Mr Hung · 🌱 Go Green Club · 💻 School website',start='START THE INTERVIEW 🎤',startS='jingle',ask='🎤 Which question asks about the AGE of the school?',
   opts=[('WHEN DID OUR SCHOOL OPEN?',1),('WHAT FACILITIES DOES IT HAVE?',0)],okTag='✅ It opened in 1975!',holdL='HOLD TO PLANT TREES 🌱',holdS='plop',endS='cheer',
-  stops=[(0,'Pick up litter'),(.5,'Plant trees'),(1,'A green street')],doneTag='🌳 Well done, Go Green Club!',meter='🌱 PLANTING',toSpots='WRITE THE NOTES 📝 ▶',
+  stops=[(0,'Pick up litter'),(.5,'Plant trees'),(1,'A green place')],doneTag='🌳 Well done, Go Green Club!',meter='🌱 PLANTING',toSpots='WRITE THE NOTES 📝 ▶',
   spots=[('1. STUDENTS','🎒','🎒 1,500 students · 36 classes','u0'),('2. FACILITIES','🏀','🏀 Library · gym · 2 computer rooms · garden','u1'),('3. EXAM','📝','📝 An entrance exam in June','u2')],
   card='💻 OUR SCHOOL WEBSITE',items=[('📅','Opened in 1975','một trong những trường THCS lâu đời nhất thành phố'),('🎒','1,500 students','36 lớp · thân thiện và chăm chỉ'),('🏀','School facilities','thư viện, nhà thể chất, 2 phòng máy, vườn'),('🌱','Go Green Club','nhặt rác, trồng cây sáng Chủ nhật')]))
 # ============================================================ BÀI 45
@@ -240,3 +240,14 @@ if __name__=='__main__':
             if q['type']=='gap':
                 s=' '.join(x['S'][e] for e in(q['ev'] if isinstance(q['ev'],list) else [q['ev']])).lower(); 
                 if q['answer'].lower() not in s: print('  ? ',q['q'],q['answer'])
+
+# Dạng "Điền từ vào câu": các từ của bài KHÔNG được làm đáp án nhiễu vì điền vào câu vẫn nghe hợp lý
+NO={
+'bai-42':{'well-known':['gifted','royal'],'bank':[],'royal':['gifted','well-known'],'gifted':['well-known','royal'],'entrance exam':[],'facilities':['labs','projectors','schoolyard'],'projectors':['facilities','labs'],'labs':['facilities'],'practise':[],'schoolyard':['bank']},
+'bai-43':{'visually impaired':['cheerful','real'],'outdoor activities':['experience','modelling clay'],'prepared':[],'cheerful':['visually impaired','real'],'showed us around':[],'modelling clay':[],'real':['cheerful'],'taught':['prepared'],'experience':['outdoor activities'],'learnt':['taught']},
+'bai-44':{'website':['gym','facilities','midterm test','entrance exam'],'lower secondary schools':['facilities'],'hard-working':[],'facilities':['outdoor activities','lower secondary schools','website','midterm test','entrance exam','gym'],'gym':['website'],'outdoor activities':['midterm test','entrance exam'],'picks up litter':[],'neighbourhood':['lower secondary schools','gym'],'entrance exam':['midterm test'],'midterm test':['entrance exam','outdoor activities','gym','website']},
+'bai-45':{'heart':['theatre','playing fields'],'get a place':['interview'],'entrance exam':['interview'],'interview':['entrance exam'],'modern':['theatre','rowing'],'facilities':['playing fields','races'],'theatre':['heart'],'playing fields':['facilities','theatre'],'rowing':['races'],'races':['rowing']},
+}
+for _k,_x in L.items():
+    _v=[w for w,_,_ in _x['V']]; assert set(NO[_k])==set(_v),_k
+    for _w,_n in NO[_k].items(): assert set(_n)<=set(_v)-{_w} and len(_v)-1-len(_n)>=3,(_k,_w)

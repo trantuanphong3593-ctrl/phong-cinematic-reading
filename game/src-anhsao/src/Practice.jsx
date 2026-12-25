@@ -26,7 +26,7 @@ function buildItems(vocab, texts) {
       if (!ex) ex = t;
       if (m.index > 0 && !/[.!?]["”']?\s*$/.test(t.slice(0, m.index))) { w = m[0]; break; }
     }
-    return { k, w, vi: vocab[k].vi, type: vocab[k].type || '', ex };
+    return { k, w, vi: vocab[k].vi, type: vocab[k].type || '', ex, no: vocab[k].no || [] };
   });
 }
 
@@ -188,7 +188,7 @@ function makeQs(mode, items) {
       const opts = [it.vi, ...pick(others.filter(x => x.vi !== it.vi), 3).map(x => x.vi)];
       return { item: it, answer: it.vi, options: shuffle(opts) };
     }
-    const opts = [it.w, ...pick(others.filter(x => x.w.toLowerCase() !== it.w.toLowerCase()), 3).map(x => x.w)];
+    const opts = [it.w, ...pick(others.filter(x => x.w.toLowerCase() !== it.w.toLowerCase() && !(mode === 'cloze' && it.no.includes(x.k))), 3).map(x => x.w)];
     return { item: it, answer: it.w, options: shuffle(opts), play: mode === 'listen' };
   });
 }
