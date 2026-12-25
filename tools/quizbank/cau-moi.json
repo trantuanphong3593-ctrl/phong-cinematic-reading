@@ -5949,5 +5949,547 @@
    "ev": 6,
    "explain": "Nó cho thấy cô dâu có **bạn bè và người thân muốn giúp đỡ**."
   }
+ ],
+ "bai-42": [
+  {
+   "type": "tf",
+   "q": "The class took a lot of photos at the red gate.",
+   "answer": "True",
+   "ev": 3,
+   "explain": "Đúng. Cả lớp đến cổng đỏ lúc tám giờ và **chụp nhiều ảnh** (took a lot of photos)."
+  },
+  {
+   "type": "tf",
+   "q": "General Vo Nguyen Giap studied at this school.",
+   "answer": "True",
+   "ev": 6,
+   "explain": "Đúng. **Đại tướng Võ Nguyên Giáp** từng học ở trường này."
+  },
+  {
+   "type": "tf",
+   "q": "Today, the school is only for children from royal families.",
+   "answer": "False",
+   "ev": [
+    5,
+    7
+   ],
+   "explain": "Sai. Đó là chuyện ngày xưa. Ngày nay, trường dành cho **học sinh có năng khiếu** (gifted students)."
+  },
+  {
+   "type": "tf",
+   "q": "The school has fewer than fifty classrooms.",
+   "answer": "False",
+   "ev": 10,
+   "explain": "Sai. Trường có **hơn năm mươi** phòng học (more than fifty classrooms)."
+  },
+  {
+   "type": "gap",
+   "q": "The school stands ____ the south bank of the Perfume River.",
+   "options": [
+    "on",
+    "in",
+    "under",
+    "of"
+   ],
+   "answer": "on",
+   "ev": 2,
+   "explain": "Nói “ở trên bờ sông” dùng **on**: on the bank of the river."
+  },
+  {
+   "type": "gap",
+   "q": "They arrived at the school ____ eight o’clock in the morning.",
+   "options": [
+    "at",
+    "on",
+    "in",
+    "of"
+   ],
+   "answer": "at",
+   "ev": 3,
+   "explain": "Trước giờ cụ thể dùng **at**: at eight o’clock."
+  },
+  {
+   "type": "gap",
+   "q": "Today, it is a school for ____ students.",
+   "options": [
+    "gifted",
+    "royal",
+    "foreign",
+    "lazy"
+   ],
+   "answer": "gifted",
+   "ev": 7,
+   "explain": "Ngày nay, trường dành cho học sinh **có năng khiếu** (gifted)."
+  },
+  {
+   "type": "gap",
+   "q": "All the classrooms have ____ and computers.",
+   "options": [
+    "projectors",
+    "pools",
+    "gates",
+    "gardens"
+   ],
+   "answer": "projectors",
+   "ev": 10,
+   "explain": "Phòng học nào cũng có **máy chiếu** (projectors) và máy tính."
+  },
+  {
+   "type": "mc",
+   "q": "Where can the students practise speaking English?",
+   "options": [
+    "In the English labs",
+    "In the swimming pool",
+    "Under the old trees",
+    "At the red gate"
+   ],
+   "answer": "In the English labs",
+   "ev": 11,
+   "explain": "Học sinh luyện nói **trong phòng lab tiếng Anh** (in the English labs)."
+  },
+  {
+   "type": "mc",
+   "q": "How did the class feel about the visit?",
+   "options": [
+    "They liked it and want to come back.",
+    "They thought it was boring.",
+    "They were angry with the guide.",
+    "They wanted to leave early."
+   ],
+   "answer": "They liked it and want to come back.",
+   "ev": 13,
+   "explain": "Cả lớp đều **muốn quay lại** (want to come back one day), tức là rất thích chuyến đi."
+  },
+  {
+   "type": "mc",
+   "q": "What time did the class leave the school?",
+   "options": [
+    "At four o’clock",
+    "At eight o’clock",
+    "At noon",
+    "At five o’clock"
+   ],
+   "answer": "At four o’clock",
+   "ev": 13,
+   "explain": "Lớp rời trường **lúc bốn giờ** (at four o’clock)."
+  },
+  {
+   "type": "mc",
+   "q": "What is the passage mainly about?",
+   "options": [
+    "A class visit to a famous old school",
+    "How to pass an entrance exam",
+    "A boat trip on the Perfume River",
+    "A new school in Ha Noi"
+   ],
+   "answer": "A class visit to a famous old school",
+   "ev": 1,
+   "explain": "Cả bài kể về **chuyến thăm của lớp** tới một ngôi trường lâu đời và nổi tiếng."
+  }
+ ],
+ "bai-43": [
+  {
+   "type": "tf",
+   "q": "The club visited the school last Saturday.",
+   "answer": "True",
+   "ev": 1,
+   "explain": "Đúng. Câu lạc bộ đến thăm trường vào **thứ Bảy tuần trước** (last Saturday)."
+  },
+  {
+   "type": "tf",
+   "q": "The students at Anh Sao School were not friendly.",
+   "answer": "False",
+   "ev": 6,
+   "explain": "Sai. Các bạn rất **thân thiện và vui vẻ** (friendly and cheerful)."
+  },
+  {
+   "type": "tf",
+   "q": "Minh did not know the school building well.",
+   "answer": "False",
+   "ev": 8,
+   "explain": "Sai. Minh **thuộc từng phòng** trong toà nhà (knew every room in the building)."
+  },
+  {
+   "type": "tf",
+   "q": "They all sang together in the school garden.",
+   "answer": "True",
+   "ev": 13,
+   "explain": "Đúng. Cuối cùng, tất cả **cùng hát trong vườn trường**."
+  },
+  {
+   "type": "gap",
+   "q": "Some students were waiting for us ____ the front door.",
+   "options": [
+    "at",
+    "of",
+    "with",
+    "from"
+   ],
+   "answer": "at",
+   "ev": 5,
+   "explain": "Chỉ một điểm cụ thể dùng **at**: at the front door."
+  },
+  {
+   "type": "gap",
+   "q": "We got to the school ____ half past one.",
+   "options": [
+    "at",
+    "on",
+    "in",
+    "of"
+   ],
+   "answer": "at",
+   "ev": 4,
+   "explain": "Trước giờ cụ thể dùng **at**: at half past one."
+  },
+  {
+   "type": "gap",
+   "q": "The students were friendly and ____.",
+   "options": [
+    "cheerful",
+    "angry",
+    "sad",
+    "lazy"
+   ],
+   "answer": "cheerful",
+   "ev": 6,
+   "explain": "Các bạn thân thiện và **vui vẻ** (cheerful)."
+  },
+  {
+   "type": "gap",
+   "q": "We taught them the ____ of the fruit in English.",
+   "options": [
+    "names",
+    "prices",
+    "colours",
+    "sizes"
+   ],
+   "answer": "names",
+   "ev": 12,
+   "explain": "Câu lạc bộ dạy các bạn **tên** (names) các loại trái cây bằng tiếng Anh."
+  },
+  {
+   "type": "mc",
+   "q": "Who showed the club around the school?",
+   "options": [
+    "A boy called Minh",
+    "The art teacher",
+    "The school guard",
+    "A member of the Green Club"
+   ],
+   "answer": "A boy called Minh",
+   "ev": 7,
+   "explain": "Bạn **Minh** dẫn câu lạc bộ đi tham quan trường."
+  },
+  {
+   "type": "mc",
+   "q": "What did Minh make in the art lesson?",
+   "options": [
+    "A banana and an orange",
+    "An apple and a mango",
+    "A cup and a plate",
+    "A small house"
+   ],
+   "answer": "A banana and an orange",
+   "ev": 11,
+   "explain": "Minh nặn **một quả chuối và một quả cam**, trông như thật."
+  },
+  {
+   "type": "mc",
+   "q": "What did the students teach the club?",
+   "options": [
+    "A song",
+    "A dance",
+    "A game",
+    "A recipe"
+   ],
+   "answer": "A song",
+   "ev": 12,
+   "explain": "Các bạn học sinh dạy lại câu lạc bộ **một bài hát** (a song)."
+  },
+  {
+   "type": "mc",
+   "q": "What did the writer learn from the visit?",
+   "options": [
+    "We can “see” with our hands, ears and hearts.",
+    "Fruit is good for our health.",
+    "Art lessons are difficult.",
+    "Old schools are beautiful."
+   ],
+   "answer": "We can “see” with our hands, ears and hearts.",
+   "ev": 15,
+   "explain": "Bạn ấy nhận ra ta có thể “nhìn” bằng **đôi tay, đôi tai và trái tim**."
+  }
+ ],
+ "bai-44": [
+  {
+   "type": "tf",
+   "q": "Most of the students are hard-working.",
+   "answer": "True",
+   "ev": 10,
+   "explain": "Đúng. Hầu hết học sinh **thân thiện và chăm chỉ** (friendly and hard-working)."
+  },
+  {
+   "type": "tf",
+   "q": "The school has only one computer room.",
+   "answer": "False",
+   "ev": 12,
+   "explain": "Sai. Trường có **hai** phòng máy tính (two computer rooms)."
+  },
+  {
+   "type": "tf",
+   "q": "The students do not do any outdoor activities.",
+   "answer": "False",
+   "ev": 14,
+   "explain": "Sai. Thầy Hùng nói các em tham gia **rất nhiều** (they do a lot)."
+  },
+  {
+   "type": "tf",
+   "q": "There is a midterm test on Monday.",
+   "answer": "True",
+   "ev": 20,
+   "explain": "Đúng. Thầy nhắc hai bạn đừng quên **bài kiểm tra giữa kì vào thứ Hai**."
+  },
+  {
+   "type": "gap",
+   "q": "The school has a library, a ____, two computer rooms and a small garden.",
+   "options": [
+    "gym",
+    "pool",
+    "theatre",
+    "museum"
+   ],
+   "answer": "gym",
+   "ev": 12,
+   "explain": "Trường có thư viện, **nhà thể chất** (gym), hai phòng máy và một khu vườn nhỏ."
+  },
+  {
+   "type": "gap",
+   "q": "The entrance exam is ____ June.",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "of"
+   ],
+   "answer": "in",
+   "ev": 18,
+   "explain": "Trước tháng dùng **in**: in June."
+  },
+  {
+   "type": "gap",
+   "q": "It is one of the ____ lower secondary schools in the city.",
+   "options": [
+    "oldest",
+    "smallest",
+    "newest",
+    "quietest"
+   ],
+   "answer": "oldest",
+   "ev": 7,
+   "explain": "Trường mở từ năm 1975 nên là một trong những trường **lâu đời nhất** (oldest)."
+  },
+  {
+   "type": "gap",
+   "q": "____ Sunday mornings, the club plants trees.",
+   "options": [
+    "On",
+    "In",
+    "At",
+    "Of"
+   ],
+   "answer": "On",
+   "ev": 15,
+   "explain": "“Vào các buổi sáng Chủ nhật” dùng **on**: on Sunday mornings."
+  },
+  {
+   "type": "mc",
+   "q": "Who is Mr Hung?",
+   "options": [
+    "A teacher at the school",
+    "A student in the club",
+    "A website writer",
+    "Nam’s father"
+   ],
+   "answer": "A teacher at the school",
+   "ev": 1,
+   "explain": "Thầy Hùng là **giáo viên** ở trường của Lan và Nam."
+  },
+  {
+   "type": "mc",
+   "q": "How many classes are there in the school?",
+   "options": [
+    "36",
+    "20",
+    "50",
+    "1,500"
+   ],
+   "answer": "36",
+   "ev": 9,
+   "explain": "Trường có **36 lớp**."
+  },
+  {
+   "type": "mc",
+   "q": "Where does the club plant trees?",
+   "options": [
+    "In the neighbourhood",
+    "In the gym",
+    "In the library",
+    "In another city"
+   ],
+   "answer": "In the neighbourhood",
+   "ev": 15,
+   "explain": "Câu lạc bộ trồng cây **trong khu phố** (in the neighbourhood)."
+  },
+  {
+   "type": "mc",
+   "q": "When is the entrance exam?",
+   "options": [
+    "In June",
+    "On Monday",
+    "On Sunday morning",
+    "In May"
+   ],
+   "answer": "In June",
+   "ev": 18,
+   "explain": "Kì thi đầu vào diễn ra **vào tháng Sáu** (in June)."
+  }
+ ],
+ "bai-45": [
+  {
+   "type": "tf",
+   "q": "Westminster School is a new school.",
+   "answer": "False",
+   "ev": 1,
+   "explain": "Sai. Đây là một trong những trường **lâu đời nhất** (oldest) nước Anh."
+  },
+  {
+   "type": "tf",
+   "q": "It is easy to get a place at Westminster.",
+   "answer": "False",
+   "ev": 5,
+   "explain": "Sai. **Không dễ** được nhận vào trường (it is not easy to get a place)."
+  },
+  {
+   "type": "tf",
+   "q": "Rowing is one of the main sports at the school.",
+   "answer": "True",
+   "ev": 10,
+   "explain": "Đúng. **Chèo thuyền** (rowing) là một trong những môn thể thao chính của trường."
+  },
+  {
+   "type": "tf",
+   "q": "The students have time for outdoor activities.",
+   "answer": "True",
+   "ev": 8,
+   "explain": "Đúng. Các bạn học chăm nhưng **vẫn có thời gian** cho hoạt động ngoài trời."
+  },
+  {
+   "type": "gap",
+   "q": "More than ____ hundred students study at the school.",
+   "options": [
+    "seven",
+    "eight",
+    "nine",
+    "ten"
+   ],
+   "answer": "seven",
+   "ev": 3,
+   "explain": "Trường có **hơn bảy trăm** học sinh (more than seven hundred)."
+  },
+  {
+   "type": "gap",
+   "q": "They play football and ____ on the school’s playing fields.",
+   "options": [
+    "cricket",
+    "chess",
+    "volleyball",
+    "baseball"
+   ],
+   "answer": "cricket",
+   "ev": 9,
+   "explain": "Các bạn chơi bóng đá và **cricket** trên sân của trường."
+  },
+  {
+   "type": "gap",
+   "q": "The school has ____ facilities, such as a science centre and a theatre.",
+   "options": [
+    "modern",
+    "dirty",
+    "boring",
+    "empty"
+   ],
+   "answer": "modern",
+   "ev": 7,
+   "explain": "Cơ sở vật chất của trường rất **hiện đại** (modern)."
+  },
+  {
+   "type": "gap",
+   "q": "Some of the students take part in ____ on the river.",
+   "options": [
+    "races",
+    "exams",
+    "interviews",
+    "concerts"
+   ],
+   "answer": "races",
+   "ev": 11,
+   "explain": "Một số bạn tham gia **các cuộc đua** (races) trên sông."
+  },
+  {
+   "type": "mc",
+   "q": "What is next to the school?",
+   "options": [
+    "Westminster Abbey",
+    "Tower Bridge",
+    "London Bridge",
+    "Covent Garden"
+   ],
+   "answer": "Westminster Abbey",
+   "ev": 2,
+   "explain": "Trường nằm **cạnh Tu viện Westminster** (next to Westminster Abbey)."
+  },
+  {
+   "type": "mc",
+   "q": "What do students have to do to get a place at the school?",
+   "options": [
+    "Pass an exam and have an interview",
+    "Win a boat race",
+    "Play cricket well",
+    "Live near the school"
+   ],
+   "answer": "Pass an exam and have an interview",
+   "ev": [
+    5,
+    6
+   ],
+   "explain": "Phải **đỗ kì thi đầu vào** rồi **dự phỏng vấn**."
+  },
+  {
+   "type": "mc",
+   "q": "Where do the students play football?",
+   "options": [
+    "On the playing fields",
+    "In the theatre",
+    "In the science centre",
+    "Next to the river"
+   ],
+   "answer": "On the playing fields",
+   "ev": 9,
+   "explain": "Các bạn chơi bóng đá **trên sân thể thao của trường** (on the playing fields)."
+  },
+  {
+   "type": "mc",
+   "q": "What does the writer tell us to do in London?",
+   "options": [
+    "Walk past the school",
+    "Row on the Thames",
+    "Take the entrance exam",
+    "Watch a cricket match"
+   ],
+   "answer": "Walk past the school",
+   "ev": 12,
+   "explain": "Tác giả nhắc ta đừng quên **đi ngang qua ngôi trường** (walk past this famous old school)."
+  }
  ]
 }

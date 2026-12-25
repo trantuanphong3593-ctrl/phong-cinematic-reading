@@ -448,6 +448,50 @@
       "hook_vi": "Làm họa sĩ sơn nhà: chọn đúng màu cho phòng ăn, phòng ngủ, giữ nút sơn vàng làm sáng phòng học và chọn màu giúp phòng khách thư giãn!",
       "cover": "cover.webp",
       "intro": "game/cozy-room-colours.html"
+    },
+    {
+      "id": "bai-42",
+      "number": 42,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 6: A visit to a school (Reading · Student Book)",
+      "title": "Quoc Hoc - Hue",
+      "hook_vi": "Tham quan trường Quốc Học – Huế: tìm ngôi trường cổng đỏ bên sông Hương, giữ nút đi dọc đường Lê Lợi và khám phá trường xưa, trường nay!",
+      "cover": "cover.webp",
+      "intro": "game/quoc-hoc-hue.html"
+    },
+    {
+      "id": "bai-43",
+      "number": 43,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 6: A visit to a school (Reading · Workbook)",
+      "title": "A Special Afternoon",
+      "hook_vi": "Theo Green Club đến thăm ngôi trường của các bạn khiếm thị: chuẩn bị quà, giữ nút nặn trái cây bằng đất nặn và nhận lại một bài hát!",
+      "cover": "cover.webp",
+      "intro": "game/special-afternoon.html"
+    },
+    {
+      "id": "bai-44",
+      "number": 44,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 6: A visit to a school (Reading · Workbook)",
+      "title": "An Interview about Our School",
+      "hook_vi": "Cầm micro cùng Lan và Nam phỏng vấn thầy Hùng: trường mở cửa năm nào, có bao nhiêu học sinh, rồi giữ nút trồng cây với Go Green Club!",
+      "cover": "cover.webp",
+      "intro": "game/school-interview.html"
+    },
+    {
+      "id": "bai-45",
+      "number": 45,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 6: A visit to a school (Reading · Workbook)",
+      "title": "Westminster School",
+      "hook_vi": "Bay tới London thăm ngôi trường lâu đời cạnh Tu viện Westminster: giữ nút chèo thuyền trên sông Thames và khám phá cuộc sống học đường nước Anh!",
+      "cover": "cover.webp",
+      "intro": "game/westminster-school.html"
     }
   ]
 }

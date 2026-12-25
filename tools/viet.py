@@ -9,7 +9,7 @@ RESPELL = [  # thứ tự quan trọng: cụm dài trước
  (r'\bSa Dec\b', 'Sah Deck'), (r'\bNhat Tan\b', 'Nyut Tun'),
  (r'\b[Pp]ho bo\b', 'fuh baw'), (r'\b[Pp]ho ga\b', 'fuh gah'), (r'\bPho\b', 'Fuh'), (r'\bpho\b', 'fuh'),
  (r'\b[Cc]anh chua\b', 'kahn choo-ah'), (r'\b[Bb]anh chung\b', 'bahn choong'), (r'\b[Bb]anh gai\b', 'bahn guy'), (r'\b[Bb]anh da\b', 'bahn dah'), (r'\b[Nn]em ran\b', 'nem zahn'), (r'\bmien\b', 'mee-en'), (r'\bche\b', 'cheh'), (r'\bbun \(vermicelli\)', 'boon (vermicelli)'), (r'\bbun,', 'boon,'), (r'\bBun cha\b', 'Boon chah'), (r'\bbun cha\b', 'boon chah'),
- (r'\bPhong\b', 'Fong'), (r'\bDuong\b', 'Zuhng'), (r'\bNam\b', 'Nahm'), (r'\bLan\b', 'Lahn'),
+ (r'\bQuoc Hoc\b', 'Kwohk Hawk'), (r'\bLe Loi\b', 'Lay Loy'), (r'\bVo Nguyen Giap\b', 'Vaw Win Zahp'), (r'\bAnh Sao\b', 'Ahn Sao'), (r'(?<!Chi )\bMinh\b', 'Ming'), (r'\bHung\b', 'Hoong'), (r'\bPhong\b', 'Fong'), (r'\bDuong\b', 'Zuhng'), (r'\bNam\b', 'Nahm'), (r'\bLan\b', 'Lahn'),
  (r'\bMai\b', 'My'),
 ]
 def respell(t):
