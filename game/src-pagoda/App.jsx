@@ -2,7 +2,7 @@
    THE ONE PILLAR PAGODA — Bài 27, Lớp 9 · Unit 4 (Remembering the past) · Reading (Workbook)
    Phần 1: Intro canvas 320x180 (4 cảnh): Chùa Một Cột bên hồ vuông, mặt nước gợn, cánh sen bay → giấc mơ của vua (chọn hình đúng)
      → giữ nút dựng chùa nhô lên khỏi mặt nước → bảng 4 điểm vàng.
-     Giọng AI Kokoro: người kể bm_george, câu hướng dẫn af_heart; Ly Thai To / Ly Dynasty / Thang Long / Ho Chi Minh viết lại cách đọc (tools/viet.py).
+     Giọng AI Kokoro: người kể bm_george, câu hướng dẫn af_heart; Ly Thai Tong / Ly Dynasty / Thang Long / Ho Chi Minh viết lại cách đọc (tools/viet.py).
      Nhà vua vẽ kiểu pixel chung chung (long bào, mũ cánh chuồn), không phải chân dung thật.
    Phần 2: Game bài học "Giải mã huyền thoại Chùa Một Cột" (Tailwind, 2 cột), nút Nghe cả bài. Phần 3: Luyện tập (Practice.jsx).
    Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-pagoda-img.py). Với ảnh mặc định, cảnh chùa vẽ bằng hồ vuông trống (SPR.pond)
@@ -551,8 +551,8 @@ function emperor(p, imgs, cx, by, t) {
 const SUBS = {
   s1: { who: 'Ha Noi · Hà Nội', v: 'v1', en: "The One Pillar Pagoda is a [historic] [Buddhist temple] in Ha Noi. The [unique] pagoda is located in the [western part] of the city, near [Ho Chi Minh's Mausoleum].",
     vi: 'Chùa Một Cột là một [ngôi chùa Phật giáo] [lịch sử] ở Hà Nội. Ngôi chùa [độc đáo] này nằm ở [phía tây] thành phố, gần [Lăng Chủ tịch Hồ Chí Minh].' },
-  s2: { who: 'Legend · Truyền thuyết', v: 'v2', en: '[Legend has it] that Emperor [Ly Thai To] of the [Ly Dynasty], who had [no children], used to go to pagodas to [pray] to Buddha for a son.',
-    vi: '[Tương truyền] vua [Lý Thái Tổ] [nhà Lý] [không có con], thường đến các chùa để [cầu] Phật ban cho một người con trai.' },
+  s2: { who: 'Legend · Truyền thuyết', v: 'v2', en: '[Legend has it] that Emperor [Ly Thai Tong] of the [Ly Dynasty], who had [no children], used to go to pagodas to [pray] to Buddha for a son.',
+    vi: '[Tương truyền] vua [Lý Thái Tông] [nhà Lý] [không có con], thường đến các chùa để [cầu] Phật ban cho một người con trai.' },
   ask: { who: 'Giấc mơ', v: 'n1', en: 'What did the King see in his [dream]? Choose the right picture!', vi: 'Nhà vua thấy gì trong [giấc mơ]? Chọn đúng hình nhé!' },
   nope: { who: 'Gợi ý', v: 'n2', en: 'Not a [golden bridge]! Read again.', vi: 'Không phải [cây cầu vàng]! Đọc lại nhé.' },
   s3: { who: 'The dream · Giấc mơ', v: 'v3', en: 'One night, he dreamt that he met a man, who was sitting on a [great lotus flower] in a [square-shaped pond] on the western side of [Thang Long Citadel].',
@@ -565,7 +565,7 @@ const SUBS = {
 };
 const SUMMARY = [
   { icon: '🏯', en: "Ha Noi – near Ho Chi Minh's Mausoleum", vi: 'phía tây Hà Nội, gần Lăng Bác' },
-  { icon: '👑', en: 'Emperor Ly Thai To', vi: 'vua nhà Lý, cầu Phật cho một con trai' },
+  { icon: '👑', en: 'Emperor Ly Thai Tong', vi: 'vua nhà Lý, cầu Phật cho một con trai' },
   { icon: '🪷', en: 'Dream of Lotus Seat', vi: 'người ngồi trên đóa sen lớn giữa hồ vuông' },
   { icon: '🌊', en: 'One Pillar Emerging from Water', vi: 'một cột, như đóa sen vươn lên mặt nước' }
 ];
@@ -829,7 +829,7 @@ const READING_CLS = 'bg-sky-300/40 outline outline-2 outline-sky-400 rounded';
 const SENTENCES = DECK ? DECK.sentences : [
   'The One Pillar Pagoda is a historic Buddhist temple in Ha Noi.',
   "The unique pagoda is located in the western part of the city, near Ho Chi Minh's Mausoleum.",
-  'Legend has it that Emperor Ly Thai To of the Ly Dynasty, who had no children, used to go to pagodas to pray to Buddha for a son.',
+  'Legend has it that Emperor Ly Thai Tong of the Ly Dynasty, who had no children, used to go to pagodas to pray to Buddha for a son.',
   'One night, he dreamt that he met a man, who was sitting on a great lotus flower in a square-shaped pond on the western side of Thang Long Citadel.',
   'This man gave the King a baby boy.',
   'Months later, when the Queen gave birth to a boy, the Emperor ordered the construction of a pagoda supported by only one pillar to look like the lotus seat in his dream.',
@@ -852,13 +852,13 @@ const VOCAB_RE = DECK ? DECK.re : /\b(historic|Buddhist temple|unique|Legend has
 const QUESTIONS = DECK ? DECK.questions : [
   { type: 'tf', q: 'The One Pillar Pagoda is located in the eastern part of Ha Noi.', answer: 'False', ev: 1,
     explain: 'Sai. Chùa nằm ở **phía tây** (the western part) Hà Nội, **gần Lăng Chủ tịch Hồ Chí Minh**.' },
-  { type: 'tf', q: 'Before his dream, Emperor Ly Thai To had no children.', answer: 'True', ev: 2,
-    explain: 'Đúng. Tương truyền vua Lý Thái Tổ **không có con** (had no children) nên thường đến chùa cầu Phật.' },
+  { type: 'tf', q: 'Before his dream, Emperor Ly Thai Tong had no children.', answer: 'True', ev: 2,
+    explain: 'Đúng. Tương truyền vua Lý Thái Tông **không có con** (had no children) nên thường đến chùa cầu Phật.' },
   { type: 'gap', q: 'In his dream, the man was sitting on a great lotus flower in a ____-shaped pond.', options: ['round', 'square', 'heart', 'star'], answer: 'square', ev: 3,
     explain: 'Trong giấc mơ, người ấy ngồi trên **đóa sen lớn** giữa một **hồ hình vuông** (square-shaped pond) ở phía tây thành Thăng Long.' },
   { type: 'gap', q: 'The Emperor ordered the construction of a pagoda supported by only one ____.', options: ['roof', 'wall', 'pillar', 'bridge'], answer: 'pillar', ev: 5,
     explain: 'Nhà vua cho **xây** (construction) một ngôi chùa **được đỡ bởi** (supported by) **chỉ một cột** (one pillar), giống tòa sen trong mơ.' },
-  { type: 'mc', q: 'Why did Emperor Ly Thai To often go to pagodas?', options: ['To build a new citadel', 'To pray to Buddha for a son', 'To meet the Queen', 'To look for lotus flowers'], answer: 'To pray to Buddha for a son', ev: 2,
+  { type: 'mc', q: 'Why did Emperor Ly Thai Tong often go to pagodas?', options: ['To build a new citadel', 'To pray to Buddha for a son', 'To meet the Queen', 'To look for lotus flowers'], answer: 'To pray to Buddha for a son', ev: 2,
     explain: 'Vua đến các chùa để **cầu** (pray) Phật ban cho **một người con trai** (a son).' },
   { type: 'mc', q: 'According to a theory, the pagoda was built in the style of…', options: ['a dragon flying in the sky', 'a boat on a river', 'a lotus emerging out of the water', 'a mountain with a golden bridge'], answer: 'a lotus emerging out of the water', ev: 6,
     explain: 'Theo một giả thuyết, chùa được xây theo kiểu **một đóa sen vươn lên khỏi mặt nước** (a lotus emerging out of the water).' },

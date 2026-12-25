@@ -1,13 +1,13 @@
 import sys, os, json, subprocess; sys.path.insert(0, '/home/claude/kokoro')
 from viet import make, data_url
-# Bài 27 The One Pillar Pagoda: người kể bm_george; câu hướng dẫn af_heart; Ly Thai To / Ly Dynasty / Thang Long / Ho Chi Minh / Ha Noi viết lại cách đọc
+# Bài 27 The One Pillar Pagoda: người kể bm_george; câu hướng dẫn af_heart; Ly Thai Tong / Ly Dynasty / Thang Long / Ho Chi Minh / Ha Noi viết lại cách đọc
 d = '/home/claude/kokoro/pagoda'; os.makedirs(d, exist_ok=True)
 def dur(path):
     o = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout
     return int(float(o) * 1000)
 S = ["The One Pillar Pagoda is a historic Buddhist temple in Ha Noi.",
  "The unique pagoda is located in the western part of the city, near Ho Chi Minh's Mausoleum.",
- "Legend has it that Emperor Ly Thai To of the Ly Dynasty, who had no children, used to go to pagodas to pray to Buddha for a son.",
+ "Legend has it that Emperor Ly Thai Tong of the Ly Dynasty, who had no children, used to go to pagodas to pray to Buddha for a son.",
  "One night, he dreamt that he met a man, who was sitting on a great lotus flower in a square-shaped pond on the western side of Thang Long Citadel.",
  "This man gave the King a baby boy.",
  "Months later, when the Queen gave birth to a boy, the Emperor ordered the construction of a pagoda supported by only one pillar to look like the lotus seat in his dream.",

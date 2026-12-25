@@ -1,7 +1,7 @@
 /* =====================================================================
    EDINBURGH - ROYAL CITY OF SCOTLAND — Bài 21, Lớp 9 · Unit 4 (Remembering the past) · Reading (Workbook)
    Phần 1: Intro canvas 320x180 (4 cảnh): lâu đài Edinburgh, mây trôi → giữ nút dạo Royal Mile (lâu đài → cung điện Holyroodhouse), mở rương kho báu
-     → chọn tháng lễ hội Fringe (August / December) + bắn pháo hoa trên vườn Princess Street → bưu thiếp 4 điểm vàng.
+     → chọn tháng lễ hội Fringe (August / December) + bắn pháo hoa trên vườn Princes Street → bưu thiếp 4 điểm vàng.
      Giọng AI Kokoro: bài đọc bm_george (Anh-Anh), câu hướng dẫn af_heart; 1437 / Holyroodhouse viết lại cách đọc (tools/viet.py).
    Phần 2: Game bài học "Khám phá thủ đô Edinburgh" (Tailwind, 2 cột), nút Nghe cả bài.
    Ảnh: DEFAULT_ASSETS (4 khoá) gắn sẵn ảnh Gemini 16-bit (5/12/2026, tools/gen-edin-img.py); lâu đài lúc chiều tối, 2 bạn du khách đi bộ,
@@ -38,7 +38,7 @@ import IMG_ACROBAT from './img/acrobat.png';
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/castle.png') hoặc data URL. */
 const DEFAULT_ASSETS = {
-  edinburghCastleBg: IMG_CASTLE,   // lâu đài Edinburgh trên đồi đá & vườn xanh Princess Street (16:9) — ảnh Gemini 16-bit 5/12/2026
+  edinburghCastleBg: IMG_CASTLE,   // lâu đài Edinburgh trên đồi đá & vườn xanh Princes Street (16:9) — ảnh Gemini 16-bit 5/12/2026
   royalMileBg: IMG_MILE,           // con đường trung cổ Royal Mile nhìn ngang (lâu đài bên trái, cung điện Holyroodhouse bên phải)
   treasureSprite: IMG_CHESTOPEN,   // rương mở có vương miện & kho báu — PNG tách nền
   festivalSprite: IMG_EMBLEM       // biểu tượng lễ hội Fringe (2 mặt nạ) — PNG tách nền
@@ -427,7 +427,7 @@ function newTown(p, y0, c1, c2, lit) {
   }
   R(262, y0 - 52, 6, 52, c1); for (let k = 0; k < 10; k++) R(265 - (10 - k) * 0.3, y0 - 52 - k * 2, (10 - k) * 0.6 + 1, 2, c1);   // tháp nhọn kiểu Gothic
 }
-/* Lâu đài Edinburgh trên đồi đá + vườn Princess Street. dusk = cảnh chiều tối (lễ hội) */
+/* Lâu đài Edinburgh trên đồi đá + vườn Princes Street. dusk = cảnh chiều tối (lễ hội) */
 function drawCastleFallback(p, t, dusk) {
   const { R, P, disc, g } = p;
   if (dusk) { p.sky(0, 110, '#141238', '#6a3a6a'); for (let k = 0; k < 40; k++) P(hash(k, 1) * W, hash(k, 2) * 70, hash(k, 3) > 0.5 ? '#ffffff' : '#c8c8ff'); }
@@ -446,7 +446,7 @@ function drawCastleFallback(p, t, dusk) {
   R(150, 46, 12, 14, st[1]); R(148, 44, 16, 3, '#6a6358');
   for (let x = 62; x < 156; x += 9) R(x, 64, 3, 5, dusk ? '#ffd76a' : '#3a3a48');
   for (let x = 74; x < 102; x += 7) R(x, 47, 3, 5, dusk ? '#ffd76a' : '#3a3a48');
-  // vườn Princess Street
+  // vườn Princes Street
   R(0, 126, W, 54, dusk ? '#1f3a26' : '#4f9a3f'); g.fillStyle = p.dither(dusk ? '#1f3a26' : '#4f9a3f', dusk ? '#26462e' : '#5aa84a'); g.fillRect(0, 126, W, 4);
   R(0, 146, W, 5, dusk ? '#5a5048' : '#c9b48a');                                                                // lối đi
   [[20, 140], [70, 138], [150, 142], [214, 138], [292, 140]].forEach(([x, y], i) => { R(x - 1, y - 2, 3, 8, '#5a3a22'); disc(x, y - 8, 9, 7, dusk ? '#1c3a22' : '#2f7a30'); disc(x - 4, y - 11, 5, 4, dusk ? '#24482a' : '#3f9a3a'); });
@@ -590,7 +590,7 @@ const SUBS = {
   walk: { who: 'Dạo bước Royal Mile', v: 'n1', en: 'Hold the button to walk the [Royal Mile]!', vi: 'Nhấn giữ nút để dạo bước trên [Royal Mile]!' },
   splendid: { who: 'Royal Mile', v: 'v5', en: 'The Royal Mile is one of the largest, longest and most [splendid] streets for buildings in Britain.', vi: 'Royal Mile là một trong những con phố lớn nhất, dài nhất và [lộng lẫy] nhất Anh Quốc về các công trình kiến trúc.' },
   treasure: { who: 'Edinburgh Castle', v: 'v6', en: 'To millions of visitors, Edinburgh Castle is a [must-see] because there are many [treasures].', vi: 'Với hàng triệu du khách, Lâu đài Edinburgh là [nơi nhất định phải đến] vì có rất nhiều [báu vật].' },
-  garden: { who: 'Princess Street Gardens', v: 'v7', en: 'Next to Princess Street, in the shadow of Edinburgh Castle, lies the green [Princess Street Gardens]. This is one of the most [delightful] gardens in Britain.', vi: 'Cạnh phố Princess, dưới bóng Lâu đài Edinburgh, là [Vườn Princess Street] xanh mát. Đây là một trong những khu vườn [đẹp và dễ chịu] nhất Anh Quốc.' },
+  garden: { who: 'Princes Street Gardens', v: 'v7', en: 'Next to Princes Street, in the shadow of Edinburgh Castle, lies the green [Princes Street Gardens]. This is one of the most [delightful] gardens in Britain.', vi: 'Cạnh phố Princes, dưới bóng Lâu đài Edinburgh, là [Vườn Princes Street] xanh mát. Đây là một trong những khu vườn [đẹp và dễ chịu] nhất Anh Quốc.' },
   culture: { who: 'Edinburgh', v: 'v8', en: 'Edinburgh is also a [cultural centre].', vi: 'Edinburgh còn là một [trung tâm văn hóa].' },
   ask: { who: 'Lễ hội Fringe', v: 'n2', en: 'When is the Edinburgh Fringe Festival held? Choose the right month!', vi: 'Lễ hội Edinburgh Fringe diễn ra khi nào? Chọn đúng tháng nhé!' },
   dec: { who: 'Gợi ý', v: 'n3', en: 'Not [December]! Try again.', vi: 'Không phải [tháng Mười Hai]! Thử lại nhé.' },
@@ -898,8 +898,8 @@ const SENTENCES = DECK ? DECK.sentences : [
   "The medieval Royal Mile stretching for over a mile from Edinburgh Castle to the Palace of Holyroodhouse dominates the city's central area.",
   'The Royal Mile is one of the largest, longest and most splendid streets for buildings in Britain.',
   'To millions of visitors, Edinburgh Castle is a must-see because there are many treasures.',
-  "Princess Street is in Edinburgh's new town, directly below the castle.",
-  'Next to Princess Street, in the shadow of Edinburgh Castle, lies the green Princess Street Gardens.',
+  "Princes Street is in Edinburgh's new town, directly below the castle.",
+  'Next to Princes Street, in the shadow of Edinburgh Castle, lies the green Princes Street Gardens.',
   'This is one of the most delightful gardens in Britain.',
   'Edinburgh is also a cultural centre.',
   'The worldwide famous Edinburgh Fringe Festival (a series of arts festivals held in August) draws thousands and thousands of visitors to the city annually.',
@@ -922,13 +922,13 @@ const VOCAB_RE = DECK ? DECK.re : /\b(historical significance|east coast|royal c
 const QUESTIONS = DECK ? DECK.questions : [
   { type: 'tf', q: 'Edinburgh is located on the west coast of Scotland.', answer: 'False', ev: 2,
     explain: 'Sai. Edinburgh nằm trên **bờ biển phía đông** (east coast) của Scotland, không phải phía tây.' },
-  { type: 'tf', q: "Princess Street is in Edinburgh's new town.", answer: 'True', ev: 9,
-    explain: 'Đúng. Phố Princess nằm ở **khu phố mới** (new town), ngay bên dưới lâu đài.' },
+  { type: 'tf', q: "Princes Street is in Edinburgh's new town.", answer: 'True', ev: 9,
+    explain: 'Đúng. Phố Princes nằm ở **khu phố mới** (new town), ngay bên dưới lâu đài.' },
   { type: 'gap', q: "Edinburgh has been Scotland's royal city since ____.", options: ['1437', '1347', '1473', '1743'], answer: '1437', ev: 4,
     explain: 'Edinburgh là **thành phố hoàng gia** (royal city) của Scotland **từ năm 1437**.' },
   { type: 'gap', q: "Most of Edinburgh's sights are within two districts: the old town and the ____ town.", options: ['new', 'royal', 'modern', 'castle'], answer: 'new', ev: 5,
     explain: 'Hầu hết thắng cảnh nằm trong **hai khu vực** (two districts): **phố cổ** (old town) và **phố mới** (new town).' },
-  { type: 'mc', q: 'Where does the Royal Mile stretch from and to?', options: ['From Edinburgh Castle to the Palace of Holyroodhouse', 'From Princess Street to Princess Street Gardens', 'From the Palace of Holyroodhouse to the east coast', 'From the new town to the old town'], answer: 'From Edinburgh Castle to the Palace of Holyroodhouse', ev: 6,
+  { type: 'mc', q: 'Where does the Royal Mile stretch from and to?', options: ['From Edinburgh Castle to the Palace of Holyroodhouse', 'From Princes Street to Princes Street Gardens', 'From the Palace of Holyroodhouse to the east coast', 'From the new town to the old town'], answer: 'From Edinburgh Castle to the Palace of Holyroodhouse', ev: 6,
     explain: 'Con phố **trung cổ** (medieval) Royal Mile dài hơn một dặm, từ **Lâu đài Edinburgh** đến **Cung điện Holyroodhouse**.' },
   { type: 'mc', q: 'When is the Edinburgh Fringe Festival held?', options: ['In August', 'In December', 'In January', 'Every month'], answer: 'In August', ev: 13,
     explain: 'Lễ hội Fringe là chuỗi lễ hội nghệ thuật tổ chức vào **tháng Tám** (August), thu hút hàng nghìn du khách **hằng năm** (annually).' },
@@ -937,7 +937,7 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Đúng. Edinburgh là **thủ đô** (the capital city) của Scotland." },
   { type: 'tf', q: "Edinburgh Castle has few things for visitors to see.", answer: "False", ev: 8,
     explain: "Sai. Lâu đài có **nhiều báu vật** (many treasures) nên là nơi **phải xem** (a must-see)." },
-  { type: 'tf', q: "Princess Street Gardens is one of the most delightful gardens in Britain.", answer: "True", ev: [10, 11],
+  { type: 'tf', q: "Princes Street Gardens is one of the most delightful gardens in Britain.", answer: "True", ev: [10, 11],
     explain: "Đúng. Đây là một trong những khu vườn **đẹp, dễ chịu nhất** (most delightful) nước Anh." },
   { type: 'tf', q: "Few visitors come to the Edinburgh Fringe Festival.", answer: "False", ev: 13,
     explain: "Sai. Lễ hội thu hút **hàng nghìn** (thousands and thousands of) du khách mỗi năm." },
@@ -949,13 +949,13 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "**Ignore** = **bỏ qua**. Không du khách nào nên bỏ qua Edinburgh." },
   { type: 'gap', q: "The Royal Mile is one of the longest and most ____ streets for buildings in Britain.", options: ["splendid", "ordinary", "boring", "dangerous"], answer: "splendid", ev: 7,
     explain: "**Splendid** = **lộng lẫy, tráng lệ**." },
-  { type: 'mc', q: "Where is Princess Street?", options: ["Directly below the castle", "In the old town", "Behind the Palace of Holyroodhouse", "On the west coast of Scotland"], answer: "Directly below the castle", ev: 9,
-    explain: "Phố Princess ở khu phố mới, **ngay bên dưới lâu đài** (directly below the castle)." },
+  { type: 'mc', q: "Where is Princes Street?", options: ["Directly below the castle", "In the old town", "Behind the Palace of Holyroodhouse", "On the west coast of Scotland"], answer: "Directly below the castle", ev: 9,
+    explain: "Phố Princes ở khu phố mới, **ngay bên dưới lâu đài** (directly below the castle)." },
   { type: 'mc', q: "What is the Edinburgh Fringe Festival?", options: ["A series of arts festivals", "A sports competition", "A food market", "A royal wedding"], answer: "A series of arts festivals", ev: 13,
     explain: "Đây là **chuỗi các lễ hội nghệ thuật** (a series of arts festivals)." },
   { type: 'mc', q: "Why is Edinburgh Castle a must-see?", options: ["Because there are many treasures", "Because it is free for everyone", "Because it is a modern building", "Because the festival is held there"], answer: "Because there are many treasures", ev: 8,
     explain: "Vì lâu đài có **nhiều báu vật** (many treasures)." },
-  { type: 'mc', q: "Where are most of Edinburgh's sights?", options: ["In the old town and the new town", "In two small villages", "In Princess Street Gardens", "Outside the city"], answer: "In the old town and the new town", ev: 5,
+  { type: 'mc', q: "Where are most of Edinburgh's sights?", options: ["In the old town and the new town", "In two small villages", "In Princes Street Gardens", "Outside the city"], answer: "In the old town and the new town", ev: 5,
     explain: "Hầu hết điểm tham quan nằm ở **khu phố cổ và khu phố mới**." }
 ];
 const PER = 6;   // số câu mỗi lần chơi

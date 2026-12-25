@@ -1874,7 +1874,7 @@
   },
   {
    "type": "tf",
-   "q": "Princess Street Gardens is one of the most delightful gardens in Britain.",
+   "q": "Princes Street Gardens is one of the most delightful gardens in Britain.",
    "answer": "True",
    "ev": [
     10,
@@ -1943,7 +1943,7 @@
   },
   {
    "type": "mc",
-   "q": "Where is Princess Street?",
+   "q": "Where is Princes Street?",
    "options": [
     "Directly below the castle",
     "In the old town",
@@ -1952,7 +1952,7 @@
    ],
    "answer": "Directly below the castle",
    "ev": 9,
-   "explain": "Phố Princess ở khu phố mới, **ngay bên dưới lâu đài** (directly below the castle)."
+   "explain": "Phố Princes ở khu phố mới, **ngay bên dưới lâu đài** (directly below the castle)."
   },
   {
    "type": "mc",
@@ -1986,7 +1986,7 @@
    "options": [
     "In the old town and the new town",
     "In two small villages",
-    "In Princess Street Gardens",
+    "In Princes Street Gardens",
     "Outside the city"
    ],
    "answer": "In the old town and the new town",
