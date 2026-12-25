@@ -812,16 +812,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const PARAS = [[1, 2, 3], [4, 5, 6, 7, 8], [9, 10, 11], [12, 13]];
 const VOCAB = DECK ? DECK.vocab : {
-  "well-known": { type: "adj.", vi: "nổi tiếng, được nhiều người biết đến", no: ["gifted", "royal"] },
-  "bank": { type: "n.", vi: "bờ (sông)", no: [] },
-  "royal": { type: "adj.", vi: "thuộc hoàng gia", no: ["gifted", "well-known"] },
-  "gifted": { type: "adj.", vi: "có năng khiếu", no: ["well-known", "royal"] },
-  "entrance exam": { type: "n.", vi: "kì thi đầu vào", no: [] },
-  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất", no: ["labs", "projectors", "schoolyard"] },
-  "projectors": { type: "n. (projector)", vi: "máy chiếu", no: ["facilities", "labs"] },
-  "labs": { type: "n. (lab)", vi: "phòng thực hành, phòng lab", no: ["facilities"] },
-  "practise": { type: "v.", vi: "luyện tập", no: [] },
-  "schoolyard": { type: "n.", vi: "sân trường", no: ["bank"] }
+  "well-known": { type: "adj.", vi: "nổi tiếng, được nhiều người biết đến" },
+  "bank": { type: "n.", vi: "bờ (sông)" },
+  "royal": { type: "adj.", vi: "thuộc hoàng gia" },
+  "gifted": { type: "adj.", vi: "có năng khiếu" },
+  "entrance exam": { type: "n.", vi: "kì thi đầu vào" },
+  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất" },
+  "projectors": { type: "n. (projector)", vi: "máy chiếu" },
+  "labs": { type: "n. (lab)", vi: "phòng thực hành, phòng lab" },
+  "practise": { type: "v.", vi: "luyện tập" },
+  "schoolyard": { type: "n.", vi: "sân trường" }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(entrance exam|well-known|facilities|projectors|schoolyard|practise|gifted|royal|bank|labs)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [

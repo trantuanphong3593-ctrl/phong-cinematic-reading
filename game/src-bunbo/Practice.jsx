@@ -5,6 +5,7 @@
    Chỉ luyện trên máy: không gửi điểm; kỷ lục lưu ở localStorage "rq-practice-<id bài>".
    Giọng đọc từng từ: words.js (mp3 Kokoro nhúng sẵn); thiếu thì đọc bằng giọng của trình duyệt.
    ===================================================================== */
+import { khongDien, khacNghia } from './nhieu.js';   // đáp án nhiễu không được hợp nghĩa
 import { Gate } from './gate/Gate.jsx';   // GATE
 import { bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ
 import { Juice } from './juice/Juice.jsx';   // JUICE: luyện tập cộng Điểm Ấm + nhiệm vụ (không cộng xu)
@@ -35,7 +36,7 @@ function Hl({ text, word, blank }) {
   const m = wordRe(word).exec(text);
   if (!m) return <>{text}</>;
   return <>{text.slice(0, m.index)}{blank
-    ? <span className="inline-block min-w-[5em] border-b-4 border-yellow-300 text-center text-yellow-200 font-bold" aria-label="chỗ trống">{blank === true ? ' ' : blank}</span>
+    ? <span className="inline-block min-w-[5em] border-b-4 border-yellow-300 text-center text-yellow-200 font-bold" aria-label="chỗ trống">{blank === true ? ' ' : m.index ? blank : blank[0].toUpperCase() + blank.slice(1)}</span>
     : <b className="underline decoration-[3px] decoration-yellow-400 underline-offset-4 bg-yellow-200/20 px-0.5">{m[0]}</b>}{text.slice(m.index + m[0].length)}</>;
 }
 
@@ -157,6 +158,7 @@ function Quiz({ mode, qs, say, Sound, best, onDone, onBack }) {
         {mode === 'cloze' && <>
           <p className="text-sm text-slate-500">Chọn từ đúng điền vào chỗ trống (câu trong bài đọc)</p>
           <p className="text-[19px] leading-8" lang="en"><Hl text={q.item.ex} word={q.item.k} blank={picked ? q.item.w : true} /></p>
+          {q.hint && <p className="text-[17px] text-indigo-800" data-hint>💡 Từ cần điền nghĩa là: <b>{q.item.vi}</b></p>}
         </>}
       </div>
       <div className="grid sm:grid-cols-2 gap-3 mt-4" role="group" aria-label="Các lựa chọn">
@@ -180,16 +182,17 @@ function Quiz({ mode, qs, say, Sound, best, onDone, onBack }) {
 }
 
 /* Tạo bộ câu hỏi (xáo trộn mỗi lần) */
-function makeQs(mode, items) {
+function makeQs(mode, items, bai) {
   const pool = mode === 'cloze' ? items.filter(x => x.ex) : items;
   return shuffle(pool).map(it => {
     const others = items.filter(x => x.k !== it.k);
     if (mode === 'meaning') {
-      const opts = [it.vi, ...pick(others.filter(x => x.vi !== it.vi), 3).map(x => x.vi)];
+      const opts = [it.vi, ...pick(others.filter(x => x.vi !== it.vi && khacNghia(x.k, it.k)), 3).map(x => x.vi)];
       return { item: it, answer: it.vi, options: shuffle(opts) };
     }
-    const opts = [it.w, ...pick(others.filter(x => x.w.toLowerCase() !== it.w.toLowerCase()), 3).map(x => x.w)];
-    return { item: it, answer: it.w, options: shuffle(opts), play: mode === 'listen' };
+    const no = mode === 'cloze' ? khongDien(bai, it.k) : [];   // nhiễu không được hợp nghĩa với chỗ trống
+    const opts = [it.w, ...pick(others.filter(x => x.w.toLowerCase() !== it.w.toLowerCase() && !no.includes(x.k.toLowerCase())), 3).map(x => x.w)];
+    return { item: it, answer: it.w, options: shuffle(opts), play: mode === 'listen', hint: no.includes('*') };
   });
 }
 
@@ -207,7 +210,7 @@ export default function Practice({ lessonId, vocab, texts, words, Sound, onLesso
   const [mode, setMode] = useState(null), [qs, setQs] = useState(null), [round, setRound] = useState(0);
   const say = useSay(words, Sound);
   const save = r => { setRec(r); store.set(key, r); };
-  const start = m => { Sound.unlock(); Sound.play('click'); setMode(m); if (m !== 'flash') setQs(makeQs(m, items)); setRound(x => x + 1); if (m === 'flash') say(items[0]); };
+  const start = m => { Sound.unlock(); Sound.play('click'); setMode(m); if (m !== 'flash') setQs(makeQs(m, items, lessonId)); setRound(x => x + 1); if (m === 'flash') say(items[0]); };
   const known = Array.isArray(rec.flash) ? rec.flash.filter(k => vocab[k]) : [];
   const label = m => {
     if (m === 'flash') return `Đã thuộc ${known.length}/${items.length}`;

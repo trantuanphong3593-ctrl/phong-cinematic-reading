@@ -19,8 +19,8 @@ async def m():
         for (n,w,h) in (('mobile',375,740),('pc',1280,900)):
             pg=await page(b,w,h,{'bai-40':{'7/1|5':{'intro':1,'game':1}},'bai-31':{'7/1|5':F},'bai-04':{'7/1|5':F},'bai-05':{'7/1|9':F}},extra={'rq-perfect':['bai-31']})
             await pg.goto(B+'?bai=bai-40'); await pg.wait_for_selector('[data-node]'); await pg.wait_for_timeout(700)
-            ok(n+': học sinh lớp 7 chỉ thấy bản đồ lớp 7', await pg.locator('[data-grade]').count()==0 and await pg.locator('[data-node]').count()==11, await pg.locator('[data-node]').count())
-            ok(n+': 4 vùng Unit 3,4,5,R', [await z.get_attribute('data-zone') for z in await pg.locator('[data-zone]').all()]==['7|3','7|4','7|5','7|R'])
+            ok(n+': học sinh lớp 7 chỉ thấy bản đồ lớp 7', await pg.locator('[data-grade]').count()==0 and await pg.locator('[data-node]').count()==15, await pg.locator('[data-node]').count())
+            ok(n+': 5 vùng Unit 3,4,5,6,R', [await z.get_attribute('data-zone') for z in await pg.locator('[data-zone]').all()]==['7|3','7|4','7|5','7|6','7|R'])
             s=lambda i: pg.locator(f'[data-node="{i}"]')
             ok(n+': sao đúng (40=2, 31=3, 4=3)', [await s(i).get_attribute('data-stars') for i in ('bai-40','bai-31','bai-04')]==['2','3','3'])
             ok(n+': tiến độ bạn khác không lẫn sang', await s('bai-05').get_attribute('data-stars')=='0')

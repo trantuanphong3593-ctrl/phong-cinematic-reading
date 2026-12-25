@@ -2,12 +2,13 @@
    hạ đúng: sóng xung kích +100; hạ nhầm hoặc trúng đạn: -1 tim, nhấp nháy bất tử 1,5 giây.
    Cứ 6 câu đúng → 👑 PHÁO ĐÀI BAY: 3 máu, bắn đúng tháp pháo mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🔤 Đánh vần: máy bay địch mang chữ cái; bắn theo đúng thứ tự để ghép thành từ vựng của bài (có nghĩa tiếng Việt gợi ý). */
+import { khacNghia } from '../nhieu.js';
 import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 /* Mức độ: tốc độ địch ×, khoảng cách giữa 2 lần địch bắn ×, số tim, siêu khó: địch bắn 3 tia */
 const DIFF = [{ sp: 0.75, fire: 1.7, lives: 5, spread: false, nl: 2 }, { sp: 1, fire: 1, lives: 3, spread: false, nl: 3 }, { sp: 1.25, fire: 0.7, lives: 3, spread: false, nl: 3 }, { sp: 1.5, fire: 0.5, lives: 2, spread: true, nl: 4 }];
 const BOSS_EVERY = 6, ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const spellQ = W => { const V = lessonVocab(), others = shuffle(Object.keys(V).filter(x => x !== W.w)).slice(0, 3); return { q: `Từ nào nghĩa là “${W.vi}”?`, opts: shuffle([W.w, ...others]), ans: W.w, good: -1, word: W.w, vi: W.vi }; };
+const spellQ = W => { const V = lessonVocab(), others = shuffle(Object.keys(V).filter(x => x !== W.w && khacNghia(x, W.w))).slice(0, 3); return { q: `Từ nào nghĩa là “${W.vi}”?`, opts: shuffle([W.w, ...others]), ans: W.w, good: -1, word: W.w, vi: W.vi }; };
 /* Pháo đài bay: máy bay ném bom khổng lồ vẽ bằng khối pixel */
 function drawFortress(g, x, y, now, hit) {
   const fl = now - hit < 120, body = fl ? '#fff' : '#5b2a2a', wing = fl ? '#fff' : '#7a3434', hi = fl ? '#fff' : '#a54b4b';

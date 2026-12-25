@@ -1,6 +1,6 @@
 """Dựng 4 bài Unit 6 lớp 7 (42–45) từ khung bài 39 + mã chung bài 40.  python3 gen.py [voice] [build]"""
 import sys,os,re,json,shutil,subprocess; sys.path.insert(0,'/home/claude/u6'); sys.path.insert(0,'/home/claude/kokoro')
-from data import L,NO; from art import ART
+from data import L; from art import ART
 from PIL import Image
 C='/home/claude/'; RP=C+'phong-cinematic-reading/'; js=lambda v:json.dumps(v,ensure_ascii=False)
 IMG={'gate':('u6/raw/gate.png','webp'),'river':('tcs/src/img/hue.png','webp'),'yard42':('comm/src/img/garden.webp','webp'),'yard':('u6/raw/yard.png','webp'),'art':('u6/raw/art.png','webp'),'garden':('comm/src/img/garden.webp','webp'),'landmarks':('london/src/img/landmarks.webp','webp'),'thames':('london/src/img/thames.webp','webp')}
@@ -12,12 +12,8 @@ def cut(s,a,b,new): i=s.index(a); j=s.index(b,i); return s[:i]+new+s[j:]
 def qline(q): return '  { type: %s, q: %s%s, answer: %s, ev: %s,\n    explain: %s }'%("'"+q['type']+"'",js(q['q']),'' if 'options' not in q else ', options: '+js(q['options']),js(q['answer']),js(q['ev']),js(q['explain']))
 def build(k):
     x=L[k]; a=ART[k]; D=C+x['dir']+'/'; os.makedirs(D+'src/img',exist_ok=True); os.makedirs(D+'build',exist_ok=True)
-    for f in('Arena.jsx','Practice.jsx','input.css'): shutil.copy(C+'phuquoc/src/'+f,D+'src/'+f)
+    for f in('Arena.jsx','Practice.jsx','nhieu.js','input.css'): shutil.copy(C+'phuquoc/src/'+f,D+'src/'+f)
     for f in('arcade','arena','deck','gate','juice','online','pixelfx','quizbank','sotu','sports'): shutil.copytree(C+'phuquoc/src/'+f,D+'src/'+f,dirs_exist_ok=True)
-    p=D+'src/Practice.jsx'; z=open(p,encoding='utf8').read()   # từ gây nhiễu không được hợp nghĩa với chỗ trống (vocab[k].no)
-    if 'no: vocab[k].no' not in z:
-        z=rep(z,"type: vocab[k].type || '', ex }","type: vocab[k].type || '', ex, no: vocab[k].no || [] }")
-        z=rep(z,"others.filter(x => x.w.toLowerCase() !== it.w.toLowerCase())","others.filter(x => x.w.toLowerCase() !== it.w.toLowerCase() && !(mode === 'cloze' && it.no.includes(x.k)))"); open(p,'w',encoding='utf8').write(z)
     for f in('tailwind.config.js','package.json'): shutil.copy(C+'london/'+f,D+f)
     if not os.path.exists(D+'node_modules'): os.symlink(os.path.realpath(C+'london/node_modules'),D+'node_modules')
     imp='';da='';info=''
@@ -50,7 +46,7 @@ def build(k):
     s=cut(s,"/* ========================= TRANH PIXEL BÀI 39","/* ========================= Cài đặt ảnh (Modal)",intro)
     P=x.get('P') ; body='const SENTENCES = DECK ? DECK.sentences : '+json.dumps(x['S'],ensure_ascii=False,indent=2)+';\n'
     body+=('const PARAS = '+js(P)+';\n') if P else ('const TURNS = '+js(x['T'])+';   // [người nói, các câu]\n')
-    body+='const VOCAB = DECK ? DECK.vocab : {\n'+',\n'.join(f"  {js(w)}: {{ type: {js(t)}, vi: {js(v)}, no: {js(NO[k][w])} }}" for w,t,v in x['V'])+'\n};\n'
+    body+='const VOCAB = DECK ? DECK.vocab : {\n'+',\n'.join(f"  {js(w)}: {{ type: {js(t)}, vi: {js(v)} }}" for w,t,v in x['V'])+'\n};\n'
     body+='const VOCAB_RE = DECK ? DECK.re : /\\b('+'|'.join(re.escape(w).replace('\\ ',' ').replace('\\-','-') for w,_,_ in sorted(x['V'],key=lambda v:-len(v[0])))+')\\b/gi;\n'
     body+='const QUESTIONS = DECK ? DECK.questions : [\n'+',\n'.join(qline(q) for q in x['Q'])+'\n];\n'
     s=cut(s,"/* ========================= PHẦN 2:","const PER = 6;",f"/* ========================= PHẦN 2: GAME BÀI HỌC ========================= */\n// Dòng 0 là tiêu đề. 6 câu hỏi đầu là đề gốc (tỉ lệ dạng câu mỗi lần chơi).\n"+body)

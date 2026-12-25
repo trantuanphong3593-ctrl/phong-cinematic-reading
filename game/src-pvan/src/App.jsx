@@ -829,16 +829,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const TURNS = [["Lan", [2, 3, 4]], ["Mr Hung", [5]], ["Nam", [6]], ["Mr Hung", [7]], ["Lan", [8]], ["Mr Hung", [9, 10]], ["Nam", [11]], ["Mr Hung", [12]], ["Lan", [13]], ["Mr Hung", [14, 15]], ["Nam", [16, 17]], ["Mr Hung", [18]], ["Lan", [19]], ["Mr Hung", [20]]];   // [người nói, các câu]
 const VOCAB = DECK ? DECK.vocab : {
-  "website": { type: "n.", vi: "trang web", no: ["gym", "facilities", "midterm test", "entrance exam"] },
-  "lower secondary schools": { type: "n. (số nhiều)", vi: "trường trung học cơ sở", no: ["facilities"] },
-  "hard-working": { type: "adj.", vi: "chăm chỉ", no: [] },
-  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất", no: ["outdoor activities", "lower secondary schools", "website", "midterm test", "entrance exam", "gym"] },
-  "gym": { type: "n.", vi: "nhà thể chất, phòng tập", no: ["website"] },
-  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời", no: ["midterm test", "entrance exam"] },
-  "picks up litter": { type: "v. phr. (pick up litter)", vi: "nhặt rác", no: [] },
-  "neighbourhood": { type: "n.", vi: "khu phố, vùng lân cận", no: ["lower secondary schools", "gym"] },
-  "entrance exam": { type: "n.", vi: "kì thi đầu vào", no: ["midterm test"] },
-  "midterm test": { type: "n.", vi: "bài kiểm tra giữa kì", no: ["entrance exam", "outdoor activities", "gym", "website"] }
+  "website": { type: "n.", vi: "trang web" },
+  "lower secondary schools": { type: "n. (số nhiều)", vi: "trường trung học cơ sở" },
+  "hard-working": { type: "adj.", vi: "chăm chỉ" },
+  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất" },
+  "gym": { type: "n.", vi: "nhà thể chất, phòng tập" },
+  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời" },
+  "picks up litter": { type: "v. phr. (pick up litter)", vi: "nhặt rác" },
+  "neighbourhood": { type: "n.", vi: "khu phố, vùng lân cận" },
+  "entrance exam": { type: "n.", vi: "kì thi đầu vào" },
+  "midterm test": { type: "n.", vi: "bài kiểm tra giữa kì" }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(lower secondary schools|outdoor activities|picks up litter|neighbourhood|entrance exam|hard-working|midterm test|facilities|website|gym)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [

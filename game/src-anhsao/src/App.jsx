@@ -812,16 +812,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const PARAS = [[1, 2, 3], [4, 5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15]];
 const VOCAB = DECK ? DECK.vocab : {
-  "visually impaired": { type: "adj.", vi: "khiếm thị (không nhìn thấy hoặc nhìn rất kém)", no: ["cheerful", "real"] },
-  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời", no: ["experience", "modelling clay"] },
-  "prepared": { type: "V-ed (prepare)", vi: "đã chuẩn bị", no: [] },
-  "cheerful": { type: "adj.", vi: "vui vẻ", no: ["visually impaired", "real"] },
-  "showed us around": { type: "v. phr. (show … around)", vi: "dẫn chúng tôi đi tham quan", no: [] },
-  "modelling clay": { type: "n.", vi: "đất nặn", no: [] },
-  "real": { type: "adj.", vi: "thật, giống thật", no: ["cheerful"] },
-  "taught": { type: "V-ed (teach)", vi: "đã dạy", no: ["prepared"] },
-  "experience": { type: "n.", vi: "trải nghiệm", no: ["outdoor activities"] },
-  "learnt": { type: "V-ed (learn)", vi: "đã học được", no: ["taught"] }
+  "visually impaired": { type: "adj.", vi: "khiếm thị (không nhìn thấy hoặc nhìn rất kém)" },
+  "outdoor activities": { type: "n. (số nhiều)", vi: "hoạt động ngoài trời" },
+  "prepared": { type: "V-ed (prepare)", vi: "đã chuẩn bị" },
+  "cheerful": { type: "adj.", vi: "vui vẻ" },
+  "showed us around": { type: "v. phr. (show … around)", vi: "dẫn chúng tôi đi tham quan" },
+  "modelling clay": { type: "n.", vi: "đất nặn" },
+  "real": { type: "adj.", vi: "thật, giống thật" },
+  "taught": { type: "V-ed (teach)", vi: "đã dạy" },
+  "experience": { type: "n.", vi: "trải nghiệm" },
+  "learnt": { type: "V-ed (learn)", vi: "đã học được" }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(outdoor activities|visually impaired|showed us around|modelling clay|experience|prepared|cheerful|taught|learnt|real)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [

@@ -4,6 +4,7 @@
    mục câu  : { t:'q', L:'bai-40', q, o:[đáp án], a, ev, ex, st, due, n, at }
    Lịch ôn: sai → ôn lại sau 1 ngày (st 0); ngày ôn trả lời đúng → 7 ngày sau (st 1); đúng tiếp → ĐÃ THUỘC (st 2). Sai lúc nào cũng về st 0.
    Ngày = số ngày tính theo giờ máy (đổi lúc 0 giờ). Mỗi mục tự chứa đủ nội dung → bài khác cũng hỏi lại được. */
+import { khacNghia } from '../nhieu.js';
 import { gateWho } from '../gate/Gate.jsx';
 
 const KEY = 'rq-sotu-v1', EVT = 'rq-sotu', CAP = 240;
@@ -36,7 +37,7 @@ const idOf = q => q.sid || (wordOf(q) ? wid(wordOf(q)) : qid(LES, q.q));
 const exFor = w => { const re = new RegExp('(^|[^a-z])' + String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])', 'i'); return (SENTS.find(s => re.test(s)) || '').slice(0, 220); };
 function make(q) {
   const w = wordOf(q);
-  if (w) return { t: 'w', L: LES, w, vi: viOf(VOC[w]), d: shuffle(Object.keys(VOC).filter(k => k !== w && viOf(VOC[k]) !== viOf(VOC[w]))).slice(0, 3).map(k => [k, viOf(VOC[k])]), ev: exFor(w) };
+  if (w) return { t: 'w', L: LES, w, vi: viOf(VOC[w]), d: shuffle(Object.keys(VOC).filter(k => k !== w && viOf(VOC[k]) !== viOf(VOC[w]) && khacNghia(k, w))).slice(0, 3).map(k => [k, viOf(VOC[k])]), ev: exFor(w) };
   const ans = q.ans != null ? q.ans : q.answer, o = q.opts && q.opts.length ? q.opts : q.options && q.options.length ? q.options : ['True', 'False'];
   if (ans == null || o.length < 2 || !o.includes(ans)) return null;
   const ev = q.ev == null || !Number.isInteger([].concat(q.ev)[0]) ? '' : [].concat(q.ev).map(i => SENTS[i]).filter(Boolean).join(' ').slice(0, 320);

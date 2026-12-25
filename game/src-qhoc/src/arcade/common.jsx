@@ -3,6 +3,7 @@
    Mỗi game là 1 component riêng (TowerDefense, Fishing, Meteor, SkyFighter, Whack) có vòng vẽ
    và phím bấm riêng, gỡ sạch khi rời game. Sprite: Canva 18/12/2026, xử lý bằng tools/gen-arcade-img.py.
    ===================================================================== */
+import { khacNghia } from '../nhieu.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { makeFxLayer, blit } from '../pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT); blit: vẽ 1 khung hiệu ứng dựng sẵn
@@ -45,7 +46,7 @@ export function buildPool(questions, vocab) {
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
-    const others = shuffle(words.filter(x => x !== w)).slice(0, 3); if (others.length < 3) return;
+    const others = shuffle(words.filter(x => x !== w && khacNghia(x, w))).slice(0, 3); if (others.length < 3) return;
     out.push({ q: `What does “${w}” mean?`, opts: shuffle([vocab[w].vi, ...others.map(o => vocab[o].vi)]), ans: vocab[w].vi, word: w, vi: vocab[w].vi });
     out.push({ q: `Từ nào nghĩa là “${vocab[w].vi}”?`, opts: shuffle([w, ...others]), ans: w, word: w, vi: vocab[w].vi });
   });

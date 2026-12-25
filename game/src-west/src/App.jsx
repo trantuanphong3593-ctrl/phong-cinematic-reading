@@ -821,16 +821,16 @@ const SENTENCES = DECK ? DECK.sentences : [
 ];
 const PARAS = [[1, 2, 3, 4], [5, 6, 7], [8, 9, 10, 11], [12]];
 const VOCAB = DECK ? DECK.vocab : {
-  "heart": { type: "n.", vi: "trung tâm (heart of London: trung tâm London)", no: ["theatre", "playing fields"] },
-  "get a place": { type: "v. phr.", vi: "được nhận vào học", no: ["interview"] },
-  "entrance exam": { type: "n.", vi: "kì thi đầu vào", no: ["interview"] },
-  "interview": { type: "n.", vi: "buổi phỏng vấn", no: ["entrance exam"] },
-  "modern": { type: "adj.", vi: "hiện đại", no: ["theatre", "rowing"] },
-  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất", no: ["playing fields", "races"] },
-  "theatre": { type: "n.", vi: "nhà hát", no: ["heart"] },
-  "playing fields": { type: "n. (số nhiều)", vi: "sân chơi thể thao", no: ["facilities", "theatre"] },
-  "rowing": { type: "n.", vi: "môn chèo thuyền", no: ["races"] },
-  "races": { type: "n. (race)", vi: "cuộc đua", no: ["rowing"] }
+  "heart": { type: "n.", vi: "trung tâm (heart of London: trung tâm London)" },
+  "get a place": { type: "v. phr.", vi: "được nhận vào học" },
+  "entrance exam": { type: "n.", vi: "kì thi đầu vào" },
+  "interview": { type: "n.", vi: "buổi phỏng vấn" },
+  "modern": { type: "adj.", vi: "hiện đại" },
+  "facilities": { type: "n. (số nhiều)", vi: "cơ sở vật chất" },
+  "theatre": { type: "n.", vi: "nhà hát" },
+  "playing fields": { type: "n. (số nhiều)", vi: "sân chơi thể thao" },
+  "rowing": { type: "n.", vi: "môn chèo thuyền" },
+  "races": { type: "n. (race)", vi: "cuộc đua" }
 };
 const VOCAB_RE = DECK ? DECK.re : /\b(playing fields|entrance exam|get a place|facilities|interview|theatre|modern|rowing|heart|races)\b/gi;
 const QUESTIONS = DECK ? DECK.questions : [

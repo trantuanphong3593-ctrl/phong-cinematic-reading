@@ -8,6 +8,7 @@
    Đồ hoạ: canvas 320x180 (vẽ gấp đôi), tự vẽ pixel 16-bit (không dùng nhân vật có bản quyền); nền lấy từ ảnh của bài, làm tối.
    Âm thanh: Web Audio tự tổng hợp (FIGHT!, đại bác, cầu lửa, laser, nổ, gạch vỡ, nạp Ultimate, nhạc chiến thắng). Không gửi điểm.
    ===================================================================== */
+import { khacNghia } from './nhieu.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Juice, PowerBar, useJuice, skinDraw, seeFrame } from './juice/Juice.jsx';  // JUICE
 import { makeFxLayer, blit } from './pixelfx/layer.js';   // hiệu ứng pixel (pixelfx, MIT)
@@ -74,7 +75,7 @@ function buildPool(questions, vocab) {
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
-    const others = shuffle(words.filter(x => x !== w)).slice(0, 3);
+    const others = shuffle(words.filter(x => x !== w && khacNghia(x, w))).slice(0, 3);
     if (others.length < 3) return;
     out.push({ q: `What does “${w}” mean?`, opts: shuffle([vocab[w].vi, ...others.map(o => vocab[o].vi)]), ans: vocab[w].vi, tag: 'TỪ VỰNG' });
     out.push({ q: `Từ nào nghĩa là “${vocab[w].vi}”?`, opts: shuffle([w, ...others]), ans: w, tag: 'TỪ VỰNG' });

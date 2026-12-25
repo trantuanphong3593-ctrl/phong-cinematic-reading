@@ -1,5 +1,6 @@
 /* 👑 BOSS UNIT: hỏi lẫn câu của mọi bài trong Unit + câu tới hạn trong 📒 Sổ từ.
    8 máu trùm, 3 tim học sinh. Câu hỏi từng bài: ../lessons/<bài>/quiz.json (tools/quiz.mjs tự trích từ bài). Chỉ tải khi bấm đánh. */
+import { khacNghia } from '../src/nhieu.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Juice, floatText, shake } from '../src/juice/Juice.jsx';
 import { AskCard } from '../src/sotu/SoTu.jsx';
@@ -31,7 +32,7 @@ export function BossSprite({ b: BOSS, hit = false, size = 1, lock = false, class
 function build(d) {
   const out = [], V = d.vocab, ws = Object.keys(V), nm = { L: d.id, V, S: d.sentences };
   d.questions.forEach(q => { const o = q.options && q.options.length ? q.options : ['True', 'False'], opts = q.type === 'tf' ? o : shuffle(o.length > 4 ? [q.answer, ...shuffle(o.filter(x => x !== q.answer)).slice(0, 3)] : o); out.push({ q: q.q.replace(/\*\*/g, ''), opts, ans: q.answer, good: opts.indexOf(q.answer), ev: q.ev, explain: q.explain, evText: [].concat(q.ev).map(i => d.sentences[i]).filter(Boolean).join(' ').replace(/\*\*/g, ''), src: nm }); });
-  ws.forEach(w => { const ot = shuffle(ws.filter(x => x !== w)).slice(0, 3); if (ot.length < 3) return; const vi = V[w].vi, en = Math.random() < 0.5, opts = shuffle(en ? [vi, ...ot.map(x => V[x].vi)] : [w, ...ot]); out.push({ q: en ? `What does “${w}” mean?` : `Từ nào nghĩa là “${vi}”?`, opts, ans: en ? vi : w, good: opts.indexOf(en ? vi : w), word: w, vi, src: nm }); });
+  ws.forEach(w => { const ot = shuffle(ws.filter(x => x !== w && khacNghia(x, w))).slice(0, 3); if (ot.length < 3) return; const vi = V[w].vi, en = Math.random() < 0.5, opts = shuffle(en ? [vi, ...ot.map(x => V[x].vi)] : [w, ...ot]); out.push({ q: en ? `What does “${w}” mean?` : `Từ nào nghĩa là “${vi}”?`, opts, ans: en ? vi : w, good: opts.indexOf(en ? vi : w), word: w, vi, src: nm }); });
   return out;
 }
 /* Nổ / cầu lửa dựng sẵn, phát 1 lần trên canvas nhỏ */

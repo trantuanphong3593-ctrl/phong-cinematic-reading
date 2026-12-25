@@ -3,6 +3,7 @@
    🏃 Đua chạy 100m: cả 2 đội cùng 1 câu; đúng nhanh nhất TURBO +14m, đúng sau +7m, sai vấp ngã; ai chạm đích trước thắng.
    🏀 Bóng rổ: 8 câu tính điểm; đúng ném bóng +2, 3 câu đúng liên tiếp 🔥 ON FIRE ném bóng lửa +3; sai ném trượt.
    Phím: TEAM RED 1 2 3 4 · TEAM BLUE 7 8 9 0 (chọn góc sút: 1 2 3 / 7 8 9). Âm thanh Web Audio tự tổng hợp, tắt theo nút 🔊 của bài. */
+import { khacNghia } from '../nhieu.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Juice, seeFrame } from '../juice/Juice.jsx';
 /* Hiệu ứng pixel: thư viện pixelfx (MIT, github.com/patch-gg/pixelfx) — bản chép một phần trong ../pixelfx */
@@ -71,7 +72,7 @@ function buildPool(questions, vocab) {
   });
   const words = Object.keys(vocab || {});
   words.forEach(w => {
-    const others = shuffle(words.filter(x => x !== w)).slice(0, 3); if (others.length < 3) return;
+    const others = shuffle(words.filter(x => x !== w && khacNghia(x, w))).slice(0, 3); if (others.length < 3) return;
     out.push({ q: `What does “${w}” mean?`, opts: shuffle([vocab[w].vi, ...others.map(o => vocab[o].vi)]), ans: vocab[w].vi, tag: 'TỪ VỰNG' });
     out.push({ q: `Từ nào nghĩa là “${vocab[w].vi}”?`, opts: shuffle([w, ...others]), ans: w, tag: 'TỪ VỰNG' });
   });

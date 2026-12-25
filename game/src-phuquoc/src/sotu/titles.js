@@ -41,4 +41,8 @@ export const TITLES = {
   39: "London - Cosmopolitan Capital",
   40: "Phu Quoc Island - TripXL Guide",
   41: "Cozy Room Colour Designer",
+  42: "Quoc Hoc - Hue",
+  43: "A Special Afternoon",
+  44: "An Interview about Our School",
+  45: "Westminster School",
 };
