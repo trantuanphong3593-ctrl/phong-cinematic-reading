@@ -5,6 +5,7 @@
    Chỉ luyện trên máy: không gửi điểm; kỷ lục lưu ở localStorage "rq-practice-<id bài>".
    Giọng đọc từng từ: words.js (mp3 Kokoro nhúng sẵn); thiếu thì đọc bằng giọng của trình duyệt.
    ===================================================================== */
+import { Nghe } from './nghe.js';   // nghe hết rồi mới qua
 import { khongDien, khacNghia } from './nhieu.js';   // đáp án nhiễu không được hợp nghĩa
 import { Gate } from './gate/Gate.jsx';   // GATE
 import { bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ
@@ -57,7 +58,7 @@ function useSay(words, Sound) {
     const src = words && words[it.k];
     const fallback = () => { try { const u = new SpeechSynthesisUtterance(it.w); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ } };
     if (!src) { fallback(); return; }
-    try { const a = new Audio(src); cur.current = a; const p = a.play(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); }
+    try { const a = new Audio(src); cur.current = a; Nghe.start(a); const p = a.play(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); }
   };
 }
 
@@ -77,9 +78,9 @@ function Flash({ items, say, Sound, known, setKnown, onBack }) {
   const go = d => { const n = (i + d + items.length) % items.length; setI(n); setBack(false); Sound.play('click'); say(items[n]); };
   const isKnown = known.includes(it.k);
   return (
-    <div data-mode="flash">
+    <div data-mode="flash" data-nghe>
       <p className="font-pixel text-xl text-indigo-300 mb-2">🃏 Thẻ {i + 1}/{items.length} · Đã thuộc {known.length}/{items.length}</p>
-      <button type="button" onClick={() => { setBack(b => !b); Sound.play('pop'); }} data-card
+      <button type="button" onClick={() => { setBack(b => !b); Sound.play('pop'); }} data-card data-nghe-ok
         className={`w-full min-h-[230px] p-5 text-center ${back ? 'bg-amber-50 text-slate-900' : 'bg-indigo-950 text-white'} border-4 border-white shadow-[6px_6px_0_#000] flex flex-col items-center justify-center gap-3`}>
         {!back ? <>
           <span className="font-pixel text-[40px] leading-none underline decoration-[4px] decoration-yellow-300 underline-offset-8 font-bold" lang="en">{it.w}</span>

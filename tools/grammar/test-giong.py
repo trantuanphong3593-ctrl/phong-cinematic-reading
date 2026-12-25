@@ -19,6 +19,7 @@ async def m():
                 if step==0:
                     await pg.screenshot(path=f'/tmp/t6/gv1-{nm}.png'); await pg.wait_for_selector('[data-dialog=full]'); cur=await pg.evaluate("__P[__P.length-1].el.currentTime/__P[__P.length-1].el.duration"); ok(nm+' chữ chạy xong gần khớp lời', cur>.75, cur)
                     n=len(await pg.evaluate("__P.map(x=>1)")); await pg.locator('[data-say-again]').click(); await pg.wait_for_timeout(150); ok(nm+' Nghe lại', len(await pg.evaluate("__P.map(x=>1)"))==n+1)
+                await pg.wait_for_function("()=>{const b=document.querySelector('[data-next]');return !b||b.dataset.khoa!=='1'}",timeout=15000); 
                 if await pg.locator('[data-dialog=typing]').count(): await pg.locator('[data-next]').click(); await pg.wait_for_timeout(50)
                 await pg.locator('[data-next]').click(); await pg.wait_for_timeout(120)
             ok(nm+' đủ 15 câu đều phát được', len(heard)==15 and all(x[1] and not x[2] and not x[4] for x in heard), (len(heard),[x for x in heard if not x[1]])); ok(nm+' mỗi câu một giọng riêng', len({x[3] for x in heard})==15, len({x[3] for x in heard}))

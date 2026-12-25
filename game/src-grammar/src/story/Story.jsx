@@ -51,12 +51,16 @@ function Stage({ st, imgs, onTap }) {
   return <canvas ref={cv} width={W * HD} height={H * HD} onPointerDown={e => { if (!onTap) return; const r = cv.current.getBoundingClientRect(); onTap((e.clientX - r.left) / r.width); }} className="w-full block pixelated" style={{ aspectRatio: '16 / 9' }} role="img" aria-label="Tranh cảnh câu chuyện của Mèo Leo" data-stage={st.key} data-cv />;
 }
 
-/* Hộp thoại RPG: chữ chạy; bấm lần 1 hiện hết, lần 2 sang câu sau */
+/* Hộp thoại RPG: chữ chạy khớp giọng; phải NGHE HẾT câu (tắt tiếng: đủ thời gian đọc chữ) mới sang câu sau */
 function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, children }) {
-  const [n, setN] = useState(reduce ? 999 : 0), full = n >= en.length, pace = useRef(26);
-  useEffect(() => { setN(reduce ? 999 : 0); const ms = Sound.say(role, en); pace.current = ms ? Math.max(24, Math.min(75, ms * 0.9 / en.length)) : 26; return () => Sound.stopVoice(); }, [role, en]);   // chữ chạy khớp lời nói
+  const [n, setN] = useState(reduce ? 999 : 0), full = n >= en.length, pace = useRef(26), [khoa, setKhoa] = useState(true), [nhac, setNhac] = useState(false);
+  useEffect(() => {
+    setN(reduce ? 999 : 0); setKhoa(true); setNhac(false); const ms = Sound.say(role, en); pace.current = ms ? Math.max(24, Math.min(75, ms * 0.9 / en.length)) : 26;
+    const mo = () => setKhoa(false), het = setTimeout(mo, ms ? ms + 2500 : Math.min(9000, 700 + en.split(/\s+/).length * 330)), off = Sound.onTalk(() => { if (ms && !Sound.reading(role, en)) { if (Sound.muted) setTimeout(mo, 1500); else mo(); } });
+    return () => { clearTimeout(het); off(); Sound.stopVoice(); };
+  }, [role, en]);   // chữ chạy khớp lời nói
   useEffect(() => { if (full) { onDone && onDone(); return undefined; } const t = setTimeout(() => { setN(n + 1); if (n % 2 === 0 && en[n] !== ' ') Sound.play('blip', who.length % 4); }, pace.current); return () => clearTimeout(t); }, [n, en]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const go = useCallback(() => { if (!full) setN(999); else if (onNext) { Sound.play('click'); onNext(); } }, [full, onNext]);
+  const go = useCallback(() => { if (khoa) { setNhac(true); return; } if (!full) setN(999); else if (onNext) { Sound.play('click'); onNext(); } }, [khoa, full, onNext]);
   useEffect(() => { const k = e => { if (e.repeat || document.querySelector('[role=dialog]')) return; if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|INPUT|A)$/.test(e.target.tagName)) { e.preventDefault(); go(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [go]);
   return (
     <div className="bg-[#14235c] border-4 border-white p-3 sm:p-4 select-none" style={{ boxShadow: 'inset 0 0 0 3px #0a1238' }} onClick={e => !e.target.closest('button') && go()} data-dialog={full ? 'full' : 'typing'}>
@@ -64,7 +68,7 @@ function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, children 
       <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-1" lang="en">{en.slice(0, n)}<span className="opacity-0">{en.slice(n)}</span></p>
       <p className="text-sky-200 text-[16px] sm:text-[17px] leading-snug mt-1">{vi}</p>
       {children}
-      {onNext && <div className="text-right mt-2"><button type="button" className={nextLabel ? BTN : 'font-pixel text-2xl min-h-[44px] px-3 text-yellow-300 animate-pulse'} onClick={go} data-next>{full ? nextLabel || 'Tiếp ▼' : '▸▸ Hiện hết'}</button></div>}
+      {onNext && <div className="text-right mt-2"><button type="button" className={nextLabel ? BTN : 'font-pixel text-2xl min-h-[44px] px-3 text-yellow-300 animate-pulse'} style={khoa ? { opacity: 0.45, filter: 'grayscale(.6)', animation: 'none' } : undefined} onClick={go} data-next data-khoa={khoa ? 1 : 0}>{khoa ? (nhac ? (Sound.muted ? '📖 Đọc hết câu đã nhé' : '🔊 Nghe hết câu đã nhé') : nextLabel || 'Tiếp ▼') : full ? nextLabel || 'Tiếp ▼' : '▸▸ Hiện hết'}</button></div>}
     </div>
   );
 }
@@ -127,7 +131,7 @@ export default function Story({ imgs, hero, setHero, onFinish }) {
           : phase === 'reply' ? <Dialog key={'r' + sc + qi} role={voice(answerer)} who={nm} color={col} en={q.okEn} vi={`✅ ${q.okVi}`} onNext={nextQ} />
           : <Dialog key={phase + sc + ln} role={voice(line.who)} who={nm} color={col} en={line.en} vi={line.vi} onDone={() => { if (S.end && lastLine) Sound.play('victory'); }} onNext={nextLine} nextLabel={lastLine ? S.cta : ''} />}
       </div>
-      <p className="text-center text-[13px] text-slate-300 mt-2">Chạm hoặc bấm Enter để đọc tiếp · phím 1, 2, 3 để chọn đáp án · <button type="button" className="underline min-h-[44px] text-slate-100" onClick={() => { Sound.play('click'); setSc(-1); }}>Chọn lại nhân vật</button></p>
+      <p className="text-center text-[13px] text-slate-300 mt-2">Nghe hết câu rồi chạm hoặc bấm Enter để đọc tiếp · phím 1, 2, 3 để chọn đáp án · <button type="button" className="underline min-h-[44px] text-slate-100" onClick={() => { Sound.play('click'); setSc(-1); }}>Chọn lại nhân vật</button></p>
     </section>
   );
 }

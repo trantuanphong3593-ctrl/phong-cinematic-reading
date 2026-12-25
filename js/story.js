@@ -31,13 +31,13 @@
   /* ---------- Tiện ích ---------- */
   function plain(text) { return text.replace(/\*\*/g, ''); }
 
-  var curAudio = null;
+  var curAudio = null, N = window.Nghe || null;   // nghe hết rồi mới qua (js/nghe.js)
 
   // opts: { rate: tốc độ, onend: hàm gọi khi đọc xong, audio: "audio/x.mp3" (tuỳ chọn) }
   // Có file mp3 thì phát mp3; không có hoặc lỗi thì dùng giọng đọc của trình duyệt.
   function speak(text, opts) {
     opts = opts || {};
-    if (muted) return false;
+    if (muted) { if (N && !opts.nolock && !stage.hidden) N.im(opts.audio ? 'lessons/' + lessonId + '/' + opts.audio : null, plain(text)); return false; }
     if (opts.audio) {
       stopSpeech();
       var a = new Audio('lessons/' + lessonId + '/' + opts.audio);
@@ -50,6 +50,7 @@
       if (opts.onend) a.onended = opts.onend;
       if (opts.onaudio) opts.onaudio(a);            // phần đọc sách dùng để tô chữ theo giọng
       a.onerror = fallback;
+      if (N && !opts.nolock) setTimeout(function () { if (curAudio === a) N.start(a); }, 0);   // khoá nút tới khi đọc hết
       try { var pr = a.play(); if (pr && pr.catch) pr.catch(fallback); } catch (e) { fallback(); }
       return true;
     }
@@ -313,7 +314,7 @@
     d.innerHTML = '<div class="t-en"></div><div class="t-vi"></div><button type="button" class="vi-toggle" aria-pressed="false">Nghĩa</button>';
     d.querySelector('.t-en').textContent = p.en;
     d.querySelector('.t-vi').textContent = p.vi;
-    var t = d.querySelector('.vi-toggle');
+    var t = d.querySelector('.vi-toggle'); t.setAttribute('data-nghe-ok', '');
     t.addEventListener('click', function () {
       var on = d.classList.toggle('show-vi');
       t.setAttribute('aria-pressed', String(on));
@@ -706,7 +707,7 @@
     var vi = document.createElement('p');
     vi.className = 'story-btn-vi';
     vi.textContent = s.label_vi || '';
-    b.addEventListener('click', function () { b.disabled = true; sfx('pop'); speak(s.label, { audio: s.label_audio }); next(true); });
+    b.addEventListener('click', function () { b.disabled = true; sfx('pop'); speak(s.label, { audio: s.label_audio }); setTimeout(function () { if (N) N.sau(function () { next(true); }); else next(true); }, 20); });
     interact.append(b, vi);
     b.focus({ preventScroll: true });
   }
@@ -732,13 +733,14 @@
   }
 
   function next(force) {
+    if (force !== true && N && N.busy()) return;
     if (force !== true && enEl.querySelector('.w:not(.on)') && !btnNext.hidden) { finishReveal(); return; }
     if (idx < scenes.length - 1) show(idx + 1);
     else finishStory();
   }
 
   function finishStory() {
-    clearScene(); stopSpeech();
+    clearScene(); stopSpeech(); if (N) N.xoa();
     if (RS) { RS.music(null); sfx('success'); }
     if (window.Stars) window.Stars.set(lessonId, 'story', 1);
     var o = $('start');
@@ -767,7 +769,7 @@
   }
 
   window.RQ = { speak: speak, stopSpeech: stopSpeech, store: store, lessonId: lessonId,
-    hideStory: function () { stopSpeech(); clearScene(); if (RS) RS.music(null); stage.hidden = true; },
+    hideStory: function () { stopSpeech(); if (N) N.xoa(); clearScene(); if (RS) RS.music(null); stage.hidden = true; },
     showStory: function () { stage.hidden = false; $('start').hidden = true; show(0); } };
 
   btnNext.addEventListener('click', function () { next(); });
@@ -780,8 +782,11 @@
   $('btnSkip').addEventListener('click', finishStory);
   $('btnAgain').addEventListener('click', function () { $('start').hidden = true; $('btnAgain').hidden = true; show(0); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' && !btnNext.hidden && $('start').hidden) next();
+    if (e.key === 'ArrowRight' && !stage.hidden && !btnNext.hidden && $('start').hidden) { if (N && N.busy()) N.nhac('🔊 Nghe hết câu này rồi bấm tiếp nhé!'); else next(); }
   });
+
+  // "Bỏ qua truyện" chỉ hiện khi máy này đã xem hết truyện một lần
+  try { $('btnSkip').hidden = !(JSON.parse(store.get('rq-stars-' + lessonId) || '{}') || {}).story; } catch (e) { /* bỏ qua */ }
 
   document.addEventListener('pointerdown', function () { if (RS && !muted) RS.unlock(); }, { once: true });
   applyPrefs();

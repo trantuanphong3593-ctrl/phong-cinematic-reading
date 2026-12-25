@@ -9,6 +9,7 @@
    Âm thanh retro tự tạo bằng Web Audio (chiêng, chuông, tách chụp ảnh, xèo xèo...). Không tải gì từ mạng ngoài (trừ link ảnh do người dùng dán).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { Nghe } from './nghe.js';   // nghe hết rồi mới qua
 import { createRoot } from 'react-dom/client';
 import { VOICE, READ, DUR } from './voices.js';
 import Practice from './Practice.jsx';
@@ -175,14 +176,14 @@ const Sound = (() => {
     stopLoop() { if (!loop) return; const l = loop; loop = null; l.v.gain.setTargetAtTime(0, ac.currentTime, 0.05); l.s.stop(ac.currentTime + 0.4); },
     // Giọng AI (mp3 Kokoro af_heart); lỗi thì đọc bằng giọng của trình duyệt.
     voice(key, text) {
-      api.stopVoice(); if (muted) return;
+      api.stopVoice(); if (muted) { Nghe.im(VOICE[key], text); return; }
       const src = VOICE[key];
       const fallback = () => {
         if (!text || !('speechSynthesis' in window)) return;
         try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ }
       };
       if (!src) { fallback(); return; }
-      try { voice = new Audio(src); voice.volume = 1; const p = voice.play(); if (p && p.catch) p.catch(() => { voice = null; }); } catch (e) { fallback(); }
+      try { voice = new Audio(src); Nghe.start(voice); voice.volume = 1; const p = voice.play(); if (p && p.catch) p.catch(() => { voice = null; }); } catch (e) { fallback(); }
     },
     stopVoice() { if (voice) { try { voice.pause(); } catch (e) { /* bỏ qua */ } voice = null; } try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } }
   };
@@ -651,9 +652,9 @@ function Intro({ onLesson, imgs }) {
   const timers = useRef([]);
   const later = (ms, fn) => { timers.current.push(setTimeout(fn, ms)); };
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
-  const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
-  const chain = (list, done) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (s.v ? (DUR[s.v] || 1800) : 1500) + 300; }); if (done) later(t, done); };
-  const go = useCallback(name => { clearLater(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
+  const say = useCallback(s => { if (Nghe.cho(() => say(s))) return; Nghe.moi(started, () => say(s)); setSub(s); if (started.current && s.v) Sound.voice(s.v, plainText(s.en)); }, []);
+  const chain = (list, done) => Nghe.chain(list, say, done, id => timers.current.push(id), started, () => { clearLater(); chain(list, done); });   // câu trước đọc hết mới sang câu sau
+  const go = useCallback(name => { if (Nghe.cho(() => go(name))) return; Nghe.nghi(450); clearLater(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
   const nDish = pct >= 100 ? 4 : Math.floor(pct / 25);
 
   useEffect(() => {
@@ -1095,7 +1096,7 @@ function Lesson({ onIntro }) {
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
-    setIdx(i => i + 1); setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
+    setIdx(idx + 1); setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
     requestAnimationFrame(() => qRef.current && qRef.current.focus());
   };
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
@@ -1263,7 +1264,7 @@ function App() {
       </header>
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
-          ? <div className="max-w-4xl mx-auto sm:p-4"><div className="sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><Intro imgs={imgs} onLesson={() => switchTo('lesson')} /></div></div>
+          ? <div className="max-w-4xl mx-auto sm:p-4"><div className="sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><div data-nghe><Intro imgs={imgs} onLesson={() => switchTo('lesson')} /></div></div></div>
           : (mode === 'arena' || mode === 'arcade') && !gate.ok
             ? <GateLock gate={gate} go={switchTo} Sound={Sound} />
           : mode === 'arena'

@@ -39,9 +39,9 @@ function Intro({ onLesson, imgs }) {
   const later = (ms, fn) => { timers.current.push(setTimeout(fn, ms)); };
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const [sub, setSub] = useState(SUBS.t1);
-  const say = useCallback(s => { setSub(s); if (started.current && s.v) Sound.voice(s.v); }, []);
-  const chain = (list, done) => { let t = 0; list.forEach(s => { later(t, () => say(s)); t += (DUR[s.v] || 1800) + 300; }); if (done) later(t, done); };
-  const go = useCallback(name => { clearLater(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const say = useCallback(s => { if (Nghe.cho(() => say(s))) return; Nghe.moi(started, () => say(s)); setSub(s); if (started.current && s.v) Sound.voice(s.v); }, []);
+  const chain = (list, done) => Nghe.chain(list, say, done, id => timers.current.push(id), started, () => { clearLater(); chain(list, done); });   // câu trước đọc hết mới sang câu sau
+  const go = useCallback(name => { if (Nghe.cho(() => go(name))) return; Nghe.nghi(450); clearLater(); Sound.play('swoosh'); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const g = G.current;

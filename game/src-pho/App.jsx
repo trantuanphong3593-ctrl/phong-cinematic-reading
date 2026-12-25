@@ -4,6 +4,7 @@
    Âm thanh retro tự tạo bằng Web Audio. Không tải gì từ mạng ngoài.
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { Nghe } from './nghe.js';   // nghe hết rồi mới qua
 import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
@@ -253,11 +254,11 @@ const Sound = (() => {
     play(n) { ctx(); fx[n] && fx[n](); },
     // Giọng AI (Kokoro af_heart); lỗi thì đọc bằng giọng trình duyệt
     voice(key, text) {
-      this.stopVoice(); if (muted) return;
+      this.stopVoice(); if (muted) { Nghe.im(VOICE[key], text); return; }
       const src = VOICE[key];
       const fb = () => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ } };
       if (!src) { fb(); return; }
-      try { vo = new Audio(src); const pr = vo.play(); if (pr && pr.catch) pr.catch(() => { vo = null; }); } catch (e) { fb(); }
+      try { vo = new Audio(src); Nghe.start(vo); const pr = vo.play(); if (pr && pr.catch) pr.catch(() => { vo = null; }); } catch (e) { fb(); }
     },
     stopVoice() { if (vo) { try { vo.pause(); } catch (e) { /* bỏ qua */ } vo = null; } try { speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } },
     unlock() { ctx(); },
@@ -657,9 +658,9 @@ function Intro({ onLesson }) {
   useEffect(() => { let on = true; IMG_READY.then(() => on && setImgTick(1)); return () => { on = false; }; }, []);
   const holdRef = useRef(null);
   const started = useRef(false); // trình duyệt chặn tiếng trước lần chạm đầu → chỉ đọc sau khi bấm
-  const talk = useCallback(sb => { setSub(sb); if (started.current) Sound.voice(sb.v, sb.en.replace(/[[\]]/g, '')); }, []);
+  const talk = useCallback(sb => { if (Nghe.cho(() => talk(sb))) return; Nghe.moi(started, () => talk(sb)); setSub(sb); if (started.current) Sound.voice(sb.v, sb.en.replace(/[[\]]/g, '')); }, []);
 
-  const go = useCallback(name => { const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
+  const go = useCallback(name => { if (Nghe.cho(() => go(name))) return; Nghe.nghi(450); const g = G.current; if (reduceMotion) { g.scene = name; setScene(name); return; } g.next = name; g.fade = 0.0001; }, []);
   useEffect(() => { // khi đổi cảnh: đặt lại trạng thái
     const g = G.current;
     if (scene === 'title') { talk(SUBS.title); }
@@ -998,7 +999,7 @@ function Lesson({ onIntro }) {
       !DECK && saveProgress({ quiz: { right, total: 6 }, stars: right >= 6 ? 3 : right >= 4 ? 2 : right >= 2 ? 1 : 0 });
       return;
     }
-    setIdx(i => i + 1); setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
+    setIdx(idx + 1); setPicked(null); setHide([]); setBlocked(false); setFocus(-1);
     requestAnimationFrame(() => qRef.current && qRef.current.focus());
   };
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(-1); };
@@ -1146,7 +1147,7 @@ function App() {
       </header>
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
-          ? <div className="max-w-4xl mx-auto sm:p-4"><div className="border-0 sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><Intro onLesson={() => switchTo('lesson')} /></div></div>
+          ? <div className="max-w-4xl mx-auto sm:p-4"><div className="border-0 sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><div data-nghe><Intro onLesson={() => switchTo('lesson')} /></div></div></div>
           : (mode === 'arena' || mode === 'arcade') && !gate.ok
             ? <GateLock gate={gate} go={switchTo} Sound={Sound} />
           : mode === 'arena'

@@ -7,10 +7,11 @@
 <link rel="stylesheet" href="css/tv-compat.css"><script src="js/tv-compat.js"></script>
 <link rel="stylesheet" href="css/intro.css">
 
+
 <!-- pwa --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f0c29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Cinematic Reading"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><!-- /pwa -->
 </head>
 <body>
-<main class="ig" id="ig">
+<main class="ig" id="ig" data-nghe>
   <div class="ig-stage">
     <div class="ig-frame" id="frame">
       <canvas id="cv" width="320" height="180" role="img" aria-label="Màn chơi pixel: Then and Now"></canvas>
@@ -37,8 +38,9 @@
       </div>
     </div>
   </section>
-  <button class="ig-sound" id="btnSound" type="button" aria-pressed="false" aria-label="Tắt âm thanh">🔊</button>
+  <button class="ig-sound" id="btnSound" data-nghe-ok type="button" aria-pressed="false" aria-label="Tắt âm thanh">🔊</button>
 </main>
+<script src="js/nghe.js"></script>
 <script src="js/pixel-art.js"></script>
 <script src="js/intro-bai-03.js"></script>
 </body>

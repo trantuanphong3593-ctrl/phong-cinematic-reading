@@ -6,6 +6,7 @@
    Phần 3: Practice.jsx dùng chung (4 dạng), giọng từng từ: lessons/<id>/audio/w-<từ>.mp3.
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { Nghe } from './nghe.js';   // nghe hết rồi mới qua
 import { createRoot } from 'react-dom/client';
 import Practice from './Practice.jsx';
 import Arena from './Arena.jsx';            // tab 4 ⚔️ Đấu Trường Hành Động (tools/Arena.jsx)
@@ -98,14 +99,14 @@ const Sound = (() => {
     stopLoop() { if (!loop) return; const l = loop; loop = null; l.v.gain.setTargetAtTime(0, ac.currentTime, 0.05); l.s.stop(ac.currentTime + 0.4); },
     // Giọng AI (mp3 Kokoro af_heart); lỗi thì đọc bằng giọng của trình duyệt.
     voice(key, text) {
-      api.stopVoice(); if (muted) return;
+      api.stopVoice(); if (muted) { Nghe.im(VOICE[key], text); return; }
       const src = VOICE[key];
       const fallback = () => {
         if (!text || !('speechSynthesis' in window)) return;
         try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { /* bỏ qua */ }
       };
       if (!src) { fallback(); return; }
-      try { voice = new Audio(src); voice.volume = 1; const p = voice.play(); if (p && p.catch) p.catch(() => { voice = null; }); } catch (e) { fallback(); }
+      try { voice = new Audio(src); Nghe.start(voice); voice.volume = 1; const p = voice.play(); if (p && p.catch) p.catch(() => { voice = null; }); } catch (e) { fallback(); }
     },
     stopVoice() { if (voice) { try { voice.pause(); } catch (e) { /* bỏ qua */ } voice = null; } try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } }
   };
@@ -463,7 +464,7 @@ function Lesson({ D, onStory, onPractice }) {
       setAttempt({ sid: Send.newId(), secs: Math.min(10800, Math.round((Date.now() - t0.current) / 1000)) });
       return;
     }
-    setIdx(i => i + 1); setPicked(null); setHide([]); setBlocked(false); setFocus('');
+    setIdx(idx + 1); setPicked(null); setHide([]); setBlocked(false); setFocus('');
     requestAnimationFrame(() => qRef.current && qRef.current.focus());
   };
   const startRematch = () => { Sound.play('click'); setRm({ queue: wrongs.slice(), total: wrongs.length, tries: 0, done: false }); setPicked(null); setHide([]); setBlocked(false); setFocus(''); };

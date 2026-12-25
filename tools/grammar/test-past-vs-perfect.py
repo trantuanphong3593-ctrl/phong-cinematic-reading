@@ -26,6 +26,7 @@ async def m():
                     await pg.locator('[data-opt][data-ok="1"]').click(); await pg.wait_for_timeout(350); await sh(f's{s}fly{len(asks)}'); asks.append(s); await pg.wait_for_timeout(650); continue
                 await pg.wait_for_timeout(200); st=await pg.evaluate(L); said+=st[1] and not st[3]
                 if (s,ph) not in seen or s=='1': seen.add((s,ph)); await pg.wait_for_timeout(3600 if (s,ph)==('4','after') else 900); await sh(f's{s}{ph}{said if s=="1" else ""}')
+                await pg.wait_for_function("()=>{const b=document.querySelector('[data-next]');return !b||b.dataset.khoa!=='1'}",timeout=15000); 
                 if await pg.locator('[data-dialog=typing]').count(): await pg.locator('[data-next]').click(); await pg.wait_for_timeout(50)
                 await pg.locator('[data-next]').click(); await pg.wait_for_timeout(120)
             ok(nm+' đủ 4 cảnh, 5 câu hỏi, 16 câu thoại đều có tiếng', said==16 and asks==['2','2','3','3','4'] and len(seen)==8, (said,asks,sorted(seen))); ok(nm+' 5 lần sai đều có gợi ý', hint==5, hint); ok(nm+' vào Học Viện', await pg.locator('[data-academy="1"]').count()==1); ok(nm+' xu 5 câu', await coins()>=50, await coins())

@@ -290,10 +290,14 @@
     save();
     if (onSpread) mark(); else renderSpread();
     if (keep) return;
+    docHet(ch, s);
     paraPlaying = false;
     if (repeating) speakLoop(); else stopSpeak();
   }
 
+  // Thời gian đọc thầm tối thiểu của câu mới mở (chỉ lần đầu trong đoạn chưa qua câu hỏi chốt)
+  var daDoc = {};
+  function docHet(ch, s) { var k = ch + '-' + s; if (!window.Nghe || daDoc[k] || passed(ch)) return; daDoc[k] = 1; window.Nghe.nghi(window.Nghe.est(chapters[ch].sentences[s].en)); }
   function step(d) {
     var ch = pos.ch, s = pos.s + d;
     if (d > 0 && s >= chapters[ch].sentences.length && !passed(ch)) { showCheck(ch); return; }
@@ -463,7 +467,7 @@
     Array.prototype.forEach.call($('book').querySelectorAll('.w.lit, .sent.reading'), function (x) { x.classList.remove('lit', 'reading'); });
   }
   // Đọc câu (ch, s); mỗi chữ sáng lên theo thời gian của mp3 hoặc theo vị trí chữ giọng máy đang đọc.
-  function sayKaraoke(ch, s, onend) {
+  function sayKaraoke(ch, s, onend, nolock) {
     clearLit();
     var sent = chapters[ch].sentences[s], el = sentEl(ch, s);
     var words = el ? Array.prototype.slice.call(el.querySelectorAll('.w')) : [];
@@ -474,7 +478,7 @@
     function lightTo(frac) { var c = frac * total; words.forEach(function (w, i) { w.classList.toggle('lit', cum[i] <= c); }); }
     var gotAudio = false, gotBoundary = false;
     var ok = RQ.speak && RQ.speak(sent.en, {
-      audio: sent.audio,
+      audio: sent.audio, nolock: nolock,
       onaudio: function (a) {
         gotAudio = true;
         (function tick() {
@@ -495,9 +499,9 @@
     return ok;
   }
   function stopSpeak() { clearLit(); if (RQ.stopSpeech) RQ.stopSpeech(); }
-  function speakLoop() {
+  function speakLoop(again) {
     clearTimeout(repeatTimer);
-    var spoken = sayKaraoke(pos.ch, pos.s, function () { if (repeating) repeatTimer = setTimeout(speakLoop, 700); });
+    var spoken = sayKaraoke(pos.ch, pos.s, function () { if (repeating) repeatTimer = setTimeout(function () { speakLoop(true); }, 700); }, again === true);   // lặp lại: chỉ lượt đầu phải nghe hết
     if (!spoken) stopRepeat();
   }
   function stopRepeat() {
@@ -506,14 +510,16 @@
     $('bkRepeat').setAttribute('aria-pressed', 'false');
   }
   // Đọc liền cả đoạn từ câu đang chọn; hết đoạn thì dừng (và mở câu hỏi chốt nếu có).
+  var paraTok = 0;
   function playPara() {
     stopRepeat();
     paraPlaying = true;
+    var luot = ++paraTok;   // bấm dừng rồi bật lại thật nhanh: vòng đọc cũ phải thôi, không chạy hai vòng một lúc
     $('bkPara').setAttribute('aria-pressed', 'true');
     (function next() {
-      if (!paraPlaying) return;
+      if (!paraPlaying || luot !== paraTok) return;
       var ok = sayKaraoke(pos.ch, pos.s, function () {
-        if (!paraPlaying) return;
+        if (!paraPlaying || luot !== paraTok) return;
         var c = chapters[pos.ch];
         if (pos.s + 1 < c.sentences.length) { go(pos.ch, pos.s + 1, true); setTimeout(next, 350); }
         else { stopPara(); clearLit(); if (!passed(pos.ch)) showCheck(pos.ch); }
@@ -600,6 +606,7 @@
   document.addEventListener('keydown', function (e) {
     if ($('bookView').hidden || $('book').classList.contains('cover-mode')) return;
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && window.Nghe && window.Nghe.busy()) { window.Nghe.nhac('🔊 Đọc hết câu này rồi sang câu sau nhé!'); return; }
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
   });

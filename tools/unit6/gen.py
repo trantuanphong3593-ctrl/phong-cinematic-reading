@@ -12,7 +12,7 @@ def cut(s,a,b,new): i=s.index(a); j=s.index(b,i); return s[:i]+new+s[j:]
 def qline(q): return '  { type: %s, q: %s%s, answer: %s, ev: %s,\n    explain: %s }'%("'"+q['type']+"'",js(q['q']),'' if 'options' not in q else ', options: '+js(q['options']),js(q['answer']),js(q['ev']),js(q['explain']))
 def build(k):
     x=L[k]; a=ART[k]; D=C+x['dir']+'/'; os.makedirs(D+'src/img',exist_ok=True); os.makedirs(D+'build',exist_ok=True)
-    for f in('Arena.jsx','Practice.jsx','nhieu.js','input.css'): shutil.copy(C+'phuquoc/src/'+f,D+'src/'+f)
+    for f in('Arena.jsx','Practice.jsx','nhieu.js','nghe.js','input.css'): shutil.copy(C+'phuquoc/src/'+f,D+'src/'+f)
     for f in('arcade','arena','deck','gate','juice','online','pixelfx','quizbank','sotu','sports'): shutil.copytree(C+'phuquoc/src/'+f,D+'src/'+f,dirs_exist_ok=True)
     for f in('tailwind.config.js','package.json'): shutil.copy(C+'london/'+f,D+f)
     if not os.path.exists(D+'node_modules'): os.symlink(os.path.realpath(C+'london/node_modules'),D+'node_modules')

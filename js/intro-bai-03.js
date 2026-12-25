@@ -235,14 +235,13 @@
     "Today, new things replace old ones, and young people have more opportunities.": 'lessons/bai-03/audio/i-13.mp3',
     "Well done!": 'lessons/bai-03/audio/i-14.mp3'
   };
-  var voice = null, lastSay = '';
+  var voice = null, lastSay = '', N = window.Nghe || null;   // nghe hết rồi mới qua (js/nghe.js)
   function stopVoice() { if (voice) { try { voice.pause(); } catch (e) {} voice = null; } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
   function speak(text) {
-    stopVoice(); lastSay = text; if (muted || !text) return;
-    var src = VOICE[text];
+    stopVoice(); lastSay = text; var src = VOICE[text]; if (muted && text && N) N.im(src, text); if (muted || !text) return;
     function fallback() { try { var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
     if (!src) { fallback(); return; }
-    try { voice = new Audio(src); var pr = voice.play(); if (pr && pr.catch) pr.catch(function () { voice = null; }); voice.onerror = function () { voice = null; fallback(); }; } catch (e) { fallback(); }
+    try { voice = new Audio(src); if (N) N.start(voice); var pr = voice.play(); if (pr && pr.catch) pr.catch(function () { voice = null; }); voice.onerror = function () { voice = null; fallback(); }; } catch (e) { fallback(); }
   }
 
   /* ---------------- Phụ đề: [từ khoá] tô vàng, chữ chạy kiểu máy chữ ---------------- */
@@ -258,6 +257,8 @@
     });
   }
   function say(who, en, vi) {
+    if (N && N.cho(function () { say(who, en, vi); })) return;
+    if (N && !say.started) N.moi({ current: false }, function () { say.started = true; audio(); say(who, en, vi); });
     clearInterval(typing);
     $('who').textContent = who || '';
     var A = segs(en || ''), B = segs(vi || ''), total = A.reduce(function (s, x) { return s + x.t.length; }, 0), n = 0;
@@ -289,6 +290,7 @@
   /* ---------------- Chuyển cảnh: tan pixel ---------------- */
   var scene = null, fade = 0, fadeTo = null, lastT = 0;
   function go(name) {
+    if (N) { if (N.cho(function () { go(name); })) return; N.nghi(450); }
     if (reduce) { enter(name); return; }
     fadeTo = name; fade = 0.0001;
   }
@@ -306,7 +308,7 @@
            '<p class="ig-t ig-kick">Vietnamese lifestyle</p>');
       say('Unit 6 · Vietnamese lifestyle: then and now', 'How did people live in the past? Let\'s find out!', 'Ngày xưa mọi người sống thế nào? Cùng khám phá nhé!');
       var list = [btn('BEGIN ▶', 'gold', function () { say.started = true; go('ask'); })];
-      if (store(DONE_KEY) === '1') { var a = document.createElement('a'); a.className = 'ig-btn ghost'; a.href = LESSON; a.textContent = 'VÀO ĐỌC BÀI'; list.unshift(a); }
+      if (store(DONE_KEY) === '1') { var a = document.createElement('a'); a.className = 'ig-btn ghost'; a.href = LESSON; a.setAttribute('data-nghe-ok', ''); a.textContent = 'VÀO ĐỌC BÀI'; list.unshift(a); }
       actions(list);
     },
     draw: function (t) {

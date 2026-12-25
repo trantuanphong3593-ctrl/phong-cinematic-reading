@@ -22,6 +22,7 @@ async def m():
                 else:
                     if s in '1345': await pg.wait_for_timeout(700); await pg.screenshot(path=f'/tmp/t6/grs{s}-{nm}.png')
                     # bấm trong cùng 1 nhịp với lúc kiểm tra: chữ có thể vừa chạy xong giữa 2 lệnh, bấm thừa sẽ nhảy sang câu hỏi
+                    await pg.wait_for_function("()=>{const b=document.querySelector('[data-next]');return !b||b.dataset.khoa!=='1'}",timeout=15000); 
                     await pg.evaluate("document.querySelector('[data-dialog=typing]')&&document.querySelector('[data-next]').click()"); await pg.wait_for_timeout(60)
                     await pg.evaluate("document.querySelector('[data-dialog=full]')&&document.querySelector('[data-next]')?.click()"); await pg.wait_for_timeout(120)
             ok(nm+' hết truyện → Học Viện', await pg.locator('[data-academy="1"]').count()==1); j=await pg.evaluate("JSON.parse(localStorage['rq-juice-v1']).coins"); ok(nm+' truyện: 6 câu đúng được xu', j>=60, j); ok(nm+' không tràn ngang', await ov())
