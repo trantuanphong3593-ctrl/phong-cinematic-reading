@@ -5588,7 +5588,7 @@
   {
    "round": 1,
    "type": "cloze",
-   "q": "A lovely ____ from France is the “coup de mariage”, a cup with two handles.",
+   "q": "A lovely ____ from France is the “coupe de mariage”, a cup with two handles.",
    "options": [
     "custom",
     "costume",
@@ -5602,7 +5602,7 @@
   {
    "round": 1,
    "type": "cloze",
-   "q": "A lovely custom from France is the “coup de mariage”, a cup ____ two handles.",
+   "q": "A lovely custom from France is the “coupe de mariage”, a cup ____ two handles.",
    "options": [
     "with",
     "of",
@@ -5771,7 +5771,7 @@
   },
   {
    "type": "mc",
-   "q": "What does the “coup de mariage” look like?",
+   "q": "What does the “coupe de mariage” look like?",
    "options": [
     "It is a cup with two handles.",
     "It is a big candle.",
@@ -5780,7 +5780,7 @@
    ],
    "answer": "It is a cup with two handles.",
    "ev": 0,
-   "explain": "“Coup de mariage” là **chiếc cốc có hai quai** (two handles).",
+   "explain": "“Coupe de mariage” là **chiếc cốc có hai quai** (two handles).",
    "round": 2
   },
   {

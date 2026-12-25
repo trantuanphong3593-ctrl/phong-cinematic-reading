@@ -1,6 +1,6 @@
 /* =====================================================================
    WEDDING TRADITIONS AROUND THE WORLD — Bài 34, Lớp 8 · Unit 5 (Our customs and traditions) · Reading (Workbook)
-   Phần 1: Intro canvas 320x180 (4 cảnh): vườn cưới châu Âu, cánh hoa bay, cốc "coup de mariage" → chọn ý nghĩa uống chung cốc (Pháp)
+   Phần 1: Intro canvas 320x180 (4 cảnh): vườn cưới châu Âu, cánh hoa bay, cốc "coupe de mariage" → chọn ý nghĩa uống chung cốc (Pháp)
      + giữ nút thắp ngọn nến lớn bằng nến kết hoa & ruy băng (Đức) → chọn người tung hoa + mưa cánh hoa (Ấn Độ) → thiệp 3 phong tục.
      Giọng AI Kokoro: bài đọc bf_isabella, câu hướng dẫn af_heart (tools/gen-wed.py).
    Phần 2: Game bài học "Chuyên gia phong tục cưới 16-bit" (Tailwind, 2 cột): bài đọc có 6 ô trống tự điền chữ xanh khi trả lời,
@@ -36,7 +36,7 @@ import IMG_BROTHER from './img/brother.png';
 const DEFAULT_ASSETS = {
   europeWeddingBg: IMG_EUROPE,       // vườn cưới châu Âu (Pháp & Đức): nhà nguyện đá, cổng hoa, bàn nhỏ, ghế trắng (16:9) — ảnh Gemini 16-bit
   indiaWeddingBg: IMG_INDIA,         // lễ cưới Ấn Độ rực rỡ: rạp cưới (mandap) kết hoa vạn thọ (16:9)
-  frenchCupSprite: IMG_CUP,          // cốc 2 quai "coup de mariage" — PNG tách nền
+  frenchCupSprite: IMG_CUP,          // cốc 2 quai "coupe de mariage" — PNG tách nền
   germanCandlesSprite: IMG_CANDLES   // đôi nến cưới kết hoa & ruy băng — PNG tách nền (game tự vẽ ngọn lửa)
 };
 /* Ảnh Gemini dùng riêng trong game (không nằm trong modal ảnh) */
@@ -48,7 +48,7 @@ const isDef = (im, key) => !!(im && im.__def && DEFAULT_ASSETS[key]);
 const ASSET_INFO = {
   europeWeddingBg: { name: 'Lễ cưới châu Âu (Pháp & Đức)', hint: 'Ảnh ngang 16:9 (vd 640x360); chừa bãi cỏ ở đáy, bàn nhỏ ở giữa' },
   indiaWeddingBg: { name: 'Lễ cưới Ấn Độ', hint: 'Ảnh ngang 16:9; rạp cưới ở giữa, sàn trống ở đáy' },
-  frenchCupSprite: { name: 'Cốc 2 quai “coup de mariage” (tách nền)', hint: 'PNG nền trong suốt' },
+  frenchCupSprite: { name: 'Cốc 2 quai “coupe de mariage” (tách nền)', hint: 'PNG nền trong suốt' },
   germanCandlesSprite: { name: 'Đôi nến cưới kết hoa & ruy băng (tách nền)', hint: 'PNG nền trong suốt, 2 cây nến đứng, bấc ở trên cùng' }
 };
 
@@ -554,7 +554,7 @@ function heartsUp(g, x, y, t0, t) {
 /* ========================= PHẦN 1: INTRO ========================= */
 const SUBS = {
   t1: { who: 'Wedding Traditions', v: 'n0', en: "Let's start a [world tour] of [wedding traditions]!", vi: 'Cùng bắt đầu chuyến [du lịch vòng quanh thế giới] tìm hiểu [phong tục cưới] nào!' },
-  fr: { who: 'France', v: 'v1', en: 'A lovely [custom] from France is the “coup de mariage”, a cup with two [handles]. The cup was kept to be used from one [generation] to another. Drinking from the same cup shows “[togetherness]”.', vi: 'Một [phong tục] đáng yêu của Pháp là “coup de mariage”, chiếc cốc có hai [quai]. Chiếc cốc được giữ lại để dùng từ [thế hệ] này sang thế hệ khác. Uống chung một cốc thể hiện “[sự gắn kết]”.' },
+  fr: { who: 'France', v: 'v1', en: 'A lovely [custom] from France is the “coupe de mariage”, a cup with two [handles]. The cup was kept to be used from one [generation] to another. Drinking from the same cup shows “[togetherness]”.', vi: 'Một [phong tục] đáng yêu của Pháp là “coupe de mariage”, chiếc cốc có hai [quai]. Chiếc cốc được giữ lại để dùng từ [thế hệ] này sang thế hệ khác. Uống chung một cốc thể hiện “[sự gắn kết]”.' },
   ask1: { who: 'France', v: 'n1', en: 'What does drinking from the same cup show? Choose the right answer!', vi: 'Uống chung một cốc thể hiện điều gì? Chọn đáp án đúng nhé!' },
   no1: { who: 'Gợi ý', v: 'n2', en: 'Not [competition]! The bride and groom share one cup.', vi: 'Không phải [sự cạnh tranh]! Cô dâu chú rể uống chung một cốc mà.' },
   fr2: { who: 'France', v: 'v2', en: 'Today, [the same] custom is still popular at many weddings, and the two-handled cup adds a special touch to modern weddings. In the past, these cups [were] very difficult to find.', vi: 'Ngày nay, [chính] phong tục này vẫn phổ biến ở nhiều đám cưới, và chiếc cốc hai quai làm đám cưới hiện đại thêm đặc biệt. Ngày xưa, những chiếc cốc này [rất khó tìm].' },
@@ -569,7 +569,7 @@ const SUBS = {
   finish: { who: 'Tổng kết', v: 'n7', en: 'What beautiful [wedding traditions] around the world!', vi: 'Những [phong tục cưới] trên thế giới thật đẹp!' }
 };
 const POINTS = [
-  { icon: '🏆', en: 'France: Two-handled Cup', vi: 'cốc “coup de mariage” truyền qua nhiều thế hệ, uống chung thể hiện sự gắn kết' },
+  { icon: '🏆', en: 'France: Two-handled Cup', vi: 'cốc “coupe de mariage” truyền qua nhiều thế hệ, uống chung thể hiện sự gắn kết' },
   { icon: '🕯️', en: 'Germany: Candles & Ribbons', vi: 'cô dâu chú rể cầm nến kết hoa, ruy băng, cùng thắp ngọn nến lớn cuối buổi lễ' },
   { icon: '🌸', en: 'India: Throwing Flowers', vi: 'anh / em trai chú rể tung hoa lên đầu cặp đôi khi buổi lễ kết thúc' }
 ];
@@ -725,7 +725,7 @@ function Intro({ onLesson, imgs }) {
         {scene === 'title' && <div className="absolute left-[3%] bottom-[6%] flex flex-col gap-1 pointer-events-none font-pixel leading-none" data-facts style={{ fontSize: 'min(2.7vw, 19px)' }}>
           {['🇫🇷 France', '🇩🇪 Germany', '🇮🇳 India'].map(s => <span key={s} className="bg-black/70 text-white border-2 border-white px-2 py-0.5 w-max">{s}</span>)}
         </div>}
-        {scene === 'europe' && step === 'france' && !cupOk && <p className={`${okTag} left-1/2 -translate-x-1/2 top-[5%] text-center bg-white w-max max-w-[92%]`} style={{ fontSize: 'min(3vw, 21px)' }}>🇫🇷 “Coup de mariage” — a cup with two handles.<br />Drinking from the same cup shows...?</p>}
+        {scene === 'europe' && step === 'france' && !cupOk && <p className={`${okTag} left-1/2 -translate-x-1/2 top-[5%] text-center bg-white w-max max-w-[92%]`} style={{ fontSize: 'min(3vw, 21px)' }}>🇫🇷 “Coupe de mariage” — a cup with two handles.<br />Drinking from the same cup shows...?</p>}
         {scene === 'europe' && step === 'france' && cupOk && <p className={`${okTag} left-1/2 -translate-x-1/2 top-[5%] text-center w-max max-w-[92%]`} data-cup style={{ fontSize: 'min(3vw, 21px)' }}>💞 TOGETHERNESS!<br />From one generation to another</p>}
         {scene === 'europe' && step === 'germany' && <div className="absolute left-[2%] top-[3%] bg-black/70 border-2 border-white px-2 py-1 pointer-events-none font-pixel leading-tight" data-candle={prog} style={{ fontSize: 'min(2.7vw, 19px)' }}>
           <p className="text-yellow-300">🇩🇪 Candles with flowers &amp; ribbons</p>
@@ -882,7 +882,7 @@ const READING_CLS = 'bg-sky-300/40 outline outline-2 outline-sky-400 rounded';
 /* ========================= PHẦN 2: CHUYÊN GIA PHONG TỤC CƯỚI 16-BIT ========================= */
 // Nguyên văn bài đọc 3 đoạn (Pháp, Đức, Ấn Độ), đã điền đủ đáp án. 6 ô trống trong bài đổi theo các câu cloze rút được (numberGaps).
 const SENTENCES = DECK ? DECK.sentences : [
-  'A lovely custom from France is the “coup de mariage”, a cup with two handles.',
+  'A lovely custom from France is the “coupe de mariage”, a cup with two handles.',
   'The cup was kept to be used from one generation to another.',
   'Drinking from the same cup shows “togetherness”.',
   'Today, the same custom is still popular at many weddings, and the two-handled cup adds a special touch to modern weddings.',
@@ -928,16 +928,16 @@ const QUESTIONS = DECK ? DECK.questions : [
   { round: 1, type: 'cloze', q: 'Flowers have always played a very ____ part in Indian weddings.', options: ['import', 'importance', 'importantly', 'important'], answer: 'important', ev: 9,
     explain: 'Sau trạng từ "very" và trước danh từ "part" cần **tính từ** → **important**. Cụm **play an important part in** = đóng vai trò **quan trọng** trong.' },
   // Vòng 2: 3 câu đọc hiểu nhanh
-  { round: 2, type: 'tf', q: 'In the past, it was easy to find two-handled cups like the “coup de mariage”.', answer: 'False', ev: 4,
+  { round: 2, type: 'tf', q: 'In the past, it was easy to find two-handled cups like the “coupe de mariage”.', answer: 'False', ev: 4,
     explain: 'Sai. Bài viết: trong quá khứ những chiếc cốc này **rất khó tìm** (were very difficult to find).' },
   { round: 2, type: 'mc', q: 'What can the bride and groom in Germany do with their candles at the end of the ceremony?', options: ['They can use them to light a big candle.', 'They can give them to the guests.', 'They can put them on the wedding cake.', 'They can throw them over the couple.'], answer: 'They can use them to light a big candle.', ev: [5, 7],
     explain: '**Cô dâu và chú rể** (bride and groom) cầm nến kết hoa và **ruy băng**; cuối **buổi lễ** (ceremony) họ dùng nến để **thắp một ngọn nến lớn**.' },
   { round: 2, type: 'mc', q: 'Who throws flowers over the heads of the couple at an Indian wedding?', options: ['The father of the bride.', 'The brother of the groom.', 'The chef of the wedding.', 'The friends of the couple.'], answer: 'The brother of the groom.', ev: 10,
     explain: 'Một **truyền thống lâu đời** (lasting tradition): **anh / em trai của chú rể** tung hoa lên đầu **cặp đôi** khi buổi lễ kết thúc.' },
   // --- Câu thêm 12/2026 (Claude soạn); 9 câu trên là đề gốc, phải đứng đầu ---
-  { round: 1, type: 'cloze', q: "A lovely ____ from France is the “coup de mariage”, a cup with two handles.", options: ["custom", "costume", "customer", "cost"], answer: "custom", ev: 0,
+  { round: 1, type: 'cloze', q: "A lovely ____ from France is the “coupe de mariage”, a cup with two handles.", options: ["custom", "costume", "customer", "cost"], answer: "custom", ev: 0,
     explain: "**Custom** = **phong tục**. (costume: trang phục · customer: khách hàng · cost: chi phí)" },
-  { round: 1, type: 'cloze', q: "A lovely custom from France is the “coup de mariage”, a cup ____ two handles.", options: ["with", "of", "at", "by"], answer: "with", ev: 0,
+  { round: 1, type: 'cloze', q: "A lovely custom from France is the “coupe de mariage”, a cup ____ two handles.", options: ["with", "of", "at", "by"], answer: "with", ev: 0,
     explain: "**A cup with two handles** = chiếc cốc **có** hai quai." },
   { round: 1, type: 'cloze', q: "The cup ____ to be used from one generation to another.", options: ["was kept", "kept", "keeps", "is keeping"], answer: "was kept", ev: 1,
     explain: "Chiếc cốc **được giữ lại** → **câu bị động quá khứ**: was/were + V3 → **was kept**." },
@@ -963,8 +963,8 @@ const QUESTIONS = DECK ? DECK.questions : [
     explain: "Đúng. Cô dâu và chú rể **cầm nến kết hoa và ruy băng**." },
   { round: 2, type: 'tf', q: "Flowers are not important in Indian weddings.", answer: "False", ev: 9,
     explain: "Sai. Hoa luôn đóng vai trò **rất quan trọng** (a very important part)." },
-  { round: 2, type: 'mc', q: "What does the “coup de mariage” look like?", options: ["It is a cup with two handles.", "It is a big candle.", "It is a bunch of flowers.", "It is a ribbon with two colours."], answer: "It is a cup with two handles.", ev: 0,
-    explain: "“Coup de mariage” là **chiếc cốc có hai quai** (two handles)." },
+  { round: 2, type: 'mc', q: "What does the “coupe de mariage” look like?", options: ["It is a cup with two handles.", "It is a big candle.", "It is a bunch of flowers.", "It is a ribbon with two colours."], answer: "It is a cup with two handles.", ev: 0,
+    explain: "“Coupe de mariage” là **chiếc cốc có hai quai** (two handles)." },
   { round: 2, type: 'mc', q: "What does drinking from the same cup show?", options: ["Togetherness.", "Good luck.", "Wealth.", "Respect for old people."], answer: "Togetherness.", ev: 2,
     explain: "Uống chung một cốc thể hiện **sự gắn kết** (togetherness)." },
   { round: 2, type: 'mc', q: "What happens at the end of an Indian wedding ceremony?", options: ["Flowers are thrown over the couple.", "The couple drink from the same cup.", "The guests light a big candle.", "The bride gives away her cup."], answer: "Flowers are thrown over the couple.", ev: 10,

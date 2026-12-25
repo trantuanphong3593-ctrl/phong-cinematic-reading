@@ -1,12 +1,12 @@
 import sys, subprocess, json; sys.path.insert(0, '/home/claude/kokoro')
 from viet import make, data_url
 # Bài 34 Wedding Traditions around the World (lớp 8 · Unit 5 · Reading, Workbook): bài đọc bf_isabella; câu hướng dẫn af_heart.
-# "coup de mariage" viết lại cách đọc (SAY). Bài đọc đọc bản đã điền đủ 6 chỗ trống. Tạo luôn words.js.
+# "coupe de mariage" viết lại cách đọc (SAY). Bài đọc đọc bản đã điền đủ 6 chỗ trống. Tạo luôn words.js.
 d = '/home/claude/kokoro/wed'
 def dur(path):
     o = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout
     return int(float(o) * 1000)
-S = ["A lovely custom from France is the “coup de mariage”, a cup with two handles.",
+S = ["A lovely custom from France is the “coupe de mariage”, a cup with two handles.",
  "The cup was kept to be used from one generation to another.",
  "Drinking from the same cup shows “togetherness”.",
  "Today, the same custom is still popular at many weddings, and the two-handled cup adds a special touch to modern weddings.",
@@ -17,7 +17,7 @@ S = ["A lovely custom from France is the “coup de mariage”, a cup with two h
  "These candles could then be used to light the big candle.",
  "Flowers have always played a very important part in Indian weddings.",
  "A lasting tradition is that the brother of the groom throws flowers over the heads of the couple at the end of the ceremony."]
-SAY = lambda t: t.replace('“coup de mariage”', 'coo duh marry-ahzh').replace('“', '').replace('”', '')
+SAY = lambda t: t.replace('“coupe de mariage”', 'coop duh marry-ahzh').replace('“', '').replace('”', '')
 R, N = 'bf_isabella', 'af_heart'
 VOICE = {'v1': (R, ' '.join(S[0:3])), 'v2': (R, S[3] + ' ' + S[4]), 'v3': (R, S[5] + ' ' + S[6]), 'v4': (R, S[7] + ' ' + S[8]),
  'v5': (R, S[9]), 'v6': (R, S[10]),
