@@ -171,6 +171,7 @@ const Sound = (() => {
 const CLASSES = ['6'];
 const Send = (() => {
   let apiUrl = null, ready = null, busy = false, timer = null;
+  const CHUA_MO = 'Bài không có trong danh sách';   // bài mới, máy chủ chưa mở nhận điểm: giữ lại, gửi sau
   const get = (k, d) => { try { const v = JSON.parse(store.get(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   const put = (k, v) => store.set(k, JSON.stringify(v));
   const outbox = () => { const o = get('rq-outbox', []); return Array.isArray(o) ? o : []; };
@@ -211,6 +212,7 @@ const Send = (() => {
       .then(res => {
         if (res && res.ok === true) markSent(sid);
         else if (res && res.retry) update(sid, x => { x.tries++; x.next = Date.now() + backoff(x.tries); x.why = res.error || 'Máy chủ đang bận'; });
+        else if (res && res.error === CHUA_MO) update(sid, x => { x.tries++; x.next = Date.now() + 300000; x.why = 'thầy cô chưa mở nhận điểm bài này'; });
         else update(sid, x => { x.err = (res && res.error) || 'Máy chủ không nhận bài'; });
       })
       .catch(() => update(sid, x => { x.tries++; x.next = Date.now() + backoff(x.tries); x.why = navigator.onLine === false ? 'Máy đang mất mạng' : 'Không kết nối được máy chủ'; }))
@@ -223,7 +225,7 @@ const Send = (() => {
     flush(); return true;
   };
   const drop = sid => put('rq-outbox', outbox().filter(x => x.d.submissionId !== sid));
-  const soon = () => { const o = outbox(); o.forEach(x => { if (!x.err) x.next = Date.now() + Math.random() * 3000; }); put('rq-outbox', o); schedule(); };
+  const soon = () => { const o = outbox(); o.forEach(x => { if (x.err === CHUA_MO) delete x.err; if (!x.err) x.next = Date.now() + Math.random() * 3000; }); put('rq-outbox', o); schedule(); };
   if (typeof window !== 'undefined') { config().then(u => { if (u) soon(); }); window.addEventListener('online', soon); }
   return { config, newId, status, submit, drop, who: () => get('rq-who', {}) || {}, setWho: w => put('rq-who', w) };
 })();

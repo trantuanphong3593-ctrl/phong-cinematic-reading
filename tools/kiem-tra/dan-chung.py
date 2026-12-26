@@ -3,6 +3,8 @@
 import sys,json,re,time
 from playwright.sync_api import sync_playwright
 F,LES=sys.argv[1:3]; B=json.load(open(f'lessons/{LES}/quiz.json'))['questions']
+if LES=='bai-01':   # câu "best title" nằm trong lesson.json, không có câu dẫn chứng riêng
+    k=[q for q in json.load(open('lessons/bai-01/lesson.json'))['questions'] if 'best title' in q['q']][0]; B.append({'type':'mc','q':k['q'],'answer':k['options'][k['answer']],'ev':[]})
 chuan=lambda x:re.sub(r'\W+','',re.sub(r'^[ABCD]\.\s*','',x.strip()).replace('_',''))
 ds=lambda e:e if isinstance(e,list) else [e]
 OPS='[role=group][aria-label="Các lựa chọn"] button'
@@ -11,7 +13,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':1280,'height':800})
     c.route('**/script.google.com/**',lambda r:r.fulfill(json={'ok':True,'steps':{},'progress':{}})); pg=c.new_page()
     pg.goto('http://localhost:8765/site.json'); pg.evaluate('()=>{localStorage.clear();localStorage.setItem("rq-who",JSON.stringify({lop:"9/5",stt:"60",ten:"Em Thử"}))}')
-    pg.goto(f'http://localhost:8765/game/{F}#bai-hoc'); pg.reload(); pg.wait_for_selector('h3[lang=en]')
+    pg.goto(f'http://localhost:8765/game/{F}{"?id="+LES if LES in ("bai-01","bai-02","bai-03") else ""}#bai-hoc'); pg.reload(); pg.wait_for_selector('h3[lang=en]')
     for luot in range(4):
         for i in range(len(B)//3):
             q=chuan(pg.inner_text('h3[lang=en]')); tf=pg.locator(OPS).count()==2

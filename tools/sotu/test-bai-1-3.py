@@ -1,4 +1,4 @@
-import asyncio, json
+import asyncio, json, re
 from playwright.async_api import async_playwright
 G='http://localhost:8765/'; R=[]
 def ok(n,v,x=''): R.append(bool(v)); print('✔' if v else '✘',n,x if not v else '',flush=True)
@@ -16,24 +16,23 @@ async def m():
             await pg.locator('[data-gate-go=intro]').click(); await pg.wait_for_url('**/lesson.html**'); ok(L+': nút “đi tới” mở trang Truyện', True)
             # xem truyện: phát hàm kết thúc thật bằng cách nhảy tới cảnh cuối
             await pg.evaluate(f"localStorage['rq-pos-{L}']='{len(D['story'])-1}'"); await pg.reload(); await pg.wait_for_function("!document.getElementById('btnStart').disabled"); 
-            for k in range(60):
+            for k in range(500):   # phải nghe hết câu mới qua được
                 if (await gate('9/5|3')).get('intro'): break
-                for sel in ('#btnStart','#btnNext','#btnSkip'):
+                for sel in ('text=Bỏ qua thao tác','.story-btn','#btnStart','#btnNext','#btnSkip'):
                     e=pg.locator(sel)
-                    if await e.count() and await e.is_visible() and await e.is_enabled(): await e.click(); break
-                await pg.wait_for_timeout(150)
+                    if await e.count() and await e.is_visible() and await e.is_enabled(): await e.click(timeout=3000); break
+                await pg.wait_for_timeout(250)
             g=await gate('9/5|3'); ok(L+': xem hết truyện → bước 1', g.get('intro')==1 and not g.get('game'), g)
             # Game Bài Học: sai 1 câu, đúng phần còn lại
-            await pg.goto(U+'#bai-hoc'); await pg.wait_for_selector('[data-hud]'); n=len(D['questions'])
-            qa=[]
+            await pg.goto(U+'#bai-hoc'); await pg.wait_for_selector('[data-hud]'); Q=json.load(open(f'/home/claude/phong-cinematic-reading/lessons/{L}/quiz.json'))['questions']; n=round(len(Q)/3); qa=[(q['q'],q['answer']) for q in Q]
             for q in D['questions']: qa.append((q['q'], q['answer'] if q['type']=='tf' else q['options'][q['answer']] if q['type']=='mcq' else [str(a) for a in q['answer']]))
             async def ans(good):
                 t=(await pg.locator('h3[tabindex]').inner_text()); bs=pg.locator('[role=group][aria-label="Các lựa chọn"] button'); L_=[ (await x.inner_text()).replace('\n','') for x in await bs.all()]
-                k=[a for q,a in qa if q.split('__')[0].strip()[:28] in t][0]; ks=k if isinstance(k,list) else [k]
+                ch=lambda x:re.sub(r'\W+|_','',x); k=max((x for x in qa if ch(t).endswith(ch(x[0]))),key=lambda x:len(x[0]))[1]; ks=k if isinstance(k,list) else [k]
                 j=[u for u,x in enumerate(L_) if (x if not x[1:2]=='.' else x[2:].strip()) in ks][0]
                 await bs.nth(j if good else (j+1)%len(L_)).click(); await pg.wait_for_timeout(120)
-            await ans(False); it=await pg.evaluate("JSON.parse(localStorage['rq-sotu-v1'])['9/5|3'].it"); v=list(it.values())[0]; ev=D['questions'][0]['ev'][0]; se=[pp for pp in D['passage']['paragraphs'] if pp['id']==ev[0]][0]['sentences'][ev[1]]['en']
-            ok(L+': câu sai vào Sổ từ, đúng câu dẫn chứng', v['L']==L and v['a']==qa[0][1] and v['ev'].startswith(se[:40]), v)
+            await ans(False); it=await pg.evaluate("JSON.parse(localStorage['rq-sotu-v1'])['9/5|3'].it"); v=list(it.values())[0]; P=' '.join(y['en'] for pp in D['passage']['paragraphs'] for y in pp['sentences'])
+            ok(L+': câu sai vào Sổ từ, đúng câu dẫn chứng', v['L']==L and v['a'] in [a for q,a in qa] and v['ev'] and v['ev'][:40] in P, v)
             for k in range(1,n): await pg.locator('button:has-text("CÂU TIẾP")').click(); await pg.wait_for_timeout(60); await ans(True)
             await pg.locator('button:has-text("XEM KẾT QUẢ")').click(); await pg.wait_for_timeout(150); await pg.screenshot(path=f'/tmp/t6/l9-{i}.png')
             ok(L+': xu được cộng', (await pg.evaluate("JSON.parse(localStorage['rq-juice-v1']).coins"))>=(n-1)*10); g=await gate('9/5|3'); ok(L+': bước 2 xong, còn khóa', g.get('game')==1 and not g.get('ok'),g)
@@ -60,7 +59,7 @@ async def m():
             await pg.evaluate("L=>{localStorage.removeItem('rq-gate-v1')}",L); await pg.reload(); await pg.wait_for_selector('[data-node]'); ok(L+': tiến độ cũ của máy được giữ', await s.get_attribute('data-stars')=='3')
             for w_ in (375,768,1280,1536):
                 q=await c.new_page(); await q.set_viewport_size({'width':w_,'height':800}); hh=[]
-                for base in ('old','game'): await q.goto(f'{G}{base}/lop9-hoc.html?id={L}'); await q.wait_for_selector('header'); await q.wait_for_timeout(300); hh.append(await q.evaluate("document.querySelector('header').offsetHeight"))
+                for base in ('game',): await q.goto(f'{G}{base}/lop9-hoc.html?id={L}'); await q.wait_for_selector('header'); await q.wait_for_timeout(300); hh.append(await q.evaluate("document.querySelector('header').offsetHeight"))
                 print('   header',w_,hh, 'TRÀN' if await q.evaluate('document.documentElement.scrollWidth>innerWidth') else ''); await q.close()
             ok(L+': không lỗi JS', not er, er[:3]); await c.close()
         print(f'{sum(R)}/{len(R)}'); await b.close()

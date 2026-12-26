@@ -123,6 +123,7 @@
     }, function (e) { clearTimeout(t); throw e; });
   }
 
+  var CHUA_MO = 'Bài không có trong danh sách';   // bài mới, máy chủ chưa mở nhận điểm: giữ lại, gửi sau
   /* Gửi lần lượt các bài trong hàng chờ đã đến giờ thử. */
   function flush() {
     if (busy || !apiUrl) return;
@@ -136,6 +137,7 @@
     post(due.d).then(function (res) {
       if (res && res.ok === true) markSent(sid);
       else if (res && res.retry) fail(sid, res.error || 'Máy chủ đang bận');
+      else if (res && res.error === CHUA_MO) update(sid, function (x) { x.tries++; x.next = Date.now() + 300000; x.why = 'thầy cô chưa mở nhận điểm bài này'; });
       else update(sid, function (x) { x.err = (res && res.error) || 'Máy chủ không nhận bài'; });
     }).catch(function () {
       fail(sid, navigator.onLine === false ? 'Máy đang mất mạng' : 'Không kết nối được máy chủ');
@@ -232,7 +234,7 @@
   // Có bài còn trong hàng chờ: tự gửi khi mở trang, khi có mạng lại, khi quay lại tab.
   // Cả lớp mở trang hay có mạng lại cùng lúc: mỗi máy chờ ngẫu nhiên 0–3 giây để không dồn một lúc.
   function soon() {
-    var o = outbox(); o.forEach(function (x) { if (!x.err) x.next = Date.now() + Math.random() * 3000; }); put(OUTBOX, o);
+    var o = outbox(); o.forEach(function (x) { if (x.err === CHUA_MO) delete x.err; if (!x.err) x.next = Date.now() + Math.random() * 3000; }); put(OUTBOX, o);
     clearTimeout(timer); schedule();
   }
   config().then(function (u) { if (u) soon(); });

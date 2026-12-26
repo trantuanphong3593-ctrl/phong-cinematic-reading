@@ -20,6 +20,8 @@ for i, (w, t) in enumerate(json.loads(js.stdout)):
     f = f'{d}/{i:02d}-{w}.mp3'; make(f, t.replace('…', '...').replace('IF', 'if').replace('2010', 'twenty ten').replace('2018', 'twenty eighteen').replace('2020', 'twenty twenty').replace('2019', 'twenty nineteen').replace('2024', 'twenty twenty-four').replace('since 2015', 'since twenty fifteen'), v, s)
     if fx: g = f[:-4] + '-fx.mp3'; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f, '-af', fx, '-ar', '24000', '-ac', '1', '-b:a', '96k', g], check=True); f = g
     b = vb.boost(open(f, 'rb').read()); assert vb.TAG in b[:400]; o = f'{d}/{i:02d}.mp3'; open(o, 'wb').write(b)
+    vf = f'voice-fix/{TP}/' + re.sub('[^a-zA-Z]', '_', t) + '.mp3'   # câu đã chọn bản đọc rõ hơn bằng máy nghe (26/12/2026)
+    if w == 'leo' and os.path.exists(vf): o = vf
     ms = int(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout) * 1000)
     V[f'{w}|{t}'] = data_url(o); D[f'{w}|{t}'] = ms; print(i, w, ms, t)
 open(f'src/topics/{TP}/voices.js', 'w').write('// Tự sinh (gen-voice.py): ' + ', '.join(f'{k} {v[0]}' for k, v in CAST.items()) + '\nexport const VOICE = ' + json.dumps(V, ensure_ascii=False, indent=1) + ';\nexport const DUR = ' + json.dumps(D, ensure_ascii=False) + ';\n')

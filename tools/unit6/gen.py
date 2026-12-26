@@ -83,7 +83,7 @@ def voice(k):
         g='af_heart' if v[0] in 'nw' else W.get(who, W['Mr Hung'] if x.get('T') else x['voice'])
         f=f'{d}/{v}.mp3'; p=make(f,SAY(en),g); vs[v]=f
     for i,t in enumerate(x['S']): f=f'{d}/r{i:02d}.mp3'; make(f,SAY(t+('.' if i==0 else '')),W[turn[i]] if i in turn else x['voice']); rs.append(f)
-    for w,_,_ in x['V']: f=f'{d}/w-{w.replace(" ","_")}.mp3'; make(f,w,WV.get(w,'af_heart')); ws[w]=f
+    for w,_,_ in x['V']: f=f'{d}/w-{w.replace(" ","_")}.mp3'; make(f,w,WV.get(w,'af_heart')); f=(lambda v:v if os.path.exists(v) else f)(f'/home/claude/phong-cinematic-reading/tools/voice-fix/{k}-{w.replace(" ","_")}.mp3'); ws[w]=f   # bản đọc đã chọn lại
     subprocess.run(['python3',RP+'tools/voice-boost.py',d],check=True,stdout=subprocess.DEVNULL)
     o="// Tự sinh (tools/unit6/gen.py): giọng Kokoro thu sẵn, mp3 nhúng dạng data URL.\nexport const VOICE = {\n"+''.join(f"  {q}: '{data_url(f)}',\n" for q,f in vs.items())+'};\nexport const DUR = {'+', '.join(f'{q}: {dur(f)}' for q,f in vs.items())+'};\nexport const READ = [\n'+''.join(f"  '{data_url(f)}',\n" for f in rs)+'];\n'
     open(C+x['dir']+'/src/voices.js','w').write(o); open(C+x['dir']+'/src/words.js','w').write("// Tự sinh (tools/unit6/gen.py)\nexport const WORDS = {\n"+''.join(f"  {js(w)}: '{data_url(f)}',\n" for w,f in ws.items())+'};\n'); print(k,len(vs),len(rs),len(ws),len(o)//1024,'KB')
