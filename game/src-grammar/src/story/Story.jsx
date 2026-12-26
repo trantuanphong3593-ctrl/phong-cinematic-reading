@@ -52,7 +52,7 @@ function Stage({ st, imgs, onTap }) {
 }
 
 /* Hộp thoại RPG: chữ chạy khớp giọng; phải NGHE HẾT câu (tắt tiếng: đủ thời gian đọc chữ) mới sang câu sau */
-function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, children }) {
+function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, xem, children }) {
   const [n, setN] = useState(reduce ? 999 : 0), full = n >= en.length, pace = useRef(26), [khoa, setKhoa] = useState(true), [nhac, setNhac] = useState(false);
   useEffect(() => {
     setN(reduce ? 999 : 0); setKhoa(true); setNhac(false); const ms = Sound.say(role, en); pace.current = ms ? Math.max(24, Math.min(75, ms * 0.9 / en.length)) : 26;
@@ -64,7 +64,7 @@ function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, children 
   useEffect(() => { const k = e => { if (e.repeat || document.querySelector('[role=dialog]')) return; if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|INPUT|A)$/.test(e.target.tagName)) { e.preventDefault(); go(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [go]);
   return (
     <div className="bg-[#14235c] border-4 border-white p-3 sm:p-4 select-none" style={{ boxShadow: 'inset 0 0 0 3px #0a1238' }} onClick={e => !e.target.closest('button') && go()} data-dialog={full ? 'full' : 'typing'}>
-      <div className="flex items-center gap-2"><p className="font-pixel text-2xl leading-none flex-1" style={{ color }}>{who}</p><button type="button" data-say-again onClick={() => Sound.say(role, en)} className="font-pixel text-xl min-h-[44px] px-3 -my-2 text-sky-100 hover:text-white" aria-label="Nghe lại câu này">🔊 Nghe lại</button></div>
+      <div className="flex items-center gap-2"><p className="font-pixel text-2xl leading-none flex-1" style={{ color }}>{who}</p><button type="button" data-say-again onClick={() => Sound.say(role, en)} className="font-pixel text-xl min-h-[44px] px-3 -my-2 text-sky-100 hover:text-white" aria-label="Nghe lại câu này">🔊 Nghe lại</button>{xem && onNext && khoa && <button type="button" data-bo-cau onClick={() => { Sound.play('click'); onNext(); }} className="font-pixel text-xl min-h-[44px] px-3 -my-2 bg-slate-700 text-white border-2 border-slate-300">⏩ Bỏ qua câu</button>}</div>
       <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-1" lang="en">{en.slice(0, n)}<span className="opacity-0">{en.slice(n)}</span></p>
       <p className="text-sky-200 text-[16px] sm:text-[17px] leading-snug mt-1">{vi}</p>
       {children}
@@ -96,7 +96,8 @@ function Ask({ q, onOk }) {
 }
 
 let opened = false;   // mở lại trang: hiện màn chọn nhân vật trước, vì trình duyệt chỉ cho phát tiếng sau 1 lần chạm
-export default function Story({ imgs, hero, setHero, onFinish }) {
+export default function Story({ imgs, hero, setHero, onFinish, daXem }) {
+  const [xem] = useState(!!daXem);   // em đã xem hết truyện một lần (tính theo từng học sinh)
   const [sc, setSc] = useState(hero && opened ? 0 : -1), [ln, setLn] = useState(0), [phase, setPhase] = useState('talk'), [qi, setQi] = useState(0), [happy, setHappy] = useState(false);
   useEffect(() => { Juice.resetRun(); }, []);
   const start = () => { opened = true; Sound.play('step'); setSc(0); setLn(0); setPhase('talk'); setQi(0); setHappy(false); };
@@ -128,8 +129,8 @@ export default function Story({ imgs, hero, setHero, onFinish }) {
       </div>
       <div className="-mt-1">
         {phase === 'ask' ? <Ask key={sc + '-' + qi} q={q} onOk={r => { if (r === 'good') { setHappy(true); setTimeout(() => setPhase('reply'), 750); } }} />
-          : phase === 'reply' ? <Dialog key={'r' + sc + qi} role={voice(answerer)} who={nm} color={col} en={q.okEn} vi={`✅ ${q.okVi}`} onNext={nextQ} />
-          : <Dialog key={phase + sc + ln} role={voice(line.who)} who={nm} color={col} en={line.en} vi={line.vi} onDone={() => { if (S.end && lastLine) Sound.play('victory'); }} onNext={nextLine} nextLabel={lastLine ? S.cta : ''} />}
+          : phase === 'reply' ? <Dialog key={'r' + sc + qi} role={voice(answerer)} who={nm} color={col} en={q.okEn} vi={`✅ ${q.okVi}`} onNext={nextQ} xem={xem} />
+          : <Dialog key={phase + sc + ln} role={voice(line.who)} who={nm} color={col} en={line.en} vi={line.vi} onDone={() => { if (S.end && lastLine) Sound.play('victory'); }} onNext={nextLine} nextLabel={lastLine ? S.cta : ''} xem={xem} />}
       </div>
       <p className="text-center text-[13px] text-slate-300 mt-2">Nghe hết câu rồi chạm hoặc bấm Enter để đọc tiếp · phím 1, 2, 3 để chọn đáp án · <button type="button" className="underline min-h-[44px] text-slate-100" onClick={() => { Sound.play('click'); setSc(-1); }}>Chọn lại nhân vật</button></p>
     </section>

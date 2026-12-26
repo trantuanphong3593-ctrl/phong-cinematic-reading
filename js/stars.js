@@ -47,6 +47,16 @@
       les[me] = r; all[id] = les; put('rq-gate-v1', JSON.stringify(all));
     } catch (e) { /* bỏ qua */ }
   }
+  // Học sinh đang dùng đã xem hết truyện chưa (cho nút "Bỏ qua")
+  function daXem(id) {
+    try {
+      if (get('rq-gv') === '1' || /[?&]gv=1/.test(location.search)) return true;
+      var w = JSON.parse(get('rq-who') || 'null') || {}, les = (JSON.parse(get('rq-gate-v1') || 'null') || {})[id] || {};
+      var me = !w.lop || !(w.stt || w.ten) ? 'khach' : (w.khac || !w.stt) ? w.lop + '|' + String(w.ten).trim().toLowerCase() : w.lop + '|' + w.stt;
+      if (!Object.keys(les).length) return !!load(id).story;   // tiến độ cũ của máy, chưa chia theo học sinh
+      return !!(les[me] || {}).intro;
+    } catch (e) { return false; }
+  }
   function set(id, k, v) {
     if (!id) return;
     var s = load(id);
@@ -158,5 +168,5 @@
     if (window.RetroSound && !window.RetroSound.muted && sm.stars) { window.RetroSound.unlock(); window.RetroSound.play('success'); }
   }
 
-  window.Stars = { get: load, set: set, summary: summary, icon: icon, badges: BADGES, showDone: showDone };
+  window.Stars = { daXem: daXem, get: load, set: set, summary: summary, icon: icon, badges: BADGES, showDone: showDone };
 })();

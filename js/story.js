@@ -785,8 +785,8 @@
     if (e.key === 'ArrowRight' && !stage.hidden && !btnNext.hidden && $('start').hidden) { if (N && N.busy()) N.nhac('🔊 Nghe hết câu này rồi bấm tiếp nhé!'); else next(); }
   });
 
-  // "Bỏ qua truyện" chỉ hiện khi máy này đã xem hết truyện một lần
-  try { $('btnSkip').hidden = !(JSON.parse(store.get('rq-stars-' + lessonId) || '{}') || {}).story; } catch (e) { /* bỏ qua */ }
+  // "Bỏ qua truyện" chỉ hiện khi HỌC SINH này đã xem hết truyện một lần (rq-gate-v1; giáo viên ?gv=1 luôn thấy)
+  try { $('btnSkip').hidden = !(window.Stars && window.Stars.daXem(lessonId)); } catch (e) { /* bỏ qua */ }
 
   document.addEventListener('pointerdown', function () { if (RS && !muted) RS.unlock(); }, { once: true });
   applyPrefs();

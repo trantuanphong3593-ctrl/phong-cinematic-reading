@@ -238,7 +238,7 @@
   var voice = null, lastSay = '', N = window.Nghe || null;   // nghe hết rồi mới qua (js/nghe.js)
   function stopVoice() { if (voice) { try { voice.pause(); } catch (e) {} voice = null; } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
   function speak(text) {
-    stopVoice(); lastSay = text; var src = VOICE[text]; if (muted && text && N) N.im(src, text); if (muted || !text) return;
+    stopVoice(); lastSay = text; var src = VOICE[text]; if (N && N.cam()) return; if (muted && text && N) N.im(src, text); if (muted || !text) return;
     function fallback() { try { var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
     if (!src) { fallback(); return; }
     try { voice = new Audio(src); if (N) N.start(voice); var pr = voice.play(); if (pr && pr.catch) pr.catch(function () { voice = null; }); voice.onerror = function () { voice = null; fallback(); }; } catch (e) { fallback(); }
@@ -271,6 +271,10 @@
     say.skip = end;
   }
   $('sub').addEventListener('click', function (e) { if (typing && !e.target.closest('button,a') && say.skip) say.skip(); });
+  // Nút "Bỏ qua câu": chỉ cho học sinh đã chơi hết phần này một lần (nhớ theo từng học sinh đăng nhập)
+  var ME = (function () { try { var w = JSON.parse(store('rq-who') || 'null') || {}; return !w.lop || !(w.stt || w.ten) ? 'khach' : (w.khac || !w.stt) ? w.lop + '|' + String(w.ten).trim().toLowerCase() : w.lop + '|' + w.stt; } catch (e) { return 'khach'; } })();
+  $('btnBo').hidden = !(store(DONE_KEY + ':' + ME) === '1' || store('rq-gv') === '1');
+  $('btnBo').addEventListener('click', function () { say.started = true; audio(); if (N) N.boQua(); });
   $('btnVoice').addEventListener('click', function () { say.started = true; audio(); speak(lastSay); });
 
   /* ---------------- Khung cảnh, nút, chữ phủ ---------------- */
@@ -602,7 +606,7 @@
       actions([]);
       var tb = $('fnWords'); tb.textContent = '';
       WORDS.forEach(function (w) { var tr = document.createElement('tr'); w.forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr); });
-      $('finish').hidden = false; store(DONE_KEY, '1'); sfx('finish');
+      $('finish').hidden = false; store(DONE_KEY, '1'); store(DONE_KEY + ':' + ME, '1'); $('btnBo').hidden = false; sfx('finish');
       setTimeout(function () { $('btnRead').focus(); }, 50);
     },
     leave: function () { $('finish').hidden = true; },

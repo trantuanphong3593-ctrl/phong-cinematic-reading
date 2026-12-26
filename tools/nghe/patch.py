@@ -19,10 +19,17 @@ def body(s,f):
     s,g=re.subn(r'const go = useCallback\(name => \{ ',"const go = useCallback(name => { if (Nghe.cho(() => go(name))) return; Nghe.nghi(450); ",s)
     s,w=re.subn(r'(<Intro [^\n]*?/>)',r'<div data-nghe>\1</div>',s)
     print(f.parts[-3] if f.parts[-2]=='src' else f.name,'chain',c,'say',n,'go',g,'Intro',w); return s
+def boqua(f):   # thanh "Bỏ qua" cho học sinh đã xem hết một lần (26/12)
+    s=f.read_text(encoding='utf8')
+    if 'BoQua.jsx' not in s and '<div data-nghe><Intro' in s:
+        s=one(s,IMP,IMP+"import { BoQua } from './BoQua.jsx';   // nút Bỏ qua cho em đã xem hết 1 lần\n")
+        s=one(s,'<div data-nghe><Intro',"<BoQua id={LESSON_ID} Sound={Sound} onLesson={() => switchTo('lesson')} /><div data-nghe><Intro")
+        s=one(s,'topVoice(); if (muted) { Nghe.im(','topVoice(); if (Nghe.cam()) return; if (muted) { Nghe.im('); f.write_text(s,encoding='utf8'); print('bỏ qua',f.parts[-3])
 if __name__=='__main__':
     for d in sys.argv[1:]:
         S=pathlib.Path(d); shutil.copy(H/'nghe.js',S/'nghe.js'); s=app(S/'App.jsx')
         if s: (S/'App.jsx').write_text(s,encoding='utf8')
+        shutil.copy(H/'BoQua.jsx',S/'BoQua.jsx'); boqua(S/'App.jsx')
         p=S/'Practice.jsx'; z=p.read_text(encoding='utf8')
         if 'nghe.js' not in z:   # thẻ từ: nghe hết từ mới lật sang thẻ khác
             i=z.index('\nimport ')+1; z=z[:i]+IMP+z[i:]

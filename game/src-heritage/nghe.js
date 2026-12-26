@@ -3,7 +3,7 @@
    đọc xong nút sáng lại. Nút "Nghe lại" và nút có [data-nghe-ok] luôn bấm được.
    Hai câu không bao giờ đè nhau: câu sau xếp hàng chờ câu trước đọc hết (không còn hẹn giờ theo độ dài ước lượng).
    Tắt tiếng: khoá đúng bằng thời gian đọc của câu để học sinh kịp đọc chữ. */
-let au = null, t0 = 0, until = 0, imTo = 0, chainAt = -1e9, pend = null, q = [], flush = false, zone = null, say0 = 0, box = null;
+let au = null, t0 = 0, until = 0, imTo = 0, chainAt = -1e9, pend = null, q = [], flush = false, zone = null, say0 = 0, box = null, dang = null, cam = false;
 const now = () => performance.now();
 const tat = () => { try { return localStorage.getItem('rq-muted') === '1'; } catch (e) { return false; } };
 const est = s => { const w = String((s && s.en) || s || '').replace(/[[\]*]/g, '').trim().split(/\s+/).length; return Math.min(9000, 700 + w * 330); };   // thời gian đọc thầm
@@ -63,6 +63,15 @@ export const Nghe = {
     au = null; const t = now(); imTo = t + (text ? est(text) : 1500); if (!src) return;
     try { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => { if (isFinite(a.duration) && imTo > t) imTo = t + a.duration * 1000; }; a.src = src; } catch (e) { /* bỏ qua */ }
   },
+  cam() { return cam; },   // đang bỏ qua: Sound.voice không đọc câu này
+  /* ⏩ Bỏ qua câu đang đọc và các câu còn chờ. Chỉ gọi từ nút dành cho học sinh ĐÃ xem hết một lần (BoQua.jsx) */
+  boQua() {
+    if (pend) { const f = pend; pend = null; until = 0; chainAt = -1e9; f(); }
+    if (au && !au.paused) { const a = au; au = null; a.pause(); } au = null; imTo = 0;
+    for (let k = 0; q.length && k < 20; k++) { const f = q.shift(); flush = cam = true; try { f(); } finally { flush = cam = false; } }
+    if (dang && now() - chainAt < 400) dang();
+    if (box) box.style.display = 'none'; tick();
+  },
   nghi(ms) { until = Math.max(until, now() + ms); tick(); },   // khoá thêm một lúc (đang chuyển cảnh, thời gian đọc thầm)
   /* Có giọng đang đọc → xếp hàng, trả về true */
   cho(fn) { if (flush || (!talking() && !q.length)) return false; q.push(fn); return true; },
@@ -72,8 +81,14 @@ export const Nghe = {
   moi(started, fn) { if (!started.current && !tat()) pend = () => { started.current = true; fn(); }; },
   /* Đọc lần lượt các câu: câu trước đọc HẾT mới sang câu sau; hết danh sách thì gọi done */
   chain(list, say, done, keep, started, redo) {
-    let i = 0, at = 0, min = 0;
+    let i = 0, at = 0, min = 0, xong = false;
+    dang = () => {   // bỏ qua: hiện ngay câu cuối (không đọc) rồi làm tiếp việc sau chuỗi câu
+      if (xong) return; xong = true; dang = null; chainAt = -1e9;
+      if (i < list.length) { cam = true; try { say(list[list.length - 1]); } finally { cam = false; } }
+      if (done) done();
+    };
     const step = () => {
+      if (xong) return;
       chainAt = now();
       if (talking() || q.length || now() < until || now() - at < min) { keep(setTimeout(step, 70)); return; }
       if (i < list.length) {
@@ -81,13 +96,21 @@ export const Nghe = {
         if (started && !started.current && !tat()) pend = () => { started.current = true; redo(); };
         keep(setTimeout(step, 70)); return;
       }
-      chainAt = -1e9; if (done) done(); tick();
+      xong = true; dang = null; chainAt = -1e9; if (done) done(); tick();
     };
     step();
   },
 };
 if (typeof window !== 'undefined' && !window.__nghe) {
   window.__nghe = Nghe;
+  /* Bấm rất nhanh: giờ bấm có thể trễ hơn giờ của khung hình vài phần nghìn giây → bán kính âm → canvas báo lỗi và ĐỨNG HÌNH luôn (gặp ở bài 38). Kẹp về 0 cho mọi bài. */
+  const C = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, d0 = r => (r > 0 ? r : 0);
+  if (C) {
+    const { arc, ellipse, createRadialGradient } = C;
+    C.arc = function (x, y, r, a, b, c) { return arc.call(this, x, y, d0(r), a, b, !!c); };
+    if (ellipse) C.ellipse = function (x, y, p, q, k, a, b, c) { return ellipse.call(this, x, y, d0(p), d0(q), k, a, b, !!c); };
+    C.createRadialGradient = function (x, y, r, u, v, q) { return createRadialGradient.call(this, x, y, d0(r), u, v, d0(q)); };
+  }
   ['pointerdown', 'mousedown', 'click', 'keydown'].forEach(t => window.addEventListener(t, chan, true));
   const go = () => { css(); setInterval(tick, 90); };
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);

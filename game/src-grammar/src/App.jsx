@@ -50,7 +50,7 @@ function App() {
       </header>
       <p className="md:hidden text-center font-pixel text-xl text-yellow-300 pt-2 leading-none">{TABS.find(t => t[0] === tab)[3].toUpperCase()}</p>
       <main className="mx-auto max-w-6xl pb-8">
-        {tab === 'story' ? <Story imgs={imgs} hero={hero} setHero={setHero} onFinish={() => { save({ story: 1 }); Juice.win(); go('academy'); }} />
+        {tab === 'story' ? <Story daXem={P.story || localStorage.getItem('rq-gv') === '1'} imgs={imgs} hero={hero} setHero={setHero} onFinish={() => { save({ story: 1 }); Juice.win(); go('academy'); }} />
           : tab === 'academy' ? <Academy imgs={imgs} P={P} save={save} onPractice={() => go('quiz')} />
           : tab === 'quiz' ? <Quiz imgs={imgs} P={P} save={save} go={go} /> : <ArcadeTab />}
       </main>

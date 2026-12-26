@@ -12,6 +12,8 @@
   var zone = null;
   var say0 = 0;
   var box = null;
+  var dang = null;
+  var cam = false;
   var now = () => performance.now();
   var tat = () => {
     try {
@@ -149,6 +151,39 @@
       } catch (e) {
       }
     },
+    cam() {
+      return cam;
+    },
+    // đang bỏ qua: Sound.voice không đọc câu này
+    /* ⏩ Bỏ qua câu đang đọc và các câu còn chờ. Chỉ gọi từ nút dành cho học sinh ĐÃ xem hết một lần (BoQua.jsx) */
+    boQua() {
+      if (pend) {
+        const f = pend;
+        pend = null;
+        until = 0;
+        chainAt = -1e9;
+        f();
+      }
+      if (au && !au.paused) {
+        const a = au;
+        au = null;
+        a.pause();
+      }
+      au = null;
+      imTo = 0;
+      for (let k = 0; q.length && k < 20; k++) {
+        const f = q.shift();
+        flush = cam = true;
+        try {
+          f();
+        } finally {
+          flush = cam = false;
+        }
+      }
+      if (dang && now() - chainAt < 400) dang();
+      if (box) box.style.display = "none";
+      tick();
+    },
     nghi(ms) {
       until = Math.max(until, now() + ms);
       tick();
@@ -179,8 +214,24 @@
     },
     /* Đọc lần lượt các câu: câu trước đọc HẾT mới sang câu sau; hết danh sách thì gọi done */
     chain(list, say, done, keep, started, redo) {
-      let i = 0, at = 0, min = 0;
+      let i = 0, at = 0, min = 0, xong = false;
+      dang = () => {
+        if (xong) return;
+        xong = true;
+        dang = null;
+        chainAt = -1e9;
+        if (i < list.length) {
+          cam = true;
+          try {
+            say(list[list.length - 1]);
+          } finally {
+            cam = false;
+          }
+        }
+        if (done) done();
+      };
       const step = () => {
+        if (xong) return;
         chainAt = now();
         if (talking() || q.length || now() < until || now() - at < min) {
           keep(setTimeout(step, 70));
@@ -198,6 +249,8 @@
           keep(setTimeout(step, 70));
           return;
         }
+        xong = true;
+        dang = null;
         chainAt = -1e9;
         if (done) done();
         tick();
@@ -207,6 +260,19 @@
   };
   if (typeof window !== "undefined" && !window.__nghe) {
     window.__nghe = window.Nghe = Nghe;
+    const C = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, d0 = (r) => r > 0 ? r : 0;
+    if (C) {
+      const { arc, ellipse, createRadialGradient } = C;
+      C.arc = function(x, y, r, a, b, c) {
+        return arc.call(this, x, y, d0(r), a, b, !!c);
+      };
+      if (ellipse) C.ellipse = function(x, y, p, q2, k, a, b, c) {
+        return ellipse.call(this, x, y, d0(p), d0(q2), k, a, b, !!c);
+      };
+      C.createRadialGradient = function(x, y, r, u, v, q2) {
+        return createRadialGradient.call(this, x, y, d0(r), u, v, d0(q2));
+      };
+    }
     ["pointerdown", "mousedown", "click", "keydown"].forEach((t) => window.addEventListener(t, chan, true));
     const go = () => {
       css();

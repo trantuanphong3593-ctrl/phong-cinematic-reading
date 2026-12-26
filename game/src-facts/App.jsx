@@ -8,6 +8,7 @@
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Nghe } from './nghe.js';   // nghe hết rồi mới qua
+import { BoQua } from './BoQua.jsx';   // nút Bỏ qua cho em đã xem hết 1 lần
 import { createRoot } from 'react-dom/client';
 import { VOICE, READ } from './voices.js';
 import Practice from './Practice.jsx';
@@ -148,7 +149,7 @@ const Sound = (() => {
     stopLoop() { if (!loop) return; const l = loop; loop = null; l.v.gain.setTargetAtTime(0, ac.currentTime, 0.05); l.s.stop(ac.currentTime + 0.4); },
     // Giọng AI (mp3 Kokoro af_heart); lỗi thì đọc bằng giọng của trình duyệt.
     voice(key, text) {
-      api.stopVoice(); if (muted) { Nghe.im(VOICE[key], text); return; }
+      api.stopVoice(); if (Nghe.cam()) return; if (muted) { Nghe.im(VOICE[key], text); return; }
       const src = VOICE[key];
       const fallback = () => {
         if (!text || !('speechSynthesis' in window)) return;
@@ -1196,7 +1197,7 @@ function App() {
       </header>
       <main className={`mx-auto max-w-6xl transition-all duration-300 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}>
         {mode === 'intro'
-          ? <div className="max-w-4xl mx-auto sm:p-4"><div className="sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><div data-nghe><Intro imgs={imgs} onLesson={() => switchTo('lesson')} /></div></div></div>
+          ? <div className="max-w-4xl mx-auto sm:p-4"><div className="sm:border-4 border-white sm:shadow-[8px_8px_0_#000]"><BoQua id={LESSON_ID} Sound={Sound} onLesson={() => switchTo('lesson')} /><div data-nghe><Intro imgs={imgs} onLesson={() => switchTo('lesson')} /></div></div></div>
           : (mode === 'arena' || mode === 'arcade') && !gate.ok
             ? <GateLock gate={gate} go={switchTo} Sound={Sound} />
           : mode === 'arena'

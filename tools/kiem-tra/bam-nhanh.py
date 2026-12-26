@@ -6,7 +6,7 @@ G=os.environ.get('GOC','http://localhost:8765/'); TOC=float(os.environ.get('TOC'
 HOOK="""(()=>{const P=HTMLMediaElement.prototype,pl=P.play,pa=P.pause;window.__cat=[];window.__doc=0;window.__het=0;window.__de=0;const S=new Set();
 P.play=function(){if(!this.__h){this.__h=1;this.addEventListener('ended',()=>{S.delete(this);__het++})}this.defaultPlaybackRate=this.playbackRate=%s;__doc++;for(const x of S)if(!x.paused&&!x.ended&&x!==this)__de++;S.add(this);return pl.call(this)};
 P.pause=function(){if(S.has(this)&&!this.ended&&!this.paused){const d=this.duration||0;if(!d||this.currentTime<d-0.12)__cat.push([+(this.currentTime).toFixed(1),+d.toFixed(1),(document.querySelector('section [lang=en]')||{}).innerText||'']);S.delete(this)}return pa.call(this)}})()"""%TOC
-MONKEY="""()=>{const Z=()=>document.querySelector('main [data-nghe],main.ig,main > div');let hold=null,ht=0;window.__bam=0;window.__chan=0;
+MONKEY="""()=>{const Z=()=>document.querySelector('main [data-nghe]')||document.querySelector('main.ig')||document.querySelector('main > div');let hold=null,ht=0;window.__bam=0;window.__chan=0;
 const ev=(el,t,x,y)=>el.dispatchEvent(new (t.startsWith('pointer')?PointerEvent:MouseEvent)(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,isPrimary:true,buttons:1}));
 window.__may=setInterval(()=>{const z=Z();if(!z)return;const now=performance.now();
  if(hold&&(now-ht>7000||!hold.isConnected||hold.disabled)){try{ev(hold,'pointerup',5,5)}catch(e){}hold=null}
