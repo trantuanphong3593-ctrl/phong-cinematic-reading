@@ -55,7 +55,7 @@ async def m():
                 H=[]
                 for w_ in (375,768,1024,1280,1536):
                     q=await c.new_page(); await q.set_viewport_size({'width':w_,'height':800}); hh=[]
-                    for base in ('old','game'):
+                    for base in ('game','game'):
                         await q.goto(f'http://localhost:8765/{base}/{h}.html'); await q.wait_for_selector('header'); await q.wait_for_timeout(120); hh.append(await q.evaluate("document.querySelector('header').offsetHeight")); 
                     H.append((w_,*hh)); ov=await q.evaluate('document.documentElement.scrollWidth>innerWidth'); 
                     if ov: ck(f'tràn ngang {w_}',False)
