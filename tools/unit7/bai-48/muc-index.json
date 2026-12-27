@@ -1,0 +1,11 @@
+{
+  "id": "bai-48",
+  "number": 48,
+  "grade": 7,
+  "level": "A2",
+  "unit": "Unit 7: Traffic (Reading)",
+  "title": "The Walking Bus",
+  "hook_vi": "Chiếc xe buýt không bánh, không máy, không tài xế: đội mũ vàng, giữ nút đi bộ tới trường và qua ngã tư thật an toàn!",
+  "cover": "cover.webp",
+  "intro": "game/walking-bus.html"
+}

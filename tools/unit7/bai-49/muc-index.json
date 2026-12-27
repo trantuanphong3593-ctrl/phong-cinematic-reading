@@ -1,0 +1,11 @@
+{
+  "id": "bai-49",
+  "number": 49,
+  "grade": 7,
+  "level": "A2",
+  "unit": "Unit 8: Films (Reading)",
+  "title": "Our Three-Minute Film",
+  "hook_vi": "Một chiếc điện thoại, một chú chó và một ổ bánh mì mất tích: giữ nút quay phim, tìm thủ phạm và lên nhận giải phim hài nhất!",
+  "cover": "cover.webp",
+  "intro": "game/three-minute-film.html"
+}
