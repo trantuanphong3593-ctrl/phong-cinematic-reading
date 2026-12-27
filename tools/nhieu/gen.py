@@ -334,6 +334,9 @@ for l in T.strip().splitlines():
 sys.path.insert(0,str(R/'tools/unit6'))
 from data import NO as U6
 for k,v in U6.items(): NO[k]={a.lower():[z.lower() for z in b] for a,b in v.items() if b}
+import importlib.util   # các bài lớp 9 viết sau: tools/unit9/bai-NN/data.py
+for f in sorted((R/'tools/unit9').glob('bai-*/data.py')):
+    sp=importlib.util.spec_from_file_location('u9_'+f.parent.name[-2:],f); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); NO.update({k:{a.lower():[z.lower() for z in b] for a,b in v.items() if b} for k,v in m.NO.items()})
 bad=0
 for k,v in NO.items():
     V=[w.lower() for w in json.load(open(R/f'lessons/{k}/quiz.json'))['vocab']]
