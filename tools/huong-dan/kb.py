@@ -16,7 +16,7 @@ K=[
  ('Phần 4 và phần 5 đang khóa. Làm xong 3 phần đầu là cửa mở ngay!','Phần bốn và phần năm đang khóa. Làm xong ba phần đầu là cửa mở ngay!')]),
 ('c4','Phần 1 · Game Intro',[
  ('Phần 1 là truyện mở đầu, giúp em biết bài đọc nói về điều gì.','Phần một là truyện mở đầu, giúp em biết bài đọc nói về điều gì.'),
- ('Nút bị mờ là máy đang đọc. Em nghe hết câu, chờ nút sáng lên rồi bấm tiếp nhé!',None),
+ ('Nút bị mờ là máy đang đọc. Em nghe hết câu, chờ nút sáng lên rồi bấm tiếp nhé!','Nút bị mờ là máy đang đọc. Em nghe hết câu, đợi đến khi nút sáng lên rồi bấm tiếp nhé!'),
  ('Muốn nghe lại câu vừa rồi, em bấm “Nghe”.','Muốn nghe lại câu vừa rồi, em bấm nút Nghe.'),
  ('Xem hết một lần rồi thì những lần sau sẽ có nút “Bỏ qua câu”.','Xem hết một lần rồi thì những lần sau sẽ có nút Bỏ qua câu.')]),
 ('c5','Phần 2 · Game Bài Học',[
