@@ -1,0 +1,163 @@
+1
+00:00:00,500 --> 00:00:08,714
+Chào các em! Video này hướng dẫn các em học trên web Cinematic Reading của thầy Phong.
+
+2
+00:00:09,400 --> 00:00:16,317
+Bước 1: đăng nhập. Em mở trang web, rồi bấm vào lớp của mình.
+
+3
+00:00:16,418 --> 00:00:19,789
+Em tìm và bấm đúng tên của mình trong danh sách.
+
+4
+00:00:19,890 --> 00:00:25,251
+Máy hỏi lại một lần nữa. Đúng là em thì bấm “Đúng, em đây”.
+
+5
+00:00:25,352 --> 00:00:31,725
+Dùng chung máy với bạn thì nhớ bấm “Đổi người” trước khi học.
+
+6
+00:00:31,826 --> 00:00:39,834
+Lớp em không có trong danh sách? Chọn “Lớp khác” đúng khối, rồi gõ họ và tên.
+
+7
+00:00:40,400 --> 00:00:47,210
+Bước 2: chọn bài. Em chỉ thấy các bài dành cho khối lớp của mình.
+
+8
+00:00:47,311 --> 00:00:51,550
+Tab Reading là bài đọc, tab Grammar là ngữ pháp.
+
+9
+00:00:51,651 --> 00:00:54,320
+Em bấm vào một bài để bắt đầu học.
+
+10
+00:00:55,266 --> 00:01:00,990
+Mỗi bài có 5 phần. Em làm lần lượt từ trái sang phải.
+
+11
+00:01:01,141 --> 00:01:06,613
+Phần 4 và phần 5 đang khóa. Làm xong 3 phần đầu thì cửa mở.
+
+12
+00:01:07,166 --> 00:01:12,343
+Phần 1 là truyện mở đầu, giúp em biết bài đọc nói về điều gì.
+
+13
+00:01:12,444 --> 00:01:19,070
+Nút bị mờ là máy đang đọc. Em nghe hết câu, chờ nút sáng lên rồi bấm tiếp.
+
+14
+00:01:19,170 --> 00:01:22,727
+Muốn nghe lại câu vừa rồi, em bấm “Nghe”.
+
+15
+00:01:22,828 --> 00:01:27,541
+Xem hết một lần rồi thì những lần sau sẽ có nút “Bỏ qua câu”.
+
+16
+00:01:28,100 --> 00:01:33,442
+Phần 2 là phần lấy điểm. Bên trái là bài đọc, bên phải là câu hỏi.
+
+17
+00:01:33,543 --> 00:01:40,050
+Em đọc kỹ bài trước. Bấm vào từ gạch chân để xem nghĩa.
+
+18
+00:01:40,151 --> 00:01:44,024
+Chọn đáp án đúng thì được cộng điểm.
+
+19
+00:01:44,125 --> 00:01:50,381
+Chọn sai thì mất một trái tim. Mất cả 3 trái tim là hết lượt.
+
+20
+00:01:50,482 --> 00:01:57,287
+Câu có đáp án được tô vàng trong bài. Em đọc lại để hiểu vì sao.
+
+21
+00:01:57,395 --> 00:02:10,708
+Gặp câu khó: nút 50:50 để bỏ bớt đáp án sai, nút Khiên để đỡ một lần trả lời sai.
+
+22
+00:02:11,266 --> 00:02:18,715
+Làm xong, em nhớ bấm “GỬI ĐIỂM”. Không bấm thì thầy cô không nhận được.
+
+23
+00:02:18,816 --> 00:02:21,914
+Hiện dòng “Đã nộp điểm” là xong.
+
+24
+00:02:22,018 --> 00:02:29,782
+Muốn làm lại, em đọc lại bài rồi bấm “Chơi lại thử thách”. Câu hỏi lần sau sẽ khác.
+
+25
+00:02:30,333 --> 00:02:34,207
+Phần 3 là luyện từ vựng, có 4 dạng bài.
+
+26
+00:02:34,308 --> 00:02:39,915
+Thẻ từ vựng để học. Ba dạng còn lại là trắc nghiệm.
+
+27
+00:02:40,016 --> 00:02:47,169
+Em làm hết một lượt của một dạng trắc nghiệm là đủ để mở khóa.
+
+28
+00:02:49,833 --> 00:03:01,560
+Phần 4 là Đấu Trường: thi với bạn trên một máy, đấu với máy, hoặc chơi 2 máy bằng mã phòng.
+
+29
+00:03:01,662 --> 00:03:06,090
+Trả lời đúng và nhanh hơn thì được tấn công.
+
+30
+00:03:08,566 --> 00:03:12,884
+Phần 5 là Khu Vui Chơi, có 5 trò và 4 mức độ.
+
+31
+00:03:12,984 --> 00:03:19,484
+Câu hỏi trong trò chơi lấy từ bài đọc, nên em vừa chơi vừa ôn.
+
+32
+00:03:22,666 --> 00:03:30,205
+Câu nào em làm sai sẽ tự ghi vào Sổ từ. Hôm sau em bấm “ÔN NGAY” để làm lại.
+
+33
+00:03:30,306 --> 00:03:34,658
+Bản đồ cho em biết mình đã được bao nhiêu sao.
+
+34
+00:03:34,759 --> 00:03:40,123
+Xong hết các bài trong một Unit thì em được đánh Boss.
+
+35
+00:03:40,666 --> 00:03:48,783
+Trả lời đúng thì được xu. Em dùng xu để mua trứng và nuôi thú cưng.
+
+36
+00:03:49,268 --> 00:03:53,919
+Mỗi ngày có 3 nhiệm vụ nhỏ. Làm xong nhớ bấm nhận quà.
+
+37
+00:03:54,466 --> 00:04:01,737
+Phần Grammar có 4 bước: xem truyện, học bài, luyện tập, rồi chơi.
+
+38
+00:04:03,500 --> 00:04:11,699
+Nghe chưa rõ, em bấm hình người đang nói để tăng âm lượng giọng đọc.
+
+39
+00:04:12,466 --> 00:04:19,235
+Nhớ bốn điều: chọn đúng tên mình, đọc bài trước khi trả lời,
+
+40
+00:04:19,235 --> 00:04:23,345
+làm xong thì gửi điểm, và ôn Sổ từ mỗi ngày.
+
+41
+00:04:23,345 --> 00:04:25,023
+Chúc các em học vui!
