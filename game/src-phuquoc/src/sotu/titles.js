@@ -47,4 +47,6 @@ export const TITLES = {
   45: "Westminster School",
   46: "A Brick in the Queue",
   47: "Walking on the Sky",
+  48: "The Walking Bus",
+  49: "Our Three-Minute Film",
 };

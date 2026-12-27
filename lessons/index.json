@@ -514,6 +514,28 @@
       "hook_vi": "Mây trên đầu, mây dưới chân: lái xe qua cánh đồng muối lớn nhất thế giới ở Bolivia và đợi mưa biến mặt đất thành gương!",
       "cover": "cover.webp",
       "intro": "game/mirror-of-salt.html"
+    },
+    {
+      "id": "bai-48",
+      "number": 48,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 7: Traffic (Reading)",
+      "title": "The Walking Bus",
+      "hook_vi": "Chiếc xe buýt không bánh, không máy, không tài xế: đội mũ vàng, giữ nút đi bộ tới trường và qua ngã tư thật an toàn!",
+      "cover": "cover.webp",
+      "intro": "game/walking-bus.html"
+    },
+    {
+      "id": "bai-49",
+      "number": 49,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 8: Films (Reading)",
+      "title": "Our Three-Minute Film",
+      "hook_vi": "Một chiếc điện thoại, một chú chó và một ổ bánh mì mất tích: giữ nút quay phim, tìm thủ phạm và lên nhận giải phim hài nhất!",
+      "cover": "cover.webp",
+      "intro": "game/three-minute-film.html"
     }
   ]
 }
