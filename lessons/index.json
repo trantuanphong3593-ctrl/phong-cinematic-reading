@@ -492,6 +492,17 @@
       "hook_vi": "Bay tới London thăm ngôi trường lâu đời cạnh Tu viện Westminster: giữ nút chèo thuyền trên sông Thames và khám phá cuộc sống học đường nước Anh!",
       "cover": "cover.webp",
       "intro": "game/westminster-school.html"
+    },
+    {
+      "id": "bai-46",
+      "number": 46,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 6: Vietnamese lifestyle: then and now (Reading)",
+      "title": "A Brick in the Queue",
+      "hook_vi": "Vì sao bà giữ một viên gạch trong phòng khách? Về Hà Nội thời bao cấp: giữ nút xếp hàng mua gạo và đừng để mất sổ gạo!",
+      "cover": "cover.webp",
+      "intro": "game/brick-in-the-queue.html"
     }
   ]
 }

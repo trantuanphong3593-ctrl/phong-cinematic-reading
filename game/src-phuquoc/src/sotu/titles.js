@@ -45,4 +45,5 @@ export const TITLES = {
   43: "A Special Afternoon",
   44: "An Interview about Our School",
   45: "Westminster School",
+  46: "A Brick in the Queue",
 };
