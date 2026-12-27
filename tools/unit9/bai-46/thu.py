@@ -1,4 +1,4 @@
-"""Đi hết Intro bài 53 như học sinh, chụp từng cảnh. python3 thu.py [pc|ph|nho|ngang ...]"""
+"""Đi hết Intro bài 46 như học sinh, chụp từng cảnh. python3 thu.py [pc|ph|nho|ngang ...]"""
 import sys,time
 from playwright.sync_api import sync_playwright
 VP={'pc':(1100,900),'ph':(390,844),'nho':(320,640),'ngang':(844,390)}; bad=0
@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     for tag in(sys.argv[1:] or VP):
         w,h=VP[tag]; c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1.5); p=c.new_page(); err=[]; p.on('pageerror',lambda e:err.append(str(e))); c.route('**/script.google.com/**',lambda r:r.fulfill(json={'ok':True}))
         p.add_init_script("localStorage['rq-who']=JSON.stringify({lop:'9/5',stt:'60',ten:'Em Thử'})"); p.goto('http://localhost:8765/game/brick-in-the-queue.html'); p.wait_for_timeout(1800)
-        S=lambda k:p.screenshot(path=f'/tmp/s/53-{tag}-{k}.png'); st=lambda:p.evaluate("(()=>{const c=document.querySelector('canvas[data-scene]');return c.dataset.scene+':'+c.dataset.step})()")
+        S=lambda k:p.screenshot(path=f'/tmp/s/46-{tag}-{k}.png'); st=lambda:p.evaluate("(()=>{const c=document.querySelector('canvas[data-scene]');return c.dataset.scene+':'+c.dataset.step})()")
         def tap(sel,until,tm=40):
             t=time.time()
             while time.time()-t<tm:

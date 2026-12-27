@@ -1,10 +1,10 @@
-# Bài 53, lớp 9, Unit 6: bài đọc viết mới hoàn toàn theo chủ đề Unit (không chép, không viết lại bài trong SGK/SBT Global Success 9).
+# Bài 46, lớp 9, Unit 6: bài đọc viết mới hoàn toàn theo chủ đề Unit (không chép, không viết lại bài trong SGK/SBT Global Success 9).
 # Cùng khuôn với tools/unit6/data.py. Lưu ý khi dựng: khối 9 dùng CLASSES = ['9/5', '9/12', '9'].
 def tf(q,a,ev,x): return dict(type='tf',q=q,answer='True' if a else 'False',ev=ev,explain=('Đúng. ' if a else 'Sai. ')+x)
 def gap(q,o,ev,x): return dict(type='gap',q=q,options=o,answer=o[0],ev=ev,explain=x)
 def mc(q,o,ev,x): return dict(type='mc',q=q,options=o,answer=o[0],ev=ev,explain=x)
 L={}
-L['bai-53']=dict(dir='brick',page='brick-in-the-queue',title='A Brick in the Queue',h1='A BRICK IN THE QUEUE · HA NOI, 1980s',grade_unit='Unit 6: Vietnamese lifestyle: then and now (Reading)',
+L['bai-46']=dict(dir='brick',page='brick-in-the-queue',title='A Brick in the Queue',h1='A BRICK IN THE QUEUE · HA NOI, 1980s',grade_unit='Unit 6: Vietnamese lifestyle: then and now (Reading)',
  hook='Vì sao bà giữ một viên gạch trong phòng khách? Về Hà Nội thời bao cấp: giữ nút xếp hàng mua gạo và đừng để mất sổ gạo!',
  role='NGƯỜI GIỮ KÝ ỨC CỦA BÀ',emoji='🧱',voice='af_heart',
  S=['A Brick in the Queue',
@@ -64,7 +64,7 @@ L['bai-53']=dict(dir='brick',page='brick-in-the-queue',title='A Brick in the Que
   card='🧱 A BRICK IN THE QUEUE',items=[('📖','Ration book + stamps','mua gạo, thịt, đường, vải có hạn'),('🧱','A brick in the queue','để giữ chỗ khi phải rời hàng'),('🌅','After 1986','tem phiếu dần biến mất'),('😄','Ten minutes late?','bà đem viên gạch ra bàn ăn')]))
 # Dạng "Điền từ vào câu": các từ của bài KHÔNG được làm đáp án nhiễu vì điền vào câu vẫn nghe hợp lý
 NO={
-'bai-53':{'shelf':[],'ration book':['shelf'],'stamps':['state shops'],'state shops':['stamps'],'sunrise':['disaster'],'keep their place':[],'disaster':[],'disappeared':['complained'],'orders':[],'complained':['disappeared']},
+'bai-46':{'shelf':[],'ration book':['shelf'],'stamps':['state shops'],'state shops':['stamps'],'sunrise':['disaster'],'keep their place':[],'disaster':[],'disappeared':['complained'],'orders':[],'complained':['disappeared']},
 }
 for _k,_x in L.items():
     _v=[w for w,_,_ in _x['V']]; assert set(NO[_k])==set(_v),_k

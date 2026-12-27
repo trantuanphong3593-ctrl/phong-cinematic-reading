@@ -1,6 +1,6 @@
-# Hoạt cảnh bài 53. bg = [tiêu đề + kết thúc, giữ nút, ba thẻ, câu hỏi]
+# Hoạt cảnh bài 46. bg = [tiêu đề + kết thúc, giữ nút, ba thẻ, câu hỏi]
 ART={}
-ART['bai-53']=dict(assets=[('livingRoomBg','living','Phòng khách của bà','Ảnh ngang 16:9'),('queueStreetBg','street','Phố xếp hàng thời bao cấp','Ảnh ngang 16:9')],bg=['livingRoomBg','queueStreetBg','livingRoomBg','queueStreetBg'],js='''const person = (g, k, x, by, h, t, flip = 1) => { if (!okImg(SPR[k])) return; shadow(g, x, by, h * 0.2); sprite(g, SPR[k], x, by, h, flip, 0, breathe(t, x)); };
+ART['bai-46']=dict(assets=[('livingRoomBg','living','Phòng khách của bà','Ảnh ngang 16:9'),('queueStreetBg','street','Phố xếp hàng thời bao cấp','Ảnh ngang 16:9')],bg=['livingRoomBg','queueStreetBg','livingRoomBg','queueStreetBg'],js='''const person = (g, k, x, by, h, t, flip = 1) => { if (!okImg(SPR[k])) return; shadow(g, x, by, h * 0.2); sprite(g, SPR[k], x, by, h, flip, 0, breathe(t, x)); };
 const GY = 170, HY = 157;   // mặt đường: cảnh câu hỏi / cảnh giữ nút (chừa chỗ cho thanh tiến độ)
 /* Viên gạch có ghi tên bà, đặt dưới đất */
 function brick(g, x, by, h, name) {

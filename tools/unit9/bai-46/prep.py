@@ -1,4 +1,4 @@
-"""Ảnh Canva của bài 53 (raw/_*.png) -> raw/<tên>.png: tách nền xanh, đặt viên gạch lên kệ trong phòng khách."""
+"""Ảnh Canva của bài 46 (raw/_*.png) -> raw/<tên>.png: tách nền xanh, đặt viên gạch lên kệ trong phòng khách."""
 import numpy as np, json
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd

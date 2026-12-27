@@ -1,4 +1,4 @@
-"""Dựng bài 53 (lớp 9, Unit 6) từ khung bài 39 + mã chung bài 40, theo khuôn tools/unit6.  python3 gen.py [voice] [build]
+"""Dựng bài 46 (lớp 9, Unit 6) từ khung bài 39 + mã chung bài 40, theo khuôn tools/unit6.  python3 gen.py [voice] [build]
    Đọc data.py, art.py cạnh file này; dùng chung intro.jsx của tools/unit6 (chỉ đọc, không sửa)."""
 import sys,os,re,json,shutil,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,'/home/claude/kokoro')
 from data import L; from art import ART
@@ -13,7 +13,7 @@ def build(k):
     x=L[k]; a=ART[k]; D=C+x['dir']+'/'; os.makedirs(D+'src/img',exist_ok=True); os.makedirs(D+'build',exist_ok=True)
     for f in('Arena.jsx','Practice.jsx','nhieu.js','nghe.js','BoQua.jsx','input.css'): shutil.copy(C+'phuquoc/src/'+f,D+'src/'+f)
     for f in('arcade','arena','deck','gate','juice','online','pixelfx','quizbank','sotu','sports'): shutil.copytree(C+'phuquoc/src/'+f,D+'src/'+f,dirs_exist_ok=True)
-    subprocess.run(['python3',RP+'tools/nhieu/gen.py',D+'src/nhieu.js'],check=True,stdout=subprocess.DEVNULL)   # bản có thêm bài 53
+    subprocess.run(['python3',RP+'tools/nhieu/gen.py',D+'src/nhieu.js'],check=True,stdout=subprocess.DEVNULL)   # bản có thêm bài 46
     for f in('tailwind.config.js','package.json'): shutil.copy(C+'london/'+f,D+f)
     if not os.path.exists(D+'node_modules'): os.symlink(os.path.realpath(C+'london/node_modules'),D+'node_modules')
     imp='';da='';info=''
@@ -29,7 +29,7 @@ def build(k):
     s=open(C+'london/src/App.jsx',encoding='utf8').read()
     s=f"""/* =====================================================================
    {x['h1']} — Bài {k[-2:]}, Lớp 9 · {x['grade_unit']}
-   Bài đọc, câu hỏi do Claude viết mới theo chủ đề Unit 6 (không chép sách). Sinh từ tools/unit9/bai-53/ (data.py, art.py, gen.py) và tools/unit6/intro.jsx: sửa ở đó rồi chạy lại.
+   Bài đọc, câu hỏi do Claude viết mới theo chủ đề Unit 6 (không chép sách). Sinh từ tools/unit9/bai-46/ (data.py, art.py, gen.py) và tools/unit6/intro.jsx: sửa ở đó rồi chạy lại.
    Khung: bài 39; mã chung: bài 40. Giọng Kokoro thu sẵn (không dùng giọng trình duyệt).
    ===================================================================== */
 """+s[s.index('import React,'):]
@@ -79,8 +79,8 @@ def voice(k):
     for i,t in enumerate(x['S']): f=f'{d}/r{i:02d}.mp3'; make(f,SAY(t+('.' if i==0 else '')),W[turn[i]] if i in turn else x['voice']); rs.append(f)
     for w,_,_ in x['V']: f=f'{d}/w-{w.replace(" ","_")}.mp3'; make(f,w,WV.get(w,'af_heart')); f=(lambda v:v if os.path.exists(v) else f)(f'/home/claude/phong-cinematic-reading/tools/voice-fix/{k}-{w.replace(" ","_")}.mp3'); ws[w]=f   # bản đọc đã chọn lại
     subprocess.run(['python3',RP+'tools/voice-boost.py',d],check=True,stdout=subprocess.DEVNULL)
-    o="// Tự sinh (tools/unit9/bai-53/gen.py): giọng Kokoro thu sẵn, mp3 nhúng dạng data URL.\nexport const VOICE = {\n"+''.join(f"  {q}: '{data_url(f)}',\n" for q,f in vs.items())+'};\nexport const DUR = {'+', '.join(f'{q}: {dur(f)}' for q,f in vs.items())+'};\nexport const READ = [\n'+''.join(f"  '{data_url(f)}',\n" for f in rs)+'];\n'
-    open(C+x['dir']+'/src/voices.js','w').write(o); open(C+x['dir']+'/src/words.js','w').write("// Tự sinh (tools/unit9/bai-53/gen.py)\nexport const WORDS = {\n"+''.join(f"  {js(w)}: '{data_url(f)}',\n" for w,f in ws.items())+'};\n'); print(k,len(vs),len(rs),len(ws),len(o)//1024,'KB')
+    o="// Tự sinh (tools/unit9/bai-46/gen.py): giọng Kokoro thu sẵn, mp3 nhúng dạng data URL.\nexport const VOICE = {\n"+''.join(f"  {q}: '{data_url(f)}',\n" for q,f in vs.items())+'};\nexport const DUR = {'+', '.join(f'{q}: {dur(f)}' for q,f in vs.items())+'};\nexport const READ = [\n'+''.join(f"  '{data_url(f)}',\n" for f in rs)+'];\n'
+    open(C+x['dir']+'/src/voices.js','w').write(o); open(C+x['dir']+'/src/words.js','w').write("// Tự sinh (tools/unit9/bai-46/gen.py)\nexport const WORDS = {\n"+''.join(f"  {js(w)}: '{data_url(f)}',\n" for w,f in ws.items())+'};\n'); print(k,len(vs),len(rs),len(ws),len(o)//1024,'KB')
 for k in L:
     build(k)
     if 'voice' in sys.argv: voice(k)

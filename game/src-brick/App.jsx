@@ -1,6 +1,6 @@
 /* =====================================================================
-   A BRICK IN THE QUEUE · HA NOI, 1980s — Bài 53, Lớp 9 · Unit 6: Vietnamese lifestyle: then and now (Reading)
-   Bài đọc, câu hỏi do Claude viết mới theo chủ đề Unit 6 (không chép sách). Sinh từ tools/unit9/bai-53/ (data.py, art.py, gen.py) và tools/unit6/intro.jsx: sửa ở đó rồi chạy lại.
+   A BRICK IN THE QUEUE · HA NOI, 1980s — Bài 46, Lớp 9 · Unit 6: Vietnamese lifestyle: then and now (Reading)
+   Bài đọc, câu hỏi do Claude viết mới theo chủ đề Unit 6 (không chép sách). Sinh từ tools/unit9/bai-46/ (data.py, art.py, gen.py) và tools/unit6/intro.jsx: sửa ở đó rồi chạy lại.
    Khung: bài 39; mã chung: bài 40. Giọng Kokoro thu sẵn (không dùng giọng trình duyệt).
    ===================================================================== */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
@@ -44,7 +44,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } }
 };
-const LESSON_ID = 'bai-53';
+const LESSON_ID = 'bai-46';
 const DECK = loadDeck(LESSON_ID);   // đề tùy chỉnh của giáo viên trên máy này (null = đề gốc)
 function saveProgress(part) {
   if (part.story) Gate.mark(LESSON_ID, 'intro');   // GATE
