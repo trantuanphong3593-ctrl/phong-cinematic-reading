@@ -503,6 +503,17 @@
       "hook_vi": "Vì sao bà giữ một viên gạch trong phòng khách? Về Hà Nội thời bao cấp: giữ nút xếp hàng mua gạo và đừng để mất sổ gạo!",
       "cover": "cover.webp",
       "intro": "game/brick-in-the-queue.html"
+    },
+    {
+      "id": "bai-47",
+      "number": 47,
+      "grade": 9,
+      "level": "B1",
+      "unit": "Unit 7: Natural wonders of the world (Reading)",
+      "title": "Walking on the Sky",
+      "hook_vi": "Mây trên đầu, mây dưới chân: lái xe qua cánh đồng muối lớn nhất thế giới ở Bolivia và đợi mưa biến mặt đất thành gương!",
+      "cover": "cover.webp",
+      "intro": "game/mirror-of-salt.html"
     }
   ]
 }
