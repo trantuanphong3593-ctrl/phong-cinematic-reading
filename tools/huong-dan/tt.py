@@ -1,7 +1,7 @@
-import sherpa_onnx as so, numpy as np, soundfile as sf, re, glob, unicodedata, difflib
+import os, sherpa_onnx as so, numpy as np, soundfile as sf, re, glob, unicodedata, difflib
 S='/home/claude/huongdan/tts/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/'; Z='/home/claude/huongdan/tts/sherpa-onnx-zipformer-vi-int8-2025-04-20/'; P='/home/claude/huongdan/tts/m/'
 def sup():
-    m=so.OfflineTtsModelConfig(supertonic=so.OfflineTtsSupertonicModelConfig(S+'duration_predictor.int8.onnx',S+'text_encoder.int8.onnx',S+'vector_estimator.int8.onnx',S+'vocoder.int8.onnx',S+'tts.json',S+'unicode_indexer.bin',S+'voice.bin'),num_threads=2)
+    m=so.OfflineTtsModelConfig(supertonic=so.OfflineTtsSupertonicModelConfig(S+'duration_predictor.int8.onnx',S+'text_encoder.int8.onnx',S+'vector_estimator.int8.onnx',S+'vocoder.int8.onnx',S+'tts.json',S+'unicode_indexer.bin',S+os.environ.get('VB','voice.bin')),num_threads=2)
     return so.OfflineTts(so.OfflineTtsConfig(model=m))
 def pip():
     m=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=P+'vi_VN-vais1000-medium.onnx',tokens=P+'tokens.txt',data_dir=P+'espeak-ng-data',lexicon=''),num_threads=2)

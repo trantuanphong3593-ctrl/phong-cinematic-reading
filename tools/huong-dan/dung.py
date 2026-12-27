@@ -1,7 +1,7 @@
 import pickle,json,base64,subprocess,os,sys,cv2,numpy as np,soundfile as sf
 from kb import K
-SR=44100; FPS=30; DUR=json.load(open('voice/dur.json')); GAP=.5
-def vo(sc,i): x,sr=sf.read(f'voice/{sc}-{i}.wav',dtype='float32'); assert sr==SR; return x
+SR=44100; FPS=30; V=os.environ.get('GIONG','voice'); DUR=json.load(open(V+'/dur.json')); GAP=.5
+def vo(sc,i): x,sr=sf.read(f'{V}/{sc}-{i}.wav',dtype='float32'); assert sr==SR; return x
 def dec(d): return cv2.cvtColor(cv2.imdecode(np.frombuffer(base64.b64decode(d),np.uint8),1),cv2.COLOR_BGR2RGB)
 rd=lambda f:cv2.cvtColor(cv2.imread(f),cv2.COLOR_BGR2RGB)
 def scene(sc,lb,L):
@@ -10,10 +10,13 @@ def scene(sc,lb,L):
         for i in range(len(L)): M.append(t); t+=DUR[f'{sc}-{i}']+(.5 if sc=='c0' else .25)
         T=t+(.4 if sc=='c0' else 5); 
         if sc=='c0': F=[(0,'img/c0.png')]
-        else: F=[(0,'img/c14-0.png'),(M[0]+1.9,'img/c14-1.png'),(M[0]+4.1,'img/c14-2.png'),(M[1]+.2,'img/c14-3.png'),(M[1]+1.9,'img/c14-4.png'),(M[2],'img/c14-9.png')]
+        else: F=[(0,'img/c14-0.png'),(M[0]+1.6,'img/c14-1.png'),(M[0]+3.5,'img/c14-2.png'),(M[1]+.2,'img/c14-3.png'),(M[1]+1.6,'img/c14-4.png'),(M[2],'img/c14-9.png')]
         get=lambda d:rd(d)
     else:
-        P=pickle.load(open(f'vid/{sc}.pkl','rb')); F,M,T=P['F'],P['M'],P['T']; get=dec
+        P=pickle.load(open(f'vid/{sc}.pkl','rb')); F,M0,T0=P['F'],P['M'],P['T']; get=dec
+        # co giãn hình theo độ dài giọng: mỗi câu một đoạn, nhanh tối đa 1,25 lần
+        A0=[0]+M0+[T0]; L0=[A0[k+1]-A0[k] for k in range(len(A0)-1)]; L1=[L0[0]]+[max(DUR[f'{sc}-{k}']+(.42 if k<len(M0)-1 else .6),L0[k+1]/1.25) for k in range(len(M0))]
+        A1=list(np.cumsum([0]+L1)); M=A1[1:-1]; T=A1[-1]; F=[(float(np.interp(t,A0,A1)),d) for t,d in F]; print('  tốc độ hình',[round(a/b,2) for a,b in zip(L0[1:],L1[1:])])
     N=round(T*FPS); out=f'vid/{sc}.mp4'; tmp=f'vid/_{sc}.mp4'
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-g','60','-video_track_timescale','15360',tmp],stdin=subprocess.PIPE)
     fr=np.zeros((1080,1920,3),np.uint8); fr[:]=(8,6,24); S=[rd(f'img/s-{sc}-{i}.png') for i in range(len(L))]; j=-1; si=-1
@@ -33,7 +36,7 @@ def scene(sc,lb,L):
     np.save(f'vid/{sc}.npy',A); json.dump([M,N/FPS],open(f'vid/{sc}.json','w')); print(sc,N,flush=True)
 def music(T):
     # nhạc nền chiptune nhẹ tự viết: hợp âm C–Am–F–G, rải nốt
-    n=int(T*SR); y=np.zeros(n+SR*2,np.float32); bpm=84; e=60/bpm/2; Hz=lambda m:440*2**((m-69)/12); CH=[(48,(60,64,67,72)),(45,(57,60,64,69)),(41,(57,60,65,69)),(43,(59,62,67,71))]; pt=[0,1,2,3,2,1,2,1]
+    n=int(T*SR); y=np.zeros(n+SR*2,np.float32); bpm=100; e=60/bpm/2; Hz=lambda m:440*2**((m-69)/12); CH=[(48,(60,64,67,72)),(45,(57,60,64,69)),(41,(57,60,65,69)),(43,(59,62,67,71))]; pt=[0,1,2,3,2,1,2,1]
     def tone(f,d,v,tri=True): t=np.arange(int(d*SR))/SR; w=2*np.abs(2*((t*f)%1)-1)-1 if tri else np.sin(2*np.pi*f*t); return (w*np.exp(-t*2.6)*np.minimum(1,t/.008)*v).astype(np.float32)
     i=0
     while i*e<T:
