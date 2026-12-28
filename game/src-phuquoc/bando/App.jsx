@@ -52,7 +52,7 @@ function Node({ l, s, x, y, w, here, lit, pet }) {
     </a>
   );
 }
-const RH = 158;
+const RH = /\btv\b/.test(document.documentElement.className) ? 236 : 158; /* TV: chữ to hơn nên hàng cao hơn */
 function Zone({ z, here, lit, pet, win, onBoss }) {
   const box = useRef(null), W = useWidth(box), n = z.lessons.length + 1, cols = Math.min(W < 560 ? 2 : W < 860 ? 3 : 4, n), rows = Math.ceil(n / cols), cw = W / cols;
   const pt = i => { const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c; return [Math.round(cw * (cc + 0.5)), Math.round(r * RH + 108 + (cc % 2 ? 18 : 0))]; };

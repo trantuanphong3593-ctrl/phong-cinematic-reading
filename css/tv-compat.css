@@ -15,5 +15,14 @@
   .ig-frame{height:0;padding-top:56.25%;width:100%}
   .ig-frame canvas{position:absolute;top:0;left:0}
 }
-@supports not (width:1cqw){.ig-frame{width:100%;max-width:calc((100vh - 9rem) * 1.7778);margin:0 auto}}
+@supports not (width:1cqw){
+  :root{--cq:1vw}
+  .ig-frame{width:100%;max-width:calc((100vh - 12rem) * 1.7778);margin:0 auto}
+  @media (orientation:landscape){:root{--cq:calc((100vh - 12rem) * .017778)}}
+  @media (max-height:520px) and (orientation:landscape){:root{--cq:.62vw}.ig-frame{max-width:62vw}}
+  .ig-title{font-size:calc(var(--cq) * 11)}.ig-kick{font-size:calc(var(--cq) * 4.2)}.ig-era{font-size:calc(var(--cq) * 4.6)}
+  .ig-year{font-size:calc(var(--cq) * 10)}.ig-tag{font-size:calc(var(--cq) * 3.6);border:2px solid var(--kw)}.ig-count,.ig-hit.seen::after{font-size:calc(var(--cq) * 4)}
+}
+/* TV không hiểu aspect-ratio: phần trăm padding tính theo cả ô rộng nên đặt thẳng chiều cao */
+@supports not (aspect-ratio:16/9){@media (orientation:landscape) and (min-height:521px){.ig-frame{height:calc(100vh - 12rem);padding-top:0;width:calc((100vh - 12rem) * 1.7778);max-width:100%}}}
 html.tv button:focus,html.tv a:focus,html.tv [tabindex]:focus,html.tv input:focus,html.tv select:focus{outline:4px solid #ffe27a!important;outline-offset:2px}

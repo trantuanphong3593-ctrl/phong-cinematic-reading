@@ -15,6 +15,9 @@ Dùng: python3 tools/tv-compat.py game/xxx.html [game/yyy.html ...]
    viền vàng rõ ở nút đang chọn (điều khiển bằng remote).
 5. Âm lượng giọng đọc (12/2026): nút 🗣️ cạnh nút loa, kéo 0–200% (lưu rq-voice-vol, dùng chung mọi bài);
    trên 100% tăng thêm bằng Web Audio. Chỉ áp cho giọng (thẻ audio không lặp), không đổi nhạc nền / hiệu ứng.
+6. tools/thiet-bi/css-cu.js: trình duyệt thiếu tính năng CSS (TV 2018–2021, iPhone iOS 14 trở xuống) tự viết lại CSS lúc mở trang.
+7. tools/thiet-bi/khung-choi.js + .css: khung chơi luôn vừa màn hình trên mọi máy; điện thoại xoay ngang xếp hai cột.
+--khoi: chỉ thay khối này ở trang đã dựng, không đóng gói lại JS.
 Chạy lại nhiều lần không bị trùng (khối <!-- tvc --> được thay mới).
 """
 import os, re, shutil, subprocess, sys
@@ -41,12 +44,12 @@ if(window.Element&&!Element.prototype.scrollTo)Element.prototype.scrollTo=functi
 TV = r"""(function(){try{var d=document.documentElement,u=navigator.userAgent||'',on=null,m=location.search.match(/[?&]tv=([01])/);
 if(m){on=m[1]==='1';try{localStorage.setItem('rq-tv',m[1])}catch(e){}}else{try{var s=localStorage.getItem('rq-tv');if(s!==null)on=s==='1'}catch(e){}}
 if(on===null)on=/SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android ?TV|AFT[A-Z]|CrKey|VIDAA|Hisense|Viera|Roku/i.test(u);
-if(!on)return;d.className+=' tv';var best=0,lw=0,lh=0;
-function stage(){var c=document.querySelectorAll('canvas');for(var i=0;i<c.length;i++){var p=c[i].parentNode;if(p&&p.className&&(c[i].hasAttribute('data-scene')||/aspect-video/.test(p.className)))return p}return null}
+if(!on)return;d.className+=' tv';var best=0,lw=0,lh=0,last=null,grow=0;
+function stage(){var c=document.querySelectorAll('canvas');for(var i=0;i<c.length;i++){var p=c[i].parentNode;if(p&&p.className&&!p.hasAttribute('data-juice-frame')&&(c[i].hasAttribute('data-scene')||/aspect-video/.test(p.className)))return p}return null}
 function fit(){var w=window.innerWidth||1280,h=window.innerHeight||720;if(w!==lw||h!==lh){lw=w;lh=h;best=0;var k=Math.max(1,Math.min(1.9,w/1100));d.style.fontSize=(16*k)+'px'}
-var st=stage();if(!st)return;if(st.className.indexOf('tv-stage')<0)st.className+=' tv-stage';
-var box=st.parentNode,cw=box?box.clientWidth:w,sh=st.offsetHeight,other=d.scrollHeight-sh,
-hh=Math.max(cw*0.5*9/16,Math.min(cw*9/16,h-other-8));if(best&&hh>best)hh=best;best=hh;
+var st=stage();if(!st)return;if(st!==last){last=st;best=0;setTimeout(function(){best=0},900)}if(st.className.indexOf('tv-stage')<0)st.className+=' tv-stage';
+var box=st.parentNode,cw=box?box.clientWidth:w,sh=st.offsetHeight,mn=document.querySelector('main'),other=(mn?Math.round(mn.getBoundingClientRect().bottom+(window.pageYOffset||0)):d.scrollHeight)-sh,
+hh=Math.max(cw*0.36*9/16,Math.min(cw*9/16,h-other-8));if(best&&hh>best){grow=hh>best+20?grow+1:0;if(grow<4)hh=best;else grow=0}else grow=0;best=hh;
 var ww=Math.round(hh*16/9);if(Math.abs(st.offsetWidth-ww)>2){d.style.setProperty('--tvw',ww+'px');d.style.setProperty('--tvh',Math.round(hh)+'px')}}
 window.addEventListener('resize',function(){best=0;fit()});document.addEventListener('DOMContentLoaded',fit);setInterval(fit,600);
 }catch(e){}})();"""
@@ -74,7 +77,7 @@ function paint(){if(btn){var bb=btn.querySelector('b');bb.textContent=pct();bb.s
 function mk(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
 function openPop(){if(pop){close();return}
  var r=btn.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.body).zoom)||1;
- pop=mk('div','position:fixed;z-index:2147483000;background:#120f26;color:#fff;border:3px solid #ffe27a;border-radius:8px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.6);font-family:inherit;width:min(300px,92vw);font-size:16px;line-height:1.3');
+ pop=mk('div','position:fixed;z-index:2147483000;background:#120f26;color:#fff;border:3px solid #ffe27a;border-radius:8px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.6);font-family:inherit;width:'+__mm('min(300px,92vw)')+';font-size:16px;line-height:1.3');
  pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Âm lượng giọng đọc');
  var top=Math.min(window.innerHeight-170,(r.bottom/z)+6),left=Math.max(6,Math.min(window.innerWidth-310,(r.right/z)-300));
  if(!btn.__float){pop.style.top=top+'px';pop.style.left=left+'px'}else{pop.style.left='8px';pop.style.bottom='64px'}
@@ -110,13 +113,20 @@ function place(){nudge();var m=document.querySelector('button[aria-label="Tắt 
 document.addEventListener('DOMContentLoaded',place);window.addEventListener('resize',nudge);setInterval(place,800);
 }catch(e){}})();"""
 
+def _doc(f):
+    return open(os.path.join(os.path.dirname(os.path.realpath(__file__)), 'thiet-bi', f), encoding='utf-8').read().strip()
+
+
+OLD, VUA = _doc('css-cu.js'), _doc('khung-choi.js')   # CSS cho trình duyệt cũ; khung chơi vừa màn hình
+
 CSS = """.inset-0{top:0;right:0;bottom:0;left:0}.inset-x-0{left:0;right:0}.inset-y-0{top:0;bottom:0}
 @supports not (aspect-ratio:16/9){.aspect-video{height:0!important;padding-top:56.25%}.aspect-video>canvas,.aspect-video>img{position:absolute;top:0;left:0;width:100%;height:100%}.aspect-square{height:0!important;padding-top:100%}.aspect-square>img{position:absolute;top:0;left:0;width:100%;height:100%}}
 html.tv .tv-stage{width:var(--tvw,100%)!important;height:var(--tvh,auto)!important;max-width:100%;padding-top:0!important;margin-left:auto!important;margin-right:auto!important}
 html.tv .tv-stage>canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+html.tv header.sticky{padding-top:.3rem;padding-bottom:.3rem}html.tv header.sticky button,html.tv header.sticky a{font-size:1.02rem!important;min-height:2.2rem!important;padding:.1rem .5rem!important}html.tv header.sticky h1{font-size:1rem!important}
 html.tv button:focus,html.tv a:focus,html.tv [tabindex]:focus,html.tv input:focus,html.tv select:focus{outline:4px solid #ffe27a!important;outline-offset:2px}"""
 
-BLOCK = '<!-- tvc --><script>' + POLY + TV + VOL + '</script><style>' + CSS + '</style><!-- /tvc -->'
+BLOCK = '<!-- tvc --><script>' + POLY + TV + OLD + '\n' + VUA + '\n' + VOL + '</script><style>' + CSS + '\n' + _doc('khung-choi.css') + '</style><!-- /tvc -->'
 
 
 def esbuild_bin():
@@ -137,6 +147,21 @@ def lower(js):
     return out.replace('</script', '<\\/script')
 
 
+def mm(js):
+    # style viết trong JS: "min(3vw, 21px)" -> __mm("min(3vw, 21px)") (trình duyệt mới nhận lại đúng chuỗi đó)
+    return re.sub(r'(?<!__mm\()(["`])((?:min|max|clamp)\((?:(?!\1)[^\\\n])*\))\1', r'__mm(\1\2\1)', js)
+
+
+def khoi(path):
+    """Chỉ thay khối tvc và bọc __mm, KHÔNG đóng gói lại JS (dùng cho trang đã dựng)."""
+    s = open(path, encoding='utf-8', newline='').read()
+    s, n = re.subn(r'<!-- tvc -->.*?<!-- /tvc -->', '\0', s, flags=re.S)
+    assert n == 1, path
+    a, b = s.split('\0'); b = mm(b)
+    open(path, 'w', encoding='utf-8', newline='').write(a + BLOCK + b)
+    print('khoi OK', path, b.count('__mm('))
+
+
 def process(path):
     s = open(path, encoding='utf-8').read()
     s = re.sub(r'<!-- tvc -->.*?<!-- /tvc -->', '', s, flags=re.S)
@@ -144,7 +169,7 @@ def process(path):
         attrs, body = m.group(1), m.group(2)
         if 'src=' in attrs or 'json' in attrs or not body.strip():
             return m.group(0)
-        return '<script' + attrs + '>' + lower(body) + '</script>'
+        return '<script' + attrs + '>' + mm(lower(body)) + '</script>'
     s = re.sub(r'<script([^>]*)>(.*?)</script>', rep, s, flags=re.S)
     i = s.find('<head>')
     if i < 0:
@@ -156,5 +181,6 @@ def process(path):
 
 
 if __name__ == '__main__':
-    for p in sys.argv[1:]:
-        process(p)
+    k = '--khoi' in sys.argv
+    for p in [a for a in sys.argv[1:] if a[0] != '-']:
+        (khoi if k else process)(p)
