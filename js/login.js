@@ -50,12 +50,18 @@
     out.type = 'button';
     out.addEventListener('click', function () { try { localStorage.removeItem(WHO); } catch (e) { /* bỏ qua */ } chooseClass(); });
     box.append(p, out);
+    huongDan('nut');
     box.hidden = false;
     showLessons(true);
     // Học sinh chỉ thấy bài đúng khối của lớp mình: chọn sẵn khối, ẩn nút đổi khối.
     var g = gradeOf(w.lop);
     if (g !== 'all') { pickGrade(g); filter.hidden = true; box.appendChild(el('p', 'login-only', '📚 Các bài dành cho lớp ' + g)); }
   }
+
+  /* Hướng dẫn học sinh (js/huong-dan.js): 'o' = hai ô lớn khi chọn lớp, 'nut' = nút nhỏ khi đã vào */
+  function huongDan(kieu) { if (window.rqHuongDan) box.appendChild(window.rqHuongDan[kieu]()); }
+  /* Thầy cô / khách: xem mọi bài, chỉ còn nút hướng dẫn */
+  function guest() { box.innerHTML = ''; box.className = 'login login-hello'; huongDan('nut'); box.hidden = !box.firstChild; showLessons(true); }
 
   /* Bước 1: chọn lớp */
   function chooseClass() {
@@ -82,9 +88,10 @@
       });
       box.appendChild(row2);
     }
+    huongDan('o');
     var g = el('button', 'login-guest', 'Thầy cô / khách: xem bài (không gửi điểm)');
     g.type = 'button';
-    g.addEventListener('click', function () { sset(GUEST, '1'); box.hidden = true; showLessons(true); });
+    g.addEventListener('click', function () { sset(GUEST, '1'); guest(); });
     box.appendChild(g);
     box.hidden = false;
   }
@@ -201,7 +208,7 @@
     if (!apiUrl || !classes.length) return;              // bản chạy thử: không đăng nhập
     var w = who();
     if (w) hello(w);
-    else if (sget(GUEST)) showLessons(true);
+    else if (sget(GUEST)) guest();
     else chooseClass();
   }).catch(function () { /* không đọc được site.json: menu chạy như cũ */ });
 })();
