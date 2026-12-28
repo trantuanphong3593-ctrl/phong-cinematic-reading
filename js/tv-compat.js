@@ -24,14 +24,14 @@ if(on===null)on=/SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|GoogleT
 if(!on)return;d.className+=' tv tv-zoom';
 /* Trang menu (index.html) không tính toạ độ: phóng to cả trang. Trang bài 1–3 có kéo-thả theo toạ độ nên không phóng. */
 var zoomable=!!document.querySelector('script[src*="menu.js"]')||/index\.html$|\/$/.test(location.pathname);
-function fit(){if(!zoomable||!document.body)return;var k=Math.max(1,Math.min(1.9,(window.innerWidth||1280)/1100));document.body.style.zoom=k}
+function fit(){if(!zoomable||!document.body)return;var k=Math.max(1,Math.min(1.9,(window.innerWidth||1280)/1100));document.body.style.zoom=k;document.documentElement.style.setProperty('--z',k)}
 window.addEventListener('resize',fit);document.addEventListener('DOMContentLoaded',fit);fit();
 }catch(e){}})();
 /* CSS cho trình duyệt cũ (28/12/2026): TV 2018–2021, iPhone iOS 14 trở xuống. CHỈ chạy khi trình duyệt thiếu tính năng; trình duyệt mới bỏ qua hết.
    Viết lại <style> và file css: màu rgb(r g b / a), min() max() clamp(), dvh, inset, :where, khoảng cách gap của flex, :focus-visible.
    __mm("min(…)"): dùng cho style viết trong JS, trình duyệt cũ thì tính ra px. Chế độ TV: cỡ chữ ghi bằng px phóng theo màn hình. */
 (function(){var d=document,H=d.documentElement,S=function(p,v){try{return !!(window.CSS&&CSS.supports&&CSS.supports(p,v))}catch(e){return false}};
-var mm=S('width','min(1px,2px)'),clr=S('color','rgb(1 2 3 / .5)'),dv=S('height','1dvh'),ins=S('inset','0'),gg=S('gap','1px'),fv=true,fg=true,wh=true;
+var mm=S('width','min(1px,2px)'),clr=S('color','rgb(1 2 3 / .5)'),dv=S('height','1dvh'),ins=S('inset','0'),gg=S('gap','1px'),ev=S('top','env(safe-area-inset-top)'),fv=true,fg=true,wh=true;
 try{d.querySelector(':focus-visible')}catch(e){fv=false}try{d.querySelector(':where(a)')}catch(e){wh=false}
 try{var t=d.createElement('div');t.style.cssText='display:flex;flex-direction:column;position:absolute;visibility:hidden';t.style.rowGap='1px';t.appendChild(d.createElement('i'));t.appendChild(d.createElement('i'));H.appendChild(t);fg=t.scrollHeight===1;H.removeChild(t)}catch(e){}
 function px(s){var W=window.innerWidth||1280,h=window.innerHeight||720,r=parseFloat(getComputedStyle(H).fontSize)||16;
@@ -49,7 +49,7 @@ function gap(sel,body,rg,cg){var F=/display:\s*(inline-)?flex/.test(body);if(/di
  if(F){var col=/flex-direction:\s*column/.test(body),wr=/flex-wrap:\s*wrap|flex-flow:[^;]*wrap/.test(body);if(!col&&cg)add('','*:not(:last-child)','margin-right:'+cg);if((col||wr)&&rg)add('',col?'*:not(:last-child)':'*','margin-bottom:'+rg)}
  else{if(cg)add(':not(.flex-col)','*:not(:last-child)','margin-right:'+cg);if(rg){add('.flex-wrap','*','margin-bottom:'+rg);add('.flex-col','*:not(:last-child)','margin-bottom:'+rg)}}
  return o}
-function css(s,tv){s=s.replace(/\/\*[\s\S]*?\*\//g,'');
+function css(s,tv){s=s.replace(/\/\*[\s\S]*?\*\//g,'');if(!ev)s=s.replace(/env\([^()]*\)/g,'0px');
  if(!clr)s=s.replace(/rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g,'rgba($1,$2,$3,$4)').replace(/rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\)/g,'rgb($1,$2,$3)');
  if(!dv||!mm)s=s.replace(/\{([^{}]*)\}/g,function(m,b){if(!dv)b=b.replace(/([\d.])[dsl]vh/g,'$1vh');return '{'+(mm?b:fn(b))+'}'});
  if(!wh)s=s.replace(/:where\(([^(),]*(?:\([^()]*\))?[^(),]*)\)/g,'$1');

@@ -527,3 +527,5 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .esent .kwr { font-weight: 700; text-decoration: underline; text-decoration-color: var(--vocab); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .book .kw { font-weight: 700; text-decoration: underline; text-decoration-color: #c2410c; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .book.hunt .kw:not(.found) { font-weight: inherit; text-decoration: none; }  /* khi chơi Săn từ thì ẩn dấu để học sinh tự tìm */
+/* Màn ngang thấp: chữ không dính mép trái */
+@media (orientation: landscape) and (max-height: 520px) { .view { padding: 4px 8px; box-sizing: border-box; } }

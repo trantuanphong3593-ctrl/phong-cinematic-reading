@@ -49,7 +49,7 @@
 .hd-ic img { max-width: 60px; max-height: 42px; }
 
 /* Video */
-.hd-phim { background: #000; border: 3px solid #6d64a3; margin: 0 auto 16px; max-width: 1000px; max-width: max(320px, min(1000px, calc((100vh - 270px) * 1.778))); }
+.hd-phim { background: #000; border: 3px solid #6d64a3; margin: 0 auto 16px; max-width: 1000px; max-width: max(320px, min(1000px, calc((100vh - 320px) * 1.778))); }
 .hd-man { position: relative; padding-top: 56.25%; background: #000; }
 .hd-man video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; background: #000; cursor: pointer; }
 .hd-to { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 4px solid #fff; background: rgba(15,12,34,.82); color: var(--vocab); font-size: 38px; line-height: 1; cursor: pointer; padding: 0; }
@@ -82,3 +82,5 @@
   .hd-phim:not(.hd-full) .hd-pd, .hd-phim:not(.hd-full) .hd-thanh, .hd-phim:not(.hd-full) .hd-dkh { grid-column: 2; }
   .hd-phim:not(.hd-full) .hd-dk { min-height: 44px; font-size: 20px; }
 }
+/* Smart TV: body được phóng to (--z) nên trừ đi để video và nút nằm gọn một màn */
+html.tv .hd-phim:not(.hd-full) { max-width: calc((100vh / var(--z, 1) - 290px) * 1.778); }
