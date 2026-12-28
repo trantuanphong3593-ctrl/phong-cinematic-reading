@@ -55,7 +55,7 @@ async def m():
             await pg.get_by_text('Về bản đồ').click(); ok(n+': vùng có vương miện', await z.get_attribute('data-win')=='1')
             ok(n+': không lỗi JS', not pg.errs, pg.errs); await pg.context.close()
         pg=await page(b,1280,900,who=None); await pg.goto(B); await pg.wait_for_selector('[data-node]'); ok('khách: có chọn khối, mặc định lớp 7', await pg.locator('[data-grade]').count()==4)
-        for g,c in (('6',8),('8',9),('9',15)): 
+        for g,c in (('6',8),('8',11),('9',15)): 
             await pg.locator(f'[data-grade="{g}"]').click(); await pg.wait_for_timeout(200); ok(f'lớp {g}: {c} bài', await pg.locator('[data-node]').count()==c, await pg.locator('[data-node]').count()); 
             ov=await pg.evaluate("[...document.querySelectorAll('[data-zone] h2')].map(e=>e.innerText.replace(/\\n/g,' ')).join(' | ')"); print('   ',ov)
             await pg.set_viewport_size({'width':375,'height':740}); await pg.wait_for_timeout(100); ok(f'lớp {g} trên điện thoại: không tràn', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); await pg.set_viewport_size({'width':1280,'height':900})
