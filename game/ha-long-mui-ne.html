@@ -75,7 +75,7 @@ function sect(f){for(var e=f.parentElement;e;e=e.parentElement)if(e.hasAttribute
 function dat(c,b){if(b)C.add(c);else C.remove(c)}
 function tick(){var W=window.innerWidth||1280,h=window.innerHeight||720,low=h<=500&&W>h*1.2,f=document.querySelector('[data-juice-frame]'),s=f&&f.offsetWidth?sect(f):null;
  dat('thap',low);
- if(low){var c=document.querySelector('canvas[data-scene]'),p=c&&c.parentElement,n=p&&p.nextElementSibling;if(n&&n.tagName==='SECTION'&&p.parentElement&&!p.parentElement.classList.contains('vn-doi'))p.parentElement.classList.add('vn-doi')}
+ if(low){var c=document.querySelector('canvas[data-scene]')||document.querySelector('main .aspect-video:not([data-juice-frame])>canvas'),p=c&&c.parentElement,n=p&&p.nextElementSibling;if(n&&n.tagName==='SECTION'&&p.parentElement&&!p.parentElement.classList.contains('vn-doi'))p.parentElement.classList.add('vn-doi')}
  if(!s){if(cur){cur=null;C.remove('choi');H.style.removeProperty('--jw')}return}
  if(cur!==f||sec!==s||wd!==W||Math.abs(ht-h)>120){cur=f;sec=s;wd=W;ht=h;mx=0;t0=Date.now();tay=false;C.add('choi')}
  if(!low){var o=s.offsetHeight-f.offsetHeight;if(o>mx)mx=o;var hh=Math.max(Math.min(170,h*.3),h-mx-10),w=Math.round(Math.min(hh*16/9,s.clientWidth-(W<640?0:24)));H.style.setProperty('--jw',w+'px')}else H.style.setProperty('--jw','none');
@@ -153,7 +153,13 @@ html.thap.choi [data-arena]>*,html.thap.choi [data-sport]>*,html.thap.choi [data
 html.thap.choi [data-arena]>[data-juice-frame],html.thap.choi [data-sport]>[data-juice-frame],html.thap.choi [data-game]>[data-juice-frame]{grid-column:1;grid-row:1/span 9;width:100%}
 html.thap .vn-doi{flex-direction:row!important;display:flex!important;align-items:flex-start}
 html.thap .vn-doi>.aspect-video{flex:0 0 56%;width:56%}
-html.thap .vn-doi>section{flex:1 1 0;min-width:0;border-top-width:0!important;padding:8px!important}</style><!-- /tvc -->
+html.thap .vn-doi>section{flex:1 1 0;min-width:0;border-top-width:0!important;padding:8px!important}
+html.thap.choi [data-arena] button,html.thap.choi [data-sport] button{min-height:36px!important;padding-top:2px!important;padding-bottom:2px!important;font-size:14px!important;line-height:1.2!important}
+html.thap .vn-doi>.aspect-video>:not(canvas){zoom:.75}
+html.thap header.sticky{padding:4px 8px!important}
+html.thap header.sticky button,html.thap header.sticky a{font-size:16px!important;min-height:38px!important;padding:0 7px!important;line-height:1!important}
+html.thap header.sticky nav{width:auto!important;flex:1 1 auto}
+html.thap header.sticky nav button{white-space:nowrap}</style><!-- /tvc -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ha Long Bay &amp; Mui Ne · Reading Game</title>

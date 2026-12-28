@@ -5,7 +5,7 @@ function sect(f){for(var e=f.parentElement;e;e=e.parentElement)if(e.hasAttribute
 function dat(c,b){if(b)C.add(c);else C.remove(c)}
 function tick(){var W=window.innerWidth||1280,h=window.innerHeight||720,low=h<=500&&W>h*1.2,f=document.querySelector('[data-juice-frame]'),s=f&&f.offsetWidth?sect(f):null;
  dat('thap',low);
- if(low){var c=document.querySelector('canvas[data-scene]'),p=c&&c.parentElement,n=p&&p.nextElementSibling;if(n&&n.tagName==='SECTION'&&p.parentElement&&!p.parentElement.classList.contains('vn-doi'))p.parentElement.classList.add('vn-doi')}
+ if(low){var c=document.querySelector('canvas[data-scene]')||document.querySelector('main .aspect-video:not([data-juice-frame])>canvas'),p=c&&c.parentElement,n=p&&p.nextElementSibling;if(n&&n.tagName==='SECTION'&&p.parentElement&&!p.parentElement.classList.contains('vn-doi'))p.parentElement.classList.add('vn-doi')}
  if(!s){if(cur){cur=null;C.remove('choi');H.style.removeProperty('--jw')}return}
  if(cur!==f||sec!==s||wd!==W||Math.abs(ht-h)>120){cur=f;sec=s;wd=W;ht=h;mx=0;t0=Date.now();tay=false;C.add('choi')}
  if(!low){var o=s.offsetHeight-f.offsetHeight;if(o>mx)mx=o;var hh=Math.max(Math.min(170,h*.3),h-mx-10),w=Math.round(Math.min(hh*16/9,s.clientWidth-(W<640?0:24)));H.style.setProperty('--jw',w+'px')}else H.style.setProperty('--jw','none');
