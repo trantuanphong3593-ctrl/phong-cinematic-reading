@@ -334,8 +334,8 @@ for l in T.strip().splitlines():
 sys.path.insert(0,str(R/'tools/unit6'))
 from data import NO as U6
 for k,v in U6.items(): NO[k]={a.lower():[z.lower() for z in b] for a,b in v.items() if b}
-import importlib.util   # các bài lớp 7, 9 viết sau: tools/unit7, unit9/bai-NN/data.py
-for f in sorted((R/'tools').glob('unit[79]/bai-*/data.py')):
+import importlib.util   # các bài lớp 7, 8, 9 viết sau: tools/unit7, unit8, unit9/bai-NN/data.py
+for f in sorted((R/'tools').glob('unit[789]/bai-*/data.py')):
     if not (R/f'lessons/{f.parent.name}/quiz.json').exists(): continue   # bài mới có dữ liệu, chưa dựng
     sp=importlib.util.spec_from_file_location('u9_'+f.parent.name[-2:],f); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); NO.update({k:{a.lower():[z.lower() for z in b] for a,b in v.items() if b} for k,v in m.NO.items()})
 bad=0
