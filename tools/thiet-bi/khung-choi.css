@@ -1,0 +1,9 @@
+html.choi header.sticky,html.thap header.sticky{position:static!important}
+html.choi [data-juice-frame]{max-width:var(--jw)!important}
+html.thap.choi [data-arena],html.thap.choi [data-sport],html.thap.choi [data-game]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-column-gap:8px;column-gap:8px;align-items:start;align-content:start;max-width:none!important;padding:4px!important;min-height:100vh}
+html.thap.choi [data-game]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+html.thap.choi [data-arena]>*,html.thap.choi [data-sport]>*,html.thap.choi [data-game]>*{grid-column:2;margin-top:0!important;min-width:0}
+html.thap.choi [data-arena]>[data-juice-frame],html.thap.choi [data-sport]>[data-juice-frame],html.thap.choi [data-game]>[data-juice-frame]{grid-column:1;grid-row:1/span 9;width:100%}
+html.thap .vn-doi{flex-direction:row!important;display:flex!important;align-items:flex-start}
+html.thap .vn-doi>.aspect-video{flex:0 0 56%;width:56%}
+html.thap .vn-doi>section{flex:1 1 0;min-width:0;border-top-width:0!important;padding:8px!important}
