@@ -16,6 +16,7 @@ Dùng: python3 tools/tv-compat.py game/xxx.html [game/yyy.html ...]
 5. Âm lượng giọng đọc (12/2026): nút 🗣️ cạnh nút loa, kéo 0–200% (lưu rq-voice-vol, dùng chung mọi bài);
    trên 100% tăng thêm bằng Web Audio. Chỉ áp cho giọng (thẻ audio không lặp), không đổi nhạc nền / hiệu ứng.
 6. tools/thiet-bi/css-cu.js: trình duyệt thiếu tính năng CSS (TV 2018–2021, iPhone iOS 14 trở xuống) tự viết lại CSS lúc mở trang.
+8. tools/thiet-bi/tieng.js: vào truyện là tự đọc câu mở đầu; bị trình duyệt chặn thì hiện nút "Bấm để nghe truyện".
 7. tools/thiet-bi/khung-choi.js + .css: khung chơi luôn vừa màn hình trên mọi máy; điện thoại xoay ngang xếp hai cột.
 --khoi: chỉ thay khối này ở trang đã dựng, không đóng gói lại JS.
 Chạy lại nhiều lần không bị trùng (khối <!-- tvc --> được thay mới).
@@ -126,7 +127,8 @@ html.tv .tv-stage>canvas{position:absolute;top:0;left:0;width:100%;height:100%}
 html.tv header.sticky{padding-top:.3rem;padding-bottom:.3rem}html.tv header.sticky button,html.tv header.sticky a{font-size:1.02rem!important;min-height:2.2rem!important;padding:.1rem .5rem!important}html.tv header.sticky h1{font-size:1rem!important}
 html.tv button:focus,html.tv a:focus,html.tv [tabindex]:focus,html.tv input:focus,html.tv select:focus{outline:4px solid #ffe27a!important;outline-offset:2px}"""
 
-BLOCK = '<!-- tvc --><script>' + POLY + TV + OLD + '\n' + VUA + '\n' + VOL + '</script><style>' + CSS + '\n' + _doc('khung-choi.css') + '</style><!-- /tvc -->'
+TIENG = _doc('tieng.js')   # tự đọc câu mở đầu của truyện
+BLOCK = '<!-- tvc --><script>' + POLY + TV + OLD + '\n' + VUA + '\n' + TIENG + '\n' + VOL + '</script><style>' + CSS + '\n' + _doc('khung-choi.css') + '</style><!-- /tvc -->'
 
 
 def esbuild_bin():
