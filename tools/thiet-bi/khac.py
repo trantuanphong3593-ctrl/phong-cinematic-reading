@@ -30,7 +30,7 @@ b.js("localStorage.setItem('rq-who',JSON.stringify({lop:'7',ten:'Học Sinh Th�
 b.go(B+'index.html'); b.wait("document.querySelector('#grid li')"); b.w(900); ck('menu-reading')
 an("document.querySelector('[data-subject=grammar]')",'menu-grammar')
 b.go(B+'game/ban-do.html'); b.w(2500); ck('ban-do')
-for g in('past-simple','present-simple','present-perfect','conditionals','wish','past-vs-perfect'):
+for g in('past-simple','present-simple','present-perfect','conditionals','wish','past-vs-perfect','prepositions','distance-should'):
     b.go(B+f'game/grammar-{g}.html?gv=1'); b.wait("document.querySelector('header nav button')"); b.w(1500); ck(f'grammar-{g}-1',g=='past-simple')
     k=b.js("document.querySelectorAll('header nav button').length") or 0
     if not k: bad+=1; print(nhan,g,'KHÔNG LÊN')
