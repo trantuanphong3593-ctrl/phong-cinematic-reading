@@ -41,6 +41,40 @@
       }
     },
     {
+      "id": "np-prepositions",
+      "title": "Prepositions: at, on, in",
+      "title_vi": "Giới Từ Thời Gian, Nơi Chốn",
+      "hook_vi": "Mưa làm trôi mất chữ trên thiệp mời! Cùng Mèo Hướng Dẫn Viên Leo điền lại at, on, in để khách đến đúng giờ, đúng chỗ.",
+      "parts": [
+        "🏫 Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Đón khách",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-prepositions.html",
+      "cover": "grammar/prepositions.webp",
+      "grades": {
+        "7": "Bài mới · Unit 6"
+      }
+    },
+    {
+      "id": "np-distance-should",
+      "title": "It for Distance · Should",
+      "title_vi": "Khoảng Cách và Lời Khuyên",
+      "hook_vi": "Từ đây đến bảo tàng bao xa? Trả lời đúng 3 câu hỏi của Mèo Cảnh Sát Leo để lên đường thật an toàn.",
+      "parts": [
+        "🚦 Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Lên đường",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-distance-should.html",
+      "cover": "grammar/distance-should.webp",
+      "grades": {
+        "7": "Bài mới · Unit 7"
+      }
+    },
+    {
       "id": "np-present-perfect",
       "title": "Present Perfect",
       "title_vi": "Thì Hiện Tại Hoàn Thành",
