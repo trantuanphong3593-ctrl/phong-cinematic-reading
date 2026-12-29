@@ -569,6 +569,17 @@
       "hook_vi": "Cùng mèo cảnh sát Leo qua đường, đạp xe và đi xe buýt thật an toàn: chọn đúng thì đèn xanh bật, chọn sai thì còi thổi!",
       "cover": "cover.webp",
       "intro": "game/road-safety.html"
+    },
+    {
+      "id": "bai-53",
+      "number": 53,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 8: Films (Reading)",
+      "title": "Film Review: Harry Potter",
+      "hook_vi": "Vào rạp cùng mèo đạo diễn Leo đọc bình luận phim của Mark: chọn đúng thì hô \"Diễn!\", chọn sai thì cắt cảnh quay lại!",
+      "cover": "cover.webp",
+      "intro": "game/film-review.html"
     }
   ]
 }
