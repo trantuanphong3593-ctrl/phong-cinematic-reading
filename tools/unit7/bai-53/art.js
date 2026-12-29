@@ -31,7 +31,7 @@ function artLobby(g, I, t, G, dt) {
   if (rows.length) board(g, SCR[0], rows, t, ask || ok ? 1 : Math.min(1, (t - G.lnT) / 500));
   const goal = G.ln < 3 && !ask && !ok ? 70 + Math.max(0, G.ln) * 8 : 112; if (G.x === 200) G.x = -14; const mv = Math.abs(G.x - goal) > 0.5; G.x = near(G.x, goal, dt * 0.045);
   kid(g, G.who, G.x, 166, 60, t, { walk: mv, happy: !!ok, hop: ok && ok < 1600 && !reduceMotion ? Math.abs(Math.sin(ok / 150)) * 5 : 0 });
-  leo(g, I, 238, 170, 70, t, ok ? 2 : bad ? 3 : ask ? 1 : 0, -1); prop(g, 3, 160, 172, 24);
+  leo(g, I, 238, 170, 70, t, ok ? 2 : bad ? 3 : ask ? 1 : 0); if (!ok) prop(g, 3, 160, 172, 24);
   if (ok) { sparkles(g, t, SCR[0][0] + SCR[0][2] / 2, SCR[0][1] + 28, 60, 12); clap(g, t, G.okT, 'TAKE 1'); }
 }
 /* Cảnh 2: trong phim, trường phép thuật; sách mở, đũa phép bay, ba điều Harry tìm hiểu */
@@ -39,10 +39,11 @@ const LEARN = [['HIMSELF', '🔍', 92], ['HIS FAMILY', '🏡', 160], ['BAD THING
 function artMagic(g, I, t, G) {
   drawBg(g, I, 1); const ok = G.okT ? t - G.okT : 0, ask = G.step === 'ask', bad = G.wrongT && t - G.wrongT < 1500, L = G.ln, a = t - G.lnT, f = reduceMotion ? 0 : Math.sin(t / 600) * 4, R0 = pen(g).R;
   if (!reduceMotion) for (let k = 0; k < 16; k++) { const q = (t / 5200 + k * 0.137) % 1; g.fillStyle = `rgba(255,244,190,${0.8 * Math.sin(q * 3.14)})`; g.fillRect((k * 53 + Math.sin(t / 900 + k) * 8) % 320, 150 - q * 120, 1.6, 1.6); }
-  if (L <= 6 && !ask && !ok) { glow(g, 160, 92 + f, 46, '255,230,150', 0.5); prop(g, 0, 160, 118 + f, 54); sparkles(g, t, 160, 86 + f, 34, 8); }
-  if (L === 7 || ask || ok) { const s = ok ? 1.5 : 1, X = 160, Y = 92 + f; glow(g, X, Y - 6, 44 * s, '170,150,255', 0.55); prop(g, 1, X, Y + 26, 56, reduceMotion ? 0 : Math.sin(t / 420) * 0.25); sparkles(g, t, X, Y - 20, 26 * s, ok ? 18 : 10); }
+  if (L <= 6 && !ask && !ok) { glow(g, 96, 72 + f, 46, '255,230,150', 0.5); prop(g, 0, 96, 98 + f, 50); sparkles(g, t, 96, 66 + f, 34, 8); }
+  if (ok) [[193, 70, 26], [141, 99, 16], [257, 98, 18]].forEach(([x, y, r], i) => glow(g, x, y, r * (reduceMotion ? 1 : 1 + 0.2 * Math.sin(t / 180 + i * 2)), '255,235,140', 0.85));   // cửa sổ bừng sáng
+  if (L === 7 || ask || ok) { const s = ok ? 1.5 : 1, X = 98, Y = 76 + f; glow(g, X, Y - 6, 44 * s, '170,150,255', 0.55); prop(g, 1, X, Y + 26, 56, reduceMotion ? 0 : Math.sin(t / 420) * 0.25); sparkles(g, t, X, Y - 20, 26 * s, ok ? 18 : 10); }
   if (L === 8 && !ask && !ok) LEARN.forEach(([w, e, x], i) => { const q = Math.max(0, Math.min(1, (a - 1600 - i * 1300) / 420)); if (q <= 0) return; g.save(); g.globalAlpha = q; const y = 78 + (i === 1 ? -8 : 0) + f * (i % 2 ? 1 : -1) * 0.6; R0(x - 30, y - 20, 60, 40, '#fff8e0'); R0(x - 28, y - 18, 56, 36, i === 2 ? '#3a2a5a' : '#2a4a78'); g.textAlign = 'center'; g.font = '17px sans-serif'; g.fillStyle = '#fff'; g.fillText(e, x, y + 3); g.font = FONT(11.5); g.fillText(w, x, y + 14); g.restore(); });
-  kid(g, G.who, 74, 168, 60, t, { happy: !!ok || L === 7, hop: ok && ok < 1600 && !reduceMotion ? Math.abs(Math.sin(ok / 150)) * 5 : 0 }); leo(g, I, 252, 171, 68, t, ok ? 2 : bad ? 3 : ask ? 1 : 0, -1);
+  kid(g, G.who, 66, 168, 60, t, { happy: !!ok || L === 7, hop: ok && ok < 1600 && !reduceMotion ? Math.abs(Math.sin(ok / 150)) * 5 : 0 }); leo(g, I, 252, 171, 68, t, ok ? 2 : bad ? 3 : ask ? 1 : 0);
   R0(0, 0, W, 5, '#000000'); R0(0, 175, W, 5, '#000000');   // hai dải đen: đang ở trong phim
   if (ok) clap(g, t, G.okT, 'TAKE 2');
 }
@@ -53,12 +54,12 @@ function artRoom(g, I, t, G) {
   drawBg(g, I, 2); const ok = G.okT ? t - G.okT : 0, ask = G.step === 'ask', bad = G.wrongT && t - G.wrongT < 1500, [x, y, w, h] = SCR[2], L = G.ln, k = Math.min(1, (t - G.lnT) / 450), cx = x + w / 2;
   if (!reduceMotion) { const q = 0.1 + 0.05 * Math.sin(t / 90) * Math.sin(t / 310); glow(g, cx, y + h / 2, 90, '255,250,220', q); }
   const v = ok ? ['INTERESTING AND', 'FULL OF ACTION!'] : ask ? ['MARK THINKS IT IS', '? ? ?'] : VIEW[L], z = Math.min(20, h * 0.26);
-  if (v) board(g, [x, y + h * 0.28, w, h * 0.7], [[v[0], '#2a2a48', z], [v[1], ok ? '#b8142c' : '#7a1a8a', z * 1.12]], t, ask || ok ? 1 : k);
-  const n = ok ? 5 : ask ? 0 : L >= 9 ? Math.min(5, L - 8) : 0; for (let i = 0; i < 5; i++) { const X = cx + (i - 2) * h * 0.21, Y = y + h * 0.17, on = i < n, pop = on && ok && !reduceMotion ? 1 + 0.25 * Math.max(0, Math.sin(t / 160 - i)) : 1; star(g, X, Y, h * 0.095 * pop + 0.8, '#5a4a30'); star(g, X, Y, h * 0.085 * pop, on ? '#ffc62e' : '#cfc8b8'); }
+  if (v) board(g, [x, y + h * 0.14, w, h * 0.6], [[v[0], '#2a2a48', z], [v[1], ok ? '#b8142c' : '#7a1a8a', z * 1.12]], t, ask || ok ? 1 : k);
+  const n = ok ? 5 : ask ? 0 : L >= 9 ? Math.min(5, L - 8) : 0; for (let i = 0; i < 5; i++) { const X = cx + (i - 2) * h * 0.21, Y = y + h * 0.84, on = i < n, pop = on && ok && !reduceMotion ? 1 + 0.25 * Math.max(0, Math.sin(t / 160 - i)) : 1; star(g, X, Y, h * 0.095 * pop + 0.8, '#5a4a30'); star(g, X, Y, h * 0.085 * pop, on ? '#ffc62e' : '#cfc8b8'); }
   if (L === 12 && !ask && !ok && !reduceMotion) { g.font = FONT(15); g.fillStyle = '#ffd97a'; for (let i = 0; i < 5; i++) { const q = (t / 1900 + i / 5) % 1; g.globalAlpha = Math.sin(q * 3.14); g.fillText('♪', x + w * (i + 0.5) / 5 + Math.sin(t / 300 + i) * 4, y + h - q * h * 0.9); } g.globalAlpha = 1; }
-  if (L === 13 && !ask && !ok) { g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText('👻', x + 12 + (reduceMotion ? 0 : Math.sin(t / 200) * 3), y + h - 6); g.fillText('💥', x + w - 13, y + h - 6); g.textAlign = 'start'; }
+  if (L === 13 && !ask && !ok) { g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText('👻', x + 34 + (reduceMotion ? 0 : Math.sin(t / 200) * 2), y + h * 0.84 + 7); g.fillText('💥', x + w - 34, y + h * 0.84 + 7); g.textAlign = 'start'; }
   if (ok > 500) fireworks(g, t, G.okT + 500);
-  kid(g, G.who, 84, 170, 58, t, { happy: !!ok || L === 14, hop: ok && !reduceMotion ? Math.abs(Math.sin(t / 170)) * 5 : 0 }); prop(g, 3, 118, 174, 24); leo(g, I, 244, 173, 68, t, ok ? 2 : bad ? 3 : ask ? 1 : 0, -1);
+  kid(g, G.who, 84, 170, 58, t, { happy: !!ok || L === 14, hop: ok && !reduceMotion ? Math.abs(Math.sin(t / 170)) * 5 : 0 }); if (!ok) prop(g, 3, 118, 174, 24); leo(g, I, 244, 173, 68, t, ok ? 2 : bad ? 3 : ask ? 1 : 0);
   if (ok) clap(g, t, G.okT, 'TAKE 3');
 }
 const ART = [artLobby, artMagic, artRoom];

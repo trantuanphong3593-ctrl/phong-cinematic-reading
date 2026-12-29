@@ -56,7 +56,7 @@ function drawBg(g, I, k, off = 0) {
 /* Pháo hoa 8-bit: từng chùm ô vuông bay lên rồi nổ */
 const FW = [[62, 44, '#ffd23f'], [250, 38, '#ff6b9d'], [156, 30, '#7dffb0'], [104, 66, '#7dc8ff'], [214, 62, '#ff9a4d']];
 function fireworks(g, t, t0) {
-  g.fillStyle = `rgba(16,10,48,${0.34 * Math.min(1, (t - t0) / 700)})`; g.fillRect(0, 0, W, H);   // tối lại cho pháo hoa nổi
+  g.fillStyle = `rgba(16,10,48,${0.16 * Math.min(1, (t - t0) / 700)})`; g.fillRect(0, 0, W, H);   // tối lại cho pháo hoa nổi
   FW.forEach(([x, y, c], k) => { const q = ((t - t0) / 1600 - k * 0.2); if (q < 0) return; const p = reduceMotion ? 0.62 : q % 1;
     if (p < 0.25) { g.fillStyle = '#ffffff'; g.fillRect(x - 1, 112 - (112 - y) * (p / 0.25), 2.5, 6); return; }
     const e = Math.min(1, (p - 0.25) / 0.75), r = 40 * (1 - (1 - e) * (1 - e) * (1 - e)); g.globalAlpha = Math.max(0, 1 - e * e * e); if (e < 0.35) glow(g, x, y, 34, '255,255,220', 0.5 * (1 - e / 0.35));
@@ -163,12 +163,12 @@ function Intro({ onLesson, imgs }) {
       <div className="relative w-full aspect-video bg-black overflow-hidden">
         <canvas ref={cvRef} width={W * K} height={H * K} data-scene={scene < 0 ? 'title' : 's' + (scene + 1)} data-step={step} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: FILM REVIEW" />
         {scene < 0 && <div className="absolute flex flex-col items-center justify-center text-center pointer-events-none font-pixel leading-none" style={{ left: '33%', width: '34.4%', top: '20.8%', height: '32.8%' }} data-title>
-          <p className="text-yellow-300 drop-shadow-[2px_2px_0_#b91c1c]" style={{ fontSize: 'min(6.4vw, 54px)' }} lang="en">FILM REVIEW</p>
-          <p className="text-sky-100 mt-1" style={{ fontSize: 'max(11px, min(2.2vw, 18px))' }}>cùng đạo diễn mèo Leo</p>
+          <p className="text-yellow-300 drop-shadow-[2px_2px_0_#b91c1c]" style={{ fontSize: 'min(6.4vw, 8.4vh, 54px)', whiteSpace: 'nowrap' }} lang="en">FILM REVIEW</p>
+          <p className="text-sky-100 mt-1" style={{ fontSize: 'max(11px, min(2.2vw, 3vh, 18px))', whiteSpace: 'nowrap' }}>cùng đạo diễn mèo Leo</p>
         </div>}
         {S && <p className="absolute left-[2%] top-[3%] font-pixel bg-black/75 text-yellow-300 border-2 border-yellow-300 px-2 leading-tight pointer-events-none" style={bar} data-tag="scene">{S.vi}</p>}
         {S && (step === 'read' || step === 'ask') && <p className="absolute right-[2%] top-[3%] font-pixel bg-black/75 text-white border-2 border-white px-2 leading-tight pointer-events-none" style={bar} data-count={rules.filter(i => seen.includes(i)).length}>📋 {rules.filter(i => seen.includes(i)).length}/{rules.length}</p>}
-        {S && step === 'done' && <p className="absolute left-1/2 -translate-x-1/2 top-[14%] font-pixel bg-yellow-300 text-amber-950 border-4 border-black shadow-[4px_4px_0_#000] px-3 leading-tight pointer-events-none whitespace-nowrap" style={{ fontSize: 'max(15px, min(3.6vw, 28px))' }} data-tag="ok">{scene === 2 ? '⭐⭐⭐⭐⭐ MUST-SEE!' : '🎬 GREAT TAKE!'}</p>}
+        {S && step === 'done' && <p className="absolute left-1/2 -translate-x-1/2 bottom-[3%] font-pixel bg-yellow-300 text-amber-950 border-4 border-black shadow-[4px_4px_0_#000] px-3 leading-tight pointer-events-none whitespace-nowrap" style={{ fontSize: 'max(15px, min(3.6vw, 28px))' }} data-tag="ok">{scene === 2 ? '🏆 A MUST-SEE!' : '🎬 GREAT TAKE!'}</p>}
       </div>
       <section className="bg-black border-t-4 border-white px-4 pt-3 pb-4 min-h-[190px]" aria-live="polite">
         <div className="flex items-start gap-2">
