@@ -325,7 +325,8 @@ preserve, preservation efforts
 custom, lasting tradition
 bride and groom, couple
 islands, large island
-community, ethnic groups'''
+community, ethnic groups
+pavement, footpath'''
 NO={}; L=None
 for l in T.strip().splitlines():
     if l[0]=='#': L=NO.setdefault('bai-'+l[1:],{}); continue
