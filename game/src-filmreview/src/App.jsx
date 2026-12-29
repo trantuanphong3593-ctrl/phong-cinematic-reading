@@ -512,9 +512,9 @@ const LEARN = [['HIMSELF', '🔍', 92], ['HIS FAMILY', '🏡', 160], ['BAD THING
 function artMagic(g, I, t, G) {
   drawBg(g, I, 1); const ok = G.okT ? t - G.okT : 0, ask = G.step === 'ask', bad = G.wrongT && t - G.wrongT < 1500, L = G.ln, a = t - G.lnT, f = reduceMotion ? 0 : Math.sin(t / 600) * 4, R0 = pen(g).R;
   if (!reduceMotion) for (let k = 0; k < 16; k++) { const q = (t / 5200 + k * 0.137) % 1; g.fillStyle = `rgba(255,244,190,${0.8 * Math.sin(q * 3.14)})`; g.fillRect((k * 53 + Math.sin(t / 900 + k) * 8) % 320, 150 - q * 120, 1.6, 1.6); }
-  if (L <= 6 && !ask && !ok) { glow(g, 96, 72 + f, 46, '255,230,150', 0.5); prop(g, 0, 96, 98 + f, 50); sparkles(g, t, 96, 66 + f, 34, 8); }
-  if (ok) [[193, 70, 26], [141, 99, 16], [257, 98, 18]].forEach(([x, y, r], i) => glow(g, x, y, r * (reduceMotion ? 1 : 1 + 0.2 * Math.sin(t / 180 + i * 2)), '255,235,140', 0.85));   // cửa sổ bừng sáng
-  if (L === 7 || ask || ok) { const s = ok ? 1.5 : 1, X = 98, Y = 76 + f; glow(g, X, Y - 6, 44 * s, '170,150,255', 0.55); prop(g, 1, X, Y + 26, 56, reduceMotion ? 0 : Math.sin(t / 420) * 0.25); sparkles(g, t, X, Y - 20, 26 * s, ok ? 18 : 10); }
+  if (L <= 6 && !ask && !ok) { glow(g, 156, 66 + f, 46, '255,230,150', 0.5); prop(g, 0, 156, 92 + f, 50); sparkles(g, t, 156, 60 + f, 34, 8); }
+  if (ok) [[97, 66, 26], [29, 59, 18], [276, 66, 18], [160, 128, 24]].forEach(([x, y, r], i) => glow(g, x, y, r * (reduceMotion ? 1 : 1 + 0.2 * Math.sin(t / 180 + i * 2)), '255,235,140', 0.85));   // cửa sổ bừng sáng
+  if (L === 7 || ask || ok) { const s = ok ? 1.5 : 1, X = 156, Y = 72 + f; glow(g, X, Y - 6, 44 * s, '170,150,255', 0.55); prop(g, 1, X, Y + 26, 56, reduceMotion ? 0 : Math.sin(t / 420) * 0.25); sparkles(g, t, X, Y - 20, 26 * s, ok ? 18 : 10); }
   if (L === 8 && !ask && !ok) LEARN.forEach(([w, e, x], i) => { const q = Math.max(0, Math.min(1, (a - 1600 - i * 1300) / 420)); if (q <= 0) return; g.save(); g.globalAlpha = q; const y = 78 + (i === 1 ? -8 : 0) + f * (i % 2 ? 1 : -1) * 0.6; R0(x - 30, y - 20, 60, 40, '#fff8e0'); R0(x - 28, y - 18, 56, 36, i === 2 ? '#3a2a5a' : '#2a4a78'); g.textAlign = 'center'; g.font = '17px sans-serif'; g.fillStyle = '#fff'; g.fillText(e, x, y + 3); g.font = FONT(11.5); g.fillText(w, x, y + 14); g.restore(); });
   kid(g, G.who, 66, 168, 60, t, { happy: !!ok || L === 7, hop: ok && ok < 1600 && !reduceMotion ? Math.abs(Math.sin(ok / 150)) * 5 : 0 }); leo(g, I, 252, 171, 68, t, ok ? 2 : bad ? 3 : ask ? 1 : 0);
   R0(0, 0, W, 5, '#000000'); R0(0, 175, W, 5, '#000000');   // hai dải đen: đang ở trong phim
