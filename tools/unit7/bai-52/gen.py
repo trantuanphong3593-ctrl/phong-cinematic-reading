@@ -17,7 +17,7 @@ L=R+'lessons/bai-52/'; os.makedirs(L,exist_ok=True); mau=json.loads(rd(R+'lesson
 qz={'id':'bai-52','sentences':S,'vocab':({w:{'type':t,'vi':v} for w,t,v in V} if isinstance(mau['vocab'],dict) else [w for w,_,_ in V]),'questions':Q}; assert set(mau)==set(qz),(set(mau),set(qz)); wr(L+'quiz.json',json.dumps(qz,ensure_ascii=False,separators=(',',':')))
 subprocess.run(['python3',R+'tools/nhieu/gen.py',D+'src/nhieu.js'],check=True)
 AS=[('crosswalkBg','crosswalk.webp','Vạch kẻ sang đường','Ảnh ngang 16:9'),('cycleLaneBg','cyclelane.webp','Làn xe đạp','Ảnh ngang 16:9'),('busStopBg','busstop.webp','Trạm xe buýt','Ảnh ngang 16:9'),('leoTrafficSprite','leo.png','Mèo cảnh sát Leo','Ảnh PNG nền trong suốt')]
-SP=[('hero','hero.png'),('bike','bike.png'),('car','car.png'),('bus','bus.png')]
+SP=[('hero','hero.png'),('bike','bike.png'),('car','car.png'),('bus','bus.png'),('light','light.png')]
 for f in[a[1] for a in AS]+[x[1] for x in SP]: shutil.copy(H+'/img/'+f,D+'src/img/'+f)
 s=rd(B+'src/App.jsx')
 s="""/* =====================================================================

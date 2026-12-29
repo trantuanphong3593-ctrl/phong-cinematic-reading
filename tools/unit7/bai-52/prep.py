@@ -23,7 +23,17 @@ def vach(im):   # vạch kẻ của ảnh nằm ngang và chỉ ở một làn: 
     d.rectangle([0,297,138,299],fill=(236,240,244)); d.line([(8,328),(110,328)],fill=(236,240,244),width=3)
     for i in range(7): x=150+i*20; d.polygon([(x,296),(x+11,296),(x+11-6+i*1.6,357),(x-10+i*1.6,357)],fill=(240,243,246)); d.line([(x-10+i*1.6,357),(x+5+i*1.6,357)],fill=(190,196,208))
     return im
+def den():   # đèn qua đường: 2 khung (đỏ, xanh) = đầu đèn + cột kéo dài + hộp nút bấm + đế
+    a=np.array(Image.open(O+'_light.png').convert('RGB')).astype(int); r,g,b=a[...,0],a[...,1],a[...,2]; bg=(np.minimum(r,b)-g>60)&(b>150)&(r>120)
+    fg=~bg; lab,n=nd.label(fg); sz=nd.sum(fg,lab,range(1,n+1)); fg=np.isin(lab,[i+1 for i,s in enumerate(sz) if s>800]); vien=nd.binary_dilation(bg,iterations=2)&(np.minimum(r,b)>g+12)
+    m=np.minimum(r,b); a[...,0]=np.where(vien,g,r); a[...,2]=np.where(vien,g,b); im=Image.fromarray(np.dstack([a,fg*255]).astype(np.uint8),'RGBA')
+    x=lambda c0,c1:im.crop((c0,0,c1,337)); W1,H1=132,372; out=[]; nut=im.crop((499,107,600,254)); nut=nut.resize((46,67),Image.LANCZOS)
+    for c in(96,322):
+        f=Image.new('RGBA',(W1,H1)); d=im.crop((c-60,20,c+60,234)); cot=im.crop((c-22,244,c+22,296)).resize((26,H1-206),Image.LANCZOS); f.alpha_composite(cot,(W1//2-13,200)); f.alpha_composite(d,(W1//2-60,2)); f.alpha_composite(nut,(W1//2-23,252))
+        e=ImageDraw.Draw(f); e.rectangle((W1//2-26,H1-12,W1//2+25,H1-1),fill=(20,22,30,255)); e.rectangle((W1//2-24,H1-10,W1//2+23,H1-7),fill=(120,126,140,255)); e.rectangle((W1//2-24,H1-6,W1//2+23,H1-3),fill=(66,70,84,255)); out.append(f)
+    s=Image.new('RGBA',(W1*2,H1)); [s.paste(f,(i*W1,0)) for i,f in enumerate(out)]; b=np.array(s); b[...,3]=np.where(b[...,3]>120,255,0); Image.fromarray(b,'RGBA').quantize(256,method=Image.Quantize.FASTOCTREE).save(I+'light.png',optimize=True); print('light',s.size,os.path.getsize(I+'light.png')//1024,'KB')
 if __name__=='__main__':
+    den()
     A,B=key('_leo1.png'),key('_leo2.png'); dai([(A,5,215,127),(A,275,482,380),(B,100,340,224),(B,390,592,472)],118,'leo',230)
     A,B=key('_bike1.png'),key('_bike2.png'); dai([(A,15,275,141),(A,300,560,431),(B,40,295,164),(B,325,585,453)],130,'bike',250)
     c=key('_car.png'); c[292:,:,3]=0; ys=np.where((c[...,3]>0).any(1))[0]; xs=np.where((c[...,3]>0).any(0))[0]; dai([(c,xs[0],xs[-1]+1,(xs[0]+xs[-1])//2)],(xs[-1]-xs[0])//2+2,'car',170)

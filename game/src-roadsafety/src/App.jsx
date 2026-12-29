@@ -27,7 +27,8 @@ import S_HERO from './img/hero.png';
 import S_BIKE from './img/bike.png';
 import S_CAR from './img/car.png';
 import S_BUS from './img/bus.png';
-const SPR_SRC = { hero: S_HERO, bike: S_BIKE, car: S_CAR, bus: S_BUS };
+import S_LIGHT from './img/light.png';
+const SPR_SRC = { hero: S_HERO, bike: S_BIKE, car: S_CAR, bus: S_BUS, light: S_LIGHT };
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/thames.png') hoặc data URL. */
@@ -462,6 +463,10 @@ function drawBg(g, I, k, off = 0) {
 }
 /* Đèn cho người đi bộ: green = true thì hình xanh đang bước */
 function walkLight(g, x, by, green, t) {
+  if (okImg(SPR.light)) {   // tranh: khung 0 = người đỏ đứng, khung 1 = người xanh bước
+    const h = 90, k = h / 372, p = reduceMotion ? 1 : 0.85 + 0.15 * Math.sin(t / 260); shadow(g, x, by, 9); frame(g, SPR.light, 2, green ? 1 : 0, x, by + 1, h);
+    glow(g, x, by - h + (green ? 160 : 63) * k, 24 * p, green ? '70,255,120' : '255,70,60', 0.42 * p); return;
+  }
   const { R } = pen(g); R(x - 1.5, by - 44, 3, 44, '#3a4252'); R(x - 4, by - 2, 8, 2, '#2a3040'); R(x - 9, by - 62, 18, 32, '#161b26'); R(x - 8, by - 61, 16, 30, '#2a3142');
   const on = green ? '#4dff88' : '#ff4d4d', y0 = by - 60, y1 = by - 45;
   R(x - 6, y0, 12, 13, green ? '#2a1418' : '#4a1016'); R(x - 6, y1, 12, 13, green ? '#0c4020' : '#10241a');
