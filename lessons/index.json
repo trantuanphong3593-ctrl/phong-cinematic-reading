@@ -558,6 +558,17 @@
       "hook_vi": "Khu rừng ngập mặn ngay TP.HCM từng gần như biến mất: xắn quần lội bùn, giữ nút trồng cây và xem chim, khỉ trở về!",
       "cover": "cover.webp",
       "intro": "game/can-gio-forest.html"
+    },
+    {
+      "id": "bai-52",
+      "number": 52,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 7: Traffic (Reading)",
+      "title": "Road Safety",
+      "hook_vi": "Cùng mèo cảnh sát Leo qua đường, đạp xe và đi xe buýt thật an toàn: chọn đúng thì đèn xanh bật, chọn sai thì còi thổi!",
+      "cover": "cover.webp",
+      "intro": "game/road-safety.html"
     }
   ]
 }
