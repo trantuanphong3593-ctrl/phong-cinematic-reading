@@ -1,0 +1,11 @@
+{
+  "id": "bai-52",
+  "number": 52,
+  "grade": 7,
+  "level": "A2",
+  "unit": "Unit 6: A visit to a school (Reading)",
+  "title": "The School on the Island",
+  "hook_vi": "Ngôi trường chỉ có 24 học sinh, thư viện nằm trong chiếc thuyền cũ: lên tàu ra đảo, giữ nút rung chuông và đá bóng trên cát!",
+  "cover": "cover.webp",
+  "intro": "game/island-school.html"
+}
