@@ -53,4 +53,6 @@ export const TITLES = {
   51: "The Forest That Came Back",
   52: "Road Safety",
   53: "Film Review: Harry Potter",
+  54: "Tet in a Fishing Village",
+  55: "Will the Pig",
 };

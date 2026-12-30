@@ -580,6 +580,28 @@
       "hook_vi": "Vào rạp cùng mèo đạo diễn Leo đọc bình luận phim của Mark: chọn đúng thì hô \"Diễn!\", chọn sai thì cắt cảnh quay lại!",
       "cover": "cover.webp",
       "intro": "game/film-review.html"
+    },
+    {
+      "id": "bai-54",
+      "number": 54,
+      "grade": 6,
+      "level": "A2",
+      "unit": "Unit 6: Our Tet holiday (Reading)",
+      "title": "Tet in a Fishing Village",
+      "hook_vi": "Về làng chài miền Trung ăn Tết cùng Mèo Du Xuân Leo: chúc Tết, xem đấu vật, đua thuyền và cổ vũ hết mình!",
+      "cover": "cover.webp",
+      "intro": "game/tet-fishing-village.html"
+    },
+    {
+      "id": "bai-55",
+      "number": 55,
+      "grade": 6,
+      "level": "A2",
+      "unit": "Unit 7: Television (Reading)",
+      "title": "Will the Pig",
+      "hook_vi": "Cùng Mèo Bình Luận Viên Leo gặp chú heo nhỏ Will: bị cười nhạo vì bé xíu, cậu có dám chạy đua với những con vật mạnh nhất thế giới?",
+      "cover": "cover.webp",
+      "intro": "game/will-the-pig.html"
     }
   ]
 }
