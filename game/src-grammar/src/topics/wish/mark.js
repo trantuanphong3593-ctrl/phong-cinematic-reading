@@ -1,0 +1,9 @@
+/* ✍️ Chữ được gạch chân trong bài Wish Clauses: *ngữ pháp* (gạch liền đỏ), _từ vựng, từ khoá_ (gạch chấm xanh). Chỉ thêm dấu, không sửa chữ. */
+/* từ khoá (KEYS) và từ ngữ pháp (GRAM) tự gạch trong câu hỏi luyện tập, SAU khi học sinh đã trả lời */
+export const KEYS = /\b(right now|now|today|tonight|soon|tomorrow|next \w+|yesterday|last \w+|every day)\b/g, GRAM = /\bwish(?:es)?\b/g;
+export const MARK = [
+  'I *wish* I *had* a dog.', 'She *wishes* she *had* a dog.', 'I *wish* I *had* a _robot_.', "He *wishes* he *didn't have* a _test_ _today_.", 'I *wish* I *were* _taller_.', 'I *wish* I *could speak* English like you.', 'I *wish* it *would stop* raining.', 'She *wishes* she *could come* _tomorrow_.', "I *wish* you *wouldn't leave* _tomorrow_.", 'I *wish* I *had studied* harder _yesterday_.', "She *wishes* she *hadn't eaten* so much _last night_.",
+  'I *wish* I *could run* faster.', 'I *wish* (that) I *had* a dog.', 'I *hope* it *will be* _sunny_ _tomorrow_.',
+  'She *wishes* she *had* a cat.', "She *wishes* she *didn't have* a _cold_.", "I *wish* it *weren't* so hot.", "I *wish* they *wouldn't* _make so much noise_.", 'I *wish* I *had studied* harder.', 'He *wishes* he *had gone* home early _last night_.', "I *wish* I *hadn't* _missed the bus_.", "She *wishes* she *hadn't lost* her key _yesterday_.",
+  'Welcome to my _Wishing Fountain_! Oh no, it is _stuck_!', 'Where is all the water, Leo?', 'People forgot the _golden rule_. After *wish*, step back one _tense_!', 'Rain again? I _packed_ my _swimsuit_ for nothing!', 'It is raining. I *wish* I *were* at the beach _right now_!', 'The beach? Look at my _wet fur_! I _hate_ water!', 'I *wish* the rain *would stop* _soon_.', 'The last _coin_! I want to use it for _yesterday_.', "I didn't do my homework _yesterday_. I *wish* I *had done* it."
+];

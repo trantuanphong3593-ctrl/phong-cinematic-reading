@@ -1,4 +1,5 @@
 /* 4 trạm Câu Điều Kiện. Mỗi trạm 1 component riêng, xong thì gọi onDone() (thưởng +5 xu, 1 lần / học sinh / trạm). */
+import { Rich } from '../../mark.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MACH, machText, SORT, PAIRS, BUGS } from './data.js';
 import { shuffle, good, bad, Say, Again, Sparks, useNarrow } from '../../academy/kit.jsx';
@@ -40,7 +41,7 @@ export function Station1({ imgs, onDone }) {
               {comma ? <b className="text-white" style={{ fontSize: nar ? 34 : 44, lineHeight: 0.6, marginTop: -14 }}>,</b> : <><span className="font-pixel" style={{ fontSize: nar ? 16 : 'clamp(15px,1.9vw,21px)' }}>{LAB[ty][id]}</span><span className="font-bold mt-1 whitespace-nowrap" lang="en" style={{ fontSize: nar ? (txt.length > 7 ? 15 : 17) : 'clamp(15px,1.9vw,20px)' }}>{txt}</span></>}</span></button>; })}</div>
         <p className="text-[13px] text-slate-300 text-center mt-2">Bấm vào từng khối màu để xem Leo giải thích.</p>
       </div>
-      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[20px] sm:text-[24px] font-bold leading-snug" lang="en">{machText(k)}</p><Hear text={machText(k)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p><div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en">{M.e2}</b></p><Hear text={M.e2} /></div></div>
+      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[20px] sm:text-[24px] font-bold leading-snug" lang="en"><Rich s={machText(k)} /></p><Hear text={machText(k)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p><div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en"><Rich s={M.e2} /></b></p><Hear text={M.e2} /></div></div>
       <Say imgs={imgs} pose={tip ? 0 : 2}>{tip ? <><b>{TIP[tk][0]}</b>: {TIP[tk][1]}</> : `Gạt 2 công tắc để chạy đủ 4 mạch nhé! Đã chạy ${seen.length}/4.`}</Say>
       <p className="text-center font-pixel text-xl text-yellow-300 mt-3" data-seen={seen.length}>⚡ {seen.length}/4 MẠCH</p>
     </div>

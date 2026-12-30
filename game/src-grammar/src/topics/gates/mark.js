@@ -1,0 +1,10 @@
+/* ✍️ Chữ được gạch chân trong bài Past Simple và Present Perfect: *ngữ pháp* (gạch liền đỏ), _từ vựng, từ khoá_ (gạch chấm xanh). Chỉ thêm dấu, không sửa chữ. */
+/* từ khoá (KEYS) và từ ngữ pháp (GRAM) tự gạch trong câu hỏi luyện tập, SAU khi học sinh đã trả lời */
+export const KEYS = /\b(yesterday|last \w+|\w+ (?:days?|weeks?|months?|years?|hours?|minutes?) ago|(?:in|since) (?:20|19)\d\d|just|already|yet|ever|never|so far|recently|[Uu]p to now|since (?:last \w+|yesterday|\w+day)|since|for \w+ (?:years|months|weeks|days|hours)|when I was \w+)\b/g, GRAM = null;
+export const MARK = [
+  'I *lost* my key _yesterday_, but I *found* it.', "I *have lost* my key. I can't open the door.", 'I *finished* my work _yesterday_.', "I *didn't finish* my work _yesterday_.", '*Did* you *finish* your work _yesterday_?', 'I *have finished* my work.', "I *haven't finished* my work _yet_.", '*Have* you *finished* your work _yet_?',
+  'I *lived* in Hue _in 2018_.', 'I *have lived* in Hue _since 2018_.', 'She *finished* her homework _one hour ago_.', 'She *has* _already_ *finished* her homework.', 'We *went* to Da Lat _last summer_.', 'We *have been* to Da Lat three times _so far_.', 'I *saw* him _yesterday_.',
+  'She *finished* her homework _yesterday_.', "They *didn't see* this film _last week_.", "They *haven't seen* this film _yet_.",
+  'Welcome to the _Museum of Time_! I am Leo, the _curator_.', 'Wow, two _gates_! Which one do I use?', 'The Past Box is _closed_. The story is _over_.', 'The Present Bridge is _open_. The past still _touches_ now!', 'Look, a _lost key_! But why does it have two _labels_?', 'Same _verb_, two gates. Read the _time words_!',
+  'I *lost* my key _yesterday_.', "Oh no! I *have lost* my key! I can't open the door _now_.", 'Hey, that is my photo! My family loves Da Lat.', 'A year is a _closed box_. _So far_ is a bridge to now.', 'We *visited* Da Lat _in 2024_.', 'We *have visited* Da Lat three times _so far_.', 'Careful! The last label is a _famous trap_.', 'She *bought* this bike _last week_.'
+];

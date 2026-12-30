@@ -1,0 +1,9 @@
+/* ✍️ Chữ được gạch chân trong bài at / on / in: *ngữ pháp* (gạch liền đỏ), _từ vựng, từ khoá_ (gạch chấm xanh). Chỉ thêm dấu, không sửa chữ. */
+/* từ khoá (KEYS) và từ ngữ pháp (GRAM) tự gạch trong câu hỏi luyện tập, SAU khi học sinh đã trả lời */
+export const KEYS = null, GRAM = null;
+export const MARK = [
+  "The bell rings *at* _seven o'clock_.", 'We have English *on* _Monday_.', 'The school year starts *in* _September_.', 'I do my homework *at* _night_.', 'We visit our grandparents *at* _Tet_.', "Teachers' Day is *on* _20th November_.", 'We visited the museum *on* _Friday morning_.', 'Our school opened *in* _1990_.', 'I read books *in* _the evening_.',
+  "Let's meet *at* the _school gate_.", 'She lives *at* _25 Green Street_.', 'The map is *on* the _wall_.', 'The library is *on* the _left_.', 'The books are *in* the _bag_.', 'My uncle lives *in* _Da Nang_.', 'We went to the zoo _last week_.',
+  'I go to bed *at* _ten p.m._', 'We have a test *on* _Friday_.', 'My birthday is *on* _5th May_.', 'We go camping *in* _summer_.', 'It rains a lot *in* _July_.', 'The visitors are waiting *at* the _bus stop_.', 'My sister is *at* _school_ now.', 'Your book is *on* the _table_.', 'Our classroom is *on* the _second floor_.', 'The students are *in* the _library_.', 'There are forty students *in* my _class_.',
+  'Oh no! The rain _washed_ some words _off_ our _invitation_!', "Now our _visitors_ don't know when and where to come!", 'We need three little words: *at*, *on* and *in*. Help me, please!', 'When is the _school tour_?', "It's this Friday morning. Let's write the time first!", "The school tour is *on* _Friday_. It starts *at* _eight o'clock_.", 'Next, the _places_! This is our school _library_.', 'Look! There is a big _map_ for our visitors.', 'The visitors are *in* the _library_. The map is *on* the _wall_.', 'The invitation is _almost ready_. Find the last _mistake_!', 'Please meet us *at* the _school gate_ *on* _Friday_.'
+];

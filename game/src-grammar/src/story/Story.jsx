@@ -1,4 +1,5 @@
 /* 1. 🕵️ CỐT TRUYỆN — canvas 320x180 phóng to (pixelated) + hộp thoại RPG chữ chạy, song ngữ. 5 cảnh trong topics/<chủ điểm>/data.js; đồ vật, vai phụ vẽ ở look.jsx */
+import { Rich } from '../mark.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SCENES, TOPIC, UI } from '@topic/data.js';
 import * as LOOK from '@topic/look.jsx';
@@ -65,7 +66,7 @@ function Dialog({ role, who, color, en, vi, onDone, onNext, nextLabel, xem, chil
   return (
     <div className="bg-[#14235c] border-4 border-white p-3 sm:p-4 select-none" style={{ boxShadow: 'inset 0 0 0 3px #0a1238' }} onClick={e => !e.target.closest('button') && go()} data-dialog={full ? 'full' : 'typing'}>
       <div className="flex items-center gap-2"><p className="font-pixel text-2xl leading-none flex-1" style={{ color }}>{who}</p><button type="button" data-say-again onClick={() => Sound.say(role, en)} className="font-pixel text-xl min-h-[44px] px-3 -my-2 text-sky-100 hover:text-white" aria-label="Nghe lại câu này">🔊 Nghe lại</button>{xem && onNext && khoa && <button type="button" data-bo-cau onClick={() => { Sound.play('click'); onNext(); }} className="font-pixel text-xl min-h-[44px] px-3 -my-2 bg-slate-700 text-white border-2 border-slate-300">⏩ Bỏ qua câu</button>}</div>
-      <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-snug mt-1" lang="en">{en.slice(0, n)}<span className="opacity-0">{en.slice(n)}</span></p>
+      <p className="text-white text-[19px] sm:text-[22px] font-semibold leading-normal mt-1" lang="en"><Rich s={en} n={n} dark /></p>
       <p className="text-sky-200 text-[16px] sm:text-[17px] leading-snug mt-1">{vi}</p>
       {children}
       {onNext && <div className="text-right mt-2"><button type="button" className={nextLabel ? BTN : 'font-pixel text-2xl min-h-[44px] px-3 text-yellow-300 animate-pulse'} style={khoa ? { opacity: 0.45, filter: 'grayscale(.6)', animation: 'none' } : undefined} onClick={go} data-next data-khoa={khoa ? 1 : 0}>{khoa ? (nhac ? (Sound.muted ? '📖 Đọc hết câu đã nhé' : '🔊 Nghe hết câu đã nhé') : nextLabel || 'Tiếp ▼') : full ? nextLabel || 'Tiếp ▼' : '▸▸ Hiện hết'}</button></div>}

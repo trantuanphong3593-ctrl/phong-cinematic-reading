@@ -1,4 +1,5 @@
 /* 4 thẻ bài giảng Câu Điều Kiện */
+import { Rich } from '../../mark.jsx';
 import React from 'react';
 import { LEC } from './data.js';
 import { Hi, Sec, Ex } from '../../academy/kit.jsx';
@@ -25,7 +26,7 @@ export const CARDS = [
     <div className="grid grid-cols-2 gap-2 mt-3 text-center text-slate-900">{[['Loại 1', 'V hiện tại + will', 'Có thể xảy ra', 'bg-emerald-200'], ['Loại 2', 'V2 / were + would', 'Chỉ là giả định', 'bg-violet-200']].map(([a, b, c, bg]) => <div key={a} className={`border-4 border-slate-900 p-2 ${bg}`}><p className="font-pixel text-2xl leading-none">{a}</p><p className="font-bold leading-tight mt-1">{b}</p><p className="text-[0.86em] leading-tight">{c}</p></div>)}</div></> },
   { t: 'Mẹo tránh bẫy & Unless', leo: 'Hai cái bẫy này hay làm mất điểm lắm. Nhớ kỹ rồi mình đi bắt lỗi nhé!', pose: 2, body: () => <>
     <div className="border-4 border-slate-900 bg-red-600 text-white p-3" role="note" data-warn><p className="font-pixel text-3xl leading-none">⚠️ KHÔNG dùng will / would TRONG VẾ If!</p>
-      <p className="mt-2 text-[1.02em]" lang="en"><span className="line-through opacity-90">If it will rain, we will stay at home.</span> ✗</p><p className="mt-1 text-[1.02em]" lang="en"><b className="bg-white text-emerald-800 px-1">If it rains, we will stay at home.</b> ✓</p></div>
+      <p className="mt-2 text-[1.02em]" lang="en"><span className="line-through opacity-90">If it will rain, we will stay at home.</span> ✗</p><p className="mt-1 text-[1.02em]" lang="en"><b className="bg-white text-emerald-800 px-1 pb-[5px]"><Rich s="If it rains, we will stay at home." /></b> ✓</p></div>
     <Sec t="UNLESS = IF … NOT" className="mt-3"><p className="text-slate-900 mb-3">Nghĩa là <Hi>trừ khi / nếu không</Hi>. Unless đã có nghĩa “không” nên động từ theo sau ở dạng <Hi>khẳng định</Hi>.</p>
       <div className="border-4 border-slate-900 bg-amber-100 p-2"><E x={LEC.d1} /></div><p className="text-center font-pixel text-4xl leading-none text-slate-900 my-1">=</p><div className="border-4 border-slate-900 bg-sky-100 p-2"><E x={LEC.d2} /></div></Sec></> }
 ];

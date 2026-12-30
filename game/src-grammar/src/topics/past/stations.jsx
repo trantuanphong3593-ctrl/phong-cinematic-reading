@@ -1,4 +1,5 @@
 /* 4 trạm Past Simple. Mỗi trạm 1 component riêng, xong thì gọi onDone() (thưởng +5 xu, 1 lần / học sinh / trạm). */
+import { Rich } from '../../mark.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ED, SORT, BUGS, MACH, machText, pair } from './data.js';
 import { shuffle, good, bad, Say, Again, Sparks, useNarrow } from '../../academy/kit.jsx';
@@ -36,7 +37,7 @@ export function Station1({ imgs, onDone }) {
         </div>
         <p className="text-[13px] text-slate-300 text-center">Hàng dưới: khối chưa dùng ở công thức này. Bấm vào khối màu để xem Leo giải thích.</p>
       </div>
-      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[21px] sm:text-[24px] font-bold leading-snug" lang="en">{machText(M)}</p><Hear text={machText(M)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p><div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en">{M.e2}</b></p><Hear text={M.e2} /></div></div>
+      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[21px] sm:text-[24px] font-bold leading-snug" lang="en"><Rich s={machText(M)} /></p><Hear text={machText(M)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p><div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en"><Rich s={M.e2} /></b></p><Hear text={M.e2} /></div></div>
       <Say imgs={imgs} pose={tip ? 0 : 2}>{tip ? <><b>{SHORT[tip]}</b>: {tip === 'be' && sg === '-' ? 'Phủ định chỉ cần thêm not: was not = wasn’t, were not = weren’t. Không dùng didn’t!' : TIP[tip]}</> : `Gạt công tắc để ráp đủ 6 công thức nhé! Đã ráp ${seen.length}/6.`}</Say>
       <p className="text-center font-pixel text-xl text-yellow-300 mt-3" data-seen={seen.length}>⚙️ {seen.length}/6 CÔNG THỨC</p>
     </div>

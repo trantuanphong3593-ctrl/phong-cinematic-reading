@@ -1,4 +1,5 @@
 /* 4 trạm Present Simple. Mỗi trạm 1 component riêng, xong thì gọi onDone() (thưởng +5 xu, 1 lần / học sinh / trạm). */
+import { Rich } from '../../mark.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { MACH, machText, plain, pair, SORT, PLACE, placeText, BUGS } from './data.js';
 import { shuffle, good, bad, Say, Again, Sparks, useNarrow } from '../../academy/kit.jsx';
@@ -34,8 +35,8 @@ function Station1({ imgs, onDone }) {
             <span className={`h-full border-4 flex flex-col items-center justify-center text-center leading-none overflow-hidden ${tip === id ? 'border-white' : 'border-black'}`} style={{ background: COL[id], color: '#0b1020', boxShadow: 'inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.35)' }}><span className="font-pixel" style={{ fontSize: on ? (nar ? 17 : 22) : nar ? 12 : 17 }}>{on ? B[1] : SHORT[id]}</span>{on && <span className="font-bold mt-1 whitespace-nowrap" lang="en" style={{ fontSize: nar ? (B[2].length > 13 ? 12 : B[2].length > 8 ? 14 : 17) : 20 }}>{B[2]}</span>}</span></button>; })}</div>
         <p className="text-[13px] text-slate-300 text-center">Hàng dưới: khối chưa dùng ở công thức này. Bấm vào khối màu để xem Leo giải thích.</p>
       </div>
-      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[20px] sm:text-[24px] font-bold leading-snug" lang="en">{machText(M)}</p><Hear text={machText(M)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p>
-        {M.ans && <div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Trả lời: <b lang="en">{M.ans}</b></p><Hear text={plain(M.ans)} /></div>}<div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en">{M.e2}</b></p><Hear text={M.e2} /></div></div>
+      <div className="mt-3 border-4 border-slate-900 bg-[#fff4d6] p-3 text-slate-900 text-center" data-example><div className="flex items-center justify-center gap-3"><p className="text-[20px] sm:text-[24px] font-bold leading-snug" lang="en"><Rich s={machText(M)} /></p><Hear text={machText(M)} /></div><p className="text-[16px] text-slate-700">{M.vi}</p>
+        {M.ans && <div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Trả lời: <b lang="en"><Rich s={M.ans} /></b></p><Hear text={plain(M.ans)} /></div>}<div className="flex items-center justify-center gap-3 mt-1"><p className="text-[17px]">Thêm ví dụ: <b lang="en"><Rich s={M.e2} /></b></p><Hear text={M.e2} /></div></div>
       <Say imgs={imgs} pose={tip ? 0 : 2}>{tip ? <><b>{TIP[tk][0]}</b>: {TIP[tk][1]}</> : `Gạt 3 công tắc để ráp đủ ${all} công thức nhé! Đã ráp ${seen.length}/${all}.`}</Say>
       <p className="text-center font-pixel text-xl text-yellow-300 mt-3" data-seen={seen.length}>⚙️ {seen.length}/{all} CÔNG THỨC</p>
     </div>

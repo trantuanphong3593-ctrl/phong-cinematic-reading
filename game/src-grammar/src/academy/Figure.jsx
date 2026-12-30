@@ -1,7 +1,8 @@
 /* Tranh minh hoạ đầu thẻ bài giảng. PICS[i] = [[ảnh, câu tiếng Anh (*chữ nhấn*), nghĩa hoặc ghi chú]] ; 1 tranh: tranh trái, câu phải; 2 tranh: xếp đôi. */
 import React from 'react';
-export const Mark = ({ s }) => s.split('*').map((p, i) => (i % 2 ? <b key={i} className="text-rose-700">{p}</b> : p));
-const alt = s => s.replace(/\*/g, '');
+import { strip } from '../mark.jsx';
+export const Mark = ({ s }) => s.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean).map((p, i) => (p[0] === '*' ? <b key={i} data-mk="g" className="text-rose-700 mk-g">{p.slice(1, -1)}</b> : p[0] === '_' ? <span key={i} data-mk="v" className="mk-v">{p.slice(1, -1)}</span> : p));
+const alt = strip;
 export const Shot = ({ src, s, className = '' }) => <img src={src} alt={alt(s)} width="560" height="315" decoding="async" draggable="false" className={`block w-full h-auto ${className}`} />;
 export default function Figure({ list }) {
   if (!list) return null; const two = list.length > 1;
