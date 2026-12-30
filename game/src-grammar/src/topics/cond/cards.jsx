@@ -18,7 +18,7 @@ export const CARDS = [
   { t: 'Loại 1: CÓ THẬT ở hiện tại / tương lai', leo: 'Loại 1 là chuyện có thể xảy ra thật. Vế If ở hiện tại đơn, vế kết quả mới có will!', pose: 2, body: () => <>
     <Sec t="CÔNG THỨC · FIRST CONDITIONAL"><F p={[['If', IF], ['S', S], ['V(s/es)', V], [',', K], ['S', S], ['will / can / may', M], ['V (nguyên mẫu)', I]]} /></Sec>
     <Sec t="VÍ DỤ" className="mt-3"><div className="space-y-3"><E x={LEC.a1} /><E x={LEC.b2} /><E x={LEC.b3} /></div></Sec>
-    <p className="mt-3 border-4 border-slate-900 bg-emerald-200 p-3 text-slate-900"><b>will</b>: chắc sẽ · <b>can</b>: có thể làm được · <b>may</b>: có lẽ</p></> },
+    <p className="mt-3 border-4 border-slate-900 bg-emerald-200 p-3 text-slate-900"><b className="mk-y">will</b>: chắc sẽ · <b className="mk-y">can</b>: có thể làm được · <b className="mk-y">may</b>: có lẽ</p></> },
   { t: 'Loại 2: KHÔNG CÓ THẬT, giả định ở hiện tại', leo: 'Loại 2 là chuyện tưởng tượng. To be lúc nào cũng là WERE, kể cả với I, he, she, it!', pose: 0, body: () => <>
     <Sec t="CÔNG THỨC · SECOND CONDITIONAL"><F p={[['If', IF], ['S', S], ['V2/ed', V], [',', K], ['S', S], ['would / could', M], ['V (nguyên mẫu)', I]]} />
       <p className="mt-3 border-4 border-slate-900 bg-amber-300 p-2 text-slate-900">To be luôn dùng <b className="font-pixel text-3xl leading-none text-rose-700">WERE</b> cho mọi chủ ngữ: <b lang="en">I were, he were, she were, it were</b></p></Sec>

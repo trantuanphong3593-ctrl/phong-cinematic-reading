@@ -1,4 +1,4 @@
-/* ✍️ Gạch chân trong câu tiếng Anh: *cấu trúc ngữ pháp* = gạch liền đỏ; _từ khoá, từ vựng cần nhớ_ = gạch chấm xanh.
+/* ✍️ Gạch chân trong câu tiếng Anh: *cấu trúc ngữ pháp* = tô vàng + gạch liền đỏ; _từ khoá, từ vựng cần nhớ_ = gạch chấm xanh.
    Câu nào gạch chữ nào: topics/<chủ điểm>/mark.js (thầy sửa ở đó). Câu không có trong danh sách thì hiện bình thường.
    Dùng border-bottom vì TV đời cũ chưa chỉnh được độ dày của text-decoration. */
 import React from 'react';
@@ -22,4 +22,4 @@ export function solved(q, answer) {
   let i = 0; return n && a.length === n ? m.replace(/\u0001/g, () => `*${a[i++]}*`) : m;
 }
 export const inWhy = (why, answer) => { const f = s => s.replace(/’/g, "'"), i = answer.length > 1 ? f(why).lastIndexOf(f(answer)) : -1, e = i + answer.length, w = c => /[A-Za-z’']/.test(c || ''); return i < 0 || w(why[i - 1]) || w(why[e]) ? why : `${why.slice(0, i)}*${why.slice(i, e)}*${why.slice(e)}`; };
-export const Legend = () => <p className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[15px] leading-snug text-slate-700" data-legend><span><span className="mk-g text-rose-700 font-bold">Gạch liền</span> = ngữ pháp</span><span><span className="mk-v font-bold text-blue-800">Gạch chấm</span> = từ vựng, từ khoá</span></p>;
+export const Legend = () => <p className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[15px] leading-snug text-slate-700" data-legend><span><span className="mk-g text-rose-700 font-bold">Tô vàng, gạch liền</span> = ngữ pháp</span><span><span className="mk-v font-bold text-blue-800">Gạch chấm</span> = từ vựng, từ khoá</span></p>;

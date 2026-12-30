@@ -10,10 +10,12 @@
 }
 @layer utilities {
   .font-pixel { font-family: 'VT323', ui-monospace, monospace; }
-  .mk-g { border-bottom: 3px solid #e11d48; padding-bottom: 1px; }
-  .mk-hi { border-bottom: 3px solid; padding-bottom: 1px; }
+  /* tô vàng (bút dạ quang) + gạch liền = ngữ pháp; gạch chấm = từ vựng, từ khoá. Nền tối: chữ vàng thay cho nền vàng */
+  .mk-y { background-color: #fff04a; }
+  .mk-g { background-color: #fff04a; border-bottom: 3px solid #e11d48; padding-bottom: 1px; }
+  .mk-hi { background-color: #fff04a; border-bottom: 3px solid; padding-bottom: 1px; }
   .mk-v { border-bottom: 3px dotted #2563eb; padding-bottom: 1px; }
-  .mk-g.mk-dark { border-bottom-color: #ff8fa3; }
+  .mk-g.mk-dark { background-color: transparent; color: #ffe84a; border-bottom-color: #ff8fa3; }
   .mk-v.mk-dark { border-bottom-color: #7dd3fc; }
   .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
   .bg-dots { background-image: radial-gradient(#1d1a36 1px, transparent 1.5px); background-size: 12px 12px; }
