@@ -4,6 +4,11 @@ import HERO from '../../img/hero.png';
 import LIGHT from './light.png';   // 2 ô: đèn đỏ (người đứng), đèn xanh (người bước), của bài 52
 import { BG_LANE, BG_CROSS } from './bg.js';
 import { R } from '../../draw.js';
+import { load, put } from '../../sprite.js';
+import SIGN from '../../img/obj/sign.png';
+import BIKE from '../../img/obj/bike.png';
+import MUS from '../../img/obj/museum.png';
+const signIm = load(SIGN), bikeIm = load(BIKE), musIm = load(MUS);
 
 export const DEFAULT_ASSETS = {
   cycleLaneBg: BG_LANE,           // phố có làn xe đạp (16:9)
@@ -39,10 +44,10 @@ export const BG = { lane: ['cycleLaneBg', g => street(g, 1)], cross: ['crosswalk
 /* ---------- biển chỉ đường: khoảng cách tới bảo tàng ngắn dần sau mỗi câu đúng ---------- */
 const KM = ['? km', '2 km', '1 km', '200 m'], AT = [0, 0.08, 0.52, 0.9]; let pos = 0;
 function sign(g, lv, now) {
-  const x = 104, y = 8, w = 122, h = 48; R(g, '#5a6478', x + w / 2 - 2, y + h, 4, 0); R(g, 'rgba(20,16,40,.35)', x + 3, y + 4, w, h); R(g, '#fff', x, y, w, h); R(g, '#1f7a4a', x + 2, y + 2, w - 4, h - 4); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '16px VT323, monospace'; g.fillText('MUSEUM', x + 20, y + 13); R(g, '#fff', x + 7, y + 11, 7, 3); for (let i = 0; i < 5; i++) R(g, '#fff', x + 13 + i * 0.9, y + 8 + i, 1, 9 - i * 2);
+  const x = 104, y = 8, w = 122, h = 48; if (!put(g, signIm, x - 6, y - 5, w + 12, h + 14)) { R(g, 'rgba(20,16,40,.35)', x + 3, y + 4, w, h); R(g, '#fff', x, y, w, h); R(g, '#1f7a4a', x + 2, y + 2, w - 4, h - 4); } g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '16px VT323, monospace'; g.fillText('MUSEUM', x + 20, y + 13); R(g, '#fff', x + 7, y + 11, 7, 3); for (let i = 0; i < 5; i++) R(g, '#fff', x + 13 + i * 0.9, y + 8 + i, 1, 9 - i * 2);
   const nw = lv > 0; g.textAlign = 'right'; g.font = '18px VT323, monospace'; g.fillStyle = nw ? '#ffe066' : Math.floor(now / 400) % 2 ? '#ffe066' : '#ffffff'; g.fillText(KM[lv], x + w - 8, y + 13);
-  const a = x + 14, b = w - 40, to = AT[lv]; pos += (to - pos) * 0.05; if (Math.abs(to - pos) > 0.5 && lv === 0) pos = 0; R(g, '#0f4a2c', a, y + 35, b, 4); R(g, '#ffe066', a, y + 35, Math.round(b * pos), 4); for (let i = 0; i <= 4; i++) R(g, '#cfeedd', a + i * b / 4, y + 33, 1, 8);
-  g.textAlign = 'center'; g.font = '13px sans-serif'; g.fillText('🚲', a + b * pos, y + 30); g.fillText('🏛️', x + w - 14, y + 34); g.textBaseline = 'alphabetic'; g.textAlign = 'start';
+  const a = x + 14, b = w - 40, to = AT[lv]; pos += (to - pos) * 0.05; if (Math.abs(to - pos) > 0.5 && lv === 0) pos = 0; R(g, '#0f4a2c', a, y + 43, b, 4); R(g, '#ffe066', a, y + 43, Math.round(b * pos), 4); for (let i = 0; i <= 4; i++) R(g, '#cfeedd', a + i * b / 4, y + 41, 1, 8);
+  g.textAlign = 'center'; g.font = '13px sans-serif'; if (!put(g, bikeIm, a + b * pos - 11, y + 26, 24)) g.fillText('🚲', a + b * pos, y + 38); if (!put(g, musIm, x + w - 26, y + 26, 27)) g.fillText('🏛️', x + w - 14, y + 42); g.textBaseline = 'alphabetic'; g.textAlign = 'start';
 }
 function light(g, x, by, green, t) {
   const im = lightIm; if (!im || !im.complete || !im.naturalWidth) { R(g, '#3a4252', x - 2, by - 44, 4, 44); R(g, '#161b26', x - 10, by - 72, 20, 34); R(g, green ? '#3a1418' : '#ff4d4d', x - 6, by - 69, 12, 12); R(g, green ? '#4dff88' : '#103a20', x - 6, by - 54, 12, 12); return; }

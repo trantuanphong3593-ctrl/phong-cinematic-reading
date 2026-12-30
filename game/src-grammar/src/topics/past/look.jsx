@@ -6,6 +6,11 @@ import TEACHER from './teacher.png'; // 3 ô: vẫy tay, ôm cúp, giơ ngón ta
 import WALK from './teacher-walk.png';  // 6 ô đi ngang quay trái (giáo viên vẽ bằng Gemini 24/12, dáng đi theo nb3-pixel-character-craft)
 import { BG_CLASS, BG_HALL } from './bg.js';
 import { R } from '../../draw.js';
+import { load as sload, put, ready } from '../../sprite.js';
+import KEY from '../../img/obj/key.png';
+import CUP from '../../img/obj/cup.png';
+import PUD from '../../img/obj/puddle.png';
+import SHOE from '../../img/obj/shoe.png';
 
 export const DEFAULT_ASSETS = {
   classroomBg: BG_CLASS,          // lớp học buổi sáng (16:9)
@@ -54,7 +59,7 @@ export function drawTeacher(g, x, y, t, cup) {
 }
 export function drawCup(g, x, y, t) {
   const a = '#ffd23f', b = '#c98a12', w = '#fff6c4';
-  R(g, b, x - 5, y - 2, 11, 3); R(g, a, x - 1, y - 7, 3, 5); R(g, b, x - 8, y - 17, 17, 6); R(g, a, x - 6, y - 19, 13, 12); R(g, w, x - 4, y - 17, 2, 8); R(g, b, x + 4, y - 17, 3, 9);
+  if (!put(g, cupIm, x - 11, y - 21, 22)) { R(g, b, x - 5, y - 2, 11, 3); R(g, a, x - 1, y - 7, 3, 5); R(g, b, x - 8, y - 17, 17, 6); R(g, a, x - 6, y - 19, 13, 12); R(g, w, x - 4, y - 17, 2, 8); R(g, b, x + 4, y - 17, 3, 9); }
   const k = Math.floor(t / 180) % 4; [[-10, -22], [10, -20], [0, -26], [9, -6]].forEach(([dx, dy], i) => { if (i === k) { R(g, '#fff', x + dx, y + dy - 2, 1, 5); R(g, '#fff', x + dx - 2, y + dy, 5, 1); } });
 }
 export function drawClass(g) {
@@ -76,11 +81,13 @@ export function drawHall(g) {
 /* nền theo tên cảnh: [khóa ảnh, hàm tự vẽ] */
 export const BG = { class: ['classroomBg', drawClass], hall: ['hallwayBg', drawHall] };
 const spot = im => { const b = im.classroomBg; return b && b.src === DEFAULT_ASSETS.classroomBg ? [303, 54] : [274, 66]; };   // chỗ để cúp: nóc tủ sách (ảnh mặc định) hoặc kệ tường (tranh tự vẽ)
+const keyIm = sload(KEY), cupIm = sload(CUP), pudIm = sload(PUD), shoeIm = sload(SHOE);
 /* đồ vật phía sau nhân vật */
 export function drawBack({ g, s, t, now, t0, imgs, br }) {
       if (s.shelf) { const [x, y] = spot(imgs); g.globalAlpha = 0.28 + 0.12 * Math.sin(t / 300); g.fillStyle = '#fff3a8'; g.beginPath(); g.moveTo(x - 8, 0); g.lineTo(x + 8, 0); g.lineTo(x + 26, y); g.lineTo(x - 26, y); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#fff'; g.setLineDash([3, 3]); g.lineDashOffset = -t / 90; g.lineWidth = 1; g.strokeRect(x - 9.5, y - 22.5, 19, 20); g.setLineDash([]); g.fillStyle = '#ff4d5e'; g.fillRect(x - 1, y - 17, 3, 8); g.fillRect(x - 1, y - 7, 3, 3); }
-      if (s.clue === 'mop') { g.globalAlpha = 0.5 + 0.2 * Math.sin(t / 350); g.fillStyle = '#9fe0ff'; [[214, 158, 26], [252, 166, 18], [186, 167, 14]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r, 4, 0, 0, 7); g.fill(); }); g.globalAlpha = 1; const kx = 290, ky = 160 + br(1); g.fillStyle = '#ffd23f'; g.fillRect(kx, ky, 12, 3); g.fillRect(kx + 8, ky + 3, 2, 4); g.fillRect(kx + 11, ky + 3, 2, 3); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(kx - 7, ky - 2, 6, 7); if (t % 900 < 160) { g.fillStyle = '#fff'; g.fillRect(kx - 9, ky - 5, 1, 5); g.fillRect(kx - 11, ky - 3, 5, 1); } }
-      if (s.clue === 'steps') { const n = Math.min(7, Math.floor((now - t0) / 260)); for (let i = 0; i < n; i++) { const x = 150 + i * 23, y = 156 + (i % 2) * 11; g.fillStyle = 'rgba(40,18,34,.7)'; g.fillRect(x, y, 9, 5); g.fillRect(x + 10, y, 4, 5); } }
+      if (s.clue === 'mop' && ready(pudIm) && ready(keyIm)) { g.globalAlpha = 0.8 + 0.12 * Math.sin(t / 350); [[186, 148, 58], [234, 158, 46], [168, 163, 36]].forEach(([x, y, w]) => put(g, pudIm, x, y, w)); g.globalAlpha = 1; const ky = 154 + br(1); put(g, keyIm, 280, ky, 36); if (t % 900 < 160) { g.fillStyle = '#fff'; g.fillRect(310, ky - 4, 1, 5); g.fillRect(308, ky - 2, 5, 1); } }
+      else if (s.clue === 'mop') { g.globalAlpha = 0.5 + 0.2 * Math.sin(t / 350); g.fillStyle = '#9fe0ff'; [[214, 158, 26], [252, 166, 18], [186, 167, 14]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y, r, 4, 0, 0, 7); g.fill(); }); g.globalAlpha = 1; const kx = 290, ky = 160 + br(1); g.fillStyle = '#ffd23f'; g.fillRect(kx, ky, 12, 3); g.fillRect(kx + 8, ky + 3, 2, 4); g.fillRect(kx + 11, ky + 3, 2, 3); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(kx - 7, ky - 2, 6, 7); if (t % 900 < 160) { g.fillStyle = '#fff'; g.fillRect(kx - 9, ky - 5, 1, 5); g.fillRect(kx - 11, ky - 3, 5, 1); } }
+      if (s.clue === 'steps') { const n = Math.min(7, Math.floor((now - t0) / 260)); for (let i = 0; i < n; i++) { const x = 150 + i * 23, y = 156 + (i % 2) * 11; if (ready(shoeIm)) { g.save(); g.translate(x + 7, y + 3); g.scale(1, 0.62); g.rotate(1.57); put(g, shoeIm, -4.5, -11, 9); g.restore(); } else { g.fillStyle = 'rgba(40,18,34,.7)'; g.fillRect(x, y, 9, 5); g.fillRect(x + 10, y, 4, 5); } } }
 }
 /* vai phụ phía trước: ảnh sprite 3 dáng; ảnh chưa tải xong thì vẽ bằng khối */
 const load = u => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: u })), IM = { rusty: load(RUSTY), teacher: load(TEACHER), walk: load(WALK) };

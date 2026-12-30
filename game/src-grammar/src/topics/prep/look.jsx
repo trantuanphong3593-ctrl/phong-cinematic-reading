@@ -3,6 +3,10 @@ import LEO from './leo.png';
 import HERO from '../../img/hero.png';
 import { BG_YARD, BG_LIB } from './bg.js';
 import { R } from '../../draw.js';
+import { load, put } from '../../sprite.js';
+import CARD from '../../img/obj/card.png';
+import MAP from '../../img/obj/map.png';
+const cardIm = load(CARD), mapIm = load(MAP);
 
 export const DEFAULT_ASSETS = {
   schoolYardBg: BG_YARD,          // cổng trường và sân trường (16:9)
@@ -46,21 +50,21 @@ export const BG = { yard: ['schoolYardBg', drawYard], library: ['schoolLibraryBg
 const GAP = '#d9435a', COL = { at: '#d0342c', on: '#1f6fd0', in: '#1f8a4a' };
 const LINES = [[['on', 1], 'Friday', ['at', 1], '8:00'], ['Tour', ['in', 2], 'the library'], ['Meet', ['at', 3], 'the gate']];
 function invitation(g, lv, now, t0, drop) {
-  const x = 97, w = 130, h = 74, y = 12 - Math.round((1 - drop) * 90) + Math.round(Math.sin(now / 900) * 1.5);
-  R(g, 'rgba(20,16,40,.35)', x + 3, y + 4, w, h); R(g, '#7a4a28', x - 2, y - 2, w + 4, h + 4); R(g, '#fff8e4', x, y, w, h); R(g, '#e8505a', x, y, w, 15); g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = '14px VT323, monospace'; g.fillStyle = '#fff'; g.fillText('INVITATION', x + w / 2, y + 8.5);
+  const x = 97, w = 130, h = 74, y = 12 - Math.round((1 - drop) * 110) + Math.round(Math.sin(now / 900) * 1.5);
+  if (!put(g, cardIm, x - 17, y - 8, 164, 101)) { R(g, 'rgba(20,16,40,.35)', x + 3, y + 4, w, h); R(g, '#7a4a28', x - 2, y - 2, w + 4, h + 4); R(g, '#fff8e4', x, y, w, h); R(g, '#e8505a', x, y, w, 15); } g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = '14px VT323, monospace'; g.fillStyle = '#fff'; g.fillText('INVITATION', x + w / 2, y + 7.5);
   g.textAlign = 'left'; g.font = '15px VT323, monospace';
   LINES.forEach((L, r) => {
-    const Y = y + 26 + r * 18, sp = 4, bw = 20, tw = L.reduce((a, p) => a + (typeof p === 'string' ? g.measureText(p).width : bw) + sp, -sp); let X = x + (w - tw) / 2;
+    const Y = y + 27 + r * 16, sp = 4, bw = 20, tw = L.reduce((a, p) => a + (typeof p === 'string' ? g.measureText(p).width : bw) + sp, -sp); let X = x + (w - tw) / 2;
     L.forEach(p => {
       if (typeof p === 'string') { g.fillStyle = '#3a2a4a'; g.fillText(p, X, Y); X += g.measureText(p).width + sp; return; }
       const on = lv >= p[1], next = lv + 1 === p[1], blink = next && Math.floor(now / 400) % 2; R(g, on ? COL[p[0]] : blink ? '#ffd23f' : '#d9cfe0', X, Y - 8, bw, 15); if (!on) { R(g, '#fff8e4', X + 1, Y - 7, bw - 2, 13); g.fillStyle = GAP; g.textAlign = 'center'; g.fillText('?', X + bw / 2, Y); } else { g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(p[0], X + bw / 2, Y); } g.textAlign = 'left'; X += bw + sp;
     });
   });
-  if (lv < 3) for (let i = 0; i < 5; i++) { const q = (now / 1300 + i * 0.21) % 1; g.globalAlpha = 1 - q; R(g, '#6ab8f0', x + 14 + i * 23, y + h + q * 16, 2, 3); } else for (let i = 0; i < 8; i++) { const a = now / 700 + i * 0.785, b = Math.sin(now / 200 + i) > 0; if (b) R(g, '#ffe066', x + w / 2 + Math.cos(a) * 70, y + h / 2 + Math.sin(a) * 44, 3, 3); }
+  if (lv < 3) for (let i = 0; i < 5; i++) { const q = (now / 1300 + i * 0.21) % 1; g.globalAlpha = 1 - q; R(g, '#6ab8f0', x + 14 + i * 23, y + h + 18 + q * 14, 2, 3); } else for (let i = 0; i < 8; i++) { const a = now / 700 + i * 0.785, b = Math.sin(now / 200 + i) > 0; if (b) R(g, '#ffe066', x + w / 2 + Math.cos(a) * 70, y + h / 2 + Math.sin(a) * 44, 3, 3); }
   g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'start';
 }
 /* bản đồ trường dán trên tường thư viện (cảnh 3) */
-function wallMap(g, x, y, lit) { R(g, '#7a4a28', x - 2, y - 2, 40, 28); R(g, '#f7efd8', x, y, 36, 24); R(g, '#9fd8a0', x + 3, y + 3, 12, 8); R(g, '#9fc8f0', x + 19, y + 4, 13, 7); R(g, '#f0b0a0', x + 4, y + 14, 16, 7); R(g, '#d9435a', x + 25, y + 15, 4, 4); if (lit) { g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(x - 3, y - 3, 42, 30); } }
+function wallMap(g, x, y, lit) { if (!put(g, mapIm, x - 4, y - 4, 44, 35)) { R(g, '#7a4a28', x - 2, y - 2, 40, 28); R(g, '#f7efd8', x, y, 36, 24); R(g, '#9fd8a0', x + 3, y + 3, 12, 8); R(g, '#9fc8f0', x + 19, y + 4, 13, 7); R(g, '#f0b0a0', x + 4, y + 14, 16, 7); R(g, '#d9435a', x + 25, y + 15, 4, 4); } if (lit) { g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(x - 5, y - 5, 46, 37); } }
 export function drawBack({ g, s, now, t0 }) {
   const drop = Math.min(1, (now - t0) / 500), e = 1 - Math.pow(1 - drop, 3); if (s.bg === 'library') wallMap(g, 234, 40, (s.lv || 0) >= 2 && Math.floor(now / 350) % 2); invitation(g, s.lv || 0, now, t0, s.key === 'c0' ? e : 1);
 }

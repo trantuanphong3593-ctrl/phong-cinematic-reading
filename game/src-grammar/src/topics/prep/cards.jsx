@@ -3,16 +3,18 @@ import React from 'react';
 import { LEC, PAIRS, pair } from './data.js';
 import { Hi, Sec, Ex } from '../../academy/kit.jsx';
 import Hear from '../../Hear.jsx';
+import AT from './mat.webp';
+import ON from './mon.webp';
+import IN from './min.webp';
+import SAT from './sat.webp';
+import SON from './son.webp';
+import SIN from './sin.webp';
 const E = ({ x }) => <Ex en={x[0]} vi={x[1]} />;
 export const TONE = { at: ['#d0342c', 'bg-rose-200'], on: ['#1f6fd0', 'bg-sky-200'], in: ['#1f8a4a', 'bg-lime-200'] };
-/* hình nhớ: at = một chấm, on = quả bóng trên mặt, in = quả bóng trong hộp */
-export const Pic = ({ k, size = 84 }) => { const c = TONE[k][0]; return (
-  <svg viewBox="0 0 42 42" width={size} height={size} shapeRendering="crispEdges" role="img" aria-label={{ at: 'một điểm', on: 'trên bề mặt', in: 'bên trong hộp' }[k]}>
-    {k === 'at' && <><path d="M17 4h8v3h4v4h3v8h-3v5h-3v5h-3v6h-4v-6h-3v-5h-3v-5h-3v-8h3v-4h4z" fill={c} /><path d="M18 11h6v6h-6z" fill="#fff" /><path d="M12 36h18v2h-18z" fill="#0b1020" /></>}
-    {k === 'on' && <><path d="M17 11h8v2h3v3h2v8h-2v3h-3v2h-8v-2h-3v-3h-2v-8h2v-3h3z" fill={c} /><path d="M17 15h4v3h-4z" fill="#fff" /><path d="M3 29h36v4h-36z" fill="#0b1020" /><path d="M7 33h3v6h-3zM32 33h3v6h-3z" fill="#0b1020" /></>}
-    {k === 'in' && <><path d="M5 13h4v20h24v-20h4v24h-32z" fill="#0b1020" /><path d="M18 17h6v2h3v3h2v6h-2v3h-3v1h-6v-1h-3v-3h-2v-6h2v-3h3z" fill={c} /><path d="M18 21h3v3h-3z" fill="#fff" /></>}
-  </svg>); };
-const Big = ({ k, t, x }) => <div className={`border-4 border-slate-900 p-3 text-center ${TONE[k][1]}`}><div className="flex items-center justify-center gap-2"><Pic k={k} /><p className="font-pixel text-6xl leading-none" lang="en" style={{ color: TONE[k][0] }}>{k}</p></div><p className="font-bold text-slate-900 mt-1">{t}</p><div className="mt-2 text-left bg-white border-2 border-slate-900 p-2"><E x={x} /></div></div>;
+/* hình nhớ: at = Leo đứng ngay một điểm hẹn, on = Leo ngồi trên mặt bàn, in = Leo ngồi trong hộp */
+const SQ = { at: SAT, on: SON, in: SIN }, MEM = { at: [AT, 'Leo đứng ngay cổng trường, một điểm'], on: [ON, 'Leo ngồi trên mặt bàn'], in: [IN, 'Leo ngồi bên trong chiếc hộp'] };
+export const Pic = ({ k, size = 84 }) => <img src={SQ[k]} alt={MEM[k][1]} width={size} height={size} decoding="async" className="border-4 border-slate-900 object-cover shrink-0" style={{ width: size, height: size }} />;
+const Big = ({ k, t, x }) => <div className={`border-4 border-slate-900 p-3 text-center ${TONE[k][1]}`}><img src={MEM[k][0]} alt={MEM[k][1]} width="420" height="236" decoding="async" className="block w-full h-auto border-4 border-slate-900" /><p className="font-pixel text-6xl leading-none mt-2" lang="en" style={{ color: TONE[k][0] }}>{k}</p><p className="font-bold text-slate-900 mt-1">{t}</p><div className="mt-2 text-left bg-white border-2 border-slate-900 p-2"><E x={x} /></div></div>;
 const Part = ({ k, items, xs }) => <div className={`border-4 border-slate-900 p-3 mt-3 first:mt-0 ${TONE[k][1]}`}><div className="sm:flex sm:gap-4"><div className="flex items-center gap-2 sm:w-[118px] shrink-0"><Pic k={k} size={48} /><p className="font-pixel text-5xl leading-none" lang="en" style={{ color: TONE[k][0] }}>{k}</p></div><ul className="flex-1 mt-2 sm:mt-0 text-slate-900 space-y-1">{items.map(([a, b]) => <li key={a}><b>{a}</b>: <span lang="en">{b}</span></li>)}</ul></div><div className="mt-2 bg-white border-2 border-slate-900 p-2 grid sm:grid-cols-2 gap-2">{xs.map(x => <E key={x[0]} x={x} />)}</div></div>;
 export const CARDS = [
   { t: 'Ba hình dễ nhớ: at · on · in', leo: 'Nhìn hình là nhớ: một chấm nhỏ, một mặt phẳng, một cái hộp!', pose: 0, body: () => <>

@@ -1,6 +1,8 @@
 /* BƯỚC 1: 📖 BÀI GIẢNG CƠ BẢN — khung lật thẻ; nội dung 4 thẻ ở topics/<chủ điểm>/cards.jsx. Chiếu lên bảng: phím ← → để chuyển thẻ. */
 import React, { useEffect, useRef, useState } from 'react';
 import { CARDS } from '@topic/cards.jsx';
+import { PICS } from '@topic/pics.js';
+import Figure from './Figure.jsx';
 import { Leo } from '../assets.jsx';
 import { Sound } from '../sound.js';
 
@@ -20,7 +22,7 @@ export default function Lecture({ imgs, onDone }) {
         </div>
         <article className="flex-1 min-w-0 border-4 border-white shadow-[8px_8px_0_#000] text-[17px] lg:text-[20px]" style={{ background: '#fff4d6', transform: flip ? 'scaleX(.04)' : 'none', transition: 'transform .13s ease-in' }}>
           <header className="bg-indigo-900 border-b-4 border-slate-900 px-3 py-2"><p className="font-pixel text-xl text-yellow-300 leading-none">THẺ {i + 1}/{CARDS.length}</p><h3 className="font-pixel text-3xl lg:text-4xl text-white leading-none mt-1">{C.t}</h3></header>
-          <div className="p-3 sm:p-4">{C.body()}</div>
+          <div className="p-3 sm:p-4"><Figure list={PICS[i]} />{C.body()}</div>
         </article>
       </div>
       <div className="flex justify-between items-center gap-3 mt-5"><button type="button" className={nav} disabled={!i} onClick={() => go(i - 1)}>◀ Thẻ trước</button>{i < CARDS.length - 1 && <button type="button" className={nav} onClick={() => go(i + 1)} data-card-next>Thẻ sau ▶</button>}</div>

@@ -3,6 +3,10 @@ import LEO from './leo.png';
 import HERO from '../../img/hero.png';
 import { BG_LAB, BG_PARK } from './bg.js';
 import { R } from '../../draw.js';
+import { load, put, ready } from '../../sprite.js';
+import WING from '../../img/obj/wing.png';
+import RAIN from './p1.webp';
+const wingIm = load(WING), rainIm = load(RAIN);
 
 export const DEFAULT_ASSETS = {
   ifLabBg: BG_LAB,                // phòng thí nghiệm có cỗ máy IF-Machine bên phải (16:9)
@@ -73,6 +77,7 @@ function holo(g, t, solved) {
   const x = 98, y = 8, w = 96, h = 66; g.globalAlpha = 0.22; g.fillStyle = '#6ff0ff'; g.beginPath(); g.moveTo(x + w, y); g.lineTo(PX - 8, PY); g.lineTo(x + w, y + h); g.fill(); g.globalAlpha = 1;
   R(g, '#6ff0ff', x - 2, y - 2, w + 4, h + 4); R(g, '#3a4a6b', x, y, w, h); R(g, '#2c3a57', x, y, w, 22);
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (put(g, rainIm, x, y, w, h, [51, 0, 458, 315])) { if (!solved) { g.globalAlpha = 0.36; R(g, '#16233f', x, y, w, h); g.globalAlpha = 1; } else { const b = Math.floor(t / 300) % 2; [[46, 34], [20, 20], [74, 22]].forEach(([a, c]) => { R(g, '#ff5c8a', x + a, y + c - b, 2, 2); R(g, '#ff5c8a', x + a + 3, y + c - b, 2, 2); R(g, '#ff5c8a', x + a, y + c + 2 - b, 5, 2); R(g, '#ff5c8a', x + a + 1, y + c + 4 - b, 3, 1); }); } if (t % 1700 < 60) { g.globalAlpha = 0.3; R(g, '#fff', x, y, w, h); g.globalAlpha = 1; } g.restore(); return; }
   [[14, 9], [40, 7], [66, 10], [88, 7]].forEach(([a, b], i) => { const cx = x + a + Math.sin(t / 900 + i) * 3; disc(g, '#7f8da6', cx, y + b, 8); disc(g, '#96a3ba', cx + 8, y + b + 2, 6); });
   R(g, '#33573f', x, y + h - 9, w, 9); R(g, '#b5523c', x + 30, y + 30, 36, 5); R(g, '#b5523c', x + 35, y + 26, 26, 5); R(g, '#e3c08c', x + 33, y + 35, 30, 22); R(g, '#6b4424', x + 45, y + 44, 7, 13);
   [36, 55].forEach(i => R(g, solved ? '#ffe066' : '#22304a', x + i, y + 39, 6, 6)); if (solved) { g.globalAlpha = 0.25; disc(g, '#ffe066', x + 48, y + 42, 18); g.globalAlpha = 1; const b = Math.floor(t / 300) % 2; [[70, 34], [22, 38]].forEach(([a, c]) => { R(g, '#ff5c8a', x + a, y + c - b, 2, 2); R(g, '#ff5c8a', x + a + 3, y + c - b, 2, 2); R(g, '#ff5c8a', x + a, y + c + 2 - b, 5, 2); R(g, '#ff5c8a', x + a + 1, y + c + 4 - b, 3, 1); }); }
@@ -85,7 +90,8 @@ export function moveHero({ g, s, now, x, y, draw }) {
   if (!s.fly || !s.happy) { at = 0; draw(); return; } if (!at) at = now;
   const p = calm ? 1 : Math.min(1, (now - at) / 2600), q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, k = 1 - 0.45 * q, bob = Math.sin(now / 260) * 3 * p, nx = x + (208 - x) * q, ny = y + (82 - y) * q + bob;
   g.save(); g.translate(nx, ny); g.scale(k, k); const f = calm ? 0 : Math.sin(now / 90) * 8;
-  [-1, 1].forEach(d => { for (let i = 0; i < 5; i++) { R(g, i % 2 ? '#fff' : '#d6ecff', d > 0 ? 9 + i * 6 : -15 - i * 6, -52 - i * 3 - f * i / 4, 6, 17 - i * 2); } });
+  if (ready(wingIm)) [-1, 1].forEach(d => { g.save(); g.translate(d * 5, -34); g.scale(-d * (1 - Math.abs(f) / 28), 1); g.rotate(-f / 60); put(g, wingIm, -44, -48, 44); g.restore(); });
+  else [-1, 1].forEach(d => { for (let i = 0; i < 5; i++) { R(g, i % 2 ? '#fff' : '#d6ecff', d > 0 ? 9 + i * 6 : -15 - i * 6, -52 - i * 3 - f * i / 4, 6, 17 - i * 2); } });
   g.translate(-x, -y); draw(); g.restore();
   for (let i = 0; i < 8; i++) { const r = ((now / 700 + i / 8) % 1); g.globalAlpha = 1 - r; R(g, i % 2 ? '#ffe066' : '#fff', nx - 26 * r * (i % 3 - 1) - r * 14, ny - 20 + r * 30, 2, 2); } g.globalAlpha = 1;
 }

@@ -4,6 +4,14 @@ import HERO from '../../img/hero.png';
 import { BG_GATES, BG_HALL } from './bg.js';
 import { R } from '../../draw.js';
 import { Sound } from '../../sound.js';
+import { load, put } from '../../sprite.js';
+import KEY from '../../img/obj/key.png';
+import OPEN from '../../img/obj/chest-open.png';
+import SHUT from '../../img/obj/chest.png';
+import BRI from '../../img/obj/bridge.png';
+import BIKE from '../../img/obj/bike.png';
+import DALAT from './p4.webp';
+const keyIm = load(KEY), openIm = load(OPEN), shutIm = load(SHUT), briIm = load(BRI), bikeIm = load(BIKE), daLat = load(DALAT);
 
 export const DEFAULT_ASSETS = {
   twoGatesBg: BG_GATES,           // sảnh bảo tàng: cửa kho khóa kín (quá khứ) và cổng cầu sáng xanh (hiện tại) ở nửa phải (16:9)
@@ -69,9 +77,9 @@ export const BG = { gates: ['twoGatesBg', drawGatesBg], hall: ['sortingHallBg', 
 
 /* ---------- hiện vật (tâm ở 0,0) ---------- */
 const ART = {
-  key: g => { disc(g, '#7a4a12', -11, 0, 9); disc(g, '#ffd23f', -11, 0, 8); disc(g, '#7a4a12', -11, 0, 4); R(g, '#7a4a12', -4, -3, 26, 7); R(g, '#ffd23f', -4, -2, 25, 5); R(g, '#fff2b0', -4, -2, 25, 1); R(g, '#7a4a12', 9, 3, 6, 8); R(g, '#ffd23f', 10, 3, 4, 7); R(g, '#7a4a12', 16, 3, 6, 6); R(g, '#ffd23f', 17, 3, 4, 5); },
-  photo: g => { R(g, '#1b1430', -18, -18, 36, 37); R(g, '#fffdf4', -17, -17, 34, 35); R(g, '#7cc8ff', -14, -14, 28, 23); R(g, '#fff', -11, -11, 7, 2); R(g, '#fff', 4, -9, 8, 2); for (let i = 0; i < 9; i++) { R(g, '#5a8f6a', -14 + i, 1 - i, 1, 8 + i); R(g, '#5a8f6a', 4 - i, 1 - i, 1, 8 + i); R(g, '#3f7552', 13 - i, 2 - Math.min(i, 7), 1, 7 + Math.min(i, 7)); } R(g, '#e8566f', -2, -1, 9, 7); R(g, '#fff3dc', -1, 1, 7, 8); R(g, '#7a4a28', 2, 4, 2, 5); [-12, 10].forEach(x => { R(g, '#1f5a38', x, -3, 3, 11); R(g, '#1f5a38', x - 1, 1, 5, 6); }); R(g, '#ff9ad5', -14, 7, 28, 2); },   // ngôi nhà giữa đồi thông Đà Lạt
-  bike: g => { [-13, 13].forEach(x => { disc(g, '#1b1430', x, 6, 9); disc(g, '#cfd8ea', x, 6, 7); disc(g, '#5a6488', x, 6, 6); R(g, '#cfd8ea', x, 0, 1, 13); R(g, '#cfd8ea', x - 6, 6, 13, 1); }); g.strokeStyle = '#e8364f'; g.lineWidth = 3; g.beginPath(); g.moveTo(-13, 6); g.lineTo(-6, -6); g.lineTo(8, -6); g.lineTo(0, 6); g.lineTo(-13, 6); g.moveTo(0, 6); g.lineTo(-7, -9); g.moveTo(13, 6); g.lineTo(7, -12); g.stroke(); R(g, '#1b1430', -12, -12, 10, 3); R(g, '#1b1430', 4, -14, 9, 3); }
+  key: g => { if (put(g, keyIm, -22, -8, 44)) return; disc(g, '#7a4a12', -11, 0, 9); disc(g, '#ffd23f', -11, 0, 8); disc(g, '#7a4a12', -11, 0, 4); R(g, '#7a4a12', -4, -3, 26, 7); R(g, '#ffd23f', -4, -2, 25, 5); R(g, '#fff2b0', -4, -2, 25, 1); R(g, '#7a4a12', 9, 3, 6, 8); R(g, '#ffd23f', 10, 3, 4, 7); R(g, '#7a4a12', 16, 3, 6, 6); R(g, '#ffd23f', 17, 3, 4, 5); },
+  photo: g => { R(g, '#1b1430', -18, -18, 36, 37); R(g, '#fffdf4', -17, -17, 34, 35); if (put(g, daLat, -15, -15, 30, 26, [190, 60, 250, 217])) return; R(g, '#7cc8ff', -14, -14, 28, 23); R(g, '#fff', -11, -11, 7, 2); R(g, '#fff', 4, -9, 8, 2); for (let i = 0; i < 9; i++) { R(g, '#5a8f6a', -14 + i, 1 - i, 1, 8 + i); R(g, '#5a8f6a', 4 - i, 1 - i, 1, 8 + i); R(g, '#3f7552', 13 - i, 2 - Math.min(i, 7), 1, 7 + Math.min(i, 7)); } R(g, '#e8566f', -2, -1, 9, 7); R(g, '#fff3dc', -1, 1, 7, 8); R(g, '#7a4a28', 2, 4, 2, 5); [-12, 10].forEach(x => { R(g, '#1f5a38', x, -3, 3, 11); R(g, '#1f5a38', x - 1, 1, 5, 6); }); R(g, '#ff9ad5', -14, 7, 28, 2); },   // ngôi nhà giữa đồi thông Đà Lạt
+  bike: g => { if (put(g, bikeIm, -22, -14, 44)) return; [-13, 13].forEach(x => { disc(g, '#1b1430', x, 6, 9); disc(g, '#cfd8ea', x, 6, 7); disc(g, '#5a6488', x, 6, 6); R(g, '#cfd8ea', x, 0, 1, 13); R(g, '#cfd8ea', x - 6, 6, 13, 1); }); g.strokeStyle = '#e8364f'; g.lineWidth = 3; g.beginPath(); g.moveTo(-13, 6); g.lineTo(-6, -6); g.lineTo(8, -6); g.lineTo(0, 6); g.lineTo(-13, 6); g.moveTo(0, 6); g.lineTo(-7, -9); g.moveTo(13, 6); g.lineTo(7, -12); g.stroke(); R(g, '#1b1430', -12, -12, 10, 3); R(g, '#1b1430', 4, -14, 9, 3); }
 };
 const plate = (g, x, y, t, c) => { g.font = '16px VT323, monospace'; const w = Math.ceil(g.measureText(t).width) + 8; R(g, '#0a0f1e', x - w / 2 - 1, y - 7, w + 2, 15); R(g, c, x - w / 2, y - 6, w, 13); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, Math.round(x), y + 1); };
 /* bảng 5 hiện vật ở góc trái */
@@ -83,6 +91,7 @@ const flying = (s, now) => { if (!s.art || !s.happy) { fk = ''; return -1; } con
 const glowRect = (g, c, x, y, w, h, a) => { g.fillStyle = c; for (let i = 0; i < 5; i++) { g.globalAlpha = a * (1 - i / 5); g.fillRect(x - i * 3, y - i * 3, w + i * 6, 3); g.fillRect(x - i * 3, y + h + i * 3 - 3, w + i * 6, 3); g.fillRect(x - i * 3, y - i * 3, 3, h + i * 6); g.fillRect(x + w + i * 3 - 3, y - i * 3, 3, h + i * 6); } g.globalAlpha = 1; };
 function chest(g, closed, t, hot) {   // rương Hộp Kín
   const x = 168, y = 172; g.globalAlpha = 0.35; R(g, '#000', x - 3, y - 2, 56, 4); g.globalAlpha = 1; if (hot) glowRect(g, '#ffb93c', x - 2, y - 34, 54, 34, 0.5 + 0.2 * Math.sin(t / 200));
+  if (put(g, closed ? shutIm : openIm, x - 2, closed ? y - 43 : y - 56, 51)) return;
   R(g, '#3a1f0c', x, y - 24, 50, 24); R(g, '#b0692a', x + 2, y - 22, 46, 20); R(g, '#8a4d1c', x + 2, y - 10, 46, 2); [4, 40].forEach(q => { R(g, '#7a4a12', x + q, y - 24, 7, 24); R(g, '#e0a52c', x + q + 1, y - 23, 5, 22); });
   if (closed) { R(g, '#3a1f0c', x - 2, y - 36, 54, 13); R(g, '#c47a34', x, y - 34, 50, 10); R(g, '#e09a50', x, y - 34, 50, 2); [4, 40].forEach(q => R(g, '#e0a52c', x + q + 1, y - 35, 5, 12)); R(g, '#7a4a12', x + 19, y - 28, 12, 13); R(g, '#ffd23f', x + 20, y - 27, 10, 11); R(g, '#3a1f0c', x + 24, y - 23, 2, 5); }
   else { R(g, '#1b0f08', x + 2, y - 27, 46, 5); R(g, '#3a1f0c', x - 1, y - 45, 52, 14); R(g, '#8a4d1c', x + 1, y - 43, 48, 10); R(g, '#c47a34', x + 1, y - 43, 48, 2); [4, 40].forEach(q => R(g, '#e0a52c', x + q + 1, y - 44, 5, 12)); R(g, '#3a1f0c', x + 2, y - 31, 46, 4); }
@@ -90,7 +99,7 @@ function chest(g, closed, t, hot) {   // rương Hộp Kín
 function bridge(g, lit, t) {   // cây cầu nối tới BÂY GIỜ
   const x0 = 230, n = 80, top = i => 148 - Math.round(Math.sin(i / n * Math.PI) * 9), c = lit ? '#8fe6ff' : '#8b93ad', d = lit ? '#2f8fd0' : '#5c6480';
   if (lit) { g.globalAlpha = 0.25 + 0.1 * Math.sin(t / 220); g.fillStyle = '#6fe0ff'; g.fillRect(x0 - 2, 126, n + 8, 46); g.globalAlpha = 1; }
-  for (let i = 0; i < n; i++) { const y = top(i), a = Math.abs((i % 27) - 13), h = Math.max(0, Math.round(Math.sqrt(Math.max(0, 121 - a * a)) * 1.2)); R(g, d, x0 + i, y + 6, 1, 172 - y - 6 - h); R(g, c, x0 + i, y, 1, 6); R(g, '#fff', x0 + i, y, 1, 1); if (i % 10 === 0) { R(g, d, x0 + i, y - 8, 2, 8); } R(g, c, x0 + i, y - 9, 1, 2); }
+  if (put(g, briIm, x0 - 3, 127, 86)) { if (lit) { g.globalAlpha = 0.3; put(g, briIm, x0 - 3, 127, 86); g.globalAlpha = 1; } } else for (let i = 0; i < n; i++) { const y = top(i), a = Math.abs((i % 27) - 13), h = Math.max(0, Math.round(Math.sqrt(Math.max(0, 121 - a * a)) * 1.2)); R(g, d, x0 + i, y + 6, 1, 172 - y - 6 - h); R(g, c, x0 + i, y, 1, 6); R(g, '#fff', x0 + i, y, 1, 1); if (i % 10 === 0) { R(g, d, x0 + i, y - 8, 2, 8); } R(g, c, x0 + i, y - 9, 1, 2); }
   if (lit) for (let i = 0; i < 4; i++) { const q = ((t / 1400 + i / 4) % 1) * n; R(g, '#fff', x0 + q, top(Math.floor(q)) + 2, 5, 2); }
 }
 export function drawBack({ g, s, t, now }) {
@@ -101,7 +110,7 @@ export function drawBack({ g, s, t, now }) {
     if (r) { g.strokeStyle = '#7fe9ff'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { const q = 25 + i * 3; g.globalAlpha = a * (1 - i / 6); g.beginPath(); g.moveTo(275 - q, 163); g.lineTo(275 - q, 104); g.arc(275, 104, q, Math.PI, 0); g.lineTo(275 + q, 163); g.stroke(); } g.globalAlpha = 1; for (let i = 0; i < 6; i++) { const q = (t / 1600 + i / 6) % 1; g.globalAlpha = 0.8 * (1 - q); R(g, '#fff', 274 + ((i % 2) * 2 - 1) * q * 44, 136 + q * 36, 4, 2); } g.globalAlpha = 1; }
     plate(g, 174, 63, 'PAST BOX', b ? '#c26a0a' : '#5c3a14'); plate(g, 275, 54, 'BRIDGE', r ? '#0c78c0' : '#1d3f78'); return;
   }
-  const closed = inBox || (s.qi || 0) > 0; chest(g, closed, t, inBox); bridge(g, onBr, t); plate(g, 193, 120, 'PAST BOX', inBox ? '#c26a0a' : '#5c3a14'); plate(g, 271, 120, 'BRIDGE', onBr ? '#0c78c0' : '#1d3f78');
+  const closed = inBox || (s.qi || 0) > 0; chest(g, closed, t, inBox); bridge(g, onBr, t); plate(g, 193, 109, 'PAST BOX', inBox ? '#c26a0a' : '#5c3a14'); plate(g, 271, 115, 'BRIDGE', onBr ? '#0c78c0' : '#1d3f78');
 }
 export const moveHero = null;
 export function drawFront({ g, s, t, now }) {
