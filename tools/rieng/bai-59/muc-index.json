@@ -1,0 +1,16 @@
+{
+  "id": "bai-59",
+  "number": 59,
+  "grade": 7,
+  "grades": [
+    7,
+    8,
+    9
+  ],
+  "level": "B1",
+  "unit": "Tưởng nhớ nhạc sĩ Phạm Tuyên (Reading)",
+  "title": "Pham Tuyen – A Great Musician of Vietnamese Childhood",
+  "hook_vi": "Tưởng nhớ nhạc sĩ Phạm Tuyên (1930 – 2026): cùng thầy dẫn chương trình và các bạn nghe câu chuyện về người viết bài Chiếc đèn ông sao.",
+  "cover": "cover.webp",
+  "intro": "game/pham-tuyen.html"
+}

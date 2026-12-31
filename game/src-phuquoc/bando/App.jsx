@@ -28,6 +28,7 @@ function zoneOf(l) {
   if (/^Revision/.test(l.unit)) return { k: 'R', name: 'ÔN TẬP UNIT 1–5', sub: 'Revision' };
   if (/natural wonders/i.test(l.unit)) return { k: '5', name: 'UNIT 5', sub: 'Natural wonders of Viet Nam' };
   if (/neighbourhood|directions/i.test(l.unit)) return { k: '4', name: 'UNIT 4', sub: 'My neighbourhood' };
+  if (/tưởng nhớ/i.test(l.unit)) return { k: 'T', name: 'TƯỞNG NHỚ', sub: 'In loving memory' };   // bài tri ân: vùng riêng, không có Boss
   if (/năm mới/i.test(l.unit)) return { k: 'X', name: 'CHÀO NĂM MỚI', sub: 'Happy New Year 2027' };
   return { k: 'X', name: 'KHÁM PHÁ', sub: l.unit };
 }
@@ -56,7 +57,7 @@ function Node({ l, s, x, y, w, here, lit, pet }) {
 }
 const RH = /\btv\b/.test(document.documentElement.className) ? 236 : 158; /* TV: chữ to hơn nên hàng cao hơn */
 function Zone({ z, here, lit, pet, win, onBoss }) {
-  const box = useRef(null), W = useWidth(box), n = z.lessons.length + 1, cols = Math.min(W < 560 ? 2 : W < 860 ? 3 : 4, n), rows = Math.ceil(n / cols), cw = W / cols;
+  const box = useRef(null), W = useWidth(box), coBoss = z.k !== 'T', n = z.lessons.length + (coBoss ? 1 : 0), cols = Math.min(W < 560 ? 2 : W < 860 ? 3 : 4, n), rows = Math.ceil(n / cols), cw = W / cols;
   const pt = i => { const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c; return [Math.round(cw * (cc + 0.5)), Math.round(r * RH + 108 + (cc % 2 ? 18 : 0))]; };
   const pts = Array.from({ length: n }, (_, i) => pt(i)), done = z.st.filter(s => s.done).length, all = done === z.lessons.length;
   const seg = (a, b) => (a[1] === b[1] || Math.abs(a[1] - b[1]) < 30 ? `M${a[0]} ${a[1]} L${b[0]} ${b[1]}` : `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`);
@@ -68,12 +69,12 @@ function Zone({ z, here, lit, pet, win, onBoss }) {
       <div ref={box} className="relative overflow-hidden pixelated" style={{ height: rows * RH + 58, backgroundImage: `url(${BGS[z.k] || BG_FIELD})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <svg className="absolute inset-0 pointer-events-none" width={W} height={rows * RH + 58} aria-hidden="true">{pts.slice(1).map((p, i) => <g key={i}><path d={seg(pts[i], p)} stroke="#2a1a0c" strokeWidth="14" strokeDasharray="14 8" fill="none" /><path d={seg(pts[i], p)} stroke={z.st[i].done ? '#ffd23f' : '#d8c49a'} strokeWidth="8" strokeDasharray="12 10" strokeDashoffset="-1" fill="none" /></g>)}</svg>
         {z.lessons.map((l, i) => <Node key={l.id} l={l} s={z.st[i]} x={pts[i][0]} y={pts[i][1]} w={Math.min(cw - 6, 170)} here={here === l.id} lit={lit.includes(l.id)} pet={pet} />)}
-        <button type="button" disabled={!open} onClick={() => { Sound.play('click'); onBoss(z); }} data-boss-node={open ? 'open' : 'lock'} data-win={win ? 1 : 0} className="absolute flex flex-col items-center" style={{ left: bx - 75, top: by - 56, width: 150 }}
+        {coBoss && <button type="button" disabled={!open} onClick={() => { Sound.play('click'); onBoss(z); }} data-boss-node={open ? 'open' : 'lock'} data-win={win ? 1 : 0} className="absolute flex flex-col items-center" style={{ left: bx - 75, top: by - 56, width: 150 }}
           aria-label={open ? `Đánh Boss ${z.name}` : `Boss ${z.name} đang khóa`}>
           <span className={`relative ${open && !win ? 'map-hop' : ''}`}><BossSprite b={bossOf(z.k)} size={0.95} lock={!open} />{!open && <span className="absolute inset-0 flex items-center justify-center text-4xl">🔒</span>}{win && <span className="absolute -top-4 left-1/2 -ml-4 text-3xl">👑</span>}</span>
           <span className={`font-pixel text-xl leading-none px-2 py-1 border-2 border-black ${open ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-100'}`}>{open ? (win ? 'ĐÁNH LẠI BOSS' : '⚔️ ĐÁNH BOSS') : 'BOSS UNIT'}</span>
           {!open && <span className="text-[13px] leading-tight text-center text-white bg-black/80 px-1 mt-0.5">{`Còn ${z.lessons.length - done} bài nữa là mở`}</span>}
-        </button>
+        </button>}
       </div>
     </section>
   );
@@ -90,7 +91,7 @@ function App() {
   const zones = useMemo(() => {
     if (!data) return []; const perfect = rd('rq-perfect') || [], m = {};
     data.filter(l => khoi(l).includes(g)).sort((a, b) => a.number - b.number).forEach(l => { const z = zoneOf(l), k = g + '|' + z.k; (m[k] = m[k] || { ...z, id: k, lessons: [], st: [] }).lessons.push(l); m[k].st.push(stateOf(l, perfect)); });
-    const o = k => (k === 'R' ? 90 : k === 'X' ? 95 : Number(k)); return Object.keys(m).map(k => m[k]).sort((a, b) => o(a.k) - o(b.k));
+    const o = k => (k === 'R' ? 90 : k === 'T' ? 94 : k === 'X' ? 95 : Number(k)); return Object.keys(m).map(k => m[k]).sort((a, b) => o(a.k) - o(b.k));
   }, [data, g, ver]);
   const flat = [].concat(...zones.map(z => z.lessons.map((l, i) => ({ l, s: z.st[i] })))), done = flat.filter(x => x.s.done), stars = flat.reduce((a, x) => a + x.s.n, 0);
   const next = flat.find(x => !x.s.done), here = hereL && khoi(hereL).includes(g) ? HERE : next ? next.l.id : flat.length ? flat[flat.length - 1].l.id : '';
