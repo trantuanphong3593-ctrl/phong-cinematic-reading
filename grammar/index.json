@@ -41,6 +41,26 @@
       }
     },
     {
+      "id": "np-wh-questions",
+      "title": "Wh-Questions",
+      "title_vi": "Câu Hỏi Có Từ Để Hỏi",
+      "hook_vi": "Ai đã giấu Cúp Vàng của trường? Cùng Thám Tử Mèo Leo đặt câu hỏi Who, Where, When, Why để phá án!",
+      "parts": [
+        "🔎 Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Phá án",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-wh-questions.html",
+      "cover": "grammar/wh-questions.webp",
+      "grades": {
+        "6": "Bài mới",
+        "7": "Bài mới",
+        "8": "Ôn nền tảng",
+        "9": "Ôn nền tảng"
+      }
+    },
+    {
       "id": "np-prepositions",
       "title": "Prepositions: at, on, in",
       "title_vi": "Giới Từ Thời Gian, Nơi Chốn",
