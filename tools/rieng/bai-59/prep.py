@@ -24,5 +24,6 @@ if __name__=='__main__':
     shutil.copy(O+'hero.png',I+'hero.png')
     P=[('host1',0,205,108),('host1',205,470,346),('host2',205,410,299),('host3',165,345,260),('host3',360,600,473)]; half=128; im=Image.new('RGBA',(half*10,337))   # ảnh, mép trái, mép phải, tâm hai chân
     for i,(f,a,b,c) in enumerate(P): im.paste(key(Image.open(O+f+'.png').crop((a,0,b,337))),(i*2*half+half-(c-a),0))
+    im.paste(im.crop((8*half,0,10*half,337)).transpose(Image.FLIP_LEFT_RIGHT),(2*half,0))   # dáng 1 gốc bị vẽ thừa một tay (3 tay): thay bằng dáng 4 lật ngang, tay cầm micro + tay mở về phía bảng
     bb=im.getbbox(); im=im.crop((0,bb[1],im.width,bb[3])); luu(thu(im,round(2*half*250/im.height)*5,250),'host')
     nen('stage.png','stage'); nen('mid.png','mid'); nen('bandon.png','bandon')

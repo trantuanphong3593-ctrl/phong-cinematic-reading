@@ -509,11 +509,11 @@ const KHUONG = ['DO', 'RE', 'MI', 'FA', 'SOL', 'LA', 'SI', 'DO'];
 /* Cảnh 1: sân khấu; ngày sinh, quê, học nhạc lý, 700 ca khúc */
 function artStage(g, I, t, G) {
   const s = state(t, G), { ok, ask, L, a } = s, all = ask || ok; drawBg(g, I, 0); notes(g, t, 78, 72, 5, 0.9);
-  hai(g, I, t, [38, 170, 54], [74, 172, 54], { happy: !!ok || (L === 4 && !all), hop: ok ? 3 : 0 }); host(g, I, 262, 168, 76, t, s.bad ? 3 : ok ? 4 : all || L === 1 ? 0 : 1);
+  hai(g, I, t, [38, 170, 54], [74, 172, 54], { happy: !!ok || (L === 4 && !all), hop: ok ? 3 : 0 }); host(g, I, 226, 170, 72, t, s.bad ? 3 : ok ? 4 : all || L === 1 ? 0 : 1);
   if (!all) {
     if (L === 1) { sheet(g, 162, 26, 150, [['PHAM TUYEN', '#b0282c', 27], ['ONE OF THE MOST FAMOUS', '#5a3a20', 13], ['MUSICIANS IN VIET NAM', '#5a3a20', 13]], a / 500); dia(g, 162, 104, 42 * pop(a, 1300), t); }
     if (L === 2) { lich(g, 162, 26, 'JANUARY', '12', '1930', pop(a, 700)); if (a > 2700) sheet(g, 162, 98, 90, [['HA NOI', '#b0282c', 18]], (a - 2700) / 400); }
-    if (L === 3) { sheet(g, 162, 30, 140, [['HIS FAMILY CAME FROM', '#5a3a20', 13], ['HAI DUONG PROVINCE', '#b0282c', 18]], a / 500); nha(g, 162, 122, pop(a, 700)); }
+    if (L === 3) { sheet(g, 162, 30, 140, [['HIS FAMILY CAME FROM', '#5a3a20', 13], ['HAI DUONG PROVINCE', '#b0282c', 18]], a / 500); nha(g, 156, 122, pop(a, 700)); }
     if (L === 4) {   // bảng nhạc lý: gam Do đi lên từng nốt
       const q = pop(a, 1300); g.save(); board(g, 92, 24, 140, 74, q, '#8a5a2a', '#1f4a38'); txt(g, 'MUSIC THEORY', 162, 28, 14, '#ffe98a', 120); for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(100, 52 + i * 6, 124, 1); }
       KHUONG.forEach((n, i) => { const p = pop(a, 1700 + i * 230), x = 108 + i * 15.2, y = 79 - i * 3; if (p <= 0) return; g.save(); g.globalAlpha *= p; g.fillStyle = i % 2 ? '#ffd23f' : '#ffffff'; g.fillRect(x - 3, y - 2, 6, 4); g.fillRect(x + 2, y - 15, 1.4, 14); txt(g, n, x, 82, 10, '#d8f0e0', 14); g.restore(); }); g.restore();
@@ -544,11 +544,11 @@ function artMoon(g, I, t, G) {
 function artThanks(g, I, t, G) {
   const s = state(t, G), { ok, ask, L, a } = s, all = ask || ok, end = L === 12 && !all, dim = end ? 0.34 * k01((a - 1400) / 1600) : all ? 0.24 : 0.14; drawBg(g, I, 0); g.fillStyle = `rgba(14,8,34,${dim})`; g.fillRect(0, 0, W, H);
   if (ok) { const q = k01(ok / 1400); [60, 162, 264].forEach((x, i) => { g.fillStyle = `rgba(255,220,130,${0.11 * q})`; g.beginPath(); g.moveTo(x - 8, 0); g.lineTo(x + 8, 0); g.lineTo(x + 52, 180); g.lineTo(x - 52, 180); g.closePath(); g.fill(); }); }
-  [[101, 173], [224, 173]].forEach(([x, y], i) => { glow(g, x, y - 22, 26, '255,200,110', 0.3 + (reduceMotion ? 0 : 0.06 * Math.sin(t / 240 + i * 2))); icon(g, 6, x, y, 30); }); if (L === 9 || L === 10 || ok) notes(g, t, 78, 72, 5, 0.9);
-  hai(g, I, t, [38, 170, 54], [74, 172, 54], { happy: L === 10 || !!ok }); host(g, I, 262, 168, 76, t, s.bad ? 3 : ok || end ? 2 : 1);
+  [[101, 173], [262, 173]].forEach(([x, y], i) => { glow(g, x, y - 22, 26, '255,200,110', 0.3 + (reduceMotion ? 0 : 0.06 * Math.sin(t / 240 + i * 2))); icon(g, 6, x, y, 30); }); if (L === 9 || L === 10 || ok) notes(g, t, 78, 72, 5, 0.9);
+  hai(g, I, t, [38, 170, 54], [74, 172, 54], { happy: L === 10 || !!ok }); host(g, I, 226, 170, 72, t, s.bad ? 3 : ok || end ? 2 : 1);
   if (!all) {
     if (L === 9) sheet(g, 162, 26, 184, [['NHU CO BAC TRONG NGAY DAI THANG', '#b0282c', 17], ...(a > 5000 ? [['AS IF UNCLE HO WERE PRESENT ON THE', '#5a3a20', 11.5], ['JOYOUS DAY OF GREAT VICTORY', '#5a3a20', 11.5]] : [['A HISTORICAL SONG', '#5a3a20', 13]])], pop(a, 1800));
-    if (L === 10) { if (a < 2700) lich(g, 162, 28, 'HE WROTE IT IN', '1975', 'VIET NAM', pop(a, 300)); else { sheet(g, 162, 30, 150, [['A SYMBOL OF', '#5a3a20', 14], ['JOY AND PEACE', '#b0282c', 25]], (a - 2700) / 450); [[108, 0], [216, 1.6]].forEach(([x, k]) => icon(g, 7, x, 112 + (reduceMotion ? 0 : Math.sin(t / 600 + k) * 4), 32 * pop(a, 3100), 0)); } }
+    if (L === 10) { if (a < 2700) lich(g, 162, 28, 'HE WROTE IT IN', '1975', 'VIET NAM', pop(a, 300)); else { sheet(g, 162, 30, 150, [['A SYMBOL OF', '#5a3a20', 14], ['JOY AND PEACE', '#b0282c', 25]], (a - 2700) / 450); [[112, 0], [202, 1.6]].forEach(([x, k]) => icon(g, 7, x, 106 + (reduceMotion ? 0 : Math.sin(t / 600 + k) * 4), 32 * pop(a, 3100), 0)); } }
     if (L === 11) { glow(g, 162, 98, 40, '255,214,110', 0.35 * pop(a, 1300)); sheet(g, 162, 24, 164, [['2012', '#b0282c', 25], ['HO CHI MINH PRIZE', '#5a3a20', 17], ['FOR LITERATURE AND ARTS', '#5a3a20', 12]], a / 450); icon(g, 5, 162, 128, 48 * pop(a, 1500)); if (a > 1900) sparkles(g, t, 162, 106, 28, 7); }
     if (end) { if (a < 5200) sheet(g, 162, 34, 146, [['PHAM TUYEN', '#5a3a20', 22], ['1930 – 2026', '#7a2410', 19]], pop(a, 600)); else { sheet(g, 162, 34, 178, [['HIS WONDERFUL MELODIES', '#5a3a20', 15], ['WILL LIVE FOREVER', '#b0282c', 23]], (a - 5200) / 600); saoVang(g, t, G.lnT + 5200, 18); } }
   }
