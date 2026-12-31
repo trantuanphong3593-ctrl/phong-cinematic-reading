@@ -1,6 +1,6 @@
-/* 🎧 GÓC ÂM NHẠC: ba bài hát của nhạc sĩ Phạm Tuyên, mở trên YouTube ở tab mới (liên kết do thầy Phong chọn).
-   Trang không chép lời bài hát, không phát nhạc tại chỗ. Đĩa than / băng cát-xét vẽ bằng CSS nên rất nhẹ. */
-import React, { useState } from 'react';
+/* 🎧 GÓC ÂM NHẠC: ba bài hát của nhạc sĩ Phạm Tuyên (video YouTube do thầy Phong chọn), nghe ngay trong trang bằng khung phát của YouTube.
+   Khung phát chỉ tải khi học sinh bấm nghe, mỗi lúc một bài, nên máy yếu vẫn nhẹ. Trang không chép lời bài hát. Đĩa than / băng cát-xét vẽ bằng CSS nên rất nhẹ. */
+import React, { useEffect, useRef, useState } from 'react';
 import ICON from './img/icon.png';   // 0 đèn ông sao, 1 voi con, 7 chim bồ câu
 
 const SONGS = [
@@ -31,15 +31,29 @@ const Tape = ({ s }) => (
   </div>);
 
 export function MusicCorner({ Sound, onLesson }) {
-  const [on, setOn] = useState('');   // bài vừa mở: đĩa của bài đó quay
+  const [on, setOn] = useState('');   // bài đang phát: đĩa của bài đó quay
+  const box = useRef(null), cur = SONGS.find(s => s.id === on);
+  useEffect(() => {   // đưa khung phát vào tầm mắt, không để đầu trang dính che mất
+    if (!on || !box.current) return; const hd = document.querySelector('header'), top = hd && getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight : 0;
+    window.scrollTo(0, Math.max(0, window.scrollY + box.current.getBoundingClientRect().top - top - 8));
+  }, [on]);
+  const play = id => { Sound.stopVoice(); if (id === on) { setOn(''); return; } setOn(id); };
   return (
     <section className="p-3 sm:p-5" data-music>
       <style>{CSS}</style>
       <div className="border-4 border-yellow-300 bg-black/60 px-4 py-3 text-center shadow-[6px_6px_0_#000]">
         <h2 className="font-pixel text-3xl sm:text-4xl leading-none text-yellow-300">🎧 GÓC ÂM NHẠC</h2>
         <p className="mt-2 text-[17px] leading-snug" lang="en">Listen to three songs by Pham Tuyen, the musician of childhood.</p>
-        <p className="text-[16px] leading-snug text-sky-200">Nghe ba bài hát của nhạc sĩ Phạm Tuyên. Mỗi nút mở YouTube ở tab mới, nghe xong em quay lại tab này.</p>
+        <p className="text-[16px] leading-snug text-sky-200">Nghe ba bài hát của nhạc sĩ Phạm Tuyên ngay tại đây. Em chọn một bài rồi bấm ▶ (cần có mạng).</p>
       </div>
+      {cur && <div ref={box} data-player={cur.id} className="mt-5 mx-auto max-w-3xl border-4 border-yellow-300 bg-black shadow-[6px_6px_0_#000]">
+        <div className="flex items-center gap-2 px-3 py-2 bg-indigo-950 border-b-4 border-yellow-300"><p className="flex-1 min-w-0 font-pixel text-xl sm:text-2xl leading-tight text-yellow-300">🎵 {cur.name}</p>
+          <button type="button" data-stop onClick={() => play(cur.id)} className="font-pixel text-xl min-h-[44px] px-3 bg-slate-800 text-white shadow-[0_0_0_2px_#fff]">■ Dừng</button></div>
+        <div className="relative w-full" style={{ paddingTop: '56.25%', minHeight: 200 }}>
+          <iframe key={cur.id} className="absolute inset-0 w-full h-full" style={{ border: 0 }} src={`https://www.youtube-nocookie.com/embed/${cur.id}?autoplay=1&playsinline=1&rel=0`} title={'Nghe bài ' + cur.name} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        </div>
+        <p className="px-3 py-2 text-[14px] text-slate-300">Bấm nút ▶ trong khung nếu nhạc chưa tự phát. Không nghe được? <a className="underline text-sky-200 inline-block py-1" href={'https://www.youtube.com/watch?v=' + cur.id} target="_blank" rel="noopener noreferrer">Mở trên YouTube ↗</a></p>
+      </div>}
       <div className="grid gap-5 mt-5 md:grid-cols-3">
         {SONGS.map((s, i) => (
           <article key={s.id} data-on={on === s.id ? 1 : 0} data-song={s.id} className="mc-card flex flex-col border-4 border-white bg-slate-900 p-4 shadow-[6px_6px_0_#000]">
@@ -48,7 +62,7 @@ export function MusicCorner({ Sound, onLesson }) {
             <p className="text-sm text-slate-300">{s.by}</p>
             <p className="mt-2 text-[17px] leading-snug" lang="en">{s.en}</p>
             <p className="mt-1 mb-4 text-[15px] leading-snug text-sky-200">{s.vi}</p>
-            <a href={'https://www.youtube.com/watch?v=' + s.id} target="_blank" rel="noopener noreferrer" onClick={() => { Sound.play('dan'); setOn(s.id); }} aria-label={`Nghe bài ${s.name} trên YouTube, mở tab mới`} className="mt-auto flex items-center justify-center font-pixel text-2xl min-h-[52px] px-3 text-center leading-none bg-red-600 text-white shadow-[inset_-3px_-3px_0_#7f1d1d,inset_3px_3px_0_#f87171,0_0_0_3px_#000,0_0_0_5px_#fff]">▶ NGHE TRÊN YOUTUBE</a>
+            <button type="button" data-play={s.id} aria-pressed={on === s.id} onClick={() => play(s.id)} aria-label={(on === s.id ? 'Dừng bài ' : 'Nghe bài ') + s.name} className={`mt-auto font-pixel text-2xl min-h-[52px] px-3 text-center leading-none text-white ${on === s.id ? 'bg-slate-700 shadow-[inset_-3px_-3px_0_#1e293b,inset_3px_3px_0_#94a3b8,0_0_0_3px_#000,0_0_0_5px_#fff]' : 'bg-red-600 shadow-[inset_-3px_-3px_0_#7f1d1d,inset_3px_3px_0_#f87171,0_0_0_3px_#000,0_0_0_5px_#fff]'}`}>{on === s.id ? '■ ĐANG PHÁT · DỪNG' : '▶ NGHE NGAY'}</button>
           </article>))}
       </div>
       <div className="mt-6 pb-2 text-center">
