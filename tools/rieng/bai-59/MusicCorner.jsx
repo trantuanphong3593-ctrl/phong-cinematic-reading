@@ -67,6 +67,7 @@ export function MusicCorner({ Sound, onLesson }) {
       </div>
       <div className="mt-6 pb-2 text-center">
         <button type="button" data-music-next onClick={() => { Sound.play('click'); onLesson(); }} className="font-pixel text-2xl min-h-[52px] px-6 bg-yellow-300 text-amber-950 shadow-[inset_-3px_-3px_0_#b88a10,inset_3px_3px_0_#fff2b0,0_0_0_3px_#000,0_0_0_5px_#fff]">⚔️ VÀO LUYỆN TẬP TỔNG HỢP →</button>
+        <p className="mt-4 text-[13px] text-slate-400">Tên bài hát trong truyện: giọng đọc tiếng Việt VAIS-1000 (giấy phép CC BY 4.0), ghép qua Piper.</p>
       </div>
     </section>);
 }

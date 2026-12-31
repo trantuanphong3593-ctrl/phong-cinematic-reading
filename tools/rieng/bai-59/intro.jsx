@@ -81,7 +81,7 @@ function Intro({ onMusic, imgs }) {
   const mode = (sc, st) => { const g = G.current; if (g.scene !== sc) { g.sT = performance.now(); g.okT = 0; g.wrongT = 0; g.ln = -1; g.x = 200; } g.scene = sc; g.step = st; setStep(st); };
   const say = useCallback(s => {
     if (Nghe.cho(() => say(s))) return; Nghe.moi(started, () => say(s)); setSub({ ...s, n: ++cnt.current });
-    const at = (n, ms) => timers.current.push(setTimeout(() => Sound.play(n), ms)); if (s.v === 'r4') at('dan', 1500); if (s.v === 'r5') at('dan', 5600); if (s.v === 'r7') [2000, 5000, 8650].forEach(d => at('den', d)); if (s.v === 'r11') at('den', 1500);
+    const at = (n, ms) => timers.current.push(setTimeout(() => Sound.play(n), ms)); if (s.v === 'r4') at('dan', 1500); if (s.v === 'r5') at('dan', 5600); if (s.v === 'r7') [2100, 5350, 9650].forEach(d => at('den', d)); if (s.v === 'r11') at('den', 1500);
     if (s.ln != null) { G.current.ln = s.ln; G.current.lnT = performance.now(); setSeen(a => (a.includes(s.ln) ? a : [...a, s.ln])); }
     if (started.current && s.v) Sound.voice(s.v);
   }, []);

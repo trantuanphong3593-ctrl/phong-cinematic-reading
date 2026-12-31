@@ -527,15 +527,15 @@ function artStage(g, I, t, G) {
 function nha(g, x, y, q) { if (q <= 0) return; g.save(); g.globalAlpha *= q; const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); }; board(g, x - 48, y - 50, 96, 54, 1, '#c89a30', '#bfe4f0'); R(-44, -10, 88, 10, '#6ab050'); R(-20, -26, 40, 17, '#e8c890'); for (let i = 0; i < 6; i++) R(-26 + i * 2, -27 - i * 2, 52 - i * 4, 2.4, i % 2 ? '#a8482c' : '#8c3820'); R(-4, -20, 9, 11, '#6a3c1c'); R(-15, -20, 7, 6, '#6a3c1c'); R(10, -20, 7, 6, '#6a3c1c'); R(33, -30, 3, 21, '#7a5230'); R(26, -36, 17, 9, '#3f8a48'); R(-37, -27, 3, 18, '#7a5230'); R(-44, -34, 17, 9, '#3f8a48'); g.restore(); }
 /* Cảnh 2: đêm Trung thu; lúc nhắc bài Chú voi con thì nền chuyển sang Bản Đôn */
 function artMoon(g, I, t, G) {
-  const s = state(t, G), { ok, ask, L, a } = s, all = ask || ok, r = L === 7 && !all, bd = r ? Math.min(k01((a - 4700) / 450), 1 - k01((a - 8350) / 450)) : 0; drawBg(g, I, 1);
+  const s = state(t, G), { ok, ask, L, a } = s, all = ask || ok, r = L === 7 && !all, bd = r ? Math.min(k01((a - 5350) / 450), 1 - k01((a - 9600) / 450)) : 0; drawBg(g, I, 1);
   const joy = !!ok || L === 8 || L === 7, wk = L === 8 && !all && !reduceMotion ? Math.sin(t / 900) * 10 : 0, y = 170, hp = ok ? 3 : L === 8 && !all ? 2 : 0;
   if (bd < 1) { denSao(g, 68 + wk, y - 24, 36, t, 0); denSao(g, 132 + wk, y - 24, 36, t, 2); hai(g, I, t, [46 + wk, y, 56], [110 + wk, y + 2, 56], { happy: joy, hop: hp }); }
-  if (bd > 0) { g.save(); g.globalAlpha = bd; drawBg(g, I, 2); const x = 60 + Math.min(1, Math.max(0, (a - 4700) / 3700)) * 84, b = reduceMotion ? 0 : Math.abs(Math.sin(t / 210)) * 2; shadow(g, x, 168, 26); icon(g, 1, x, 168 - b, 66, reduceMotion ? 0 : Math.sin(t / 210) * 0.03); g.restore(); }
+  if (bd > 0) { g.save(); g.globalAlpha = bd; drawBg(g, I, 2); const x = 60 + Math.min(1, Math.max(0, (a - 5350) / 4300)) * 84, b = reduceMotion ? 0 : Math.abs(Math.sin(t / 210)) * 2; shadow(g, x, 168, 26); icon(g, 1, x, 168 - b, 66, reduceMotion ? 0 : Math.sin(t / 210) * 0.03); g.restore(); }
   host(g, I, 270, 172, 78, t, s.bad ? 3 : ok ? 4 : L === 6 && !all && a > 3300 ? 2 : 1);
   if (!all) {
     if (L === 6) { if (a < 3300) sheet(g, 150, 60, 150, [['ABOUT 200 SONGS', '#b0282c', 23], ['FOR KIDS', '#5a3a20', 15]], a / 500); else sheet(g, 150, 60, 170, [['‘MUSICIAN OF CHILDHOOD’', '#b0282c', 20], ['NHẠC SĨ CỦA TUỔI THƠ', '#5a3a20', 13]], (a - 3300) / 450); }
-    if (r && a > 1900) { if (a < 4700) sheet(g, 150, 60, 164, [['CHIEC DEN ONG SAO', '#b0282c', 21], ['THE STAR-SHAPED LANTERN', '#5a3a20', 13]], (a - 1900) / 450); else if (a < 8400) sheet(g, 150, 24, 174, [['CHU VOI CON O BAN DON', '#1f6a3a', 19], ['THE LITTLE ELEPHANT IN BAN DON', '#5a3a20', 12]], (a - 4900) / 450); else sheet(g, 150, 60, 130, [['CO VA ME', '#b0282c', 25], ['CÔ VÀ MẸ', '#5a3a20', 13]], (a - 8500) / 450); }
-    if (L === 8) sheet(g, 150, 60, 166, [['CHIEC DEN ONG SAO', '#b0282c', 21], ...(a > 3300 ? [['EVERY MID-AUTUMN FESTIVAL', '#5a3a20', 13]] : [['CHILDREN STILL SING IT', '#5a3a20', 13]])], a / 450);
+    if (r && a > 2250) { if (a < 5350) sheet(g, 150, 60, 164, [['CHIEC DEN ONG SAO', '#b0282c', 21], ['THE STAR-SHAPED LANTERN', '#5a3a20', 13]], (a - 2250) / 450); else if (a < 9650) sheet(g, 150, 24, 174, [['CHU VOI CON O BAN DON', '#1f6a3a', 19], ['THE LITTLE ELEPHANT IN BAN DON', '#5a3a20', 12]], (a - 5550) / 450); else sheet(g, 150, 60, 130, [['CO VA ME', '#b0282c', 25], ['CÔ VÀ MẸ', '#5a3a20', 13]], (a - 9750) / 450); }
+    if (L === 8) sheet(g, 150, 60, 166, [['CHIEC DEN ONG SAO', '#b0282c', 21], ...(a > 3400 ? [['EVERY MID-AUTUMN FESTIVAL', '#5a3a20', 13]] : [['CHILDREN STILL SING IT', '#5a3a20', 13]])], a / 450);
   }
   if (ask) { sheet(g, 150, 58, 168, [['AT THE MID-AUTUMN FESTIVAL,', '#5a3a20', 13], ['WE SING ? ? ?', '#b0282c', 23]], 1); marks(g, t, [46, 110], 96); }
   if (ok) { for (let k = 0; k < 6; k++) { const q = reduceMotion ? 0.4 + k * 0.08 : ((ok / 5200 + k / 6) % 1); g.save(); g.globalAlpha *= Math.min(1, ok / 500) * Math.sin(q * 3.14); icon(g, 0, 22 + k * 40 + Math.sin(q * 5 + k) * 6, 132 - q * 96, 20); g.restore(); } sheet(g, 150, 58, 166, [['CHIEC DEN ONG SAO!', '#b0282c', 23], ['ĐÈN ÔNG SAO, TẾT TRUNG THU', '#5a3a20', 12]], ok / 400); saoVang(g, t, G.okT, 20); }
@@ -547,7 +547,7 @@ function artThanks(g, I, t, G) {
   [[101, 173], [262, 173]].forEach(([x, y], i) => { glow(g, x, y - 22, 26, '255,200,110', 0.3 + (reduceMotion ? 0 : 0.06 * Math.sin(t / 240 + i * 2))); icon(g, 6, x, y, 30); }); if (L === 9 || L === 10 || ok) notes(g, t, 78, 72, 5, 0.9);
   hai(g, I, t, [38, 170, 54], [74, 172, 54], { happy: L === 10 || !!ok }); host(g, I, 226, 170, 72, t, s.bad ? 3 : ok || end ? 2 : 1);
   if (!all) {
-    if (L === 9) sheet(g, 162, 26, 184, [['NHU CO BAC TRONG NGAY DAI THANG', '#b0282c', 17], ...(a > 5400 ? [['AS IF UNCLE HO WERE PRESENT ON THE', '#5a3a20', 11.5], ['JOYOUS DAY OF GREAT VICTORY', '#5a3a20', 11.5]] : [['A HISTORICAL SONG', '#5a3a20', 13]])], pop(a, 1800));
+    if (L === 9) sheet(g, 162, 26, 184, [['NHU CO BAC TRONG NGAY DAI THANG', '#b0282c', 17], ...(a > 4600 ? [['AS IF UNCLE HO WERE PRESENT ON THE', '#5a3a20', 11.5], ['JOYOUS DAY OF GREAT VICTORY', '#5a3a20', 11.5]] : [['A HISTORICAL SONG', '#5a3a20', 13]])], pop(a, 1800));
     if (L === 10) { if (a < 2700) lich(g, 162, 28, 'HE WROTE IT IN', '1975', 'VIET NAM', pop(a, 300)); else { sheet(g, 162, 30, 150, [['A SYMBOL OF', '#5a3a20', 14], ['JOY AND PEACE', '#b0282c', 25]], (a - 2700) / 450); [[112, 0], [202, 1.6]].forEach(([x, k]) => icon(g, 7, x, 106 + (reduceMotion ? 0 : Math.sin(t / 600 + k) * 4), 32 * pop(a, 3100), 0)); } }
     if (L === 11) { glow(g, 162, 98, 40, '255,214,110', 0.35 * pop(a, 1300)); sheet(g, 162, 24, 164, [['2012', '#b0282c', 25], ['HO CHI MINH PRIZE', '#5a3a20', 17], ['FOR LITERATURE AND ARTS', '#5a3a20', 12]], a / 450); icon(g, 5, 162, 128, 48 * pop(a, 1500)); if (a > 1900) sparkles(g, t, 162, 106, 28, 7); }
     if (end) { if (a < 5200) sheet(g, 162, 34, 146, [['PHAM TUYEN', '#5a3a20', 22], ['1930 – 2026', '#7a2410', 19]], pop(a, 600)); else { sheet(g, 162, 34, 178, [['HIS WONDERFUL MELODIES', '#5a3a20', 15], ['WILL LIVE FOREVER', '#b0282c', 23]], (a - 5200) / 600); saoVang(g, t, G.lnT + 5200, 18); } }
@@ -596,7 +596,7 @@ function Intro({ onMusic, imgs }) {
   const mode = (sc, st) => { const g = G.current; if (g.scene !== sc) { g.sT = performance.now(); g.okT = 0; g.wrongT = 0; g.ln = -1; g.x = 200; } g.scene = sc; g.step = st; setStep(st); };
   const say = useCallback(s => {
     if (Nghe.cho(() => say(s))) return; Nghe.moi(started, () => say(s)); setSub({ ...s, n: ++cnt.current });
-    const at = (n, ms) => timers.current.push(setTimeout(() => Sound.play(n), ms)); if (s.v === 'r4') at('dan', 1500); if (s.v === 'r5') at('dan', 5600); if (s.v === 'r7') [2000, 5000, 8650].forEach(d => at('den', d)); if (s.v === 'r11') at('den', 1500);
+    const at = (n, ms) => timers.current.push(setTimeout(() => Sound.play(n), ms)); if (s.v === 'r4') at('dan', 1500); if (s.v === 'r5') at('dan', 5600); if (s.v === 'r7') [2100, 5350, 9650].forEach(d => at('den', d)); if (s.v === 'r11') at('den', 1500);
     if (s.ln != null) { G.current.ln = s.ln; G.current.lnT = performance.now(); setSeen(a => (a.includes(s.ln) ? a : [...a, s.ln])); }
     if (started.current && s.v) Sound.voice(s.v);
   }, []);
