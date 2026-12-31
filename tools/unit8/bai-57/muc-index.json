@@ -1,0 +1,12 @@
+{
+  "id": "bai-57",
+  "number": 57,
+  "grade": 9,
+  "grades": [8, 9],
+  "level": "B1",
+  "unit": "Khởi động năm mới 2027 (Reading & Writing)",
+  "title": "Unlocking the 2027 Code",
+  "hook_vi": "Thầy Phong viết bốn chữ số 2 | 0 | 2 | 7 lên bảng. Kiểm tra toán chăng? Vào giải mã rồi tự làm tấm Thẻ Mục Tiêu 2027 của em!",
+  "cover": "cover.webp",
+  "intro": "game/unlocking-2027.html"
+}

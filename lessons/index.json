@@ -602,6 +602,43 @@
       "hook_vi": "Cùng Mèo Bình Luận Viên Leo gặp chú heo nhỏ Will: bị cười nhạo vì bé xíu, cậu có dám chạy đua với những con vật mạnh nhất thế giới?",
       "cover": "cover.webp",
       "intro": "game/will-the-pig.html"
+    },
+    {
+      "id": "bai-56",
+      "number": 56,
+      "grade": 6,
+      "level": "A2",
+      "unit": "Unit 6: Our Tet holiday (Reading)",
+      "title": "New Year’s Eve & Tet Customs",
+      "hook_vi": "Cùng Mèo Du Xuân Leo ngắm pháo hoa ở Quảng trường Thời Đại, về nhà ông bà nhận lì xì và khám phá phong tục ngày Tết!",
+      "cover": "cover.webp",
+      "intro": "game/new-year-tet-customs.html"
+    },
+    {
+      "id": "bai-57",
+      "number": 57,
+      "grade": 9,
+      "grades": [
+        8,
+        9
+      ],
+      "level": "B1",
+      "unit": "Khởi động năm mới 2027 (Reading & Writing)",
+      "title": "Unlocking the 2027 Code",
+      "hook_vi": "Thầy Phong viết bốn chữ số 2 | 0 | 2 | 7 lên bảng. Kiểm tra toán chăng? Vào giải mã rồi tự làm tấm Thẻ Mục Tiêu 2027 của em!",
+      "cover": "cover.webp",
+      "intro": "game/unlocking-2027.html"
+    },
+    {
+      "id": "bai-58",
+      "number": 58,
+      "grade": 7,
+      "level": "A2",
+      "unit": "Unit 7: Traffic (Reading)",
+      "title": "Getting Around in Hong Kong",
+      "hook_vi": "Taxi, xe điện, xe buýt hay tàu điện ngầm? Theo anh Ken và Mina khám phá Hồng Kông, xem cách nào nhanh, dễ và rẻ nhất!",
+      "cover": "cover.webp",
+      "intro": "game/getting-around-hong-kong.html"
     }
   ]
 }

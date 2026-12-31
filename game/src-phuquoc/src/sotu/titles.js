@@ -55,4 +55,7 @@ export const TITLES = {
   53: "Film Review: Harry Potter",
   54: "Tet in a Fishing Village",
   55: "Will the Pig",
+  56: "New Year’s Eve & Tet Customs",
+  57: "Unlocking the 2027 Code",
+  58: "Getting Around in Hong Kong",
 };

@@ -56,7 +56,7 @@
     body.className = 'card-body';
     var meta = document.createElement('p');
     meta.className = 'card-meta';
-    meta.textContent = 'Bài ' + l.number + ' · Lớp ' + l.grade;
+    meta.textContent = 'Bài ' + l.number + ' · Lớp ' + khoi(l).join(', ');
     var sm = window.Stars ? window.Stars.summary(l.id) : null;
     if (sm && sm.stars) {
       var stx = document.createElement('span');
@@ -86,8 +86,10 @@
     return li;
   }
 
+  // Bài dùng cho nhiều khối: index.json có thêm "grades": [8, 9]
+  function khoi(l) { return (l.grades || [l.grade]).map(String); }
   function render() {
-    var list = lessons.filter(function (l) { return grade === 'all' || String(l.grade) === grade; });
+    var list = lessons.filter(function (l) { return grade === 'all' || khoi(l).indexOf(grade) >= 0; });
     var map = $('mapLink'); if (map) map.href = 'game/ban-do.html' + (grade === 'all' ? '' : '?lop=' + grade);   // 🗺️ mở đúng khối đang xem
     document.dispatchEvent(new CustomEvent('menu:grade', { detail: grade }));   // tab ✏️ Grammar lọc theo cùng khối
     var grid = $('grid');

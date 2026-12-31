@@ -21,12 +21,14 @@ const P = new URLSearchParams(location.search), HERE = P.get('bai') || '', LOP =
 const gv = () => { try { const m = P.get('gv'); if (m === '1') localStorage.setItem('rq-gv', '1'); if (m === '0') localStorage.removeItem('rq-gv'); return localStorage.getItem('rq-gv') === '1'; } catch (e) { return false; } };
 const BGS = { 3: BG_TOWN, 4: BG_FIELD, 5: BG_HILL, 6: BG_TOWN, R: BG_SEA };
 
+const khoi = l => (l.grades || [l.grade]).map(String);   // bài dùng cho nhiều khối: index.json có "grades": [8, 9]
 /* Gom bài theo Unit. Bài 11–14 lớp 6 ghi theo chủ đề, không ghi số Unit → xếp theo tên Unit trong sách */
 function zoneOf(l) {
   const m = /^Unit (\d+):\s*([^(]+)/.exec(l.unit); if (m) return { k: m[1], name: `UNIT ${m[1]}`, sub: m[2].trim() };
   if (/^Revision/.test(l.unit)) return { k: 'R', name: 'ÔN TẬP UNIT 1–5', sub: 'Revision' };
   if (/natural wonders/i.test(l.unit)) return { k: '5', name: 'UNIT 5', sub: 'Natural wonders of Viet Nam' };
   if (/neighbourhood|directions/i.test(l.unit)) return { k: '4', name: 'UNIT 4', sub: 'My neighbourhood' };
+  if (/năm mới/i.test(l.unit)) return { k: 'X', name: 'CHÀO NĂM MỚI', sub: 'Happy New Year 2027' };
   return { k: 'X', name: 'KHÁM PHÁ', sub: l.unit };
 }
 function stateOf(l, perfect) {
@@ -83,15 +85,15 @@ function App() {
   const [grade, setGrade] = useState(LOP);
   useEffect(() => { fetch('../lessons/index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => setData(d.lessons)).catch(() => setData([])); Gate.sync(HERE || 'bai-40'); setBook('', {}, [], giveGift); }, []);
   useEffect(() => { const f = () => setVer(v => v + 1); ['rq-gate', 'focus', 'storage', 'pageshow'].forEach(e => addEventListener(e, f)); return () => ['rq-gate', 'focus', 'storage', 'pageshow'].forEach(e => removeEventListener(e, f)); }, []);
-  const grades = data ? ['6', '7', '8', '9'].filter(g => data.some(l => String(l.grade) === g)) : [];
-  const hereL = data && data.find(l => l.id === HERE), g = mine && !gv() ? mine : grade || (hereL ? String(hereL.grade) : mine || '7');
+  const grades = data ? ['6', '7', '8', '9'].filter(g => data.some(l => khoi(l).includes(g))) : [];
+  const hereL = data && data.find(l => l.id === HERE), g = mine && !gv() ? mine : grade || (hereL && !(mine && khoi(hereL).includes(mine)) ? String(hereL.grade) : mine || '7');
   const zones = useMemo(() => {
     if (!data) return []; const perfect = rd('rq-perfect') || [], m = {};
-    data.filter(l => String(l.grade) === g).sort((a, b) => a.number - b.number).forEach(l => { const z = zoneOf(l), k = g + '|' + z.k; (m[k] = m[k] || { ...z, id: k, lessons: [], st: [] }).lessons.push(l); m[k].st.push(stateOf(l, perfect)); });
+    data.filter(l => khoi(l).includes(g)).sort((a, b) => a.number - b.number).forEach(l => { const z = zoneOf(l), k = g + '|' + z.k; (m[k] = m[k] || { ...z, id: k, lessons: [], st: [] }).lessons.push(l); m[k].st.push(stateOf(l, perfect)); });
     const o = k => (k === 'R' ? 90 : k === 'X' ? 95 : Number(k)); return Object.keys(m).map(k => m[k]).sort((a, b) => o(a.k) - o(b.k));
   }, [data, g, ver]);
   const flat = [].concat(...zones.map(z => z.lessons.map((l, i) => ({ l, s: z.st[i] })))), done = flat.filter(x => x.s.done), stars = flat.reduce((a, x) => a + x.s.n, 0);
-  const next = flat.find(x => !x.s.done), here = hereL && String(hereL.grade) === g ? HERE : next ? next.l.id : flat.length ? flat[flat.length - 1].l.id : '';
+  const next = flat.find(x => !x.s.done), here = hereL && khoi(hereL).includes(g) ? HERE : next ? next.l.id : flat.length ? flat[flat.length - 1].l.id : '';
   const wins = (rd('rq-boss-v1') || {})[me.key] || {};
   /* Điểm vừa sáng kể từ lần xem bản đồ trước */
   useEffect(() => {

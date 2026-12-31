@@ -19,7 +19,7 @@ async def m():
         for (n,w,h) in (('mobile',375,740),('pc',1280,900)):
             pg=await page(b,w,h,{'bai-40':{'7/1|5':{'intro':1,'game':1}},'bai-31':{'7/1|5':F},'bai-04':{'7/1|5':F},'bai-05':{'7/1|9':F}},extra={'rq-perfect':['bai-31']})
             await pg.goto(B+'?bai=bai-40'); await pg.wait_for_selector('[data-node]'); await pg.wait_for_timeout(700)
-            ok(n+': học sinh lớp 7 chỉ thấy bản đồ lớp 7', await pg.locator('[data-grade]').count()==0 and await pg.locator('[data-node]').count()==19, await pg.locator('[data-node]').count())
+            ok(n+': học sinh lớp 7 chỉ thấy bản đồ lớp 7', await pg.locator('[data-grade]').count()==0 and await pg.locator('[data-node]').count()==20, await pg.locator('[data-node]').count())
             ok(n+': 7 vùng Unit 3–8,R', [await z.get_attribute('data-zone') for z in await pg.locator('[data-zone]').all()]==['7|3','7|4','7|5','7|6','7|7','7|8','7|R'])
             s=lambda i: pg.locator(f'[data-node="{i}"]')
             ok(n+': sao đúng (40=2, 31=3, 4=3)', [await s(i).get_attribute('data-stars') for i in ('bai-40','bai-31','bai-04')]==['2','3','3'])
@@ -55,7 +55,7 @@ async def m():
             await pg.get_by_text('Về bản đồ').click(); ok(n+': vùng có vương miện', await z.get_attribute('data-win')=='1')
             ok(n+': không lỗi JS', not pg.errs, pg.errs); await pg.context.close()
         pg=await page(b,1280,900,who=None); await pg.goto(B); await pg.wait_for_selector('[data-node]'); ok('khách: có chọn khối, mặc định lớp 7', await pg.locator('[data-grade]').count()==4)
-        for g,c in (('6',10),('8',11),('9',15)): 
+        for g,c in (('6',11),('8',12),('9',16)): 
             await pg.locator(f'[data-grade="{g}"]').click(); await pg.wait_for_timeout(200); ok(f'lớp {g}: {c} bài', await pg.locator('[data-node]').count()==c, await pg.locator('[data-node]').count()); 
             ov=await pg.evaluate("[...document.querySelectorAll('[data-zone] h2')].map(e=>e.innerText.replace(/\\n/g,' ')).join(' | ')"); print('   ',ov)
             await pg.set_viewport_size({'width':375,'height':740}); await pg.wait_for_timeout(100); ok(f'lớp {g} trên điện thoại: không tràn', await pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); await pg.set_viewport_size({'width':1280,'height':900})
