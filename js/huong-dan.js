@@ -48,7 +48,7 @@
       ['f4', 'Thú cưng ở trong **Phòng Thú Cưng**. Em cho ăn, xoa đầu và chơi với thú ở đó. Xu và thú cưng chỉ để vui, không tính vào điểm học.'],
       ['f2', 'Mỗi ngày có 3 **nhiệm vụ** nhỏ. Làm xong em nhớ bấm **NHẬN** để lấy quà. Vào học đủ 7 ngày liền được một vé Trứng Hiếm.']] },
     { t: 'Phần Grammar', th: 't12', v: 207, s: [
-      ['h1', 'Mỗi chủ điểm ngữ pháp có 4 bước: {1} **Cốt truyện**: xem truyện. {2} **Học viện**: học bài. {3} **Luyện tập**: trả lời câu hỏi có tính giờ. {4} **Khu Vui Chơi**: chơi game. Phần này để tự học, không có nút gửi điểm.']] },
+      ['h1', 'Mỗi chủ điểm ngữ pháp có 4 bước: {1} **Cốt truyện**: xem truyện. {2} **Học viện**: học bài. {3} **Luyện tập**: trả lời câu hỏi có tính giờ. {4} **Khu Vui Chơi**: chơi game. Làm xong phần Luyện tập, em bấm **GỬI ĐIỂM** để nộp cho thầy cô.']] },
     { t: 'Các nút ở đầu trang', em: '🔘', v: 214.3, l: [
       ['map', 'Bản đồ', 'Xem các bài đã xong và đánh Boss.'],
       ['sotu', 'Sổ từ', 'Ôn lại câu em từng làm sai. Số đỏ là số câu cần ôn hôm nay.'],
