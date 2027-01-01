@@ -2,6 +2,7 @@
    Chế độ ❓ Trả lời câu hỏi: thiên thạch mang đáp án A–D rơi; trúng đúng +100; nhầm / để rơi đáp án đúng: -1 tim.
      Cứ 6 câu đúng → 👑 PHI THUYỀN MẸ: 3 máu, bắn đúng điểm yếu mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🧩 Xếp câu: mỗi thiên thạch mang 1 từ; bắn theo đúng thứ tự để ghép lại câu trong bài đọc. */
+import { veNen } from '../nen.js';   // nền vẽ sẵn 1/1/2027
 import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, shuffle, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC, bossBar, weakPoint, lessonText, DARK } from './common.jsx';
 
 /* Mức độ: tốc độ rơi ×, số tim, đĩa bay UFO thả bom mỗi … ms (0 = không có), số thiên thạch-từ ở chế độ Xếp câu */
@@ -116,9 +117,9 @@ export default function Meteor({ lessonId, nextQ, sfx, onBack, level = 0, hiId =
   useLoop(cvRef, (g, now, dt, rnow, rdt) => {
     const s = G.current, sh = now - s.shake < 300 ? 4 * (1 - (now - s.shake) / 300) : 0;
     g.save(); g.translate(rnd(-sh, sh), rnd(-sh, sh));
-    g.fillStyle = '#05051a'; g.fillRect(-5, -5, CW + 10, 190);
+    const coNen = veNen(g, 'vutru', -5, -5, CW + 10, 190); if (!coNen) { g.fillStyle = '#05051a'; g.fillRect(-5, -5, CW + 10, 190); }
     s.stars.forEach(st => { st[1] = (st[1] + st[2] * dt * 0.04) % 180; g.fillStyle = st[2] > 0.7 ? '#fff' : '#8888bb'; g.fillRect(st[0], st[1], st[2] > 0.7 ? 2 : 1, 1); });
-    g.fillStyle = '#3a2a5a'; g.fillRect(0, 172, CW, 8); g.fillStyle = '#5a4a8a'; g.fillRect(0, 172, CW, 1);   // mặt đất
+    if (!coNen) { g.fillStyle = '#3a2a5a'; g.fillRect(0, 172, CW, 8); g.fillStyle = '#5a4a8a'; g.fillRect(0, 172, CW, 1); }   // mặt đất
     if (!s.over) {
       const k = s.keys; if (k.arrowleft || k.a) s.x -= 0.16 * rdt; if (k.arrowright || k.d) s.x += 0.16 * rdt;
       if (s.tx != null) s.x += Math.max(-0.2 * rdt, Math.min(0.2 * rdt, s.tx - s.x)); s.x = Math.max(12, Math.min(CW - 12, s.x));

@@ -101,7 +101,7 @@ export function OnlineLobby({ net, sfx, what }) {
         <div className="border-2 border-rose-400 p-3 text-center"><p className="text-[14px] mb-2">Tạo phòng rồi đọc mã cho bạn. Em là đội <b className="text-rose-300">🔴 ĐỎ</b>.</p>
           <button type="button" data-create className={`${B} bg-yellow-300 text-black w-full`} onClick={() => { sfx('click'); net.create(); }}>➕ TẠO PHÒNG</button></div>
         <form className="border-2 border-sky-400 p-3 text-center" onSubmit={e => { e.preventDefault(); sfx('click'); net.join(code); }}><p className="text-[14px] mb-2">Có mã của bạn? Em là đội <b className="text-sky-300">🔵 XANH</b>.</p>
-          <div className="flex gap-2"><input data-code value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 4))} placeholder="MÃ PHÒNG" aria-label="Mã phòng" autoCapitalize="characters" autoComplete="off" spellCheck={false}
+          <div className="flex gap-2"><input data-code value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 4))} placeholder="MÃ PHÒNG" aria-label="Mã phòng" autoCapitalize="characters" autoComplete="off" spellCheck={false} size={1}
             className="min-w-0 flex-1 font-pixel text-3xl text-center tracking-[0.2em] bg-black border-2 border-white min-h-[48px]" />
             <button type="submit" data-join disabled={code.length !== 4} className={`${B} bg-sky-500 text-black`}>VÀO</button></div></form>
       </div>}

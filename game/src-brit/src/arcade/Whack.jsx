@@ -1,4 +1,5 @@
 /* 🔨 ĐẬP CHUỘT TỪ VỰNG — bãi cỏ 3x3, 60 giây, 3 tim; chuột đội mũ cầm biển A–D thò lên 2–3 giây; đập đúng +100 và nhanh dần; đập nhầm -1 tim */
+import { veNen } from '../nen.js';   // nền vẽ sẵn 1/1/2027
 import { BookBadge } from '../sotu/SoTu.jsx';
 import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, GameOver, getHi, saveHi, plain, byLv, drawNpc, NPC } from './common.jsx';
 
@@ -35,9 +36,9 @@ export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 
     const s = G.current;
     const left = Math.max(0, Math.ceil((s.end - now) / 1000)); if (!s.over && left !== s.lastLeft) { s.lastLeft = left; setHud(h => ({ ...h, left })); } if (!s.over && now >= s.end) finish();
     // bãi cỏ
-    g.fillStyle = '#58b048'; g.fillRect(0, 0, CW, 180);
-    for (let i = 0; i < 90; i++) { g.fillStyle = i % 3 ? '#4a9a3a' : '#6cc858'; g.fillRect((i * 37) % CW, (i * 53) % 180, 2, 3); }
-    g.fillStyle = '#8a5a32'; g.fillRect(0, 0, CW, 14); g.fillStyle = '#a8703a'; g.fillRect(0, 12, CW, 2);
+    const coNen = veNen(g, 'vuon', 0, 0, CW, 180); if (!coNen) { g.fillStyle = '#58b048'; g.fillRect(0, 0, CW, 180); }
+    if (!coNen) for (let i = 0; i < 90; i++) { g.fillStyle = i % 3 ? '#4a9a3a' : '#6cc858'; g.fillRect((i * 37) % CW, (i * 53) % 180, 2, 3); }
+    if (coNen) { g.fillStyle = 'rgba(58,32,12,.55)'; g.fillRect(0, 0, CW, 14); } else { g.fillStyle = '#8a5a32'; g.fillRect(0, 0, CW, 14); g.fillStyle = '#a8703a'; g.fillRect(0, 12, CW, 2); }
     // sinh chuột: luôn có lúc chuột cầm đáp án đúng
     if (!s.over && now > s.nextPop && s.q) {
       const free = HOLES.map((h, k) => k).filter(k => !s.moles.some(m => m.k === k));
@@ -51,7 +52,7 @@ export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 
     }
     if (s.q && s.q.hidden) s.moles = s.moles.filter(m => m.stun || !s.q.hidden.includes(m.i));
     // vẽ hang + chuột
-    HOLES.forEach(h => { g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(h.x, h.y, 22, 7, 0, 0, 7); g.fill(); });
+    HOLES.forEach(h => { if (coNen) { g.fillStyle = '#7a5230'; g.beginPath(); g.ellipse(h.x, h.y + 0.5, 26, 9.5, 0, 0, 7); g.fill(); g.fillStyle = '#a87848'; g.beginPath(); g.ellipse(h.x, h.y - 0.5, 25, 8.5, 0, 0, 7); g.fill(); } g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(h.x, h.y, 22, 7, 0, 0, 7); g.fill(); });
     for (let j = s.moles.length - 1; j >= 0; j--) {
       const m = s.moles[j], age = now - m.t0, life = m.stun ? 700 : m.life;
       m.up = m.stun ? Math.max(0, 1 - (now - m.stun) / 700) : Math.min(1, age / 180, (life - age) / 180);
@@ -62,7 +63,8 @@ export default function Whack({ lessonId, nextQ, sfx, onBack, level = 0, hiId = 
       g.restore();
       if (m.up > 0.5 && !m.stun) { g.fillStyle = '#f4e1b0'; g.fillRect(m.h.x - 8, m.h.y - hgt - 13, 16, 12); g.fillStyle = '#6a3a1a'; g.fillRect(m.h.x - 1, m.h.y - hgt - 2, 2, 4); pixText(g, LETTERS[m.i], m.h.x, m.h.y - hgt - 7, 13, '#7a2a10', '#f4e1b0'); }
       if (m.stun && !m.wrong) for (let k = 0; k < 3; k++) { const a = now / 150 + k * 2.1; pixText(g, '★', m.h.x + Math.cos(a) * 12, m.h.y - 34 + Math.sin(a) * 4, 10, '#ffd166'); }
-      g.fillStyle = '#58b048'; g.fillRect(m.h.x - 26, m.h.y + 3, 52, 10);   // che phần dưới hang
+      if (coNen) { g.fillStyle = '#7a5230'; g.beginPath(); g.ellipse(m.h.x, m.h.y + 0.5, 26, 9.5, 0, 0, Math.PI); g.fill(); g.fillStyle = '#a87848'; g.beginPath(); g.ellipse(m.h.x, m.h.y - 0.5, 25, 8.5, 0, 0.1, Math.PI - 0.1); g.fill(); }
+      else { g.fillStyle = '#58b048'; g.fillRect(m.h.x - 26, m.h.y + 3, 52, 10); }   // che phần dưới hang
       g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(m.h.x, m.h.y + 1, 22, 3, 0, 0, Math.PI); g.fill();
     }
     // búa

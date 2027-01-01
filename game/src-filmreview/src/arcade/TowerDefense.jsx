@@ -3,6 +3,7 @@
    - Ô khóa 🔒: mở bằng 🪙 xu chung, hoặc tự mở khi lên CẤP TRẢ LỜI (mỗi 5 câu đúng lên 1 cấp).
    - Quái: slime, dơi, goblin, orc, bộ xương (sống lại 1 lần), bóng ma (lúc ẩn lúc hiện), nhện (chết đẻ nhện con), golem đá (giáp dày).
    - Boss: wave 5 VUA ORC, wave 10 RỒNG LỬA — có khiên, phải đúng 3 câu liên tiếp mới phá được. */
+import { veNen } from '../nen.js';   // nền vẽ sẵn 1/1/2027
 import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, useEffect, CW, rnd, SPR, cell, pixText, useLoop, toCanvas, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const PATH = [[-10, 38], [80, 38], [80, 118], [168, 118], [168, 46], [250, 46], [250, 112], [292, 112]];
@@ -122,10 +123,11 @@ export default function TowerDefense({ lessonId, nextQ, sfx, onBack, level = 0, 
   useLoop(cvRef, (g, now, dt) => {
     const s = G.current;
     // nền cỏ + đường đất
+    const coNen = veNen(g, 'thuthanh', 0, 0, CW, 180); if (!coNen) {
     g.fillStyle = '#4a9a3a'; g.fillRect(0, 0, CW, 180);
     for (let i = 0; i < 70; i++) { g.fillStyle = i % 2 ? '#5aae46' : '#3e8a32'; g.fillRect((i * 47) % CW, (i * 31) % 180, 2, 2); }
     g.strokeStyle = '#b08a58'; g.lineWidth = 16; g.lineJoin = 'round'; g.beginPath(); PATH.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
-    g.strokeStyle = '#c8a26a'; g.lineWidth = 10; g.stroke();
+    g.strokeStyle = '#c8a26a'; g.lineWidth = 10; g.stroke(); }
     cell(g, SPR.td, 5, 4, 300, 132, 40) || (g.fillStyle = '#888', g.fillRect(286, 96, 28, 36));
     // ô thủ: trống (viền vàng nhấp nháy) / khóa (ổ khóa)
     SLOTS.forEach(([x, y], k) => {

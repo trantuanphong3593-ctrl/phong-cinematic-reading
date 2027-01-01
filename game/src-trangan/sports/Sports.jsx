@@ -3,6 +3,7 @@
    🏃 Đua chạy 100m: cả 2 đội cùng 1 câu; đúng nhanh nhất TURBO +14m, đúng sau +7m, sai vấp ngã; ai chạm đích trước thắng.
    🏀 Bóng rổ: 8 câu tính điểm; đúng ném bóng +2, 3 câu đúng liên tiếp 🔥 ON FIRE ném bóng lửa +3; sai ném trượt.
    Phím: TEAM RED 1 2 3 4 · TEAM BLUE 7 8 9 0 (chọn góc sút: 1 2 3 / 7 8 9). Âm thanh Web Audio tự tổng hợp, tắt theo nút 🔊 của bài. */
+import { veNen } from '../nen.js';   // nền vẽ sẵn 1/1/2027
 import { khacNghia } from '../nhieu.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Juice, seeFrame } from '../juice/Juice.jsx';
@@ -486,7 +487,7 @@ export default function Sports({ lessonId, questions, vocab, Sound, only = null,
   function drawPen(g, s, now) {
     crowd(g, 16, 58, now, s.hype);
     // mặt cỏ có sọc + vạch
-    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#3f9b3a' : '#4aab44'; g.fillRect(0, 58 + i * 16, AW, 16); }
+    if (!veNen(g, 'sanco', 0, 58, AW, 122)) for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#3f9b3a' : '#4aab44'; g.fillRect(0, 58 + i * 16, AW, 16); }
     g.fillStyle = '#e8f5e9'; g.fillRect(0, 110, AW, 2); g.fillRect(60, 110, 2, 70); g.fillRect(258, 110, 2, 70); g.fillRect(60, 140, 200, 1);
     g.fillStyle = '#fff'; g.fillRect(158, 157, 4, 2);
     // khung thành + lưới rung
@@ -519,7 +520,7 @@ export default function Sports({ lessonId, questions, vocab, Sound, only = null,
   }
   function drawRun(g, s, now, dt) {
     crowd(g, 16, 70, now, s.hype);
-    g.fillStyle = '#5fae4e'; g.fillRect(0, 70, AW, 14); g.fillStyle = '#b5523b'; g.fillRect(0, 84, AW, 74); g.fillStyle = '#5fae4e'; g.fillRect(0, 158, AW, 22);
+    if (!veNen(g, 'duongchay', 0, 70, AW, 110)) { g.fillStyle = '#5fae4e'; g.fillRect(0, 70, AW, 14); g.fillStyle = '#b5523b'; g.fillRect(0, 84, AW, 74); g.fillStyle = '#5fae4e'; g.fillRect(0, 158, AW, 22); }
     g.fillStyle = '#fff'; g.fillRect(0, 84, AW, 1); g.fillRect(0, 121, AW, 1); g.fillRect(0, 157, AW, 1);
     const X = m => 30 + m * 2.5;
     for (let m = 0; m <= 100; m += 10) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(X(m), 84, 1, 73); txt(g, `${m}`, X(m), 165, 8, '#fff'); }
@@ -539,7 +540,7 @@ export default function Sports({ lessonId, questions, vocab, Sound, only = null,
   }
   function drawBas(g, s, now) {
     crowd(g, 16, 62, now, s.hype, '#1d1b2f');
-    g.fillStyle = '#c98b4b'; g.fillRect(0, 62, AW, 118); for (let x = 0; x < AW; x += 16) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x, 62, 1, 118); }
+    if (!veNen(g, 'sanbong', 0, 62, AW, 118)) { g.fillStyle = '#c98b4b'; g.fillRect(0, 62, AW, 118); for (let x = 0; x < AW; x += 16) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x, 62, 1, 118); } }
     g.fillStyle = '#f5f5f5'; g.fillRect(159, 62, 2, 118); g.strokeStyle = '#f5f5f5'; g.lineWidth = 1.5; g.beginPath(); g.arc(160, 130, 22, 0, 7); g.stroke();
     g.beginPath(); g.arc(24, 130, 70, -1.2, 1.2); g.stroke(); g.beginPath(); g.arc(AW - 24, 130, 70, Math.PI - 1.2, Math.PI + 1.2); g.stroke();
     // 2 rổ

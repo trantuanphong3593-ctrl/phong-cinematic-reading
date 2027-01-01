@@ -2,6 +2,7 @@
    hạ đúng: sóng xung kích +100; hạ nhầm hoặc trúng đạn: -1 tim, nhấp nháy bất tử 1,5 giây.
    Cứ 6 câu đúng → 👑 PHÁO ĐÀI BAY: 3 máu, bắn đúng tháp pháo mang đáp án mới trừ máu; hạ được +500.
    Chế độ 🔤 Đánh vần: máy bay địch mang chữ cái; bắn theo đúng thứ tự để ghép thành từ vựng của bài (có nghĩa tiếng Việt gợi ý). */
+import { veNen } from '../nen.js';   // nền vẽ sẵn 1/1/2027
 import { khacNghia } from '../nhieu.js';
 import { React, FXL, FX, blit, Juice, runReset, wrongQ, noteMiss, shuffle, bossBar, weakPoint, lessonVocab, DARK, skinDraw, canvasSpot, useRef, useState, useEffect, CW, LETTERS, rnd, SPR, cell, pixText, hearts, useLoop, toCanvas, burst, drawParts, Frame, Legend, GameOver, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
@@ -89,9 +90,10 @@ export default function SkyFighter({ lessonId, nextQ, sfx, onBack, level = 0, hi
   useLoop(cvRef, (g, now, dt, rnow, rdt) => {
     const s = G.current; s.scroll = (s.scroll + dt * 0.03) % 180;
     // biển + mây cuộn dọc
-    g.fillStyle = '#1e6fb8'; g.fillRect(0, 0, CW, 180);
+    const cuon = (s.scroll * 0.8) % 360, coNen = veNen(g, 'bien', 0, cuon - 360, CW, 360) && veNen(g, 'bien', 0, cuon, CW, 360);   // ảnh cao gấp đôi khung, nối liền đầu đuôi
+    if (!coNen) { g.fillStyle = '#1e6fb8'; g.fillRect(0, 0, CW, 180); }
     for (let y = -20; y < 200; y += 20) for (let x = 0; x < CW; x += 32) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + ((y / 20) % 2) * 16, (y + s.scroll) % 200 - 10, 10, 1); }
-    for (let i = 0; i < 5; i++) { const y = ((i * 47 + s.scroll * 1.8) % 230) - 30, x = (i * 71) % 290; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x, y, 34, 8); g.fillRect(x + 6, y - 4, 20, 5); g.fillRect(x + 4, y + 7, 26, 3); }
+    for (let i = 0; i < 5; i++) { const y = ((i * 47 + s.scroll * 1.8) % 230) - 30, x = (i * 71) % 290; if (coNen && veNen(g, 'may', x - 6, y - 10, 54, 27)) continue; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x, y, 34, 8); g.fillRect(x + 6, y - 4, 20, 5); g.fillRect(x + 4, y + 7, 26, 3); }
     if (!s.over) {
       const k = s.keys, v = 0.16 * rdt;
       if (k.arrowleft || k.a) s.x -= v; if (k.arrowright || k.d) s.x += v; if (k.arrowup || k.w) s.y -= v; if (k.arrowdown || k.s) s.y += v;

@@ -130,7 +130,7 @@ function coverImg(g, img, w, h) {
   g.imageSmoothingEnabled = true; g.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h); g.imageSmoothingEnabled = false;
 }
 function drawArenaBg(g, bg, t) {
-  if (bg && bg.naturalWidth) { coverImg(g, bg, AW, AH); g.fillStyle = 'rgba(8,6,24,.55)'; g.fillRect(0, 0, AW, AH); }
+  if (bg && bg.naturalWidth) { coverImg(g, bg, AW, AH); g.fillStyle = 'rgba(8,6,24,.34)'; g.fillRect(0, 0, AW, AH); }
   else { const gr = g.createLinearGradient(0, 0, 0, GROUND); gr.addColorStop(0, '#1b1440'); gr.addColorStop(1, '#5a2a6a'); g.fillStyle = gr; g.fillRect(0, 0, AW, GROUND);
     for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + 0.3 * Math.sin(t / 500 + i)})`; g.fillRect((i * 53) % AW, (i * 29) % 90, 1, 1); } }
   // sàn đấu

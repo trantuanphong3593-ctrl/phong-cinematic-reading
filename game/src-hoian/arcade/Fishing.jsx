@@ -1,4 +1,5 @@
 /* 🎣 SĂN CÁ KHỔNG LỒ — chơi đơn 10 lượt hoặc 2 đội (Đỏ / Xanh, mỗi đội 5 lượt, thay phiên); đúng → quăng cần; sai → đứt dây */
+import { veNen } from '../nen.js';   // nền vẽ sẵn 1/1/2027
 import { React, FXL, FX, Juice, runReset, wrongQ, noteMiss, skinDraw, canvasSpot, useRef, useState, CW, rnd, SPR, ok, cell, pixText, useLoop, burst, drawParts, Frame, QBox, GameOver, GOLD, DARK, getHi, saveHi, byLv, drawNpc, NPC } from './common.jsx';
 
 const SEA = 98;   // mặt nước
@@ -67,13 +68,14 @@ export default function Fishing({ lessonId, nextQ, sfx, onBack, level = 0, hiId 
 
   useLoop(cvRef, (g, now) => {
     const a = A.current;
+    const coNen = veNen(g, 'cauca', 0, 0, CW, 180); if (!coNen) {
     const sky = g.createLinearGradient(0, 0, 0, SEA); sky.addColorStop(0, '#5ab0f0'); sky.addColorStop(1, '#bfe6ff'); g.fillStyle = sky; g.fillRect(0, 0, CW, SEA);
-    g.fillStyle = '#fff6c0'; g.beginPath(); g.arc(270, 24, 12, 0, 7); g.fill();
-    for (let i = 0; i < 3; i++) { const x = ((now / 60 + i * 120) % 380) - 40; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x, 16 + i * 14, 30, 6); g.fillRect(x + 6, 12 + i * 14, 16, 5); }
-    const sea = g.createLinearGradient(0, SEA, 0, 180); sea.addColorStop(0, '#1f78c8'); sea.addColorStop(1, '#0a2a5a'); g.fillStyle = sea; g.fillRect(0, SEA, CW, 82);
-    for (let y = SEA + 4; y < 180; y += 9) for (let x = 0; x < CW; x += 24) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect((x + now / 40 + y * 3) % (CW + 24) - 12, y, 8, 1); }
+    g.fillStyle = '#fff6c0'; g.beginPath(); g.arc(270, 24, 12, 0, 7); g.fill(); }
+    for (let i = 0; i < 3; i++) { const x = ((now / 60 + i * 120) % 380) - 40; if (coNen) continue; /* tranh đã có mây */ g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x, 16 + i * 14, 30, 6); g.fillRect(x + 6, 12 + i * 14, 16, 5); }
+    if (!coNen) { const sea = g.createLinearGradient(0, SEA, 0, 180); sea.addColorStop(0, '#1f78c8'); sea.addColorStop(1, '#0a2a5a'); g.fillStyle = sea; g.fillRect(0, SEA, CW, 82); }
+    for (let y = SEA + 4; y < (coNen ? 120 : 180); y += 9) for (let x = 0; x < CW; x += 24) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect((x + now / 40 + y * 3) % (CW + 24) - 12, y, 8, 1); }
     // cá bơi nền
-    for (let i = 0; i < 4; i++) { const x = ((now / (30 + i * 8) + i * 90) % 360) - 20, y = 125 + i * 12; g.fillStyle = 'rgba(10,30,70,.6)'; g.fillRect(x, y, 10, 4); g.fillRect(x - 3, y - 1, 3, 6); }
+    for (let i = 0; i < 4; i++) { const x = ((now / (30 + i * 8) + i * 90) % 360) - 20, y = 125 + i * 12; if (coNen) { g.fillStyle = ['#ffb545', '#ff7d9c', '#7ef0d2', '#ffe27a'][i]; g.beginPath(); g.ellipse(x + 5, y + 2, 6, 3, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x, y + 2); g.lineTo(x - 5, y - 1.5); g.lineTo(x - 5, y + 5.5); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + 3, y - 1, 1.5, 6); g.fillStyle = '#102040'; g.fillRect(x + 8, y + 1, 1, 1); continue; } g.fillStyle = 'rgba(10,30,70,.6)'; g.fillRect(x, y, 10, 4); g.fillRect(x - 3, y - 1, 3, 6); }
     // thuyền
     const bob = Math.sin(now / 500) * 1.5, by = SEA + 8 + bob;
     if (!skinDraw(g, gg => cell(gg, SPR.boat, 1, 0, 80, by, 64), { x: 80, y: by, dx: -1, gap: 32, up: 14 })) { g.fillStyle = '#8a5a32'; g.fillRect(40, by - 14, 80, 14); }
