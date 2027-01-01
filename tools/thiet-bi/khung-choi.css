@@ -13,3 +13,7 @@ html.thap header.sticky{padding:4px 8px!important}
 html.thap header.sticky button,html.thap header.sticky a{font-size:16px!important;min-height:38px!important;padding:0 7px!important;line-height:1!important}
 html.thap header.sticky nav{width:auto!important;flex:1 1 auto}
 html.thap header.sticky nav button{white-space:nowrap}
+html.thap.choi [data-q]{font-size:16px!important;line-height:1.25!important;min-height:2.5em!important;margin:2px 0!important}
+html.thap.choi [data-left]{font-size:20px!important;line-height:1.1!important}
+html.thap.choi [data-powers]{margin-top:5px!important;gap:5px!important}
+html.thap.choi [data-powers] button{font-size:13px!important;min-height:30px!important;padding:0 5px!important;min-width:0!important}

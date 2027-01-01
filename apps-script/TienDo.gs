@@ -90,7 +90,9 @@ function gatePost_(d) {
     nx.ok = cur.ok || (nx.intro && nx.game && nx.practice) ? 1 : 0;
     var same = cur.row && nx.intro === cur.intro && nx.game === cur.game && nx.practice === cur.practice && nx.ok === cur.ok;
     if (!same) {
-      var r = cur.row || sh.getLastRow() + 1, range = sh.getRange(r, 1, 1, GATE_HEADERS.length);
+      var r = cur.row || sh.getLastRow() + 1;
+      if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 500); // hết dòng trống thì tự thêm
+      var range = sh.getRange(r, 1, 1, GATE_HEADERS.length);
       range.setNumberFormats([GATE_FORMATS]);
       range.setValues([[new Date(), who.lop, who.stt, who.ten, lessonId, nx.intro, nx.game, nx.practice, nx.ok]]);
       SpreadsheetApp.flush();

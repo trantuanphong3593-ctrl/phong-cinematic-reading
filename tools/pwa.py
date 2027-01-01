@@ -10,6 +10,16 @@ import json, pathlib, re
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# ⏳ Màn chờ (1/1/2027): trang bài học nặng 3-5 MB, mạng 3G mất tới nửa phút. Trước đây lúc đó màn hình trắng trơn.
+# Nằm trong #root nên React tự thay khi bài mở xong. Quá 40 giây, hoặc tải xong mà bài không lên: hiện lời nhắc và nút Tải lại.
+CHO = ('<!-- cho --><div id="rq-cho" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:#0f0c29;color:#fff;font:18px/1.5 system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:center;padding:30vh 24px 0">'
+       '<style>@keyframes rqcho{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}#rq-cho i{display:block;width:40%;height:100%;background:#ffd23f;animation:rqcho 1.5s linear infinite}@media (prefers-reduced-motion:reduce){#rq-cho i{animation:none;width:100%}}</style>'
+       '<b style="font-size:24px;color:#ffd23f">Đang mở bài…</b><div style="height:12px;max-width:280px;margin:18px auto;border:2px solid #fff;overflow:hidden"><i></i></div>'
+       '<p id="rq-cho-chu" style="max-width:420px;margin:0 auto">Bài có tranh và giọng đọc nên lần đầu mở hơi lâu. Em chờ một chút nhé!</p>'
+       '<button id="rq-cho-nut" type="button" onclick="location.reload()" style="display:none;margin:18px auto;min-height:48px;padding:8px 24px;border:3px solid #fff;background:#ffd23f;color:#000;font:bold 18px system-ui,Arial,sans-serif">Tải lại</button>'
+       '<script>(function(){function n(t){var c=document.getElementById("rq-cho-chu"),b=document.getElementById("rq-cho-nut");if(c){c.textContent=t;b.style.display="block"}}'
+       'setTimeout(function(){n("Mạng đang rất chậm. Em chờ thêm, hoặc lại gần Wi-Fi rồi bấm Tải lại.")},40000);'
+       'window.addEventListener("load",function(){setTimeout(function(){n("Bài chưa mở được. Em bấm Tải lại nhé.")},6000)})})()</script></div><!-- /cho -->')
 NAME = json.load(open(ROOT / 'site.json', encoding='utf-8')).get('name', 'Cinematic Reading')
 BG, INK = '#0f0c29', '#ffd23f'
 
@@ -57,7 +67,12 @@ def main():
                 f'<link rel="apple-touch-icon" href="{pre}icons/apple-touch-icon.png"><link rel="icon" href="{pre}icons/icon-192.png"><!-- /pwa -->')
         s = f.read_text(encoding='utf-8')
         s = re.sub(r'<!-- pwa -->.*?<!-- /pwa -->', '', s, flags=re.S)
-        s = s.replace('</head>', tags + '\n</head>', 1); f.write_text(s, encoding='utf-8'); n += 1
+        s = s.replace('</head>', tags + '\n</head>', 1)
+        if pre:
+            s = re.sub(r'<!-- cho -->.*?<!-- /cho -->', '', s, count=1, flags=re.S)
+            assert s.count('<div id="root"></div>') >= 1, f
+            s = s.replace('<div id="root"></div>', '<div id="root">' + CHO + '</div>', 1)
+        f.write_text(s, encoding='utf-8'); n += 1
     print('OK', n, 'trang')
 
 

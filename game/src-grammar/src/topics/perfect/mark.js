@@ -8,5 +8,5 @@ export const MARK = [
   'They *have* _already_ *finished* the map.', "They *haven't finished* the map _yet_.", '*Have* they *finished* the map _yet_?', 'She *has* _already_ *finished* the map.', "She *hasn't finished* the map _yet_.", '*Has* she *finished* the map _yet_?',
   'I *have* _already_ *eaten* lunch.', "I *haven't eaten* lunch _yet_.", '*Have* you *eaten* lunch _yet_?', 'He *has* _already_ *eaten* lunch.', "He *hasn't eaten* lunch _yet_.", '*Has* he *eaten* lunch _yet_?', "Yes, they *have*. / No, they *haven't*.", "Yes, she *has*. / No, she *hasn't*.",
   'Stop! The _Bridge of Time_ is _broken_!', 'Oh no! How can we go from the _past_ to the _present_?', 'We need three _spans_ of good grammar. Let’s _build_!', 'First, I need my _toolbox_. Wait... where is my key?', 'Oh no! I *have lost* my key!', 'Leo, your key is on your _hat_!', 'Oops! Thank you. Now, look at this old _stone sign_.',
-  'This bridge *has stood* here *since* _2010_. That is *for* _16 years_!', 'Only one span to go! But the _builder_ needs his map.', "He *hasn't finished* the map _yet_."
+  'This bridge *has stood* here *since* _2010_. That is *for* _more than 15 years_!', 'Only one span to go! But the _builder_ needs his map.', "He *hasn't finished* the map _yet_."
 ];

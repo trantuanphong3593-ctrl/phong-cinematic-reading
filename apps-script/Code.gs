@@ -60,6 +60,7 @@ function doPost(e) {
     if (found) return reply_({ ok: true, duplicate: true });
 
     var r = sheet.getLastRow() + 1;
+    if (r > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 500); // hết dòng trống thì tự thêm, không báo lỗi
     var range = sheet.getRange(r, 1, 1, HEADERS.length);
     range.setNumberFormats([FORMATS]); // cột chữ để dạng văn bản: "9/5" không bị đổi thành ngày
     range.setValues([[new Date(), row.classCode, row.studentNo, row.lessonId, row.score, row.seconds, row.submissionId, row.studentName, row.tries, row.firstScore, row.totalSeconds]]);
