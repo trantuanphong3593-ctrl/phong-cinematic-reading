@@ -23,13 +23,14 @@ import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
 import { WORDS } from './words.js';
-import angkorImg from './img/angkor.png';
-import dinhImg from './img/dinh.png';
-import windsorImg from './img/windsor.png';
+import angkorImg from './img/angkor.webp';
+import dinhImg from './img/dinh.webp';
+import windsorImg from './img/windsor.webp';
 import teacherImg from './img/teacher.png';
 import miImg from './img/mi.png';
 import namImg from './img/nam.png';
 import lanImg from './img/lan.png';
+import hallImg from './img/hall.webp';
 
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/stage.png') hoặc data URL. */
@@ -40,7 +41,7 @@ const DEFAULT_ASSETS = {
   teacherPortrait: teacherImg  // chân dung cô giáo (vuông)
 };
 /* Ba bạn thuyết trình (chỉ vẽ khi đang dùng ảnh mặc định của cảnh đó) */
-const SPR_SRC = { mi: miImg, nam: namImg, lan: lanImg };
+const SPR_SRC = { mi: miImg, nam: namImg, lan: lanImg, hall: hallImg };
 const SPR = {};
 if (typeof Image !== 'undefined') Object.keys(SPR_SRC).forEach(k => { const im = new Image(); im.onload = () => { SPR[k] = im; }; im.src = SPR_SRC[k]; });
 const isDef = (imgs, k) => !!imgs[k] && imgs[k].__src === DEFAULT_ASSETS[k];
@@ -321,15 +322,16 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, FLOOR = 132;
+/* KX: khung tranh thật 640x360, toạ độ trong mã vẫn 320x180 (1/1/2027) */
+const KX = 2, W = 320, H = 180, FLOOR = 132;
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -400,7 +402,7 @@ function shimmer(p, t, x0, y0, x1, y1, col, a = 0.5) {
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.drawImage(img, cx - w / 2, by - h, w, h);
 }
 
 
@@ -511,11 +513,12 @@ function teacherPortrait(p, imgs, x, y, s, t) {
   else drawTeacherFallback(p, x, y, s, t);
 }
 /* Ảnh thu nhỏ một cảnh vào khung (dùng canvas phụ) */
-let _thumb = null;
+const _thumbs = {};   // mỗi khung một canvas phụ, vẽ lại 8 lần/giây cho nhẹ máy
 function thumb(p, t, fn, x, y, w, h) {
-  if (!_thumb) { _thumb = document.createElement('canvas'); _thumb.width = W; _thumb.height = H; }
-  const o = _thumb.getContext('2d'); o.imageSmoothingEnabled = false; fn(pen(o), t);
-  p.R(x - 2, y - 2, w + 4, h + 4, '#fffbe8'); p.g.imageSmoothingEnabled = true; p.g.imageSmoothingQuality = 'high'; p.g.drawImage(_thumb, x, y, w, h); p.g.imageSmoothingEnabled = false;
+  let c = _thumbs[x + ',' + y];
+  if (!c) { c = _thumbs[x + ',' + y] = document.createElement('canvas'); c.width = W; c.height = H; }
+  if (!c.__t || t - c.__t > 125 || t < c.__t) { c.__t = t; const o = c.getContext('2d'); o.imageSmoothingEnabled = false; fn(pen(o), t); }
+  p.g.globalAlpha = 0.35; p.R(x - 1, y + 1, w + 6, h + 6, '#1a0a02'); p.g.globalAlpha = 1; p.R(x - 3.5, y - 3.5, w + 7, h + 7, '#6b3d12'); p.R(x - 3, y - 3, w + 6, h + 6, '#e2b04a'); p.R(x - 1, y - 1, w + 2, h + 2, '#4a260a'); p.g.imageSmoothingEnabled = true; p.g.imageSmoothingQuality = 'high'; p.g.drawImage(c, x, y, w, h); p.g.imageSmoothingEnabled = false;
 }
 /* Sương mờ cổ kính (k: 0 → 1 là tan sương) */
 function fog(p, t, k) {
@@ -589,7 +592,7 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(KX, 0, 0, KX, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, tick = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
@@ -604,7 +607,7 @@ function Intro({ onLesson, imgs }) {
       }
       if (g.scene === 'title') {
         ctx.fillStyle = '#1b1533'; ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 24; i++) p.P(hash(i, 1) * W, hash(1, i) * H, '#3a3366');
+        if (SPR.hall) cover(ctx, SPR.hall, 0, 0, W, H); else for (let i = 0; i < 24; i++) p.P(hash(i, 1) * W, hash(1, i) * H, '#3a3366');
         teacherPortrait(p, I, 12, 50, 74, now);
         thumb(p, now, (q, t) => angkor(q, t, I), 104, 98, 64, 36);
         thumb(p, now, (q, t) => dinhBang(q, t, I), 176, 98, 64, 36);
@@ -630,7 +633,7 @@ function Intro({ onLesson, imgs }) {
           presenter(p, SPR.lan, 288, 174, 74, now, g.t0);
         }
       } else if (g.scene === 'finish') {
-        ctx.fillStyle = '#1b1533'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#1b1533'; ctx.fillRect(0, 0, W, H); if (SPR.hall) cover(ctx, SPR.hall, 0, 0, W, H);
         thumb(p, now, (q, t) => angkor(q, t, I), 14, 112, 90, 50);
         thumb(p, now, (q, t) => dinhBang(q, t, I), 115, 112, 90, 50);
         thumb(p, now, (q, t) => windsor(q, t, I), 216, 112, 90, 50);
@@ -681,7 +684,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: thuyết trình dự án di sản" />
+        <canvas ref={cvRef} width={W * KX} height={H * KX} data-scene={scene} data-phase={phase} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: thuyết trình dự án di sản" />
         {scene === 'title' && <div className="absolute left-[32%] right-[3%] top-[8%] bg-black/55 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.2vw, 38px)' }}>HERITAGE PROJECTS SHOWCASE</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(2.6vw, 18px)' }}>Trình bày dự án di sản</p>

@@ -31,10 +31,15 @@ import { WORDS } from './words.js';
 /* ------------------------- Ảnh dùng trong game -------------------------
    Để trống = dùng tranh pixel tự vẽ. Có thể điền sẵn đường dẫn ảnh (vd 'img/den-lang.png') hoặc data URL. */
 /* Ảnh mặc định vẽ bằng Gemini (3/12/2026, theo phong cách bài 26), đã thu nhỏ, xoá nền, nhúng sẵn vào file */
-import IMG_CINEMA from './img/cinema.png';
-import IMG_STUDIO from './img/studio.png';
+import IMG_CINEMA from './img/cinema.webp';
+import IMG_STUDIO from './img/studio.webp';
 import IMG_TRAMP from './img/tramp.png';
 import IMG_TROPHY from './img/trophy.png';
+import kh1 from './img/khung1.webp';
+import kh2 from './img/khung2.webp';
+import kh3 from './img/khung3.webp';
+const KHUNG = {};   // tranh phụ nâng cấp 1/1/2027 (Canva); chưa tải xong thì vẽ bằng mã như cũ
+if (typeof Image !== 'undefined') Object.entries({ 0: kh1, 1: kh2, 2: kh3 }).forEach(([k, s]) => { const im = new Image(); im.onload = () => { KHUNG[k] = im; }; im.src = s; });
 const DEFAULT_ASSETS = {
   silentCinemaBg: IMG_CINEMA,     // rạp phim & sân khấu cổ điển: rèm nhung đỏ, màn chiếu (16:9)
   hollywoodSetBg: IMG_STUDIO,     // phim trường thập niên 1910 (16:9)
@@ -442,15 +447,16 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180;
+/* KX: khung tranh thật 640x360, toạ độ trong mã vẫn 320x180 (1/1/2027) */
+const KX = 2, W = 320, H = 180;
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -476,14 +482,14 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
   g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h);
   g.imageSmoothingEnabled = false;
 }
 /* Chuyển động đi bộ cho ảnh nhân vật (tỉ lệ 0–1 theo ảnh): hip = đường hông; legs = [mép trái, khe giữa 2 chân, mép phải] từng nhân vật; cuts = ranh giới thân trên */
@@ -638,7 +644,31 @@ function trophy(p, imgs, cx, by, t) { if (imgs.oscarAwardSprite) contain(p.g, im
 
 /* Dòng thời gian trên cuộn phim: 3 khung (khoá / đã mở) */
 const FRAMES = [{ x: 18 }, { x: 118 }, { x: 218 }];
-function drawFrameArt(p, i, t) {
+/* Khung phim có tranh nền vẽ sẵn: 1889 Luân Đôn, 1908–1910 sang Mỹ, 1914 lên màn ảnh */
+function drawFrameImg(p, i, t, imgs) {
+  const { R, P, disc, line, g } = p, x = FRAMES[i].x, y = 56, m = reduceMotion ? 0 : 1;
+  g.save(); g.beginPath(); g.rect(x, y, 84, 62); g.clip(); cover(g, KHUNG[i], x, y, 84, 62);
+  if (i === 0) {   // em bé nhảy guốc gỗ trên sân khấu nhỏ
+    const b = m * Math.floor(t / 160) % 2, cx = x + 30, by = y + 50.5, q = (a, c, w, h, k) => R(cx + a, by + c, w, h, k);
+    g.globalAlpha = 0.4; disc(cx, by, 6, 1.5, '#1a0c04'); g.globalAlpha = 1;
+    q(-2.5, -7, 2, 5.5 - b, '#2e2a38'); q(0.5, -7, 2, 5.5 - (1 - b), '#2e2a38');                     // chân
+    q(-4, -1.5 - b, 4, 1.5, '#c98a44'); q(0.5, -1.5 - (1 - b), 4, 1.5, '#c98a44');                   // guốc gỗ
+    q(-3, -14, 6, 7.5, '#3f5f96'); q(-3, -14, 2, 7.5, '#567bb8'); q(-1, -14, 2, 3, '#f3ead8');       // áo
+    q(-5, -13.5 - b * 2, 2, 1.5, '#3f5f96'); q(-6.5, -15.5 - b, 1.5, 3, '#efc9a4'); q(3, -13.5 - (1 - b) * 2, 2, 1.5, '#3f5f96'); q(5, -15.5 - (1 - b), 1.5, 3, '#efc9a4');   // tay vung
+    q(-2.5, -19, 5, 5, '#f4d3b0'); q(-3, -20.5, 6, 2, '#5f4228'); q(-3.5, -19, 7, 1, '#4a321c'); q(-1.5, -17.2, 1, 1, '#2a1a10'); q(0.8, -17.2, 1, 1, '#2a1a10'); q(-0.8, -15.6, 2, 0.5, '#a8543a');
+    if (b) { P(cx - 7, by - 2, '#fff2c4'); P(cx + 6, by - 3, '#fff2c4'); }
+  } else if (i === 1) {   // mặt nạ hài – bi của đoàn kịch câm
+    const mask = (cx, cy, k, vui) => { disc(cx, cy, 6.5, 7.5, '#3a200c'); disc(cx, cy, 5.5, 6.5, k); R(cx - 3, cy - 2.5, 1.5, 1.5, '#2a160a'); R(cx + 2, cy - 2.5, 1.5, 1.5, '#2a160a'); const u = vui ? 1.5 : -1.5; line(cx - 3, cy + 3 - u / 2, cx, cy + 3 + u, '#2a160a'); line(cx, cy + 3 + u, cx + 3, cy + 3 - u / 2, '#2a160a'); };
+    mask(x + 64, y + 13, '#f4e6b8', true); mask(x + 74, y + 17, '#cdbb92', false);
+    if (m) for (let k = 0; k < 6; k++) { const a = Math.sin(t / 300 + k * 2); if (a > 0.2) { g.globalAlpha = a * 0.8; R(x + 6 + k * 14, y + 50 + (k % 3) * 4, 3, 0.5, '#ffe2a8'); } } g.globalAlpha = 1;
+  } else {   // bóng nhân vật hề trên màn chiếu, chùm sáng nhấp nháy
+    if (imgs.trampSprite) { g.globalAlpha = 0.92; contain(g, imgs.trampSprite, x + 36.5 + m * Math.sin(t / 260) * 1.5, y + 37.5, 26, 21); g.globalAlpha = 1; } else drawTrampFallback(p, x + 36, y + 38, t, true, 1);
+    g.globalAlpha = m * hash(Math.floor(t / 90), 7) * 0.22; R(x + 14, y + 15, 45, 23, '#2a1a08'); g.globalAlpha = 1;
+  }
+  g.restore();
+}
+function drawFrameArt(p, i, t, imgs) {
+  if (KHUNG[i]) return drawFrameImg(p, i, t, imgs);
   const { R, P, disc, line, g } = p, x = FRAMES[i].x, y = 56;
   g.save(); g.beginPath(); g.rect(x, y, 84, 62); g.clip();
   if (i === 0) {   // Luân Đôn 1889: tháp đồng hồ + em bé nhảy guốc gỗ trên sân khấu nhỏ
@@ -674,7 +704,7 @@ function drawTimeline(p, t, imgs, open, shake) {
   R(0, 44, W, 86, '#0e0b08'); const off = reduceMotion ? 0 : Math.floor(t / 60) % 10;
   for (let x = -10 + off; x < W; x += 10) { R(x, 47, 5, 4, '#d8ccb0'); R(x, 123, 5, 4, '#d8ccb0'); }
   FRAMES.forEach(({ x }, i) => {
-    if (i < open) drawFrameArt(p, i, t);
+    if (i < open) drawFrameArt(p, i, t, imgs);
     else {
       R(x, 56, 84, 62, '#2a221a'); for (let k = 0; k < 62; k += 4) R(x, 56 + k, 84, 1, '#241c14');
       R(x + 36, 84, 12, 10, '#c9a227'); R(x + 38, 77, 2, 7, '#c9a227'); R(x + 44, 77, 2, 7, '#c9a227'); R(x + 38, 76, 8, 2, '#c9a227'); P(x + 42, 88, '#2a221a'); P(x + 42, 89, '#2a221a');
@@ -751,7 +781,7 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { clearLater(); Sound.stopVoice(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(KX, 0, 0, KX, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = 0, rag = 0, clack = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
@@ -828,7 +858,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        <canvas ref={cvRef} width={W} height={H} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: cuộc đời Charlie Chaplin, huyền thoại phim câm" />
+        <canvas ref={cvRef} width={W * KX} height={H * KX} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: cuộc đời Charlie Chaplin, huyền thoại phim câm" />
         {scene === 'title' && <div className="absolute inset-x-[14%] top-[5%] bg-black/70 border-4 border-yellow-300 px-2 py-1 text-center pointer-events-none font-pixel leading-none">
           <p className="text-yellow-300 drop-shadow-[2px_2px_0_#000]" style={{ fontSize: 'min(5.4vw, 40px)' }}>CHARLIE CHAPLIN</p>
           <p className="text-white mt-1" style={{ fontSize: 'min(3.4vw, 25px)' }}>SILENT CINEMA LEGEND</p>

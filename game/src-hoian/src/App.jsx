@@ -30,6 +30,11 @@ import IMG_STREET from './img/street.webp';   // Gemini 16/12
 import IMG_TANKY from './img/tanky.webp';     // Gemini 16/12
 import IMG_BOYS from './img/boys.png';        // Canva MAHd5DZA7Cg
 import IMG_GIRL from './img/girl.png';        // Canva MAHd5BnKTTU
+import IMG_MAP1 from './img/bando1.webp';    // mái ngói, lát đá: Canva MAHfY-jxlPM (1/1/2027)
+import IMG_MAP2 from './img/bando2.webp';
+/* Hai bản đồ nhìn từ trên vẽ sẵn; chưa tải xong thì vẽ bằng mã như cũ */
+const MAPS = {};
+if (typeof Image !== 'undefined') Object.entries({ lost: IMG_MAP1, ask: IMG_MAP2 }).forEach(([k, src]) => { const im = new Image(); im.onload = () => { MAPS[k] = im; }; im.src = src; });
 const DEFAULT_ASSETS = {
   hoiAnBg: IMG_STREET,     // nền phố cổ Hội An (16:9)
   tanKyHouseBg: IMG_TANKY, // nền nhà cổ Tấn Ký (16:9)
@@ -306,9 +311,9 @@ const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i)
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -516,6 +521,7 @@ function road(p, x, y, w, h) { p.R(x, y, w, h, ROAD); for (let i = 0; i < w * h 
 /* Cảnh 2: đường lớn có vạch qua đường, rẽ trái vào ngõ cụt */
 function drawLostMap(p) {
   const { R } = p;
+  if (MAPS.lost) { p.g.imageSmoothingEnabled = true; p.g.drawImage(MAPS.lost, 0, 0, W, H); p.g.imageSmoothingEnabled = false; return; }
   R(0, 0, W, H, '#5f8f3e');
   [[0, 0, 140, 38], [184, 0, 136, 38], [0, 100, 140, 80], [184, 100, 136, 80], [0, 58, 40, 12], [184, 38, 136, 30]].forEach((b, i) => roofBlock(p, ...b, i));
   road(p, 0, 70, W, 26); R(0, 70, W, 1, ROAD_E); R(0, 95, W, 1, ROAD_E);
@@ -528,6 +534,13 @@ const LOST_PATH = [[160, 168], [160, 50], [62, 50]];
 /* Cảnh 3: đường thẳng, 2 ngã rẽ trái, rẽ phải tới nhà Tấn Ký */
 function drawAskMap(p, t) {
   const { R, disc } = p;
+  if (MAPS.ask) {
+    p.g.imageSmoothingEnabled = true; p.g.drawImage(MAPS.ask, 0, 0, 236, H); p.g.imageSmoothingEnabled = false;
+    // nhà Tấn Ký ở cuối đường: viền vàng nhấp nháy, hai đèn lồng
+    const a = reduceMotion ? 0.5 : 0.35 + Math.sin(t / 350) * 0.25; p.g.globalAlpha = a; R(57, 0, 38, 1, '#ffe27a'); R(57, 0, 1, 24, '#ffe27a'); R(94, 0, 1, 24, '#ffe27a'); R(57, 23, 38, 1, '#ffe27a'); p.g.globalAlpha = 1;
+    [64, 88].forEach((x, i) => { const sw = reduceMotion ? 0 : Math.sin(t / 400 + i) * 0.5; disc(x + sw, 27, 2, 2.5, '#d62828'); R(x + sw, 24, 0.5, 1, '#3a1c0e'); R(x - 0.5 + sw, 30, 1, 1.5, '#ffd873'); });
+    R(236, 0, 84, H, '#101827'); return;
+  }
   R(0, 0, 236, H, '#5f8f3e');
   [[0, 0, 68, 52], [84, 0, 96, 52], [0, 68, 180, 44], [0, 128, 180, 52], [204, 0, 32, 180]].forEach((b, i) => roofBlock(p, ...b, i + 2));
   road(p, 180, 0, 16, H); road(p, 10, 52, 170, 16); road(p, 10, 112, 170, 16); road(p, 68, 22, 16, 30);

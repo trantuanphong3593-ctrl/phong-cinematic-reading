@@ -22,8 +22,8 @@ import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ T
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
 import { WORDS } from './words.js';
 /* Ảnh Gemini 16-bit (phong cách bài 26, tài liệu 39) — nhúng thẳng vào file HTML (4/12/2026) */
-import IMG_RIVER from './img/river.png';
-import IMG_FEAST from './img/feast.png';
+import IMG_RIVER from './img/river.webp';
+import IMG_FEAST from './img/feast.webp';
 import IMG_BOAT from './img/boat.png';
 import IMG_DUCK from './img/duck.png';
 import IMG_REFEREE from './img/referee.png';
@@ -295,15 +295,16 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, BANK = 104, RIVER = 112;
+/* KX: khung tranh thật 640x360, toạ độ trong mã vẫn 320x180 (1/1/2027) */
+const KX = 2, W = 320, H = 180, BANK = 104, RIVER = 112;
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -329,15 +330,15 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
   g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH, flip) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
-  if (flip) { g.save(); g.translate(Math.round(cx), 0); g.scale(-1, 1); g.drawImage(img, Math.round(-w / 2), Math.round(by - h), Math.round(w), Math.round(h)); g.restore(); }
-  else g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (flip) { g.save(); g.translate(Math.round(cx), 0); g.scale(-1, 1); g.drawImage(img, -w / 2, by - h, w, h); g.restore(); }
+  else g.drawImage(img, cx - w / 2, by - h, w, h);
   g.imageSmoothingEnabled = false;
 }
 /* Nhân vật Gemini dùng riêng (không nằm trong modal ảnh) */
@@ -571,7 +572,7 @@ function Intro({ onLesson, imgs }) {
   };
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(KX, 0, 0, KX, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, beat = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
@@ -712,7 +713,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black">
-        <canvas ref={cvRef} width={W} height={H} onPointerDown={canvasTap} data-scene={scene}
+        <canvas ref={cvRef} width={W * KX} height={H * KX} onPointerDown={canvasTap} data-scene={scene}
           className={`w-full h-full block pixelated ${scene === 'duck' ? 'cursor-crosshair touch-none' : ''}`} role="img" aria-label="Màn chơi pixel: lễ hội làng bên bờ sông" />
         {scene === 'title' && <p className="absolute inset-x-0 top-[22%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(7.2vw, 56px)' }}>A VILLAGE FESTIVAL DAY</p>}
         {scene === 'race' && <p className="absolute left-1/2 -translate-x-1/2 top-[3%] font-pixel text-white bg-black/60 px-3 pointer-events-none" style={{ fontSize: 'min(7vw, 54px)' }}>{pct}%</p>}

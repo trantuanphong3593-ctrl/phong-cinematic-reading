@@ -21,8 +21,8 @@ import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
 import { WORDS } from './words.js';
-import stageImg from './img/stage.png';
-import crossImg from './img/cross.png';
+import stageImg from './img/stage.webp';
+import crossImg from './img/cross.webp';
 import maryImg from './img/mary.png';
 import teuImg from './img/teu.png';
 import farmerImg from './img/farmer.png';
@@ -301,15 +301,16 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, WATER = 122;
+/* KX: khung tranh thật 640x360, toạ độ trong mã vẫn 320x180 (1/1/2027) */
+const KX = 2, W = 320, H = 180, WATER = 122;
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -346,7 +347,7 @@ function cover(g, img, x, y, w, h) {
 function contain(g, img, cx, by, maxW, maxH) { // đặt theo tâm dưới (chân rối)
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.drawImage(img, cx - w / 2, by - h, w, h);
   g.imageSmoothingEnabled = false;
 }
 /* Ảnh phụ: vẽ theo tâm dưới, cao h, có thể lật ngang và nghiêng */
@@ -530,7 +531,7 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { Sound.stopVoice(); Sound.stopLoop(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(KX, 0, 0, KX, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, dripT = 0;
     const OLD_LAMPS = [[84, 68, 14], [236, 68, 14], [130, 50, 10], [190, 50, 10]];
     const flick = (t, i) => reduceMotion ? 0 : Math.sin(t / 170 + i * 2.1) * 0.5 + Math.sin(t / 53 + i) * 0.3;
@@ -718,7 +719,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black">
-        <canvas ref={cvRef} width={W} height={H} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: múa rối nước" />
+        <canvas ref={cvRef} width={W * KX} height={H * KX} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel: múa rối nước" />
         {scene === 'title' && <p className="absolute inset-x-0 top-[3%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(7.5vw, 58px)' }}>A WATER PUPPET SHOW</p>}
         {scene === 'ask' && <div className="absolute pointer-events-none font-pixel text-white leading-tight" style={{ left: '32%', top: '36%', width: '50%', fontSize: 'min(3.6vw, 26px)' }}>
           <span className="text-yellow-300">MARY:</span> How can the puppets move on the water by themselves?</div>}

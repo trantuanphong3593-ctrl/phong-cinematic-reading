@@ -19,19 +19,23 @@ import { loadDeck, makeTemplate, DeckButton, DeckPassage } from './deck/Deck.jsx
 import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ TỪ chung cho mọi bài
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
 import { WORDS } from './words.js';
-import shopImg from './img/shop.png';
-import nightImg from './img/night.png';
+import shopImg from './img/shop.webp';
+import nightImg from './img/night.webp';
 import potImg from './img/pot.png';
 import bowlBoImg from './img/bowlbo.png';
 import bowlGaImg from './img/bowlga.png';
 import beefImg from './img/beef.png';
 import chickenImg from './img/chicken.png';
-import kitchenImg from './img/kitchen.png';
-import counterImg from './img/counter.png';
+import kitchenImg from './img/kitchen.webp';
+import counterImg from './img/counter.webp';
+import thitBoImg from './img/thitbo.webp';
+import thitGaImg from './img/thitga.webp';
+import daoImg from './img/dao.webp';
+import toBanhImg from './img/tobanh.webp';
 
 /* ------------------------- Ảnh vẽ sẵn (Gemini + Canva, 12/2026) -------------------------
    Nhúng sẵn trong file. Ảnh nào không tải được thì canvas tự vẽ tranh pixel như bản cũ. */
-const IMG_SRC = { shop: shopImg, night: nightImg, pot: potImg, bowlbo: bowlBoImg, bowlga: bowlGaImg, beef: beefImg, chicken: chickenImg, kitchen: kitchenImg, counter: counterImg };
+const IMG_SRC = { shop: shopImg, night: nightImg, pot: potImg, bowlbo: bowlBoImg, bowlga: bowlGaImg, beef: beefImg, chicken: chickenImg, kitchen: kitchenImg, counter: counterImg, thitbo: thitBoImg, thitga: thitGaImg, dao: daoImg, tobanh: toBanhImg };
 const IMG = {};
 const IMG_READY = typeof Image === 'undefined' ? Promise.resolve() : Promise.all(Object.keys(IMG_SRC).map(k => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => ok(); im.src = IMG_SRC[k]; })));
 /* Mốc đo trên ảnh (khung 320x180) */
@@ -292,15 +296,16 @@ function Marked({ text, className }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180;
+/* KX: khung tranh thật 640x360, toạ độ trong mã vẫn 320x180 (1/1/2027) */
+const KX = 2, W = 320, H = 180;
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -367,6 +372,12 @@ const flick = (t, i) => reduceMotion ? 0 : Math.sin(t / 170 + i * 2.1) * 0.5 + M
 /* Tô phở (dùng ở cảnh thái thịt và cảnh cuối). kind: 'bo' | 'ga'; slices: số lát đã vào tô */
 function bowl(p, cx, by, s, kind, slices, t) {
   const { R, disc } = p, k = s;
+  if (IMG.tobanh && s === 1) { // tô bánh phở vẽ sẵn, lát thịt xếp dần lên trên
+    const im = IMG.tobanh, w = 62, h = w * im.height / im.width, TH = IMG[kind === 'ga' ? 'thitga' : 'thitbo'], g = p.g;
+    g.globalAlpha = 0.35; disc(cx, by + 4, 24, 4, '#1a0c04'); g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.drawImage(im, cx - w / 2, by + 7 - h, w, h);
+    if (TH) for (let i = 0; i < slices; i++) { const a = i * 2.4, x = cx + Math.cos(a) * 13, y = by - 30 + Math.sin(a) * 6; g.save(); g.translate(x, y); g.rotate(a * 0.35 % 0.6); g.drawImage(TH, (i % 8) * TH.width / 8, TH.height * 0.12, TH.width / 8, TH.height * 0.76, -4, -6, 8, 12); g.restore(); }
+    return;
+  }
   disc(cx, by - 2 * k, 30 * k, 6 * k, '#2b2350');                            // bóng
   for (let y = 0; y < 18 * k; y++) { const w = (30 - y * 0.55 / k) * k; R(cx - w, by - 18 * k + y, w * 2, 1, y % 5 === 0 ? '#e9eef7' : '#ffffff'); }
   R(cx - 26 * k, by - 12 * k, 52 * k, 2 * k, '#2f63b6');                      // viền xanh kiểu bát sứ
@@ -556,14 +567,21 @@ function drawSlice(p, t, g) {
       if (a >= 1) continue;
       const tx = 252, ty = 104; x = x + (tx - x) * a; y = y + (ty - y) * a - Math.sin(a * Math.PI) * 40;
     }
+    const TH = IMG[g.kind === 'ga' ? 'thitga' : 'thitbo'];
+    if (TH) { // lát cắt ra từ chính miếng thịt vẽ sẵn
+      const hh = total * TH.height / TH.width, sw = TH.width / n, yy = y + 28 - hh; p.g.imageSmoothingEnabled = true;
+      p.g.drawImage(TH, i * sw, 0, sw, TH.height, x, yy, w, hh);
+      continue;
+    }
     R(x, y, w, 26, c[0]); R(x, y + 20, w, 6, c[2]); R(x, y, Math.max(1, w * 0.3), 20, c[1]);
   }
   // Dao
   const k = g.knifeT > 0 ? g.knifeT : 0, ky = MY - 40 + (k > 0 ? Math.sin(k * Math.PI) * 26 : 0);
   if (!flying) {
     const kx = MX + total * ([0.5, 0.25, 0.625][g.cuts % 3] || 0.5);
-    R(kx - 1, ky - 6, 32, 14, '#d6d6e2'); R(kx - 1, ky - 6, 32, 2, '#ffffff'); R(kx - 1, ky + 6, 32, 2, '#8a8aa6');
-    R(kx + 31, ky - 4, 22, 9, '#3b2614'); R(kx + 34, ky - 2, 2, 2, '#c9995e'); R(kx + 44, ky - 2, 2, 2, '#c9995e');
+    if (IMG.dao) { p.g.imageSmoothingEnabled = true; p.g.drawImage(IMG.dao, kx - 4, ky - 8, 66, 66 * IMG.dao.height / IMG.dao.width); }
+    else { R(kx - 1, ky - 6, 32, 14, '#d6d6e2'); R(kx - 1, ky - 6, 32, 2, '#ffffff'); R(kx - 1, ky + 6, 32, 2, '#8a8aa6');
+    R(kx + 31, ky - 4, 22, 9, '#3b2614'); R(kx + 34, ky - 2, 2, 2, '#c9995e'); R(kx + 44, ky - 2, 2, 2, '#c9995e'); }
     if (k > 0.4 && k < 0.7) for (let i = 0; i < 4; i++) R(kx - 6 + i * 3, ky + 10 - i, 2, 1, '#ffffff');
   }
   // Tô bánh phở bên phải
@@ -673,7 +691,7 @@ function Intro({ onLesson }) {
   }, [scene, talk]);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(KX, 0, 0, KX, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, bubbleT = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
@@ -735,7 +753,7 @@ function Intro({ onLesson }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black">
-        <canvas ref={cvRef} width={W} height={H} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel nấu phở" />
+        <canvas ref={cvRef} width={W * KX} height={H * KX} data-scene={scene} className="w-full h-full block pixelated" role="img" aria-label="Màn chơi pixel nấu phở" />
         {scene === 'title' && (IMG.shop
           ? <span className="absolute -translate-x-1/2 -translate-y-1/2 font-pixel text-yellow-200 drop-shadow-[2px_2px_0_#000] pointer-events-none leading-none" style={{ left: `${SHOP_SIGN[0] / W * 100}%`, top: `${SHOP_SIGN[1] / H * 100}%`, fontSize: 'min(5vw, 38px)' }}>PHỞ</span>
           : <div className="absolute left-0 right-0 top-[20%] text-center pointer-events-none">

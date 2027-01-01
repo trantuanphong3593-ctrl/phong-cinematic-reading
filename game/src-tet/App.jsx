@@ -23,9 +23,9 @@ import { setBook, bookRight, bookWrong } from './sotu/core.js';   // 📒 SỔ T
 import { BookButton, giveGift } from './sotu/SoTu.jsx';
 import { WORDS } from './words.js';
 /* Ảnh Gemini (phong cách pixel 16-bit, xem tài liệu 39) — nhúng thẳng vào file HTML */
-import IMG_VILLAGE from './img/village.png';
-import IMG_MARKET from './img/market.png';
-import IMG_YARD from './img/yard.png';
+import IMG_VILLAGE from './img/village.webp';
+import IMG_MARKET from './img/market.webp';
+import IMG_YARD from './img/yard.webp';
 import IMG_LANTERN from './img/lantern.png';
 import IMG_BELL from './img/bell.png';
 import IMG_GIRL from './img/girl.png';
@@ -303,15 +303,16 @@ function Marked({ text }) {
 }
 
 /* ========================= VẼ PIXEL ========================= */
-const W = 320, H = 180, GROUND = 132;
+/* KX: khung tranh thật 640x360, toạ độ trong mã vẫn 320x180 (1/1/2027) */
+const KX = 2, W = 320, H = 180, GROUND = 132;
 const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => ('0' + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2)).join(''); };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 
 function pen(g) {
-  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.round(w * 2) / 2, Math.round(h * 2) / 2); };
   const P = (x, y, c) => R(x, y, 1, 1, c);
-  const disc = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+  const disc = (cx, cy, rx, ry, c) => { const r2 = ry * ry + 0.01; for (let y = -ry; y <= ry + 0.5; y += 0.5) { const w = Math.round(2 * rx * Math.sqrt(Math.max(0, 1 - (y - 0.25) * (y - 0.25) / r2))) / 2; R(cx - w, cy + y, w * 2 + 1, 0.5, c); } };
   const line = (x0, y0, x1, y1, c) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
@@ -337,14 +338,14 @@ function pen(g) {
 /* Vẽ ảnh người dùng: phủ kín khung (cover) hoặc đặt theo tâm dưới (contain), giữ nét pixel */
 function cover(g, img, x, y, w, h) {
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
-  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
   g.imageSmoothingEnabled = false;
 }
 function contain(g, img, cx, by, maxW, maxH) {
   const r = Math.min(maxW / img.width, maxH / img.height), w = img.width * r, h = img.height * r;
-  g.imageSmoothingEnabled = r < 1; g.imageSmoothingQuality = 'high';
-  g.drawImage(img, Math.round(cx - w / 2), Math.round(by - h), Math.round(w), Math.round(h));
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(img, cx - w / 2, by - h, w, h);
   g.imageSmoothingEnabled = false;
 }
 /* Chuyển động đi bộ cho ảnh nhân vật (tỉ lệ 0–1 theo ảnh): hip = đường hông; legs = [mép trái, khe giữa 2 chân, mép phải]; cuts = ranh giới thân trên */
@@ -689,7 +690,7 @@ function Intro({ onLesson, imgs }) {
   useEffect(() => () => { Sound.stopVoice(); Sound.stopLoop(); }, []);
 
   useEffect(() => {
-    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const cv = cvRef.current, ctx = cv.getContext('2d'); ctx.setTransform(KX, 0, 0, KX, 0, 0); ctx.imageSmoothingEnabled = false;
     const p = pen(ctx); let raf, last = 0, lastPct = -1, ring = 0, boomT = 0;
     const frame = now => {
       const g = G.current, dt = last ? Math.min(100, now - last) : 16; last = now;
@@ -800,7 +801,7 @@ function Intro({ onLesson, imgs }) {
   return (
     <div className="flex flex-col">
       <div className="relative w-full aspect-video bg-black">
-        <canvas ref={cvRef} width={W} height={H} onPointerDown={canvasTap} data-scene={scene}
+        <canvas ref={cvRef} width={W * KX} height={H * KX} onPointerDown={canvasTap} data-scene={scene}
           className={`w-full h-full block pixelated ${scene === 'market' ? 'cursor-pointer' : ''}`} role="img" aria-label="Màn chơi pixel: phong tục Tết" />
         {scene === 'title' && <p className="absolute inset-x-0 top-[6%] text-center font-pixel text-yellow-300 drop-shadow-[3px_3px_0_#000] pointer-events-none leading-none" style={{ fontSize: 'min(6.6vw, 52px)' }}>TET CUSTOMS &amp; TRADITIONS</p>}
         {scene === 'title' && <p className={`${tag} right-[2%] bottom-[4%]`} style={{ fontSize: 'min(3.2vw, 22px)' }}>SA DEC FLOWER VILLAGE</p>}

@@ -131,7 +131,7 @@ export function DeckModal({ lessonId, deck, template, onClose }) {
         <label className="block mt-3"><span className="font-pixel text-xl text-sky-300">BÀI ĐỌC</span> <span className="text-[13px] text-slate-400">mỗi dòng 1 câu · câu đầu là số 1 (dùng cho "ev" để tô vàng câu chứa đáp án) · {lines.length} câu</span>
           <textarea data-deck-passage value={passage} onChange={e => setPassage(e.target.value)} rows={7} lang="en" className="mt-1 w-full bg-black border-2 border-white p-2 text-[15px] leading-6" /></label>
         <label className="block mt-3"><span className="font-pixel text-xl text-sky-300">CÂU HỎI + TỪ VỰNG (JSON)</span> <span className="text-[13px] text-slate-400">type: "tf" (True/False) · "mc" (trắc nghiệm) · "gap" (điền từ, có ____)</span>
-          <textarea ref={jsonRef} data-deck-json value={json} onChange={e => setJson(e.target.value)} rows={12} spellCheck={false} className="mt-1 w-full bg-black border-2 border-white p-2 font-mono text-[13px] leading-5" /></label>
+          <textarea ref={jsonRef} data-deck-json value={json} onChange={e => setJson(e.target.value)} rows={12} spellCheck={false} size={1} className="mt-1 w-full bg-black border-2 border-white p-2 font-mono text-[13px] leading-5" /></label>
         {msg.t && <p data-deck-msg={msg.ok ? 'ok' : 'err'} role="status" className={`mt-2 p-2 border-l-8 text-[15px] ${msg.ok ? 'border-emerald-400 bg-emerald-950' : 'border-rose-400 bg-rose-950'}`}>{msg.t}</p>}
         <div className="flex flex-wrap gap-3 mt-3">
           <button type="button" data-deck-copy className={`${btn} bg-indigo-700`} onClick={copyTemplate}>📋 COPY MẪU</button>
