@@ -27,3 +27,4 @@ html.rong [data-story]>*{grid-column:1/-1;min-width:0}
 html.rong [data-story]>[data-juice-frame]{grid-column:1}
 html.rong [data-story]>[data-juice-frame]+div{grid-column:2;margin:0 0 0 8px!important;align-self:stretch}
 html.rong [data-story=pick]>[data-juice-frame]+div{border-top-width:4px!important}
+html.rong [data-ask] .grid{grid-template-columns:minmax(0,1fr)!important}

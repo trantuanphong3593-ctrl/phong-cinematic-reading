@@ -24,7 +24,7 @@ def main():
             if x: R['1']=x
             b.js("[...document.querySelectorAll('section button.font-pixel')].pop().click()"); b.w(500); x=b.js(CK)
             if x: R['1b']=x
-            for t in '2345':
+            for t in '234' if f.startswith('grammar') else '2345':   # Grammar có 4 tab
                 b.js(f"[...document.querySelectorAll('header button')].find(e=>e.textContent.trim().startsWith('{t}.')).click()"); b.w(650); x=b.js(CK)
                 if x: R[t]=x
             if b.err: R['err']=list(dict.fromkeys(b.err))[:4]

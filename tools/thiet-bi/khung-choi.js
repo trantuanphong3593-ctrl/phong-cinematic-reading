@@ -3,12 +3,12 @@
 (function(){try{var H=document.documentElement,C=H.classList,cur=null,mx=0,sec=null,wd=0,ht=0,t0=0,tay=false;
 function sect(f){for(var e=f.parentElement;e;e=e.parentElement)if(e.hasAttribute('data-arena')||e.hasAttribute('data-sport')||e.hasAttribute('data-game'))return e;return null}
 function dat(c,b){if(b)C.add(c);else C.remove(c)}
-/* Laptop, máy tính, máy tính bảng nằm ngang (html.rong, 2/1/2027): Intro xếp tranh bên trái, lời thoại bên phải, tranh to hết mức mà vẫn trọn trong một màn hình. TV có cách riêng (html.tv). */
+/* Laptop, máy tính, máy tính bảng nằm ngang (html.rong, 2/1/2027): Intro xếp tranh bên trái, lời thoại bên phải, tranh to hết mức mà vẫn trọn trong một màn hình. TV: Intro có cách riêng (html.tv), Cốt truyện Grammar dùng chung cách này. */
 function rong(W,h,low){var g=document.querySelector('[data-story]>[data-juice-frame]'),c=document.querySelector('canvas[data-scene]')||document.querySelector('main .aspect-video:not([data-juice-frame])>canvas'),p=g||(c&&c.parentElement),n=p&&p.nextElementSibling,
- ok=!low&&!C.contains('tv')&&W>=1000&&W>=h*1.15&&n&&(g||n.tagName==='SECTION')&&p.offsetWidth>0;dat('rong',!!ok);if(!ok)return;
+ tv=C.contains('tv'),ok=!low&&(!tv||g)&&W>=1000&&W>=h*1.15&&n&&(g||n.tagName==='SECTION')&&p.offsetWidth>0;dat('rong',!!ok);if(!ok)return;
  if(!g){p.parentElement.classList.add('vn-doi');for(var e=p.parentElement;e&&e.tagName!=='MAIN';e=e.parentElement)if(/max-w-/.test(e.className)&&!e.classList.contains('vn-om'))e.classList.add('vn-om')}
- var D=H.clientWidth||W,top=p.getBoundingClientRect().top+(window.pageYOffset||0),w=Math.min((h-top-(g?(n.nextElementSibling?66:26):22))*16/9,D-64-Math.max(340,Math.min(460,D*.3)));w=Math.round(Math.max(560,w));
- if(Math.abs((rong.w||0)-w)>2||rong.D!==D){rong.w=w;rong.D=D;H.style.setProperty('--vw',w+'px');H.style.setProperty('--vx',Math.round(Math.min(480,D-64-w))+'px')}}
+ var D=H.clientWidth||W,top=p.getBoundingClientRect().top+(window.pageYOffset||0),w=Math.min((h-top-(g?(n.nextElementSibling?66:26):22))*16/9,D-64-Math.max(340,Math.min(tv?620:460,D*(tv?.34:.3))));w=Math.round(Math.max(560,w));
+ if(Math.abs((rong.w||0)-w)>2||rong.D!==D){rong.w=w;rong.D=D;H.style.setProperty('--vw',w+'px');H.style.setProperty('--vx',Math.round(Math.min(tv?640:480,D-64-w))+'px')}}
 function tick(){var W=window.innerWidth||1280,h=window.innerHeight||720,low=h<=500&&W>h*1.2,f=document.querySelector('[data-juice-frame]'),s=f&&f.offsetWidth?sect(f):null;
  dat('thap',low);
  rong(W,h,low);
