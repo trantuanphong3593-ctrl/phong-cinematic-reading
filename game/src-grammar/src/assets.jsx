@@ -1,10 +1,11 @@
 /* 🖼️ ẢNH: 4 khóa trong DEFAULT_ASSETS. Để '' = canvas tự vẽ tranh pixel. Giáo viên thay ảnh ở nút "Cài đặt ảnh" (tải file hoặc dán link; chỉ dùng trong lần mở trang đó). */
 import React, { useEffect, useRef, useState } from 'react';
 import { DEFAULT_ASSETS, ASSET_INFO, LEO_KEY, drawLeo } from '@topic/look.jsx';
+import * as LOOK from '@topic/look.jsx';
 import { Sound } from './sound.js';
 
 export { DEFAULT_ASSETS };
-export const LEO_N = 3, HERO_N = 4;
+export const LEO_N = Object(LOOK).LEO_N || 3, HERO_N = 4;
 /* Tải ảnh: trả { imgs, errors }. Ảnh lỗi → imgs[key] = null → canvas tự vẽ */
 export function useImages(assets) {
   const [st, setSt] = useState({ imgs: {}, errors: {} });

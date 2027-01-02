@@ -7,7 +7,7 @@ import { Sound } from './sound.js';
 import { Marked, solved, inWhy } from './mark.jsx';
 import SendBox, { Send } from './SendBox.jsx';
 import { makeRun, mmss } from './quizbank.js';   // số lần làm, điểm lần đầu, tổng thời gian
-const TIME = 25, N8 = QUIZ_MIX.length;   // số câu mỗi lượt lấy theo QUIZ_MIX của chủ điểm
+const TIME = UI.time || 25, N8 = QUIZ_MIX.length;   // số câu mỗi lượt lấy theo QUIZ_MIX của chủ điểm
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const mix = q => ({ ...q, options: shuffle(q.options) });
 function draw() { const by = {}; BANK.forEach(q => { (by[q.k] = by[q.k] || []).push(q); }); Object.keys(by).forEach(k => { by[k] = shuffle(by[k]); }); return shuffle(QUIZ_MIX.map(k => by[k].pop())).map(mix); }

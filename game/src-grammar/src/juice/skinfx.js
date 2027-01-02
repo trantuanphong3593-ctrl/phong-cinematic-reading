@@ -5,6 +5,7 @@ export const PAL = {
   default: { trail: ['#ffffff', '#cbd5e1', '#64748b'], hit: ['#ffffff', '#fde68a', '#94a3b8'] },
   gold: { trail: ['#fffbe0', '#ffd83d', '#c98a00'], hit: ['#fffbe0', '#ffd83d', '#ffb300', '#a86b00'] },
   neon: { trail: ['#ffffff', '#19e3ff', '#ff3df2'], hit: ['#19e3ff', '#ff3df2', '#8b5cff', '#ffffff'] },
+  bay: { trail: ['#eafffb', '#3fe0d2', '#0c7f9c'], hit: ['#eafffb', '#3fe0d2', '#17a2c4', '#0c5f8a'] },
   dragon: { trail: ['#fff3b0', '#ff9d1c', '#e02a0a'], hit: ['#fff3b0', '#ffae2b', '#ff5a1c', '#8a1505'] },
 };
 /* Máy yếu: đo nhịp khung hình thật; dưới ~38 khung/giây thì tự giảm hạt và bỏ viền phát sáng */

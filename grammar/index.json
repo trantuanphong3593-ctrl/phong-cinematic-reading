@@ -166,6 +166,23 @@
       "grades": {
         "9": "Unit 4 + mở rộng"
       }
+    },
+    {
+      "id": "np-reported-yesno",
+      "title": "Reported Speech: Yes/No Questions",
+      "title_vi": "Câu Tường Thuật Dạng Câu Hỏi Yes/No",
+      "hook_vi": "Nhi, Băng và Phúc đi làm bản tin về các kỳ quan. Giúp Nhi thuật lại câu hỏi của các bạn để bản tin lên sóng!",
+      "parts": [
+        "🏞️ Cốt truyện",
+        "📚 Học viện",
+        "⚔️ Chuyển câu",
+        "🕹️ Vui chơi"
+      ],
+      "href": "game/grammar-reported-questions.html",
+      "cover": "grammar/reported-questions.webp",
+      "grades": {
+        "9": "Bài mới · Unit 7"
+      }
     }
   ]
 }

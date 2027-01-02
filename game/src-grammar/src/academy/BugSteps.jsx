@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { shuffle, good, bad, Say, Again } from './kit.jsx';
 import { Sound } from '../sound.js';
 import Hear from '../Hear.jsx';
+import { UI } from '@topic/data.js';
 function Bug({ b, i, onOk }) {
   const [ws, setWs] = useState(b.s), [step, setStep] = useState(0), [found, setFound] = useState(-1), [green, setGreen] = useState([]), [no, setNo] = useState(-1), [opts, setOpts] = useState([]), [bads, setBads] = useState([]), [msg, setMsg] = useState(null), fixed = step >= b.fix.length, F = b.fix[step] || {};
   const word = k => { if (found >= 0 || fixed) return; if (F[k]) { setFound(k); setNo(-1); setMsg(null); setBads([]); setOpts(shuffle(F[k].opts)); Sound.play('clue'); } else { setNo(-1); requestAnimationFrame(() => setNo(k)); bad(); setMsg({ t: b.tip }); } };
@@ -13,7 +14,7 @@ function Bug({ b, i, onOk }) {
       <p className="flex flex-wrap items-center gap-y-1" lang="en"><span className="font-pixel text-2xl mr-2 text-indigo-800">{fixed ? '✅' : '🐞'} {i + 1}.</span>{ws.map((w, k) => <button key={k} type="button" disabled={found >= 0 || fixed} onClick={() => word(k)} data-word={k} data-wrong={F[k] ? 1 : 0} className={`px-[5px] min-h-[44px] text-[20px] sm:text-[23px] font-bold border-2 ${k === found ? 'bg-rose-600 text-white border-rose-900 line-through' : green.includes(k) ? 'bg-emerald-600 text-white border-emerald-900' : no === k ? 'border-rose-500 animate-[shake_.35s]' : 'border-transparent'} ${found >= 0 || fixed ? '' : 'hover:border-slate-900 hover:bg-amber-200'}`}>{w}</button>)}</p>
       {b.fix.length > 1 && !fixed && <p className="text-[15px] text-slate-700">Câu này có {b.fix.length} chỗ sai · đã sửa {step}/{b.fix.length}</p>}
       {found >= 0 && <div className="mt-2"><p className="text-[16px]">🎯 Bắt được lỗi rồi! Sửa <b lang="en">{cut(ws[found])}</b> thành:</p><div className="flex flex-wrap gap-2 mt-1">{opts.map(o => <button key={o} type="button" lang="en" disabled={bads.includes(o)} onClick={() => fix(o)} data-fix data-ok={o === F[found].opts[0] ? 1 : 0} className={`min-h-[48px] px-5 border-4 border-slate-900 font-bold text-[18px] ${bads.includes(o) ? 'bg-rose-200 line-through' : 'bg-white hover:bg-amber-200'}`}>{cut(o)}</button>)}</div></div>}
-      {msg && <div className="mt-2 flex items-center gap-2">{fixed && <Hear text={ws.join(' ')} />}<p className={`text-[16px] font-semibold leading-snug ${msg.ok ? 'text-emerald-800' : 'text-rose-800'}`} role="status">🐱 {msg.t}</p></div>}
+      {msg && <div className="mt-2 flex items-center gap-2">{fixed && <Hear text={ws.join(' ')} />}<p className={`text-[16px] font-semibold leading-snug ${msg.ok ? 'text-emerald-800' : 'text-rose-800'}`} role="status">{UI.face || '🐱'} {msg.t}</p></div>}
     </div>
   );
 }

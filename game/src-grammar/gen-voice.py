@@ -12,6 +12,8 @@ CAST = {'mina': ('af_heart', 0.92, ''), 'ben': ('am_puck', 0.92, ''), 'leo': ('b
         'machine': ('am_michael', 0.86, up(1.0) + ',aecho=0.8:0.7:12:0.45,tremolo=f=38:d=0.25,highpass=f=170'),   # cỗ máy IF-MACHINE
         'rusty': ('am_michael', 0.88, up(0.94) + ',aecho=0.8:0.75:12:0.55,tremolo=f=42:d=0.35,highpass=f=170')}
 TP = sys.argv[1]
+# Reported Speech: người dẫn bài là Nhi (vai 'leo' trong mã), cùng Băng và Phúc
+if TP == 'report': CAST = {'leo': ('af_heart', 0.92, ''), 'bang': ('af_bella', 0.94, ''), 'phuc': ('am_puck', 0.94, '')}
 js = subprocess.run(['node', '--no-warnings', '--input-type=module', '-e', f"import * as T from './src/topics/{TP}/data.js';import {{voiceLines}} from './src/voice-lines.js';console.log(JSON.stringify(voiceLines(T)))"], capture_output=True, text=True)
 assert js.returncode == 0, js.stderr
 d = '/home/claude/kokoro/grammar' + ('' if TP == 'past' else '-' + TP); os.makedirs(d, exist_ok=True); V, D = {}, {}

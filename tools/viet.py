@@ -19,7 +19,7 @@ def has_viet(t): return any(re.search(a, t) for a, _ in RESPELL)
 
 # Đọc tên Việt bằng KÝ HIỆU ÂM (IPA) thay vì viết lại bằng chữ: giọng tiếng Anh phát âm gần tiếng Việt hơn
 # (vd "Hway" bị đọc thành chữ cái "aitch-way"). Mỗi âm tiết Việt mang trọng âm riêng như người Việt nói.
-PHON = [(r'\bQuoc Hoc\b', 'kwˈɔk hˈɔk'), (r'\bVo Nguyen Giap\b', 'vˈəʊ wˈɪn zˈæp'), (r'(?<!Chi )\bMinh\b', 'mˈɪn'), (r'\bHung\b', 'hˈʊŋ'), (r'\bNgoc Hoa\b', 'ŋˈɔk hwˈɑː'), (r'\b[Bb]un bo Hue\b', 'bˈun bˈɔ hwˈeː'), (r'(?<=called )bun\b', 'bˈun'), (r'\bHue\b', 'hwˈeː'), (r'\bHoa\b', 'hwˈɑː')]
+PHON = [(r'\bHa Long\b', 'hˈɑː lˈɔŋ'), (r'\bNhi\b', 'njˈiː'), (r'(?<!Dinh )\bBang\b', 'bˈʌŋ'), (r'\bPhuc\b', 'fˈuːk'), (r'\bFansipan\b', 'fˈænsɪpˌæn'), (r'\bQuoc Hoc\b', 'kwˈɔk hˈɔk'), (r'\bVo Nguyen Giap\b', 'vˈəʊ wˈɪn zˈæp'), (r'(?<!Chi )\bMinh\b', 'mˈɪn'), (r'\bHung\b', 'hˈʊŋ'), (r'\bNgoc Hoa\b', 'ŋˈɔk hwˈɑː'), (r'\b[Bb]un bo Hue\b', 'bˈun bˈɔ hwˈeː'), (r'(?<=called )bun\b', 'bˈun'), (r'\bHue\b', 'hwˈeː'), (r'\bHoa\b', 'hwˈɑː')]
 def _eng(chunk, lang):
     lead = re.match(r'^[\s).,;:!?-]*', chunk).group(0); body = chunk[len(lead):]
     p = re.sub(r'[\s-]', '', lead); p = p or (',' if '-' in lead else ''); p = p + ' ' if p else ''

@@ -17,10 +17,11 @@ import { PetSanctuary, NestChip, QuestButton, ThemePicker, SkinDemo } from './Pe
 import EGGS_IMG from './img/eggs.png';     // trứng đồng, bạc, vàng, kim cương
 export const COIN = 10, FREEZE_MS = 8000, EGG = 50, DUP_BACK = 20;   // EGG / DUP_BACK: giữ tên cũ cho mã khác
 export const SKINS = [
-  { id: 'default', name: 'Mặc định', price: 0, tint: null, glow: null, fx: '', desc: 'Màu gốc của nhân vật' },
+  { id: 'default', name: 'Cổ điển', price: 0, tint: null, glow: null, fx: '', desc: 'Màu gốc của nhân vật' },
   { id: 'gold', name: 'Hoàng Kim', price: 150, tint: '#ffcf33', glow: '#fff1a0', fx: 'spark', desc: 'Ánh vàng lấp lánh' },
   { id: 'neon', name: 'Neon Cyber', price: 200, tint: '#19e3ff', glow: '#ff3df2', fx: 'neon', desc: 'Viền neon xanh – hồng' },
   { id: 'dragon', name: 'Lửa Rồng', price: 300, tint: '#ff4a1c', glow: '#ffae2b', fx: 'fire', desc: 'Lửa cháy rực phía sau' },
+  { id: 'bay', name: 'Vịnh Xanh', price: 250, tint: '#1fc8c0', glow: '#b6fff2', fx: 'wave', desc: 'Sóng xanh ngọc gợn quanh chân' },
 ];
 /* Độ hiếm: T = Thường, H = Hiếm, HT = Huyền thoại. Trùng con đã có → hoàn xu theo độ hiếm */
 export const RARITY = { T: { name: 'Thường', col: '#cbd5e1', back: 10 }, H: { name: 'Hiếm', col: '#38bdf8', back: 25 }, HT: { name: 'Huyền thoại', col: '#fbbf24', back: 60 }, TT: { name: 'Thần thoại', col: '#f472b6', back: 60 } };
@@ -458,6 +459,7 @@ export function skinDraw(g, draw, at) {
   g.save();
   if (sk.fx === 'spark') for (let i = 0; i < 4; i++) { const a = t / 400 + i * 1.57, r = 12 + 3 * Math.sin(t / 200 + i); if (Math.sin(t / 150 + i * 2) > 0.2) { g.fillStyle = '#fff6c0'; g.fillRect(at.x + Math.cos(a) * r - 1, at.y - 10 + Math.sin(a) * r * 0.6 - 1, 2, 2); } }
   if (sk.fx === 'fire') for (let i = 0; i < 6; i++) { const ph = ((t / 500) + i / 6) % 1; g.globalAlpha = 1 - ph; g.fillStyle = ph < 0.4 ? '#ffe066' : '#ff5a1c'; g.fillRect(at.x - 8 + ((i * 5) % 16), at.y - ph * 18, 2, 2); }
+  if (sk.fx === 'wave') for (let i = 0; i < 3; i++) { const w = ((t / 900) + i / 3) % 1, r = 6 + w * 12; g.globalAlpha = 0.75 * (1 - w); g.fillStyle = i % 2 ? '#b6fff2' : '#1fc8c0'; g.fillRect(at.x - r, at.y - 1, r * 0.7, 1); g.fillRect(at.x + r * 0.3, at.y - 1, r * 0.7, 1); }
   if (sk.fx === 'neon') { g.globalAlpha = 0.5; g.fillStyle = '#ff3df2'; g.fillRect(at.x - 10, at.y - 2 + Math.round(Math.sin(t / 90) * 3), 20, 1); }
   g.restore(); return res;
 }
