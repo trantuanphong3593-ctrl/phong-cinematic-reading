@@ -17,3 +17,13 @@ html.thap.choi [data-q]{font-size:16px!important;line-height:1.25!important;min-
 html.thap.choi [data-left]{font-size:20px!important;line-height:1.1!important}
 html.thap.choi [data-powers]{margin-top:5px!important;gap:5px!important}
 html.thap.choi [data-powers] button{font-size:13px!important;min-height:30px!important;padding:0 5px!important;min-width:0!important}
+html.rong main{max-width:none!important;padding-bottom:0!important}
+html.rong .vn-om{max-width:calc(var(--vw) + var(--vx) + 40px)!important}
+html.rong .vn-doi{display:flex!important;flex-direction:row!important;align-items:stretch}
+html.rong .vn-doi>.aspect-video{flex:0 0 var(--vw);width:var(--vw)!important;align-self:flex-start}
+html.rong .vn-doi>section{flex:1 1 0;min-width:0;border-top-width:0!important;border-left:4px solid #fff}
+html.rong [data-story]{max-width:calc(var(--vw) + var(--vx) + 40px)!important;display:grid;grid-template-columns:calc(var(--vw) + 8px) minmax(0,1fr);align-items:start;padding-top:12px!important;padding-bottom:0!important}
+html.rong [data-story]>*{grid-column:1/-1;min-width:0}
+html.rong [data-story]>[data-juice-frame]{grid-column:1}
+html.rong [data-story]>[data-juice-frame]+div{grid-column:2;margin:0 0 0 8px!important;align-self:stretch}
+html.rong [data-story=pick]>[data-juice-frame]+div{border-top-width:4px!important}
